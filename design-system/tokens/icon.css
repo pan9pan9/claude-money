@@ -1,0 +1,33 @@
+:root {
+  /* Lucide system-icon scale and 24px baseline geometry. */
+  --ds-icon-size-16: 16px;
+  --ds-icon-size-20: 20px;
+  --ds-icon-size-24: 24px;
+  --ds-icon-size-32: 32px;
+  --ds-icon-size-40: 40px;
+  --ds-icon-size-xs: var(--ds-icon-size-16);
+  --ds-icon-size-sm: var(--ds-icon-size-16);
+  --ds-icon-size-md: var(--ds-icon-size-20);
+  --ds-icon-size-lg: var(--ds-icon-size-24);
+  --ds-icon-size-xl: var(--ds-icon-size-32);
+  --ds-icon-size-xxl: var(--ds-icon-size-40);
+  --ds-icon-keyline-size: var(--ds-icon-size-24);
+  --ds-icon-stroke-width: 1.6;
+  --ds-icon-corner-radius: 0.8px;
+  --ds-icon-stroke-linecap: round;
+  --ds-icon-stroke-linejoin: round;
+  --ds-icon-label-gap: var(--ds-space-4);
+
+  --ds-icon-color: var(--ds-palette-gray-900);
+  --ds-icon-color-subtle: var(--ds-palette-gray-700);
+  --ds-icon-color-muted: var(--ds-palette-gray-500);
+  --ds-icon-color-disabled: var(--ds-palette-gray-400);
+  --ds-icon-color-inverse: var(--ds-palette-gray-0);
+  --ds-icon-color-primary: var(--ds-palette-brand-500);
+  --ds-icon-color-secondary: var(--ds-palette-accent-800);
+  --ds-icon-color-information: var(--ds-palette-brand-500);
+  --ds-icon-color-point: var(--ds-palette-brand-500);
+  --ds-icon-color-danger: var(--ds-palette-red-500);
+  --ds-icon-color-warning: var(--ds-palette-accent-800);
+  --ds-icon-color-success: var(--ds-palette-brand-500);
+}

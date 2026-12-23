@@ -1,0 +1,60 @@
+:root {
+  /* Pretendard desktop typography. */
+  --ds-font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ds-font-family-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  /* 굵기는 두 가지: 보통 400, 굵게 600. */
+  --ds-font-weight-regular: 400;
+  --ds-font-weight-bold: 600;
+  --ds-line-height-none: 1;
+  --ds-line-height-base: 1.5;
+  --ds-letter-spacing-none: 0;
+  --ds-text-underline-offset: 3px;
+
+  /* 글씨 스타일 8개: 제목 3 · 숫자 1 · 본문 2 · 작은 글씨 2.
+     크기·굵기·줄 높이·자간을 한 묶음으로 쓴다. 색은 따로 고른다(Text tone). */
+  --ds-text-title-lg-size: 24px;
+  --ds-text-title-lg-weight: var(--ds-font-weight-bold);
+  --ds-text-title-lg-line-height: 1.2;
+  --ds-text-title-lg-letter-spacing: 0;
+  --ds-text-title-md-size: 18px;
+  --ds-text-title-md-weight: var(--ds-font-weight-bold);
+  --ds-text-title-md-line-height: 1.5;
+  --ds-text-title-md-letter-spacing: 0;
+  --ds-text-title-sm-size: 16px;
+  --ds-text-title-sm-weight: var(--ds-font-weight-bold);
+  --ds-text-title-sm-line-height: 1.5;
+  --ds-text-title-sm-letter-spacing: 0;
+  --ds-text-number-size: 28px;
+  --ds-text-number-weight: var(--ds-font-weight-bold);
+  --ds-text-number-line-height: 1.2;
+  --ds-text-number-letter-spacing: 0;
+  --ds-text-body-size: 14px;
+  --ds-text-body-weight: var(--ds-font-weight-regular);
+  --ds-text-body-line-height: 1.4;
+  --ds-text-body-letter-spacing: -0.02em;
+  --ds-text-body-strong-size: 14px;
+  --ds-text-body-strong-weight: var(--ds-font-weight-bold);
+  --ds-text-body-strong-line-height: 1.4;
+  --ds-text-body-strong-letter-spacing: -0.02em;
+  --ds-text-caption-size: 12px;
+  --ds-text-caption-weight: var(--ds-font-weight-regular);
+  --ds-text-caption-line-height: 1.6;
+  --ds-text-caption-letter-spacing: 0;
+  --ds-text-caption-strong-size: 12px;
+  --ds-text-caption-strong-weight: var(--ds-font-weight-bold);
+  --ds-text-caption-strong-line-height: 1.6;
+  --ds-text-caption-strong-letter-spacing: 0;
+
+  /* 휴대폰 화면 입력칸만 예외로 16px: iOS가 입력칸을 누를 때 화면을 확대하지 않게 한다.
+     휴대폰 화면의 가장 작은 글씨는 body(14px)를 쓴다. */
+  --ds-mobile-input-font-size: 16px;
+
+  /* 공개 사이트에서 추가한 글씨 3개: 첫 화면 제목, 큰 결과 숫자, 긴 설명글. */
+  --ds-text-display-size: 40px;
+  --ds-text-display-line-height: 1.3;
+  --ds-text-result-size: 36px;
+  --ds-text-result-line-height: 1.2;
+  --ds-text-reading-size: 16px;
+  --ds-text-reading-line-height: 1.75;
+}

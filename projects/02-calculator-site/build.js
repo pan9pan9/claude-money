@@ -1,0 +1,277 @@
+const fs = require('fs'), path = require('path');
+const NAME = '도구팡', BASE = 'https://tool.pangpang.me';
+// 옛 주소로 온 사람을 같은 페이지의 새 주소로 보낸다.
+const MOVED = `<script>if(location.hostname==='bueopsem.pages.dev')location.replace('${BASE}'+location.pathname+location.search+location.hash)</script>`;
+// 애드센스 게시자 ID(예: 'ca-pub-1234567890123456'). 넣고 다시 만들면 광고 코드, ads.txt, 개인정보처리방침 문구가 함께 바뀐다.
+const ADSENSE = 'ca-pub-6716045273843042';
+if (ADSENSE && !/^ca-pub-\d{16}$/.test(ADSENSE)) throw new Error('애드센스 게시자 ID 형식을 확인하세요');
+const TOOLS = [
+  ['/hwp-to-pdf', '한글 파일 PDF 변환', 'hwp와 hwpx를 PDF로', '서류를 제출할 때', 'hwp', 'hwp hwpx pdf 한글문서 한컴 변환 뷰어 열기 보기 아래아한글'],
+  ['/pdf-merge', 'PDF 합치기·용량 줄이기', '한글 파일, 사진, PDF를 한 파일로', '서류를 제출할 때', 'files', '한글 hwp hwpx 사진 jpg png heic 변환 pdf로 이력서 포트폴리오 자격증 증명서 압축 병합 채용 생활기록부'],
+  ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞춘 JPG', '서류를 제출할 때', 'photo', '증명사진 여권사진 크기 조절 자르기 압축 원서접수 heic jpg png webp 변환 픽셀 200kb 100kb 50kb'],
+  ['/ad-disclosure', '공정위 문구 생성기', '협찬·제휴 글에 넣을 문구와 이미지 만들기', 'SNS로 부업할 때', 'mega', '협찬 광고 표시 제휴 쿠팡파트너스 인스타 블로그 유튜브 대가성 체험단'],
+  ['/nutrition-label-check', '영양성분표시 의무대상 확인', '내 식품이 대상인지, 언제부터인지 확인', '식품을 만들어 팔 때', 'nutrition', '영양표시 식품 표시사항 칼로리 떡 소스 김치'],
+  ['/allergy-label', '알레르기 표시 문구 만들기', '원재료에서 알레르기 표시 대상 찾기', '식품을 만들어 팔 때', 'alert', '알러지 알레르겐 식품 표시사항 원재료 함유'],
+  ['/price-margin', '판매가·마진율 계산기', '원하는 마진이 남는 판매가', '부업으로 팔 때', 'tag', '마진 원가 이익 수수료 가격 스마트스토어 쿠팡'],
+  ['/online-sales-report', '통신판매업 신고 면제 확인', '온라인 판매 신고 대상인지 확인', '부업으로 팔 때', 'shield', '통신판매 사업자 간이과세자 스마트스토어 쇼핑몰 온라인'],
+  ['/kmong-fee', '크몽 수수료 계산기', '판매 금액에서 남는 돈', '부업으로 팔 때', 'store', '수익금 재능 외주'],
+  ['/freelancer-tax', '프리랜서 3.3% 계산기', '세금을 떼고 입금되는 금액', '일하고 받을 때', 'wallet', '2.2 세금 원천징수 사업소득 종합소득세 외주'],
+  ['/other-income-tax', '기타소득 8.8% 계산기', '원고료와 강연료에서 떼는 세금', '일하고 받을 때', 'receipt', '세금 원고료 강연료 인세 자문료 원천징수'],
+  ['/weekly-holiday-pay', '주휴수당 계산기 2027', '알바 주휴수당과 예상 월급', '일하고 받을 때', 'clock', '알바 월급 시급 최저임금 급여']
+];
+const ICONS = {
+  clock: '<path d="M16 14v2.2l1.6 1"/><path d="M16 2v4"/><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M3 10h5"/><path d="M8 2v4"/><circle cx="16" cy="16" r="6"/>',
+  up: '<path d="m18 15-6-6-6 6"/>',
+  turn: '<path d="M21 12a9 9 0 1 1-9-9c2.520 0 4.930 1 6.740 2.740L21 8"/><path d="M21 3v5h-5"/>',
+  close: '<path d="M18 6 6 18M6 6l12 12"/>',
+  save: '<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  right: '<path d="m9 18 6-6-6-6"/>', down: '<path d="m6 9 6 6 6-6"/>', left: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>', check: '<path d="M20 6 9 17l-5-5"/>',
+  yes: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>', no: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>', alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>'
+};
+const icon = (n, size = 'medium', cls = '') => `<span class="ds-system-icon ds-system-icon--${size} ${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${ICONS[n]}</svg></span>`;
+// 도구 그림. 직접 그린 32칸 그림: d 남색, l 연한 색, o 주황, w 흰색, b 배지, *s·wt 선
+const ART = {
+  hwp: '<path class="d" d="M9 3h9.500L26 10.500V25a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path class="l" d="M18.500 3v5a2.500 2.500 0 0 0 2.500 2.500h5z"/><path class="ws" d="M10 13h4.500M10 18h7"/><path class="os" d="M10 23h3.500"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M20.800 24h6M24.300 21.300l2.700 2.700-2.700 2.700"/>',
+  files: '<path class="l" d="M12 3h11a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H12z"/><path class="d" d="M8 7h7.500L22 13.500V25a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4z"/><path class="l" d="M15.500 7v4a2.500 2.500 0 0 0 2.500 2.500h4z"/><path class="ws" d="M9 18.500h8"/><path class="os" d="M9 23.500h4"/>',
+  photo: '<rect class="d" x="3" y="5" width="22" height="20" rx="4"/><circle class="o" cx="9.500" cy="11" r="2.500"/><path class="l" d="M3 21l5.300-4.800a2 2 0 0 1 2.700 0l2.500 2.300 3.800-4.200a2 2 0 0 1 3 0L25 19v2a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M24 20.800v6M21.300 24.300l2.700 2.700 2.700-2.700"/>',
+  mega: '<path class="l" d="M8.5 19h5.8l1.6 7a1.6 1.6 0 0 1-1.6 2h-2.1a1.6 1.6 0 0 1-1.6-1.2z"/><path class="d" d="M6 11h5.5L20 5.6A1.3 1.3 0 0 1 22 6.7v17.6a1.3 1.3 0 0 1-2 1.1L11.5 20H6a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3z"/><path class="os" d="M25.5 11.5a5.7 5.7 0 0 1 0 8"/>',
+  nutrition: '<rect class="d" x="5" y="3" width="19" height="26" rx="4"/><path class="ws" d="M9.5 9h10"/><path class="ls" d="M9.5 14.5h10M9.5 20h4"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="m20.9 24.2 2.2 2.2 4.1-4.5"/>',
+  alert: '<path class="d" d="M13.5 2.5c4.1 0 6.8 2.8 6.8 6.3 0 2.5-1.3 3.7-1.3 5.7s2.3 3.3 2.3 7c0 4.2-3.3 7-7.8 7s-7.8-2.8-7.8-7C5.7 17.8 8 16.5 8 14.5S6.7 11.3 6.7 8.8c0-3.5 2.7-6.3 6.8-6.3z"/><path class="ls" d="M11 8v.01M16 9.5v.01M13.5 14v.01M10.5 19v.01M13 23.5v.01"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M24 20.5v3.8M24 27.3v.01"/>',
+  tag: '<path class="d" d="M4 7.5A3.5 3.5 0 0 1 7.5 4h7.6a3.5 3.5 0 0 1 2.5 1l10 10a3.5 3.5 0 0 1 0 5l-7.6 7.6a3.5 3.5 0 0 1-5 0l-10-10a3.5 3.5 0 0 1-1-2.5z"/><circle class="o" cx="10" cy="10" r="2.5"/><path class="ws" d="m14.5 21.5 6-6"/><circle class="w" cx="14.8" cy="16.2" r="1.5"/><circle class="w" cx="20.2" cy="20.8" r="1.5"/>',
+  shield: '<path class="d" d="M15 3.3a3 3 0 0 1 2 0l8.5 3.1a2.3 2.3 0 0 1 1.5 2.1V15c0 6.9-4.4 11.6-10.2 13.8a2.3 2.3 0 0 1-1.6 0C9.4 26.6 5 21.9 5 15V8.5a2.3 2.3 0 0 1 1.5-2.1z"/><path class="os" d="m11 15.8 3.7 3.7 6.6-7.2"/>',
+  store: '<path class="l" d="M6 13h20v13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 6 26z"/><path class="d" d="M13 21.5a1.5 1.5 0 0 1 1.5-1.5h3a1.5 1.5 0 0 1 1.5 1.5v7h-6zM7.2 4h17.6a2 2 0 0 1 1.9 1.3L29 12H3l2.3-6.7A2 2 0 0 1 7.2 4zM3 12h8.67v.5a4.33 4.33 0 0 1-8.67 0zM20.33 12H29v.5a4.33 4.33 0 0 1-8.67 0z"/><path class="o" d="M11.67 12h8.66v.5a4.33 4.33 0 0 1-8.66 0z"/>',
+  wallet: '<rect class="o" x="7" y="4" width="17" height="12" rx="2.5"/><rect class="d" x="3" y="8.5" width="26" height="19.5" rx="4.5"/><path class="l" d="M22 14.5h7v7.5h-7a3.75 3.75 0 0 1 0-7.5z"/><circle class="d" cx="22.5" cy="18.25" r="1.5"/>',
+  receipt: '<path class="d" d="M6 6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v21.8a1 1 0 0 1-1.6.8l-2-1.5-2.6 1.9a1 1 0 0 1-1.2 0L16 27.1 13.4 29a1 1 0 0 1-1.2 0l-2.6-1.9-2 1.5a1 1 0 0 1-1.6-.8z"/><path class="ws" d="M11 9.5h10"/><path class="ls" d="M11 14.5h10"/><path class="os" d="M11 20h5"/>',
+  clock: '<path class="l" d="M9.5 2.5h0a1.5 1.5 0 0 1 1.5 1.5v4H8V4a1.5 1.5 0 0 1 1.5-1.5zM19.5 2.5h0A1.5 1.5 0 0 1 21 4v4h-3V4a1.5 1.5 0 0 1 1.5-1.5z"/><rect class="d" x="3.5" y="5.5" width="22" height="22" rx="4"/><path class="ws" d="M8.5 12h12"/><path class="ls" d="M9 17.5v.01M14 17.5v.01M9 22.5v.01"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M24 20.5V24l2.3 1.5"/>'
+};
+const link = (t, i, all, badge = true) => `<li${badge ? '' : ` data-s="${[t[1], t[2], t[3], t[5]].join(' ').replace(/\s/g, '').toLowerCase()}"`}><a class="tool" href="${t[0]}"><span class="tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true">${ART[t[4]]}</svg></span><span class="tool-body">${badge ? `<em class="ds-badge ds-badge--category-accent">${t[3]}</em>` : ''}<strong>${t[1]}</strong></span>${icon('right', 'small')}</a></li>`;
+const field = (id, label, control, hint = '') => `<div class="ds-field ds-field--full"><div class="ds-field-label-row"><label class="ds-field-label" for="${id}">${label}</label></div>${control}${hint}</div>`;
+const number = (id, label, attrs, chips = [], after = '') => field(id, label, `<input class="ds-input ds-input--large" id="${id}" type="number" ${attrs}>`,
+  (chips.length ? `<div class="chips">${chips.map(c => `<button type="button" class="ds-button ds-button--small ds-button--secondary" data-for="${id}" data-value="${c[0]}">${c[1]}</button>`).join('')}</div>` : '') + after);
+const select = (id, label, options) => field(id, label, `<span class="ds-select-wrap"><select class="ds-input ds-input--large ds-select ds-select--large" id="${id}">${options}</select>${icon('down', 'small', 'ds-select-icon')}</span>`);
+const check = (id, label) => `<div class="ds-checkbox ds-checkbox--large"><input class="ds-checkbox__input" id="${id}" type="checkbox"><label class="ds-checkbox__label" for="${id}"><span class="ds-checkbox__control">${icon('check')}</span>${label}</label></div>`;
+// 물음표로 끝나는 제목은 접힌 질문으로 바꾼다. 화면은 짧게, 내용은 그대로 둔다.
+const fold = h => h.replace(/<h2>([^<]*\?)<\/h2>([\s\S]*?)(?=<h2>|<p class="note">|$)/g, (_, q, a) => `<details class="faq"><summary>${q}${icon('down', 'small')}</summary>${a.trim()}</details>`);
+const calc = (fields, text) => `<div class="calc"><form class="panel stack">${fields}</form><section class="panel result" id="r" aria-live="polite" aria-label="결과"></section></div><div class="prose">${fold(text)}</div>`;
+const LOGO = '<svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#1c2742"/><path d="M8 11h12M8 17h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="19.5" cy="17" r="2" fill="#ff7a2e"/></svg>';
+const FAVICON = 'data:image/svg+xml,' + encodeURIComponent(LOGO.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+const FONT = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
+const DS = path.join(__dirname, '../../design-system');
+const css = [...['palette', 'typography', 'spacing', 'shape', 'layout', 'elevation', 'icon', 'component'].map(n => `tokens/${n}.css`), 'components.css', 'site.css'].map(f => fs.readFileSync(path.join(DS, f), 'utf8')).join('\n').replace('"Pretendard",', '"Pretendard Variable", "Pretendard",');
+fs.writeFileSync(path.join(__dirname, 'site', 'style.css'), css);
+const esc = o => JSON.stringify(o).replace(/</g, '\\u003c');
+const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js"></script>') => {
+  const url = file === 'index.html' ? '/' : '/' + file.replace('.html', '');
+  const tool = TOOLS.find(t => t[0] === url), home = url === '/';
+  const seo = file === '404.html' ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${BASE}${url}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="${NAME}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${BASE}${url}">` + (tool ? `
+<script type="application/ld+json">${esc({ '@context': 'https://schema.org', '@type': 'WebApplication', name: title, description: desc, url: BASE + url, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: 'ko', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' } })}</script>` : '');
+  const related = tool ? `<section class="related"><h2>다른 도구</h2><ul class="tools">${TOOLS.filter(t => t !== tool).sort((a, b) => (b[3] === tool[3]) - (a[3] === tool[3])).slice(0, 4).map(link).join('')}</ul></section>` : '';
+  const main = home ? body : `<div class="wrap"><div class="page-head"><a class="back" href="/">${icon('left', 'small')}전체 도구</a><h1>${tool ? tool[1] : title}</h1></div>${tool ? body : `<div class="prose" style="padding-top:0">${body}</div>`}${related}</div>`;
+  fs.writeFileSync(path.join(__dirname, 'site', file), `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">${MOVED}<meta name="viewport" content="width=device-width,initial-scale=1">${home ? '\n<meta name="google-site-verification" content="a7QVqE_ehbyUNJhFDichtT2tL5zk9As3MV9b3iSi0ps">\n<meta name="google-site-verification" content="_gDxZUg4k4iXl9OYR-gLVED8PVmUqQBIxtKONZ79Osc">' : ''}
+<title>${title} | ${NAME}</title><meta name="description" content="${desc}">${seo}<link rel="icon" href="${FAVICON}"><link rel="stylesheet" href="${FONT}"><link rel="stylesheet" href="/style.css">${ADSENSE && file !== '404.html' ? `<meta name="google-adsense-account" content="${ADSENSE}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>` : ''}</head>
+<body><header class="site-header"><div class="wrap"><a class="logo" href="/">${LOGO}${NAME}</a><nav class="site-nav" aria-label="주 메뉴"><a class="ds-button ds-button--medium ds-button--ghost" href="/">전체 도구</a><a class="ds-button ds-button--medium ds-button--ghost" href="/about">소개</a></nav></div></header>
+<main>${main}</main>
+<footer class="site-footer"><div class="wrap">참고용이며 세무·노무·법률 자문이 아닙니다. 기준 확인일 2026년 12월 22일<nav aria-label="사이트 정보"><a href="/about">소개</a><a href="/privacy">개인정보처리방침</a></nav></div></footer>
+${script ? `${lib}<script>
+const $=id=>document.getElementById(id),won=n=>n.toLocaleString('ko-KR')+'원';
+const row=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>',rows=h=>'<dl class="rows">'+h+'</dl>';
+const main=(k,v)=>'<p class="result-label">'+k+'</p><p class="result-value">'+v+'</p>';
+const bar=(net,all,a,b)=>{const p=Math.round(net/all*1000)/10;return '<div class="bar"><i style="width:'+p+'%"></i></div><p class="legend"><span>'+a+' '+p+'%</span><span>'+b+' '+Math.round((100-p)*10)/10+'%</span></p>'};
+const warn=t=>'<div class="ds-banner"><p class="ds-banner__message">'+t+'</p></div>';
+const num=id=>{const e=$(id);return e.value!==''&&e.checkValidity()?Number(e.value):null};
+const RATE=new Date().getFullYear()>=2027?2:3;
+const copyBtn=(b,t)=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(t);b.textContent='복사됨'}catch(e){b.textContent='복사 실패'}setTimeout(()=>b.textContent='복사',1500)});
+const bad=t=>{$('r').innerHTML='<p>'+t+'</p>'};
+${script}
+document.querySelector('form').addEventListener('input',run);document.querySelector('form').addEventListener('submit',e=>e.preventDefault());
+document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;run()}));run();
+</script>` : ''}</body></html>
+`);
+};
+const MONEY = [[50000, '5만'], [300000, '30만'], [1000000, '100만'], [3500000, '350만']];
+
+page('index.html', 'PDF 합치기, 한글파일 PDF 변환, 사진 용량 줄이기 무료', '사진, 한글파일, PDF를 한 파일로 합치고 용량을 줄여요. 설치와 가입 없이 무료이고 파일은 기기 밖으로 나가지 않아요. 프리랜서 세금과 수수료도 계산해요.',
+  `<div class="wrap home"><form class="tools-head" role="search"><h1>전체 도구</h1><input class="ds-input ds-input--large" id="find" type="search" aria-label="도구 검색" placeholder="도구 검색 (예: 3.3, 알레르기)" autocomplete="off"></form>
+<p id="none" role="status"></p>${[...new Set(TOOLS.map(t => t[3]))].map(g => `<section class="group"><h2>${g}</h2><ul class="tools">${TOOLS.filter(t => t[3] === g).map(t => link(t, 0, 0, false)).join('')}</ul></section>`).join('')}</div>`, `
+function run(){const w=$('find').value.toLowerCase().replace(/[ㄱ-ㅎㅏ-ㅣ]+$/,'').split(' ').filter(Boolean);let n=0;
+document.querySelectorAll('.group').forEach(g=>{let k=0;g.querySelectorAll('li').forEach(li=>{li.hidden=!w.every(x=>li.dataset.s.includes(x));if(!li.hidden)k++});g.hidden=!k;n+=k});
+$('none').textContent=n?'':'맞는 도구가 없어요. 다른 말로 찾아보세요.'}
+addEventListener('pageshow',run);`);
+
+const dropzone = (label, accept, many) => `<label class="drop" id="drop"><input id="file" type="file" accept="${accept}"${many ? ' multiple' : ''}>${icon('plus')}<strong>${label}</strong></label>`;
+const act = (d, t, i) => `<button type="button" class="ds-button ds-button--ghost file-act" data-do="${d}" title="${t}">${icon(i, 'small')}</button>`;
+const done = (label, hide = ' hidden') => `<div id="done"${hide}><p class="result-label">${label}</p><p class="result-value" id="out"></p><p id="detail"></p><div class="ds-banner" id="note" hidden><p class="ds-banner__message"></p></div><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="get">저장하기</button></div>`;
+const DOCS = '.hwp,.hwpx,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,image/*';
+const papers = (label, limit, name, acts, faq) => `<form class="calc"><div class="panel stack">${dropzone(label, DOCS, true)}<ul class="files" id="list"></ul><div id="errs"></div></div>
+<section class="panel result stack" aria-label="PDF 만들기"><p class="panel-title" id="sum"></p>${select('limit', '제출 용량 제한', [[0, '제한 없음'], [3, '3MB 이하'], [5, '5MB 이하'], [10, '10MB 이하'], [20, '20MB 이하'], ['own', '직접 입력']].map(([v, t]) => `<option value="${v}"${v === limit ? ' selected' : ''}>${t}</option>`).join(''))}<div id="own" hidden>${number('mb', '용량 (MB)', 'inputmode="decimal" min="0.1" max="500" step="any" value="2"')}</div>
+${field('name', '파일 이름', `<input class="ds-input ds-input--large" id="name" type="text" maxlength="80" autocomplete="off" ${name}>`)}
+<div><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="go" disabled>PDF 만들기</button><p id="status" role="status"></p></div>${done('완성된 PDF')}</section></form>
+<template id="row"><li class="file"><span class="file-pic"></span><span class="file-body"><strong></strong><span class="file-info"></span></span><span class="file-acts">${acts}${act('del', '빼기', 'close')}</span></li></template>
+<div class="prose">${fold(faq)}</div>`;
+page('hwp-to-pdf.html', 'HWP PDF 변환 무료 - 한글파일(hwp·hwpx)을 PDF로', '한글파일을 PDF로 무료로 변환해요. 한컴오피스 설치나 가입 없이 hwp, hwpx를 바로 넣으세요. 파일을 서버에 올리지 않고, 글자 복사와 검색도 돼요.', papers('한글 파일 넣기', 0, 'placeholder="비워 두면 원래 이름"', act('save', '이 파일만 PDF로 저장', 'save') + act('up', '위로', 'up') + act('down', '아래로', 'down'), `<h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 바꿔요. 처음 한 번은 한글 파일을 여는 기능(약 9MB)을 내려받아요.</p>
+<h2>한글에서 저장한 PDF와 똑같나요?</h2><p>쪽과 표는 거의 같아요. 한컴 글꼴은 비슷한 무료 글꼴로 바꿔 그려서 글자 모양이 조금 달라요. 제출하기 전에 한 번 열어 확인하세요.</p>
+<h2>여러 파일을 넣으면 어떻게 되나요?</h2><p>'PDF 만들기'를 누르면 순서대로 한 파일로 합쳐요. 따로 저장하려면 파일 옆의 저장 단추를 누르세요. 사진과 PDF도 같이 넣을 수 있어요.</p>
+<h2>맥북이나 휴대폰에서도 한글파일을 PDF로 바꿀 수 있나요?</h2><p>네. 앱을 설치하지 않고 인터넷 브라우저에서 바로 쓸 수 있어요. 쪽이 많은 문서는 시간이 더 걸려요.</p>
+<h2>변환한 PDF에서 글자나 이미지가 깨지면요?</h2><p>그림이 쪽 밖으로 잘린 것 같으면 화면에 알려 드려요. 깨져 보이면 한글에서 PDF로 저장한 파일을 쓰세요.</p>
+<h2>열리지 않는 파일도 있나요?</h2><p>비밀번호가 걸린 파일은 열 수 없어요. 아주 오래된 한글 파일은 안 열릴 수 있어요.</p>
+<h2>쪽수가 달라질 수도 있나요?</h2><p>글과 그림이 많은 문서는 한 쪽쯤 다를 수 있어요. 쪽수가 정해진 서류라면 꼭 확인하세요.</p>
+<p class="note">한글 파일을 여는 데 오픈소스 rhwp(MIT)를 써요. 한글, HWP, HWPX는 한글과컴퓨터의 등록 상표이고, 도구팡은 한글과컴퓨터와 관계가 없어요.</p>`), `const run=()=>{};Papers.merge();`, '<script src="/papers.js"></script>');
+page('pdf-merge.html', 'PDF 합치기 무료 - 사진 JPG·한글파일 병합, 용량 줄이기', 'PDF, 사진(JPG), 한글파일을 한 번에 넣어 하나의 PDF로 합쳐요. 5MB, 10MB처럼 제출 용량에 맞춰 줄이고, 파일을 서버에 올리지 않아요.', papers('한글 파일, PDF, 사진 넣기', 10, 'value="제출서류"', act('up', '위로', 'up') + act('down', '아래로', 'down') + act('turn', '돌리기', 'turn'), `<h2>파일이 서버에 올라가나요?</h2><p>아니요. 합치기와 줄이기는 지금 쓰는 기기 안에서만 해요. 이력서나 신분증 사본도 밖으로 보내지 않아요.</p>
+<h2>용량은 어떻게 줄이나요?</h2><p>먼저 사진의 화질만 낮추고 PDF는 그대로 둬요. 그래도 크면 PDF 쪽을 그림으로 바꿔 줄여요. 이때는 글자를 선택할 수 없어서 알려드려요.</p>
+<h2>한글 파일도 되나요?</h2><p>네. hwp와 hwpx를 그대로 넣으면 PDF로 바꿔서 합쳐요. 글꼴이 조금 달라 보일 수 있으니 완성된 파일을 확인하세요.</p>
+<h2>아이폰 사진도 되나요?</h2><p>네. HEIC 사진도 바로 넣으면 돼요.</p>
+<h2>온라인에서 발급받은 증명서도 합쳐도 되나요?</h2><p>합치면 전자서명이나 위조 방지 확인이 안 될 수 있어요. 원본 파일을 따로 내라고 하면 합치지 말고 그대로 내세요.</p>
+<p class="note">한글, HWP, HWPX는 한글과컴퓨터의 등록 상표이고, 도구팡은 한글과컴퓨터와 관계가 없어요.</p>`), `const run=()=>{};Papers.merge();`, '<script src="/papers.js"></script>');
+
+page('photo-resize.html', '사진 용량 줄이기 - 증명사진 50KB·100KB·200KB 맞추기', '이미지 용량을 원하는 KB보다 작게 무료로 줄여요. 증명사진 크기로 자르고 픽셀도 맞춰요. 아이폰 HEIC 사진도 JPG로 바꿔요.', `<form class="calc"><div class="panel stack">${dropzone('사진 넣기', '.jpg,.jpeg,.png,.webp,.heic,.heif,image/*', false)}<div id="stage" hidden><canvas id="view" class="crop" role="img" aria-label="자른 사진 미리보기"></canvas><p class="crop-info" id="before"></p>${field('zoom', '확대', '<input id="zoom" type="range" min="1" max="4" step="0.02" value="1">')}</div></div>
+<section class="panel result stack" aria-label="사진 만들기">${number('kb', '용량 제한 (KB)', 'inputmode="numeric" min="5" max="20000" value="200"', [[50, '50KB'], [100, '100KB'], [200, '200KB'], [500, '500KB']])}
+${select('ratio', '사진 비율', '<option value="free">원본 그대로</option><option value="id">증명·여권 (3.5 × 4.5)</option><option value="half">반명함 (3 × 4)</option><option value="square">정사각형</option>')}
+${number('px', '가로 픽셀 (선택)', 'inputmode="numeric" min="50" max="6000" placeholder="비워 두면 자동"')}<p id="status" role="status"></p>${done('완성된 사진')}</section></form>
+<div class="prose">${fold(`<h2>원서접수 사진은 몇 KB로 해야 하나요?</h2><p>시험마다 달라요. 접수 화면에 적힌 용량을 위에 그대로 넣으면 그보다 작게 만들어요.</p>
+<h2>얼굴 위치를 옮길 수 있나요?</h2><p>네. 비율을 고른 뒤 확대하고, 사진을 끌어서 맞추세요.</p>
+<h2>사진이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 처리해요.</p>
+<h2>아이폰 사진도 JPG로 바뀌나요?</h2><p>네. HEIC, PNG, WebP 사진을 넣어도 JPG로 저장돼요.</p>`)}</div>`, `const run=()=>{};Papers.photo();`, '<script src="/papers.js"></script>');
+
+page('weekly-holiday-pay.html', '주휴수당 계산기 2027 - 알바 월급 계산, 최저시급 10,700원', '시급과 일주일 근무시간을 넣으면 주휴수당과 알바 월급(세전)이 나와요. 2027년 최저시급 10,700원 기준으로 계산해요.', calc(select('y', '적용 연도', '<option value="2027">2027년 (최저시급 10,700원)</option><option value="2026">2026년 (최저시급 10,320원)</option>')
+  + number('w', '시급 (원)', 'inputmode="numeric" min="1" max="1000000" value="10700"')
+  + number('h', '일주일에 일하기로 한 시간', 'inputmode="decimal" min="1" max="40" step="0.5" value="20"', [[15, '15시간'], [20, '20시간'], [30, '30시간'], [40, '40시간']]), `<h2>주휴수당은 언제 받나요?</h2><p>일주일에 일하기로 정한 시간이 15시간 이상이고, 정해진 근무일에 모두 출근했을 때 받아요. 딱 15시간이어도 포함돼요.</p>
+<h2>어떻게 계산하나요?</h2><p>주 근무시간 ÷ 40 × 8 × 시급이에요. 주 20시간, 시급 10,700원이면 20 ÷ 40 × 8 = 4시간이라 주휴수당은 42,800원이에요.</p>
+<p>월급은 한 달을 평균 4.345주로 보고, 한 달 시간을 올림해서 계산해요. 주 40시간이면 209시간, 2,236,300원으로 고시된 2027년 월 환산액과 같아요.</p>
+<p class="note">세전 금액이며 연장·야간·휴일 수당은 빠져 있어요.</p>`), `
+$('y').addEventListener('input',()=>{$('w').value=Calc.MIN_WAGE[$('y').value]});
+function run(){const w=num('w'),h=num('h');if(w===null||h===null)return bad('시급과 1~40시간 사이의 근무시간(0.5시간 단위)을 넣어 주세요.');
+const p=Calc.pay(w,h),m=Calc.MIN_WAGE[$('y').value];
+$('r').innerHTML=main('예상 월급 (세전)',won(p.month))+rows(row('일한 만큼 받는 주급',won(p.base))+row('주휴수당 (일주일)',won(p.holiday))+row('주휴 포함 주급',won(p.week)))+(h<15?warn('주 15시간 미만은 주휴수당 대상이 아니에요.'):'')+(w<m?warn('입력한 시급이 '+$('y').value+'년 최저시급 '+won(m)+'보다 낮아요.'):'')}`);
+
+page('freelancer-tax.html', '프리랜서 3.3% 계산기 - 2027년 세금 2.2% 변경 반영', '계약 금액과 돈을 받는 때를 고르면 세금을 떼고 실제 입금되는 금액이 나와요. 2027년부터 바뀌는 2.2%도 계산해요.', calc(
+  number('g', '계약 금액 (원)', 'inputmode="numeric" min="1" max="10000000000" value="1000000"', MONEY)
+  + select('t', '돈을 받는 때', '<option value="3">2026년 12월 31일까지 (3.3%)</option><option value="2">2027년 1월 1일부터 (2.2%)</option>')
+  + '<div class="checks">' + check('ex', '보험모집인·방문판매원·음료배달원이에요') + '</div>', `<h2>2027년부터 왜 2.2%인가요?</h2><p>프리랜서에게 돈을 줄 때 미리 떼는 소득세를 3%에서 2%로 낮추는 법 개정안이 2026년 12월 2일 국회를 통과했어요. 지방소득세까지 더하면 3.3%에서 2.2%가 돼요.</p>
+<h2>12월에 일하고 1월에 받으면요?</h2><p>일한 날이 아니라 돈을 받는 날이 기준이에요. 2027년 1월에 받으면 2.2%예요.</p>
+<h2>모든 프리랜서가 2.2%인가요?</h2><p>아니에요. 보험모집인, 방문판매원, 음료배달원 가운데 일부는 3.3%가 유지돼요. 의료·보건 용역처럼 예외가 더 있을 수 있으니 돈을 주는 곳에 확인하세요.</p>
+<h2>세금이 줄어드는 건가요?</h2><p>아니에요. 미리 떼는 돈만 줄어요. 다음 해 5월 종합소득세 신고 때 실제 세금과 비교해 돌려받거나 더 내요. 미리 덜 뗀 만큼 돌려받는 돈이 줄거나 더 낼 수 있어요.</p>
+<p class="note">2027년 기준은 국회 통과 보도를 바탕으로 했고, 세부 예외는 공포된 법령을 확인하세요. 10원 미만은 버리고 계산해요.</p>`), `
+$('t').value=RATE;
+function run(){const g=num('g');if(g===null)return bad('계약 금액을 1원 이상의 정수로 넣어 주세요.');const p=$('ex').checked?3:Number($('t').value),t=Calc.withholding(g,p);
+$('r').innerHTML=main('입금되는 금액',won(t.net))+bar(t.net,g,'입금','세금')+rows(row('소득세 '+p+'%',won(t.income))+row('지방소득세 0.'+p+'%',won(t.local))+row('떼는 금액',won(t.total)))+($('ex').checked&&$('t').value==='2'?warn('2027년에도 3.3%가 유지되는 경우로 계산했어요.'):'')}`);
+
+page('other-income-tax.html', '기타소득세 계산기 - 원고료·강연료 8.8% 세금', '원고료나 강연료를 넣으면 기타소득 8.8%를 떼고 받는 금액이 나와요. 12만 5천 원 이하는 세금이 없어요.', calc(number('g', '한 번에 받는 원고료·강연료 (원)', 'inputmode="numeric" min="1" max="10000000000" value="300000"', [[100000, '10만'], [300000, '30만'], [500000, '50만'], [1000000, '100만']]), `<h2>왜 8.8%인가요?</h2><p>받은 돈의 60%를 경비로 빼고, 남은 40%에 소득세 20%와 지방소득세 2%를 매겨요. 100만 원이면 40만 원의 22%인 88,000원을 떼요.</p>
+<h2>12만 5천 원은 왜 세금이 없나요?</h2><p>경비를 뺀 금액이 한 건에 5만 원 이하면 세금을 매기지 않아요. 12만 5천 원의 40%가 딱 5만 원이에요.</p>
+<h2>3.3%와 무엇이 다른가요?</h2><p>어쩌다 한 번 받은 원고료나 강연료는 기타소득이에요. 같은 일을 계속해서 받으면 사업소득으로 보고 <a href="/freelancer-tax">프리랜서 세율</a>로 떼요.</p>
+<h2>종합소득세 신고를 해야 하나요?</h2><p>경비를 뺀 기타소득금액이 한 해 300만 원 이하면 떼고 끝낼지, 5월 신고 때 합칠지 고를 수 있어요. 원고료·강연료만 있다면 받은 돈으로 750만 원까지예요. 넘으면 합쳐서 신고해야 해요.</p>
+<p class="note">경비율 60%가 적용되는 원고료·강연료·인세·자문료 기준이에요. 상금이나 경품은 계산이 달라요. 10원 미만은 버려요.</p>`), `
+function run(){const g=num('g');if(g===null)return bad('받는 금액을 1원 이상의 정수로 넣어 주세요.');const t=Calc.otherIncome(g);
+$('r').innerHTML=main('실제로 받는 금액',won(t.net))+bar(t.net,g,'입금','세금')+rows(row('경비로 빼는 금액 (60%)',won(t.expense))+row('기타소득금액',won(t.taxable))+row('소득세 20%',won(t.income))+row('지방소득세',won(t.local))+row('떼는 금액',won(t.total)))+(t.total?'':warn('한 건에 12만 5천 원 이하라 떼는 세금이 없어요.'))}`);
+
+page('price-margin.html', '마진율 계산기 - 판매가 계산, 수수료 빼고 남는 돈', '원가, 배송비, 수수료율을 넣으면 원하는 마진이 남는 판매가와 마진율이 나와요.', calc(
+  select('md', '무엇을 구할까요?', '<option value="price">원하는 마진이 남는 판매가</option><option value="margin">지금 판매가의 마진율</option>')
+  + number('c', '원가 (원)', 'inputmode="numeric" min="0" max="1000000000" value="10000"') + number('e', '배송비·포장비 (원)', 'inputmode="numeric" min="0" max="1000000000" value="3000"')
+  + number('f', '판매 수수료 (%)', 'inputmode="decimal" min="0" max="99" step="any" value="10"')
+  + '<div id="vm">' + number('mg', '원하는 마진율 (%)', 'inputmode="decimal" min="0" max="99" step="any" value="20"', [[10, '10%'], [20, '20%'], [30, '30%']]) + '</div><div id="vp" hidden>' + number('p', '지금 판매가 (원)', 'inputmode="numeric" min="1" max="1000000000" value="20000"') + '</div>', `<h2>마진율은 어떻게 계산하나요?</h2><p>남는 돈을 판매가로 나눠요. 20,000원에 팔아 4,000원이 남으면 20%예요.</p>
+<h2>원가에 20%를 더하면 안 되나요?</h2><p>그러면 마진율이 20%보다 낮아요. 원가 10,000원에 20%를 더해 12,000원에 팔면, 수수료가 없어도 마진율은 16.7%예요.</p>
+<p class="note">부가세, 소득세, 광고비, 반품 비용은 빠져 있어요. 판매가는 10원 단위로 올려요.</p>`), `
+function run(){const m=$('md').value==='price';$('vm').hidden=!m;$('vp').hidden=m;const c=num('c'),e=num('e'),f=num('f'),v=num(m?'mg':'p');
+if([c,e,f,v].includes(null))return bad('빈칸 없이 0 이상의 숫자를 넣어 주세요.');if(m&&c+e===0)return bad('원가나 배송비를 넣어 주세요.');
+const r=m?Calc.priceFor(c,e,f,v):Calc.profitAt(v,c,e,f);if(!r)return bad('수수료와 마진율을 더해 100%보다 작아야 해요.');
+$('r').innerHTML=(m?main('필요한 판매가',won(r.price)):main('마진율',r.margin+'%'))+rows((m?'':row('판매가',won(r.price)))+row('원가와 배송비·포장비',won(c+e))+row('판매 수수료',won(r.charge))+row(r.profit<0?'손해':'남는 돈',won(Math.abs(r.profit)))+(m?row('마진율',r.margin+'%'):''))+(r.profit<0?warn('팔수록 손해예요. 판매가를 올리거나 비용을 줄여야 해요.'):'')}`);
+
+page('online-sales-report.html', '통신판매업 신고 면제 기준과 대상 확인 - 간이과세자·50회', '과세 유형과 작년 거래 횟수를 고르면 통신판매업 신고를 하지 않아도 되는지 알려드려요.', calc(
+  select('tx', '사업자 유형', '<option value="simple">간이과세자</option><option value="general">일반과세자 (개인)</option><option value="corp">법인</option>')
+  + select('n', '작년 온라인 판매 횟수 (취소·반품 빼고)', '<option value="under">50회 미만</option><option value="over">50회 이상</option><option value="new">올해 시작해서 작년 판매가 없어요</option>'), `<h2>면제 기준은 무엇인가요?</h2><p>작년 온라인 판매가 50회 미만이거나, 간이과세자면 신고하지 않아도 돼요. 둘 중 하나만 맞으면 돼요.</p>
+<h2>면제인데 신고번호를 달라고 해요.</h2><p>오픈마켓이나 결제 회사가 입점 조건으로 요구하는 경우가 있어요. 면제 대상이어도 신고할 수 있으니 입점할 곳에 먼저 물어보세요.</p>
+<h2>면제면 사업자등록도 안 해도 되나요?</h2><p>아니에요. 사업자등록은 따로예요. 상호, 대표자, 주소, 전화번호, 이메일을 알리는 의무도 그대로예요.</p>
+<h2>일반과세자로 바뀌면요?</h2><p>간이과세자라서 면제받았다면 다시 확인해야 해요. 작년 판매가 50회 이상이면 신고 대상이에요.</p>
+<p class="note">기준: <a href="https://www.law.go.kr/%ED%96%89%EC%A0%95%EA%B7%9C%EC%B9%99/%ED%86%B5%EC%8B%A0%ED%8C%90%EB%A7%A4%EC%97%85%EC%8B%A0%EA%B3%A0%EB%A9%B4%EC%A0%9C%EA%B8%B0%EC%A4%80%EC%97%90%EB%8C%80%ED%95%9C%EA%B3%A0%EC%8B%9C">통신판매업 신고 면제 기준에 대한 고시</a> (제2022-4호). 최종 판단은 관할 시·군·구청에 확인하세요.</p>`), `
+const IC=${JSON.stringify({ no: icon('yes'), yes: icon('alert') })};
+function run(){const s=$('tx').value==='simple',n=$('n').value,free=s||n!=='over';
+$('r').innerHTML='<p class="verdict is-'+(free?'yes':'ask')+'">'+(free?IC.no+'신고하지 않아도 돼요':IC.yes+'신고해야 해요')+'</p><p class="why">'+(s?'간이과세자는 판매 횟수와 관계없이 면제예요.':n==='under'?'작년 온라인 판매가 50회 미만이라 면제예요.':n==='new'?'작년 판매가 없어 50회 미만에 들어가요. 새로 시작한 경우는 고시에 따로 적혀 있지 않으니 구청에 한 번 확인하세요.':'간이과세자가 아니고 작년 온라인 판매가 50회 이상이에요. 사업장이 있는 시·군·구청에 신고하세요.')+'</p>'+(!s&&n!=='over'?warn('올해 판매가 50회 이상이면 내년에는 신고 대상이 될 수 있어요.'):'')}`);
+
+page('allergy-label.html', '알레르기 표시 대상 22종 확인, 표시 문구 만들기', '원재료를 붙여넣으면 알레르기 표시 대상을 찾아 문구로 만들어 드려요. 2028년에 추가되는 4종도 확인해요.', calc(
+  field('ig', '원재료를 쉼표로 나눠 넣으세요', '<textarea class="ds-input ds-input--large" id="ig" rows="5" maxlength="3000">밀가루, 설탕, 버터, 달걀, 아몬드가루, 소금</textarea>'), `<h2>표시 대상은 무엇인가요?</h2><p>알류(가금류), 우유, 메밀, 땅콩, 대두, 밀, 고등어, 게, 새우, 돼지고기, 복숭아, 토마토, 아황산류, 호두, 닭고기, 쇠고기, 오징어, 조개류(굴, 전복, 홍합 포함), 잣이에요. 아황산류는 최종 제품에 이산화황이 1kg당 10mg 이상일 때만 표시해요.</p>
+<h2>2028년에 무엇이 추가되나요?</h2><p>참깨, 들깨, 아몬드, 캐슈너트가 2028년 1월 1일부터 추가돼요. 원하면 지금부터 표시해도 돼요.</p>
+<h2>조금만 넣어도 표시하나요?</h2><p>네. 양과 관계없이 표시해요. 그 재료에서 뽑은 성분이나, 그 재료가 들어간 소스를 써도 표시해요.</p>
+<h2>어디에 표시하나요?</h2><p>원재료명 표시란 가까이에 바탕색과 구분되는 칸을 따로 만들어 적어요.</p>
+<h2>안 넣었지만 섞일 수 있으면요?</h2><p>같은 곳에서 만들다 어쩔 수 없이 섞일 수 있으면 "땅콩 혼입 가능성 있음"처럼 주의 문구를 따로 적어요.</p>
+<p class="note">기준: 식품표시광고법 시행규칙 별표 2. 이름으로만 찾아서 빠뜨릴 수 있어요. 납품처의 원재료 정보와 관할 위생 부서에 꼭 확인하세요.</p>`), `
+function run(){const a=Allergy.scan($('ig').value);if(a.empty)return bad('원재료를 넣어 주세요.');const t=a.now.join(', ')+' 함유';
+$('r').innerHTML=(a.now.length?'<div class="phrase"><div><p class="result-label">표시 문구</p><p class="verdict">'+t+'</p></div><button type="button" class="ds-button ds-button--medium ds-button--primary" id="cp">복사</button></div>':'<p class="verdict is-no">이름으로 찾은 표시 대상이 없어요</p>')
++(a.later.length?'<p class="result-label" style="margin-top:16px">2028년 1월 1일부터 추가</p><p>'+a.later.join(', ')+'</p>':'')+(a.now.includes('아황산류')?warn('아황산류는 최종 제품 1kg당 10mg 이상일 때만 표시해요.'):'')
++(a.ask.length?'<p class="result-label" style="margin-top:16px">납품처에 확인할 것</p><ul class="where">'+a.ask.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'');if($('cp'))copyBtn($('cp'),t)}`, '<script src="/allergy.js"></script>');
+
+page('kmong-fee.html', '크몽 수수료 계산기 - 수수료율과 실제 수익금', '판매 금액을 넣으면 수수료를 빼고 남는 수익금이 나와요.', calc(number('p', '판매 금액 (원)', 'inputmode="numeric" min="1" max="10000000000" value="50000"', MONEY), `<h2>수수료는 어떻게 정해지나요?</h2><p>서비스 이용료는 금액을 구간별로 나눠 계산해요. 70만 원까지 16.4%, 70만 원 초과 200만 원까지 9.4%, 200만 원 초과분은 4.4%예요.</p>
+<p>여기에 결제망 이용료 3.3%를 더하고, 두 금액을 합친 값의 10%가 부가세로 붙어요. 350만 원을 팔면 460,350원을 떼고 3,039,650원이 남아요.</p>
+<p class="note">기준: <a href="https://kmong.com/support/expert-center/posts/751">크몽 판매 수수료 정책</a>. 카테고리마다 다를 수 있어요. 크몽과 관련 없는 사이트예요.</p>`), `
+function run(){const p=num('p');if(p===null)return bad('판매 금액을 1원 이상의 정수로 넣어 주세요.');const k=Calc.kmong(p);
+$('r').innerHTML=main('남는 수익금',won(k.net))+bar(k.net,p,'수익','수수료')+rows(row('서비스 이용료',won(k.service))+row('결제망 이용료',won(k.payment))+row('부가세',won(k.vat))+row('떼는 금액',won(k.total)))}`);
+
+page('nutrition-label-check.html', '영양성분표시 의무대상 확인 - 품목·매출별 시행일', '품목과 업종, 매출을 고르면 우리 제품이 영양표시 대상인지와 시작일을 알려드려요.', calc(select('i', '어떤 식품인가요?', '')
+  + select('m', '어떤 업종으로 등록·신고했나요?', '<option value="maker">식품제조·가공업, 수입업 등</option><option value="instant">즉석판매제조·가공업 (떡집, 반찬가게 등)</option><option value="meat">식육즉석판매가공업 (정육점 등)</option>')
+  + select('s', '2022년 업종별 매출액', '<option value="under">120억 원 이하</option><option value="over">120억 원 초과</option><option value="none">2022년 이후에 시작했어요 / 모르겠어요</option>')
+  + '<div class="checks">' + check('sm', '포장의 주표시면이 30㎠ 이하예요') + check('mt', '다른 식품의 원료로만 납품해요') + '</div>', `<h2>2026년과 2028년에 무엇이 바뀌나요?</h2><p>떡류, 소스류, 배추김치, 두부류 같은 61개 품목은 2026년 1월 1일부터 매출과 관계없이 의무예요. 버터, 벌꿀, 고춧가루, 밀키트 같은 77개 품목은 2022년 업종별 매출액이 120억 원을 넘으면 2026년, 그 이하면 2028년 1월 1일부터예요.</p>
+<h2>떡집이나 반찬가게도 해야 하나요?</h2><p>즉석판매제조·가공업으로 만들거나 덜어서 파는 식품은 영양표시 대상에서 빠져요. 같은 떡이라도 식품제조·가공업으로 만들어 유통하면 대상이에요.</p>
+<h2>대상이 아니면 아무것도 안 적어도 되나요?</h2><p>아니에요. 영양성분표만 빠지는 거예요. 제품명, 원재료명, 알레르기 유발물질, 소비기한 같은 다른 표시 의무는 따로 확인해야 해요. 대상이 아닌데 스스로 영양표시를 하면 표시 기준을 지켜야 해요.</p>
+<p class="note">기준: 식품표시광고법 시행규칙 별표 4, <a href="https://www.yeonsu.go.kr/UpFiles/board_1/2026%EB%85%84_%EC%98%81%EC%96%91%ED%91%9C%EC%8B%9C_%EC%A0%9C%EB%8F%84_%EC%A3%BC%EC%9A%94_%EB%B3%80%EA%B2%BD_%EC%82%AC%ED%95%AD_%EC%95%8C%EB%A6%BC.pdf">2026년 안내문</a>. 최종 판단은 관할 시·군·구 위생 부서에 확인하세요.</p>`), `
+const ICON=${JSON.stringify({ yes: icon('yes'), later: icon('clock'), no: icon('no'), ask: icon('alert') })};
+$('i').innerHTML=Nutrition.ITEMS.map(g=>'<optgroup label="'+g[0]+'">'+g[1].map(x=>'<option>'+x[0]+'</option>').join('')+'</optgroup>').join('');
+function run(){const x=Nutrition.check({item:$('i').value,maker:$('m').value,sales:$('s').value,small:$('sm').checked,material:$('mt').checked});
+const t={yes:'영양표시 의무 대상이에요',later:'2028년부터 의무 대상이에요',no:'영양표시 대상이 아니에요',ask:'시작일을 확인해야 해요'}[x.need];
+$('r').innerHTML='<p class="verdict is-'+x.need+'">'+ICON[x.need]+t+'</p><p class="why">'+x.why+'</p>'+(x.since?rows(row('시작일',x.since)):'')}`, '<script src="/nutrition.js"></script>');
+
+page('ad-disclosure.html', '공정위 문구 예시와 이미지 만들기 - 블로그·인스타 협찬', '블로그, 인스타, 유튜브 협찬에 맞는 공정위 문구를 고르고 이미지로 저장해요. 무엇을 받았는지에 따라 문구와 넣을 위치를 알려드려요.', calc(
+  select('k', '무엇을 받았나요?', '') + select('pl', '어디에 올리나요?', '')
+  + field('b', '브랜드 이름 (선택)', '<input class="ds-input ds-input--large" id="b" type="text" maxlength="20" autocomplete="off" placeholder="예: 도구팡">')
+  + '<div class="checks">' + check('ai', 'AI로 만든 가상인물이 나와요') + '</div>', `<h2>이미지로 저장하기</h2><div class="panel stack" style="margin-top:16px"><canvas id="cv" style="width:100%;height:auto;display:block" role="img" aria-label="광고 표시 문구 이미지"></canvas>
+${select('st', '이미지 색', '<option value="0">흰 바탕</option><option value="1">남색 바탕</option><option value="2">노란 바탕</option>')}
+<div><button type="button" id="dl" class="ds-button ds-button--large ds-button--primary">PNG로 저장</button></div></div>
+<h2>내가 쓴 문구 확인하기</h2><div class="panel stack" style="margin-top:16px">${field('mine', '내 문구', '<textarea class="ds-input ds-input--large" id="mine" rows="2" maxlength="300" placeholder="예: 소정의 수수료를 받을 수 있음"></textarea>')}<div id="mr" aria-live="polite"></div></div>
+<h2>공정위 문구는 어디에 넣어야 하나요?</h2><p>블로그는 제목이나 글의 첫 부분이에요. 예전처럼 글 끝에만 넣으면 안 돼요. 인스타그램은 사진 안이나 글의 첫 부분, 유튜브는 제목이나 영상 안에 넣어요.</p>
+<h2>이런 문구는 왜 안 되나요?</h2><ul><li>"수수료를 받을 수 있음": 광고가 아닐 수도 있다는 뜻으로 읽혀요.</li><li>"체험단", "선물", "보내주셨어요": 무엇을 대가로 받았는지 분명하지 않아요.</li><li>"AD", "Sponsored", "Collabo": 한국 소비자에게는 한국어로 알려야 해요.</li></ul>
+<h2>이미지로만 넣어도 되나요?</h2><p>이미지만으로 충분한지는 지침에 따로 적혀 있지 않아요. 블로그라면 같은 문구를 글자로도 첫 부분에 함께 넣으세요.</p>
+<h2>쿠팡 파트너스도 이 문구를 쓰면 되나요?</h2><p>운영사가 정한 문구가 따로 있을 수 있어요. 쿠팡 파트너스 안내도 함께 확인하세요.</p>
+<h2>제품만 받고 돈은 안 받았어도 써야 하나요?</h2><p>네. 추천 글을 쓰는 대가로 무료 제품이나 할인을 받았다면 표시해야 해요. 돈을 받고 솔직하게 쓴 후기도 마찬가지예요.</p>
+<h2>AI로 만든 사람이 나오면요?</h2><p>2026년 6월 1일부터는 실제 사람과 구분하기 어려운 AI 가상인물이 제품을 추천하면 가상인물이라고 알려야 해요.</p>
+<p class="note">기준: <a href="https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000280130">추천·보증 심사지침</a> (2026년 6월 1일 시행). 공정거래위원회와 관련 없는 사이트예요.</p>`), `
+const safe=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');let cur='';
+$('k').innerHTML=Object.entries(Disclosure.KINDS).map(([v,x])=>'<option value="'+v+'">'+x[0]+'</option>').join('');
+$('pl').innerHTML=Object.entries(Disclosure.PLACES).map(([v,x])=>'<option value="'+v+'">'+x[0]+'</option>').join('');
+async function draw(){const text=cur,F='600 34px "Pretendard Variable", sans-serif';try{await document.fonts.load(F,text)}catch(e){}if(text!==cur)return;
+const c=$('cv'),x=c.getContext('2d'),W=860,[bg,fg]=[['#ffffff','#171717'],['#1c2742','#ffffff'],['#ffe27a','#171717']][$('st').value];x.font=F;
+const lines=[];let l='';for(const w of text.split(' ')){const n=l?l+' '+w:w;if(l&&x.measureText(n).width>W-96){lines.push(l);l=w}else l=n}lines.push(l);
+c.width=W;c.height=72+lines.length*50;x.fillStyle=bg;x.fillRect(0,0,W,c.height);x.strokeStyle=fg;x.lineWidth=2;x.strokeRect(1,1,W-2,c.height-2);x.fillStyle=fg;x.font=F;x.textAlign='center';x.textBaseline='middle';lines.forEach((t,i)=>x.fillText(t,W/2,36+25+i*50));c.setAttribute('aria-label',text)}
+function run(){const d=Disclosure.make({kind:$('k').value,place:$('pl').value,brand:$('b').value,ai:$('ai').checked});cur=d.list[0][1];
+$('r').innerHTML=d.list.map((x,i)=>'<div class="phrase"><div><p class="result-label">'+x[0]+'</p><p>'+safe(x[1])+'</p></div><button type="button" class="ds-button ds-button--medium ds-button--primary" data-copy="'+i+'">복사</button></div>').join('')+'<p class="result-label" style="margin-top:16px">넣는 곳</p><ul class="where">'+d.where.map(w=>'<li>'+w+'</li>').join('')+'</ul>';
+$('r').querySelectorAll('[data-copy]').forEach(b=>copyBtn(b,d.list[b.dataset.copy][1]));draw()}
+$('st').addEventListener('input',draw);
+$('dl').addEventListener('click',()=>$('cv').toBlob(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='광고표시문구.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}));
+$('mine').addEventListener('input',()=>{const o=Disclosure.check($('mine').value);$('mr').innerHTML=o===null?'':o.length?o.map(warn).join(''):'<p>문제가 될 만한 표현을 찾지 못했어요. 넣는 위치와 글자 크기도 함께 확인하세요.</p>'});`, '<script src="/disclosure.js"></script>');
+
+page('about.html', '도구팡 소개', '서류 정리부터 세금 계산까지, 자주 필요한 일을 바로 끝내는 무료 도구 모음이에요.', `<h2>어떻게 만드나요?</h2><p>AI를 활용해 만들고, 결과가 공개된 기준과 맞는지 검사해요.</p>
+<h2>어떤 기준을 쓰나요?</h2><ul><li>최저임금: 2027년 10,700원, 2026년 10,320원</li><li>영양표시: 식품 등의 표시·광고에 관한 법률 시행규칙 별표 4</li><li>프리랜서 원천징수: 2026년 3.3%, 2027년 1월 1일 지급분부터 2.2% (국회 통과 기준)</li><li>통신판매업 신고: 공정거래위원회고시 제2022-4호</li><li>알레르기 표시: 식품표시광고법 시행규칙 별표 2</li><li>협찬·광고 표시: <a href="https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000280130">추천·보증 등에 관한 표시·광고 심사지침</a> (2026년 6월 1일 시행)</li><li>크몽 수수료: <a href="https://kmong.com/support/expert-center/posts/751">크몽 판매 수수료 정책</a></li></ul>
+<p>기준이 바뀌면 실제와 다를 수 있어요.</p>
+<h2>꼭 알아두세요</h2><p>여기서 보여드리는 결과는 일반적인 참고 정보이며, 세무·노무·법률 자문이 아니에요. 신고, 계약, 제품 표시처럼 중요한 결정을 하기 전에는 관할 기관이나 전문가에게 확인하세요.</p>
+<p>도구팡은 크몽, 공정거래위원회, 식품의약품안전처, 고용노동부를 비롯한 기관·회사와 관련이 없는 개인 운영 사이트예요. 상표와 서비스 이름은 각 소유자의 것이에요.</p>`);
+page('privacy.html', '개인정보처리방침', '도구팡이 다루는 정보와 다루지 않는 정보를 알려드려요.', `<h2>입력한 금액과 시간</h2><p>계산은 사용 중인 기기 안에서만 이뤄져요. 입력한 값을 저장하거나 전송하지 않아요.</p>
+<h2>넣은 파일</h2><p>한글 파일, PDF, 사진도 사용 중인 기기 안에서만 처리해요. 도구팡 서버로 보내거나 저장하지 않아요. 처리에 필요한 프로그램만 jsDelivr에서 불러와요. 한글 파일을 넣으면 문서에 필요한 글꼴을 Google Fonts에서 불러와요. 이때 IP 주소 같은 접속 정보가 Google에 전달될 수 있고, 파일 내용은 보내지 않아요.</p>
+<h2>접속 정보</h2><p>사이트를 제공하는 Cloudflare가 보안과 서비스 운영을 위해 IP 주소 같은 접속 정보를 처리할 수 있어요. 자세한 내용은 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 개인정보처리방침</a>에서 볼 수 있어요.</p>
+<p>글꼴은 jsDelivr에서 불러와요. 이때 IP 주소 같은 접속 정보가 jsDelivr에 전달될 수 있고, 입력한 값은 전달되지 않아요. 자세한 내용은 <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net">jsDelivr 개인정보처리방침</a>에서 볼 수 있어요.</p>
+<h2>쿠키와 광고</h2><p>${ADSENSE ? '도구팡은 직접 쿠키를 만들지 않지만, Google 애드센스 광고를 위해 아래처럼 쿠키가 쓰일 수 있어요.' : '도구팡은 직접 쿠키를 만들지 않으며, 현재 광고를 싣고 있지 않아요. 앞으로 Google 애드센스 광고를 실을 계획이고, 광고가 실리면 아래 내용이 적용돼요.'}</p>
+<ul><li>Google을 포함한 제3자 광고 사업자가 쿠키를 사용해, 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 보여줄 수 있어요.</li>
+<li>Google과 파트너는 광고 쿠키를 사용해 이 사이트와 인터넷의 다른 사이트 방문 기록을 바탕으로 광고를 보여줄 수 있어요.</li>
+<li><a href="https://www.google.com/settings/ads">Google 광고 설정</a>에서 맞춤 광고를 끌 수 있어요. 다른 사업자의 맞춤 광고는 <a href="https://www.aboutads.info">aboutads.info</a>에서 거부할 수 있어요.</li>
+<li>브라우저 설정에서 쿠키를 지우거나 막을 수 있어요. 막아도 계산 기능은 그대로 쓸 수 있어요.</li></ul>
+<p>Google이 정보를 사용하는 방법은 <a href="https://policies.google.com/technologies/partner-sites">Google 안내</a>에서 볼 수 있어요.</p>
+<h2>내용이 바뀔 때</h2><p>처리하는 정보나 광고 방식이 바뀌면 이 페이지에 먼저 알릴게요.</p>
+<p class="note">시행일 2026년 12월 22일</p>`);
+page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
+const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
+fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>2026-12-22</lastmod></url>`).join('\n')}
+</urlset>
+`);
+fs.writeFileSync(path.join(__dirname, 'site', 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${BASE}/sitemap.xml\n`);
+const ads = path.join(__dirname, 'site', 'ads.txt');
+if (ADSENSE) fs.writeFileSync(ads, `google.com, ${ADSENSE.slice(3)}, DIRECT, f08c47fec0942fa0\n`); else fs.rmSync(ads, { force: true });

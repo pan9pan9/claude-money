@@ -1,0 +1,115 @@
+:root {
+  /* shared component motion. */
+  --ds-transition-base: 0.4s ease-in-out;
+  --ds-transition-fade: opacity 0.4s linear;
+  --ds-transition-collapse: max-height 0.4s ease;
+
+  /* 버튼 글자·아이콘 크기. 높이·안쪽 여백은 components.css의 버튼에 바로 적는다. */
+  --ds-button-font-size-small: var(--ds-text-caption-strong-size);
+  --ds-button-line-height-small: 16px;
+  --ds-button-icon-size-small: var(--ds-icon-size-16);
+
+  --ds-button-font-size-medium: var(--ds-text-body-strong-size);
+  --ds-button-icon-size-medium: var(--ds-icon-size-16);
+
+  --ds-button-font-size-large: var(--ds-text-body-strong-size);
+  --ds-button-icon-size-large: var(--ds-icon-size-20);
+
+  /* Compatibility aliases for legacy xsmall/xlarge call sites. */
+  --ds-button-font-size-xsmall: var(--ds-button-font-size-small);
+  --ds-button-icon-size-xsmall: var(--ds-button-icon-size-small);
+  --ds-button-font-size-xlarge: var(--ds-text-body-strong-size);
+  --ds-button-icon-size-xlarge: var(--ds-button-icon-size-large);
+  --ds-button-font-weight: var(--ds-text-body-strong-weight);
+
+  /* 버튼 칠 색: 테두리 없이 바탕색으로 구분한다.
+     primary 브랜드 · sub 연회색(나머지 전부) · text 바탕 없음 · danger 연빨강. */
+  --ds-button-sub-color: var(--ds-palette-gray-900);
+  --ds-button-sub-background: var(--ds-palette-gray-100);
+  --ds-button-sub-background-hover: var(--ds-palette-gray-200);
+  --ds-button-sub-background-pressed: var(--ds-palette-gray-300);
+  --ds-button-text-color: var(--ds-palette-gray-700);
+  --ds-button-text-background-hover: var(--ds-palette-gray-100);
+  --ds-button-danger-color: var(--ds-palette-red-700);
+  --ds-button-danger-background: var(--ds-palette-red-100);
+  --ds-button-danger-background-hover: var(--ds-palette-red-200);
+  --ds-button-pressed-scale: 0.98;
+  --ds-button-dialog-min-width: 78px;
+
+  /* form layout and input sizes. */
+  --ds-field-label-size: var(--ds-text-body-strong-size);
+  --ds-field-message-size: var(--ds-text-caption-size);
+  --ds-field-message-weight: var(--ds-text-caption-weight);
+  --ds-field-message-line-height: var(--ds-text-caption-line-height);
+
+  --ds-input-font-size-small: var(--ds-text-body-size);
+  --ds-input-font-size-medium: var(--ds-text-body-size);
+  --ds-input-font-size-large: var(--ds-text-body-size);
+  --ds-input-font-size-xlarge: var(--ds-text-body-size);
+  --ds-field-width-xxs: 80px;
+  --ds-field-width-xs: 120px;
+  --ds-field-width-sm: 160px;
+  --ds-field-width-md: 240px;
+  --ds-field-width-lg: 320px;
+  --ds-field-width-xl: 480px;
+  --ds-field-width-full: 100%;
+  --ds-textarea-min-height: 80px;
+  --ds-form-icon-size: var(--ds-icon-size-16);
+
+  /* Native select sizes. */
+  --ds-select-icon-size-small: var(--ds-icon-size-16);
+  --ds-select-font-size-small: var(--ds-text-body-size);
+  --ds-select-icon-size-medium: var(--ds-icon-size-16);
+  --ds-select-font-size-medium: var(--ds-text-body-size);
+  --ds-select-icon-size-large: var(--ds-icon-size-16);
+  --ds-select-font-size-large: var(--ds-text-body-size);
+
+  /* Dropdown/menu geometry. */
+  --ds-dropdown-item-font-size: var(--ds-text-body-size);
+
+  /* badge geometry. */
+  --ds-badge-font-size: var(--ds-text-caption-strong-size);
+  --ds-badge-font-size-large: var(--ds-text-caption-strong-size);
+  /* 상태 뱃지는 앞에 점, 분류 뱃지는 네모 바탕. */
+  --ds-badge-status-dot-size: 8px;
+
+  /* Selectable chip geometry. */
+  --ds-chip-font-size-small: var(--ds-text-body-size);
+  --ds-chip-font-size-medium: var(--ds-text-body-size);
+  --ds-chip-font-size-large: var(--ds-text-body-size);
+  --ds-chip-check-size-small: var(--ds-icon-size-16);
+  --ds-chip-check-size-medium: var(--ds-icon-size-16);
+  --ds-chip-check-size-large: var(--ds-icon-size-16);
+
+  /* Checkbox geometry. */
+  --ds-check-size-medium: var(--ds-icon-size-16);
+  --ds-check-mark-size-medium: 12px;
+  --ds-check-font-size-medium: var(--ds-text-body-size);
+  --ds-check-description-size-medium: var(--ds-text-caption-size);
+  --ds-check-size-large: var(--ds-icon-size-16);
+  --ds-check-mark-size-large: 12px;
+  --ds-check-font-size-large: var(--ds-text-body-size);
+  --ds-check-description-size-large: var(--ds-text-caption-size);
+
+
+
+
+
+
+  /* 펼침 선택칸 오른쪽 여백 = 왼쪽 여백 + 화살표 + 4. */
+  --ds-select-padding-right-small: calc(
+    var(--ds-space-8)
+    + var(--ds-select-icon-size-small)
+    + var(--ds-space-4)
+  );
+  --ds-select-padding-right-medium: calc(
+    var(--ds-space-12)
+    + var(--ds-select-icon-size-medium)
+    + var(--ds-space-4)
+  );
+  --ds-select-padding-right-large: calc(
+    var(--ds-space-16)
+    + var(--ds-select-icon-size-large)
+    + var(--ds-space-4)
+  );
+}

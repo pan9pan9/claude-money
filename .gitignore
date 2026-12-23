@@ -1,0 +1,8 @@
+.DS_Store
+.wrangler/
+node_modules/
+# 공개하지 않는 것
+/CLAUDE.md
+/records/
+/projects/01-ask-first/
+/projects/03-block-story/

@@ -1,0 +1,7 @@
+:root {
+  /* 화면 너비 기준: 휴대폰 768 미만, PC 768 이상. CSS 미디어쿼리에는 숫자를 그대로 쓴다. */
+  --ds-breakpoint-medium: 768px;
+  --ds-layout-page-max: 1080px;
+  --ds-layout-reading-max: 680px;
+  --ds-layout-header-height: 64px;
+}

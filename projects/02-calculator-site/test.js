@@ -1,0 +1,82 @@
+const assert = require('assert'), c = require('./site/calc.js');
+assert.equal(c.pay(10700, 40).month, 2236300);
+assert.equal(c.pay(10700, 40).monthHours, 209);
+assert.equal(c.pay(10700, 20).holiday, 42800);
+assert.equal(c.pay(9000, 15).holiday, 27000);
+assert.equal(c.pay(10700, 14.5).holiday, 0);
+assert.deepEqual(c.withholding(1000000), { income: 30000, local: 3000, total: 33000, net: 967000 });
+assert.equal(c.kmong(3500000).net, 3039650);
+assert.equal(c.kmong(50000).net, 39165);
+assert.equal(c.kmong(700000).service, 114800);
+const n = require('./site/nutrition.js'), k = (item, o = {}) => { const r = n.check({ item, maker: 'maker', sales: 'under', ...o }); return r.need + '/' + (r.since || ''); };
+assert.equal(k('떡류'), 'yes/2026년 1월 1일');
+assert.equal(k('떡류', { maker: 'instant' }), 'no/');
+assert.equal(k('버터류'), 'later/2028년 1월 1일');
+assert.equal(k('버터류', { sales: 'over' }), 'yes/2026년 1월 1일');
+assert.equal(k('버터류', { sales: 'none' }), 'ask/');
+assert.equal(k('빵류'), 'yes/이미 의무');
+assert.equal(k('배추김치가 아닌 김치'), 'no/');
+assert.equal(k('떡류', { small: true }), 'no/');
+assert.equal(k('떡류', { material: true }), 'no/');
+const names = n.ITEMS.flatMap(g => g[1].map(i => i[0])); assert.equal(new Set(names).size, names.length);
+const d = require('./site/disclosure.js');
+for (const kind in d.KINDS) for (const place in d.PLACES) for (const brand of ['', '부업셈']) for (const [name, x] of d.make({ kind, place, brand, ai: true }).list)
+  if (name !== 'AI 가상인물') assert.deepEqual(d.check(x), [], x); // 만들어 주는 문구는 스스로의 확인도 통과해야 한다
+for (const ok of ['소정의 수수료를 지급받음', '협찬 받았음', '유료 광고', '무료 상품', '디스카운트 받는 대가로 작성', '소정의 원고료를 지급받았지만, 저의 솔직한 후기입니다']) assert.deepEqual(d.check(ok), [], ok);
+for (const bad of ['소정의 수수료를 지급받을 수 있음', '체험단', '일주일 동안 사용해 보았음', '이 글은 정보/홍보성 글임', '선물', '부업셈에서 보내주셨어요', 'AD', '#Sponsored', 'Collabo', '이 글은 광고가 아닙니다']) assert.ok(d.check(bad).length, bad);
+assert.equal(d.check(' '), null);
+assert.equal(d.make({ kind: 'money', place: 'blog', brand: '부업셈' }).list[0][1], '부업셈에서 원고료를 지급받아 작성한 광고입니다.');
+assert.deepEqual(c.withholding(1000000, 2), { income: 20000, local: 2000, total: 22000, net: 978000 });
+assert.equal(c.otherIncome(1000000).net, 912000);
+assert.equal(c.otherIncome(125000).total, 0);
+assert.equal(c.otherIncome(125001).total, 11000);
+assert.equal(c.otherIncome(100000).net, 100000);
+assert.deepEqual(c.priceFor(10000, 3000, 10, 20), { price: 18580, charge: 1858, profit: 3722, margin: 20 });
+assert.equal(c.priceFor(7000, 0, 10, 20).price, 10000);
+assert.equal(c.priceFor(1000, 0, 60, 40), null);
+assert.equal(c.profitAt(12000, 10000, 0, 0).margin, 16.7);
+for (let cost = 100; cost < 60000; cost += 137) for (const m of [5, 12.5, 30]) { const r = c.priceFor(cost, 2500, 10.8, m); assert.ok(r.profit / r.price * 100 >= m - 0.05, cost + '/' + m); }
+const al = require('./site/allergy.js'), now = x => al.scan(x).now.join();
+assert.equal(now('밀가루, 설탕, 버터, 달걀, 아몬드가루, 소금'), '알류,우유,밀');
+assert.deepEqual(al.scan('참기름, 들깨가루, 캐슈넛, 아몬드').later, ['참깨', '들깨', '아몬드', '캐슈너트']);
+assert.equal(now('메밀가루 30%, 정제수'), '메밀');
+assert.equal(now('메밀국수(메밀 30%, 밀 70%)'), '메밀,밀');
+assert.equal(now('땅콩, 완두콩, 강낭콩'), '땅콩');
+assert.equal(now('굴소스, 전복'), '조개류(굴, 전복)');
+assert.equal(now('양조간장(탈지대두, 소맥)'), '대두,밀');
+assert.equal(now('설탕, 정제소금, 고춧가루, 마늘'), '');
+assert.equal(now('참게장, 간장게장'), '대두,게');
+assert.equal(now('멸치, 무게, 버터넛스쿼시, 밀크시슬'), '');
+for (const [name] of al.NOW) assert.ok(al.scan(name).now.length, name);
+// 휴대폰에서 한 줄로 나오는 배치가 지워지지 않게 한다
+const css = require('fs').readFileSync(__dirname + '/site/style.css', 'utf8'), mobile = css.slice(css.indexOf('@media (max-width:767px)'));
+assert.ok(mobile.includes('.calc,.tools{grid-template-columns:minmax(0,1fr)}'));
+// 정의되지 않은 디자인 값을 쓰면 여백이 사라지므로 막는다
+const defined = new Set(css.match(/--ds-[\w-]+(?=\s*:)/g));
+assert.deepEqual([...new Set([...css.matchAll(/var\((--ds-[\w-]+)\)/g)].map(m => m[1]))].filter(v => !defined.has(v)), []);
+for (const f of require('fs').readdirSync(__dirname + '/site').filter(f => f.endsWith('.html'))) assert.ok(!/>undefined</.test(require('fs').readFileSync(__dirname + '/site/' + f, 'utf8')), f);
+const pa = require('./site/papers.js'), by = s => Uint8Array.from(s, ch => ch.charCodeAt(0));
+assert.equal(pa.kind(by('%PDF-1.7'), 'a.jpg'), 'pdf');
+assert.equal(pa.kind(by('\xff\xd8\xff\xe0'), 'a'), 'image');
+assert.equal(pa.kind(by('\0\0\0\x18ftypheic'), 'IMG.HEIC'), 'heic');
+assert.equal(pa.kind(by('PK\x03\x04'), '이력서.hwpx'), 'hwp');
+assert.equal(pa.kind(by('PK\x03\x04mimetypeapplication/hwp+zip'), '이름없음'), 'hwp');
+assert.equal(pa.kind(by('PK\x03\x04'), 'a.docx'), 'office');
+assert.equal(pa.kind(by('hello'), 'a.txt'), 'unknown');
+assert.equal(pa.size(1234567), '1.2MB'); assert.equal(pa.size(199400), '199KB'); assert.equal(pa.size(10), '1KB');
+assert.equal(pa.safeName('../이력서:최종.pdf', 'x'), '..이력서최종'); assert.equal(pa.safeName(' ??? ', '제출서류'), '제출서류');
+for (const [w, h] of [[3000, 2000], [1000, 4000], [500, 500]]) { const b = pa.a4(w, h); assert.ok(b.x >= 23.9 && b.y >= 23.9 && Math.abs(b.w / b.h - w / h) < 1e-9 && (w > h) === (b.W > b.H)); }
+(async () => {
+const enc = async q => ({ size: Math.round(q * 400000), q });
+let r = await pa.bestQuality(enc, 200000, .1); assert.ok(r.size <= 200000 && r.size > 190000);
+r = await pa.bestQuality(enc, 500000, .1); assert.equal(r.q, .95);
+r = await pa.bestQuality(enc, 1000, .1); assert.equal(r.q, .1);
+console.log('모든 검사 통과');
+})().catch(e => { console.error(e); process.exit(1); });
+
+const fs = require('fs');
+for (const f of fs.readdirSync(__dirname + '/site').filter(f => /\.(html|xml|txt)$/.test(f))) {
+  const s = fs.readFileSync(__dirname + '/site/' + f, 'utf8');
+  assert.equal(s.split('bueopsem.pages.dev').length - 1, f.endsWith('.html') ? 1 : 0, f + ': 옛 주소는 넘겨 주는 코드에만 있어야 한다');
+}
+console.log('주소 검사 통과');

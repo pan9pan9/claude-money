@@ -1,0 +1,23 @@
+:root {
+  /* 그림자는 떠 있는 것(펼침 목록·날짜 고르기·창·토스트)에만 쓰는 이 하나뿐이다. */
+  --ds-shadow-float: 0 8px 24px rgb(0 0 0 / 12%), 0 0 0 1px rgb(0 0 0 / 5%);
+
+  /* 창 뒤를 어둡게 덮는 막. 뒤 화면이 비쳐 보여야 해서 팔레트(불투명 색만)가 아니라
+     그림자와 같은 곳에 둔다. */
+  --ds-overlay-dim: rgb(0 0 0 / 40%);
+
+  /* 2px Brand 600 ring behind a 2px surface gap, so it also
+     reads on filled primary buttons. */
+  --ds-focus-ring: 0 0 0 2px var(--ds-palette-gray-0), 0 0 0 4px var(--ds-palette-brand-600);
+  --ds-focus-ring-inset: inset 0 0 0 2px var(--ds-palette-brand-600);
+
+  /* 겹치는 순서(z-index). 큰 값이 위에 온다. */
+  --ds-z-below: -1;
+  --ds-z-base: 0;
+  --ds-z-sticky: 100;
+  --ds-z-floating: var(--ds-z-sticky);
+  --ds-z-dropdown: 1000;
+  --ds-z-overlay: 9000;
+  --ds-z-dialog: 10000;
+  --ds-z-toast: 11000;
+}

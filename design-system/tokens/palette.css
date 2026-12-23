@@ -1,0 +1,52 @@
+:root {
+  /* 브랜드색(검정에 가까운 남색): 주요 버튼, 링크, 선택, 결과 강조. 기준은 600. */
+  --ds-palette-brand-50: #f4f6fa;
+  --ds-palette-brand-100: #e7ebf3;
+  --ds-palette-brand-200: #cfd6e4;
+  --ds-palette-brand-300: #a9b4cb;
+  --ds-palette-brand-400: #7786a6;
+  --ds-palette-brand-500: #3d4c70;
+  --ds-palette-brand-600: #1c2742;
+  --ds-palette-brand-700: #141d33;
+  --ds-palette-brand-800: #0e1526;
+  --ds-palette-brand-900: #0a101d;
+  --ds-palette-brand-950: #060a13;
+
+  /* 서브색(주황): 주의, 분류, 작은 강조. 기준은 500. */
+  --ds-palette-accent-50: #fff5ee;
+  --ds-palette-accent-100: #ffe8d7;
+  --ds-palette-accent-200: #ffcfae;
+  --ds-palette-accent-300: #ffb07c;
+  --ds-palette-accent-400: #ff9450;
+  --ds-palette-accent-500: #ff7a2e;
+  --ds-palette-accent-600: #d95a12;
+  --ds-palette-accent-700: #a9430d;
+  --ds-palette-accent-800: #7d3410;
+  --ds-palette-accent-900: #572610;
+  --ds-palette-accent-950: #31140a;
+
+  /* 빨강은 오류, 회색은 바탕·글씨·선. */
+  --ds-palette-red-50: #fdf4f4;
+  --ds-palette-red-100: #fbe8e8;
+  --ds-palette-red-200: #f6cccc;
+  --ds-palette-red-300: #efa4a4;
+  --ds-palette-red-400: #e27474;
+  --ds-palette-red-500: #d14343;
+  --ds-palette-red-600: #b83232;
+  --ds-palette-red-700: #982a2a;
+  --ds-palette-red-800: #7e2828;
+  --ds-palette-red-900: #692727;
+  --ds-palette-red-950: #391212;
+  --ds-palette-gray-0: #ffffff;
+  --ds-palette-gray-50: #fafafa;
+  --ds-palette-gray-100: #f5f5f5;
+  --ds-palette-gray-200: #e5e5e5;
+  --ds-palette-gray-300: #d4d4d4;
+  --ds-palette-gray-400: #a3a3a3;
+  --ds-palette-gray-500: #737373;
+  --ds-palette-gray-600: #525252;
+  --ds-palette-gray-700: #404040;
+  --ds-palette-gray-800: #262626;
+  --ds-palette-gray-900: #171717;
+  --ds-palette-gray-950: #0a0a0a;
+}
