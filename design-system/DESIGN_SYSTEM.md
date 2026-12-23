@@ -40,10 +40,11 @@
 
 | 부품 | 만드는 함수 | 움직임 | 쓰는 곳 |
 |---|---|---|---|
-| 색 고르기 | `colorPicker(id, [[자리, 이름]], compact)` | `Color.mount` (`color.js`) | QR코드, PDF 편집, 공정위 문구 |
+| 색 고르기 | `colorPicker(id, [[자리, 이름]], compact)` | `Color.mount` (`color.js`) | QR코드, PDF 편집, 한글 파일 편집, 공정위 문구 |
 | 파일 넣기 | `dropzone` | `Papers.inside.drop` (`papers.js`) | 서류 도구 |
 | 결과와 저장 | `done` | 도구별 | 서류 도구 |
 | 입력칸·고르기·체크 | `number`, `select`, `check`, `field` | 없음 | 모든 도구 |
+| 편집 도구 모음 | `tool`, `small`, `press`, `mini` | `edit.js`, `hwp-edit.js` | PDF 편집, 한글 파일 편집 |
 | 접는 설명 | `fold` | 없음 | 모든 도구 |
 
 색을 고르는 화면에는 언제나 색 고르기 부품을 쓴다. 자주 쓰는 색, 색판, RGB·HEX 입력, 스포이드가 함께 들어 있다.

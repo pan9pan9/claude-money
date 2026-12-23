@@ -77,6 +77,12 @@ const ed = require('./site/edit.js');
   assert.deepEqual(l.map(i => i.s), ['계약 금액', '100원', 'B', 'C']); assert.equal(l[0].w, 44); }
 { const px = (n, ...c) => Array(n).fill([...c, 255]).flat(); assert.deepEqual(ed.colors([...px(90, 255, 255, 255), ...px(10, 0, 0, 160)]), { back: '#ffffff', ink: '#0000a0' }); assert.equal(ed.colors(px(50, 250, 250, 250)).ink, '#111111'); }
 { const m = [0, 1.5, 1.5, 0, 10, 20], i = ed.inverse(m), [x, y] = [7, 9], X = m[0] * x + m[2] * y + m[4], Y = m[1] * x + m[3] * y + m[5]; assert.ok(Math.abs(i[0] * X + i[2] * Y + i[4] - x) < 1e-9 && Math.abs(i[1] * X + i[3] * Y + i[5] - y) < 1e-9); }
+{ // 한글 편집: 입력칸이 바뀐 곳, 표 칸 자리, 낱말 고르기
+  const h = require('./site/hwp-edit.js'), body = h.spot({ sectionIndex: 0, paragraphIndex: 3, charOffset: 2 }), c = h.spot({ sectionIndex: 0, paragraphIndex: 0, charOffset: 1, parentParaIndex: 5, cellPath: [{ controlIndex: 0, cellIndex: 2, cellParaIndex: 1 }] });
+  assert.deepEqual(h.diff('안녕하', '안녕한'), { at: 2, cut: 1, put: '한' }); assert.deepEqual(h.diff('😀가', '😀가\n'), { at: 2, cut: 0, put: '\n' }); assert.deepEqual(h.diff('가가', '가'), { at: 1, cut: 1, put: '' });
+  assert.equal(body.path, undefined); assert.equal(h.spot({ sectionIndex: 0, paragraphIndex: 29, charOffset: 1, cellPath: [[0, 0, 0]] }).para, 29); assert.equal(c.para, 1); assert.equal(h.at(c, 4, 0).path[0].cellParaIndex, 4); assert.equal(c.path[0].cellParaIndex, 1);
+  assert.ok(h.same(c, h.at(c, 9, 9))); assert.ok(!h.same(c, body)); assert.ok(!h.same(c, { ...c, path: [{ controlIndex: 0, cellIndex: 3, cellParaIndex: 1 }] })); assert.deepEqual(h.order(h.at(body, 4, 0), body).map(p => p.para), [3, 4]);
+  assert.deepEqual(h.word('안녕 세계', 4), [3, 5]); assert.deepEqual(h.word('가, 나', 1), [0, 1]); }
 const pa = require('./site/papers.js'), by = s => Uint8Array.from(s, ch => ch.charCodeAt(0));
 assert.equal(pa.kind(by('%PDF-1.7'), 'a.jpg'), 'pdf');
 assert.equal(pa.kind(by('\xff\xd8\xff\xe0'), 'a'), 'image');

@@ -1,0 +1,360 @@
+// 한글 파일(hwp, hwpx)을 브라우저에서 열고 고쳐서 한글 파일로 저장한다. 문서를 읽고 쓰는 일은 rhwp(MIT, edwardkim)가 한다.
+// 파일은 이 기기 밖으로 나가지 않는다.
+(root => {
+  // ---- 화면 없이 검사할 수 있는 계산 ----
+  // 입력칸의 글이 바뀐 곳. 앞뒤로 같은 곳을 뺀 나머지를 글자 단위로 돌려준다
+  function diff(a, b) {
+    const x = [...a], y = [...b]; let s = 0, e = 0;
+    while (s < x.length && s < y.length && x[s] === y[s]) s++;
+    while (e < x.length - s && e < y.length - s && x[x.length - 1 - e] === y[y.length - 1 - e]) e++;
+    return { at: s, cut: x.length - s - e, put: y.slice(s, y.length - e).join('') };
+  }
+  // 문서 안의 자리. par와 path가 있으면 표 칸이나 글상자 안이다
+  // 사진을 누르면 parentParaIndex 없이 cellPath만 다른 모양으로 온다. 그때는 본문 자리로 본다
+  const spot = h => {
+    const path = h.parentParaIndex == null ? null : h.cellPath?.length ? h.cellPath : [{ controlIndex: h.controlIndex, cellIndex: h.cellIndex, cellParaIndex: h.cellParaIndex }];
+    return path ? { sec: h.sectionIndex, par: h.parentParaIndex, path, para: path.at(-1).cellParaIndex, off: h.charOffset, box: !!h.isTextBox } : { sec: h.sectionIndex, para: h.paragraphIndex, off: h.charOffset };
+  };
+  const at = (p, para, off) => p.path ? { ...p, para, off, path: [...p.path.slice(0, -1), { ...p.path.at(-1), cellParaIndex: para }] } : { ...p, para, off };
+  // 같은 본문, 같은 칸 안의 두 자리인지
+  const same = (a, b) => a.sec === b.sec && a.par === b.par && JSON.stringify(at(a, 0, 0).path) === JSON.stringify(at(b, 0, 0).path);
+  const order = (a, b) => a.para < b.para || (a.para === b.para && a.off <= b.off) ? [a, b] : [b, a];
+  // 누른 자리의 낱말. 한글·영문·숫자가 이어진 만큼 고른다
+  function word(text, i) {
+    const c = [...text], ok = ch => ch && /[\p{L}\p{N}_]/u.test(ch); let a = i, b = i;
+    while (ok(c[a - 1])) a--; while (ok(c[b])) b++;
+    return a === b ? [i, Math.min(c.length, i + 1)] : [a, b];
+  }
+  const api = { diff, spot, at, same, order, word };
+  if (typeof module !== 'undefined') { module.exports = api; return; }
+
+  const P = root.Papers, $ = id => document.getElementById(id), J = JSON.parse, Z = '\u200b', PX = 75;
+  const { Say, hangul, pdfLib, drop, save, stem, banner, why, encode, el, bitmap, kind, head, canvas, free } = P.inside;
+  const FONTS = ['함초롬바탕', '함초롬돋움', '맑은 고딕', '바탕', '돋움', '굴림', '궁서', '나눔고딕', '나눔명조'];
+  const SETS = { color: { '#000000': '검정', '#c81e1e': '빨강', '#1d4ed8': '파랑', '#15803d': '초록', '#6b7280': '회색' } };
+
+  P.hwp = () => {
+    let mod, Doc, doc = null, it = null, sheets = [], pos = null, anchor = null, want = null, brush = null, zoom = 1, busy = false, clean = true, back = [], next = [], burst = 0, made = null, locked = false, later = 0, frame = 0, picker, found = { q: '', i: -1 };
+    const ta = $('typer'), caret = $('caret'), view = $('view'), over = $('over');
+    const status = t => { $($('desk').hidden ? 'status' : 'hint').textContent = t; if (!$('desk').hidden) $('status').textContent = ''; };
+
+    // ---- 문서에 시키는 일. 본문과 칸 안을 같은 방법으로 다룬다 ----
+    const K = p => JSON.stringify(p.path);
+    const rect = p => J(p.path ? doc.getCursorRectByPath(p.sec, p.par, K(p), p.off) : doc.getCursorRect(p.sec, p.para, p.off));
+    // off는 글자뿐 아니라 글 사이의 사진·수식도 한 자리로 센다. 글자만 세는 명령에는 plain으로 바꿔 준다
+    const len = p => p.path ? doc.getCellLogicalLengthByPath(p.sec, p.par, K(p)) : doc.getLogicalLength(p.sec, p.para);
+    const plain = (p, o = p.off) => p.path ? [...doc.getTextAtCellCaretByPath(p.sec, p.par, K(p), 0, o)].length : doc.logicalToTextOffset(p.sec, p.para, o);
+    const full = (p, o) => { if (!p.path) return doc.textToLogicalOffset(p.sec, p.para, o); let i = o; const n = len(p); while (i < n && plain(p, i) < o) i++; return i; };
+    const paras = p => p.path ? doc.getCellParagraphCountByPath(p.sec, p.par, K(p)) : doc.getParagraphCount(p.sec);
+    const text = (p, a, n) => n < 1 ? '' : p.path ? doc.getTextAtCellCaretByPath(p.sec, p.par, K(p), a, n) : doc.getTextRange(p.sec, p.para, plain(p, a), plain(p, a + n) - plain(p, a));
+    const chars = p => { const o = Math.max(0, plain(p) - 1); return J(p.path ? doc.getCellCharPropertiesAtByPath(p.sec, p.par, K(p), o) : doc.getCharPropertiesAt(p.sec, p.para, o)); };
+    const parts = p => J(p.path ? doc.getCellParaPropertiesAtByPath(p.sec, p.par, K(p)) : doc.getParaPropertiesAt(p.sec, p.para));
+    const ink = (p, a, b, o) => { const x = plain(p, a), y = plain(p, b), v = JSON.stringify(o); if (y > x) p.path ? doc.applyCharFormatInCellByPath(p.sec, p.par, K(p), x, y, v) : doc.applyCharFormat(p.sec, p.para, x, y, v); };
+    const table = () => { if (!pos?.path || pos.box) return null; try { return { ...J(doc.getTableDimensionsByPath(pos.sec, pos.par, K(pos))), ...J(doc.getCellInfoByPath(pos.sec, pos.par, K(pos))) }; } catch (e) { return null; } };
+    const picked = () => anchor && pos && same(anchor, pos) && (anchor.para !== pos.para || anchor.off !== pos.off);
+    const wipe = (p, a, q, b) => p.path ? doc.deleteRangeInCellByPathLogical(p.sec, p.par, K(p), p.para, a, q, b) : doc.deleteRangeLogical(p.sec, p.para, a, q, b);
+    const cut = (p, a, n) => wipe(p, a, p.para, a + n);
+    function write(p, t) { // 한 줄을 넣고, 미리 고른 모양이 있으면 입힌다
+      if (!t) return p; const n = [...t].length;
+      p.path ? doc.replaceTextAtCellCaretByPath(p.sec, p.par, K(p), p.off, 0, t) : doc.insertTextLogical(p.sec, p.para, p.off, t);
+      if (brush) ink(p, p.off, p.off + n, brush); return at(p, p.para, p.off + n);
+    }
+    const split = p => { p.path ? doc.splitParagraphInCellByPath(p.sec, p.par, K(p), p.off) : doc.splitParagraph(p.sec, p.para, p.off); return at(p, p.para + 1, 0); };
+    const join = p => p.path ? doc.mergeParagraphInCellByPath(p.sec, p.par, K(p)) : doc.mergeParagraph(p.sec, p.para);
+    const insert = t => t.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u200b]/g, '').split('\n').forEach((l, i) => { if (i) pos = split(pos); pos = write(pos, l); });
+    function erase() {
+      const [a, b] = order(anchor, pos);
+      wipe(a, a.off, b.para, b.off); pos = a; anchor = null;
+    }
+
+    // ---- 되돌리기 ----
+    const shot = () => ({ id: doc.saveSnapshot(), pos });
+    const drain = list => { for (const s of list) try { doc.discardSnapshot(s.id); } catch (e) { /* 이미 지워진 것 */ } list.length = 0; };
+    function keep() { back.push(shot()); if (back.length > 60) drain(back.splice(0, 1)); drain(next); clean = false; $('done').hidden = true; }
+    function step(from, to) { if (!from.length || busy) return; const s = from.pop(); to.push(shot()); doc.restoreSnapshot(s.id); doc.discardSnapshot(s.id); pos = s.pos; anchor = null; clean = false; $('done').hidden = true; rest(); refresh(); }
+    // 문서를 바꾸는 일은 모두 여기를 지난다. 하다가 안 되면 바꾸기 전으로 돌린다
+    function edit(run, quiet) {
+      if (!doc || !pos || busy || locked) return false;
+      if (!quiet) { keep(); burst = 0; }
+      try { run(); if (!quiet) rest(); refresh(); return true; }
+      catch (e) { console.error(e); if (!quiet) { const s = back.pop(); doc.restoreSnapshot(s.id); doc.discardSnapshot(s.id); pos = s.pos; anchor = null; } rest(); refresh(); status('이 자리에서는 할 수 없어요.'); return false; }
+    }
+
+    // ---- 화면 ----
+    const scale = s => Math.min(1.7, view.clientWidth / s.w) * zoom; // 가로 쪽이 섞여도 쪽마다 화면 폭에 맞춘다
+    const eye = new IntersectionObserver(list => list.forEach(e => { const s = sheets.find(x => x.box === e.target); if (!s) return; s.near = e.isIntersecting; if (s.near) draw(s); else if (s.pic) { s.pic.remove(); free(s.pic); s.pic = null; s.old = true; } }), { rootMargin: '900px' });
+    function lay() { // 쪽 수와 크기를 문서에 맞춘다
+      if (!doc) return; const n = doc.pageCount();
+      while (sheets.length > n) { const s = sheets.pop(); eye.unobserve(s.box); s.box.remove(); if (s.pic) free(s.pic); }
+      while (sheets.length < n) { const s = { n: sheets.length, box: el('div', 'sheet'), old: true }; s.box.dataset.page = s.n; view.insertBefore(s.box, over); sheets.push(s); eye.observe(s.box); }
+      for (const s of sheets) { const i = J(doc.getPageInfo(s.n)); s.w = i.width; s.h = i.height; s.info = i; }
+      for (const s of sheets) { const z = scale(s); if (s.z !== z) s.old = true; s.z = z; s.box.style.width = s.w * z + 'px'; s.box.style.height = s.h * z + 'px'; }
+    }
+    function draw(s, again = 0) {
+      if (!s.near || !doc || sheets[s.n] !== s || (!s.old && !again)) return;
+      const c = s.pic || canvas(1, 1), k = Math.min(s.z * Math.min(devicePixelRatio || 1, 2), Math.sqrt(12e6 / (s.w * s.h)));
+      if (!s.pic) { mod.heavy(c.getContext('2d')); s.box.prepend(c); s.pic = c; }
+      try { doc.renderPageToCanvas(s.n, c, k); } catch (e) { console.error(e); } s.old = false;
+      // 그림은 늦게 준비된다. 처음 보이는 쪽은 몇 번 더 그린다
+      if (!again && !s.seen) { s.seen = true; [120, 500, 1500].forEach(ms => setTimeout(() => draw(s, 1), ms)); }
+    }
+    const inside = s => { const r = s.box.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+    function refresh(all = true) {
+      if (all) for (const s of sheets) s.old = true;
+      lay(); mark(); if (frame) return;
+      frame = requestAnimationFrame(() => { frame = 0; sheets.filter(s => s.near && inside(s)).forEach(s => draw(s)); clearTimeout(later); later = setTimeout(() => sheets.forEach(s => draw(s)), 160); });
+    }
+    const box = (r, cls) => { const s = sheets[r.pageIndex], b = el('i', cls); if (!s) return null; Object.assign(b.style, { left: s.box.offsetLeft + r.x * s.z + 'px', top: s.box.offsetTop + r.y * s.z + 'px', width: (r.width || 0) * s.z + 'px', height: r.height * s.z + 'px' }); return b; };
+    function mark() { // 깜빡이는 자리, 고른 글자, 도구 모음을 맞춘다
+      over.replaceChildren(); caret.hidden = true; if (!pos) return bar();
+      if (picked()) {
+        const [a, b] = order(anchor, pos);
+        try { over.append(...J(a.path ? doc.getSelectionRectsInCellByPath(a.sec, a.par, K(a), a.para, a.off, b.para, b.off) : doc.getSelectionRects(a.sec, a.para, a.off, b.para, b.off)).map(r => box(r, 'pick')).filter(Boolean)); } catch (e) { /* 자리를 못 재면 표시만 빠진다 */ }
+      }
+      try { const b = box(rect(pos), 'caret'); if (b) { caret.style.cssText = b.style.cssText; ta.style.left = b.style.left; ta.style.top = b.style.top; caret.hidden = !!picked(); caret.getAnimations().forEach(a => { a.currentTime = 0; }); } } catch (e) { /* 화면에 없는 자리 */ }
+      bar();
+    }
+    function follow() { // 쓰는 자리가 가려지면 화면을 옮긴다
+      if (!pos || caret.style.top === '') return; const r = view.getBoundingClientRect(), y = r.top + parseFloat(caret.style.top), h = parseFloat(caret.style.height), top = $('bar').getBoundingClientRect().bottom + 12, end = (root.visualViewport ? visualViewport.height + visualViewport.offsetTop : innerHeight) - 24;
+      if (y < top) scrollBy(0, y - top); else if (y + h > end) scrollBy(0, y + h - end);
+      const x = parseFloat(caret.style.left); if (view.scrollWidth > view.clientWidth) { if (x < view.scrollLeft + 16) view.scrollLeft = x - 40; else if (x > view.scrollLeft + view.clientWidth - 16) view.scrollLeft = x - view.clientWidth + 60; }
+    }
+    function bar() {
+      const on = !!pos && !busy && !locked; document.querySelectorAll('[data-do],#save,#size,#font').forEach(b => { b.disabled = b.id === 'save' ? !doc || busy : !on; });
+      $('undo').disabled = busy || !back.length; $('redo').disabled = busy || !next.length; $('p-table').hidden = !on || !table(); if (!on) return;
+      try {
+        const c = { ...chars(picked() ? at(...((o) => [o, o.para, o.off + 1])(order(anchor, pos)[0])) : pos), ...brush }, p = parts(pos), press = (k, v) => document.querySelector(`[data-do=${k}]`).setAttribute('aria-pressed', !!v);
+        press('bold', c.bold); press('italic', c.italic); press('underline', c.underline); press('left', /left|justify/.test(p.alignment)); press('center', p.alignment === 'center'); press('right', p.alignment === 'right');
+        if (document.activeElement !== $('size')) $('size').value = c.fontSize / 100;
+        const f = $('font'); if (c.fontFamily && ![...f.options].some(o => o.value === c.fontFamily)) f.add(new Option(c.fontFamily, c.fontFamily)); f.value = c.fontFamily; if (/^#[0-9a-f]{6}$/i.test(c.textColor)) picker.set(c.textColor.toLowerCase());
+      } catch (e) { /* 모양을 못 읽는 자리 */ }
+    }
+
+    // ---- 글자 쓰기 ----
+    // 입력칸에 쓴 글을 문서에 그대로 옮긴다. 조합 중인 한글도, 휴대폰 자판의 고침도 이 한 길로 받는다
+    let had = '', base = 0, composing = false;
+    function rest() { had = ''; base = pos ? pos.off : 0; burst = 0; if (composing) return; ta.value = Z; picked() ? ta.select() : ta.setSelectionRange(1, 1); }
+    const focus = () => { if (!locked) ta.focus({ preventScroll: true }); };
+    const put = (p, a, keepBrush) => { pos = p; anchor = a || null; want = null; if (!keepBrush) brush = null; rest(); mark(); };
+    function remove(dir) { // 뒤로 지우기 -1, 앞으로 지우기 1
+      if (picked()) return edit(erase);
+      const n = len(pos); if (dir < 0 ? pos.off === 0 && pos.para === 0 : pos.off === n && pos.para + 1 >= paras(pos)) return rest();
+      edit(() => {
+        if (dir < 0) { if (pos.off) { cut(pos, pos.off - 1, 1); pos = at(pos, pos.para, pos.off - 1); } else { const p = at(pos, pos.para - 1, 0), o = len(p); join(pos); pos = at(p, p.para, o); } }
+        else if (pos.off < n) cut(pos, pos.off, 1); else join(at(pos, pos.para + 1, 0));
+      });
+    }
+    ta.addEventListener('input', () => {
+      const v = ta.value, t = v.replaceAll(Z, ''), gone = !v.includes(Z); if (!pos || busy || locked) return rest();
+      if (t === had) { if (gone && !had) remove(-1); return; }
+      const now = Date.now(), d = diff(had, t);
+      if (now - burst > 1500 || picked()) keep(); burst = now;
+      const ok = edit(() => {
+        if (picked()) { erase(); base = pos.off; }
+        if (d.cut) cut(pos, base + d.at, d.cut);
+        pos = at(pos, pos.para, base + d.at); insert(d.put); had = t;
+        if (!d.put.includes('\n')) pos = at(pos, pos.para, base + [...v.slice(0, ta.selectionStart).replaceAll(Z, '')].length);
+      }, true);
+      if (ok && !composing && (d.put.includes('\n') || !t || t.length > 300)) { const b = burst; rest(); burst = b; }
+      follow();
+    });
+    ta.addEventListener('compositionstart', () => { composing = true; });
+    ta.addEventListener('compositionend', () => { composing = false; if (!ta.value.replaceAll(Z, '')) rest(); });
+    ta.addEventListener('focus', () => caret.classList.add('is-live')); ta.addEventListener('blur', () => caret.classList.remove('is-live'));
+
+    // ---- 자리 옮기기 ----
+    function side(p, dir) {
+      const n = len(p); if (dir < 0 ? p.off > 0 : p.off < n) return at(p, p.para, p.off + dir);
+      if (dir < 0 ? p.para > 0 : p.para + 1 < paras(p)) { const q = at(p, p.para + dir, 0); return dir < 0 ? at(q, q.para, len(q)) : q; }
+      if (p.path) return cell(p, dir) || p;
+      const s = p.sec + dir; if (s < 0 || s >= doc.getSectionCount()) return p;
+      const q = { sec: s, para: dir < 0 ? doc.getParagraphCount(s) - 1 : 0, off: 0 }; return dir < 0 ? { ...q, off: len(q) } : q;
+    }
+    function cell(p, dir) { const l = p.path.at(-1), i = l.cellIndex + dir; if (p.box || i < 0) return null; const q = { ...p, para: 0, off: 0, path: [...p.path.slice(0, -1), { ...l, cellIndex: i, cellParaIndex: 0 }] }; try { paras(q); return q; } catch (e) { return null; } }
+    function vertical(p, dir) {
+      const r = rect(p), x = want ?? r.x;
+      if (p.box) { const h = spot(J(doc.hitTest(r.pageIndex, x, dir < 0 ? r.y - r.height * .5 : r.y + r.height * 1.6))); want = x; return h; }
+      const h = J(p.path ? doc.moveVerticalByPath(p.sec, p.par, K(p), p.off, dir, x) : doc.moveVertical(p.sec, p.para, p.off, dir, x, 4294967295, 4294967295, 4294967295, 4294967295)); want = h.preferredX ?? x; return spot(h);
+    }
+    function edge(p, dir) { const l = J(p.path ? doc.getLineInfoInCellByPath(p.sec, p.par, K(p), p.off) : doc.getLineInfo(p.sec, p.para, p.off)); return at(p, p.para, dir < 0 ? l.charStart : Math.max(l.charStart, l.lineIndex + 1 < l.lineCount ? l.charEnd - 1 : l.charEnd)); }
+    function go(find, extend) {
+      const x = want; let q; try { q = find(pos); } catch (e) { return; } const w = want;
+      const a = extend ? anchor || pos : null; if (extend && !same(a, q)) { want = x; return; }
+      put(q, a); want = w === x ? null : w; follow();
+    }
+    ta.addEventListener('keydown', e => {
+      if (!pos || busy) return; const cmd = e.metaKey || e.ctrlKey, k = e.key;
+      const move = { ArrowLeft: p => cmd ? edge(p, -1) : side(p, -1), ArrowRight: p => cmd ? edge(p, 1) : side(p, 1), ArrowUp: p => vertical(p, -1), ArrowDown: p => vertical(p, 1), Home: p => edge(p, -1), End: p => edge(p, 1) }[k];
+      if (move) {
+        const run = () => { if (picked() && !e.shiftKey && /Left|Right/.test(k)) return put(order(anchor, pos)[k === 'ArrowLeft' ? 0 : 1]); go(move, e.shiftKey); };
+        if (e.isComposing) return void setTimeout(run); // 조합을 끝낸 다음 옮긴다
+        e.preventDefault(); return run();
+      }
+      if (e.isComposing) return;
+      if (k === 'Delete') { e.preventDefault(); remove(1); follow(); }
+      else if (k === 'Tab') { e.preventDefault(); const q = pos.path && cell(pos, e.shiftKey ? -1 : 1); if (q) { put(q); follow(); } else if (!pos.path && !e.shiftKey) edit(() => { if (picked()) erase(); insert('\t'); }); }
+      else if (cmd) {
+        const c = k.toLowerCase(), code = e.code.slice(-1).toLowerCase(), h = /^[a-z]$/.test(c) ? c : code; // 한글 자판이어도 같은 단축키가 된다
+        const f = { z: () => e.shiftKey ? step(next, back) : step(back, next), y: () => step(next, back), b: () => tool('bold'), i: () => tool('italic'), u: () => tool('underline'), a: () => { const n = paras(pos) - 1, l = at(pos, n, 0); put(at(l, n, len(l)), at(pos, 0, 0)); }, f: () => tool('find'), s: () => $('save').click() }[h];
+        if (f) { e.preventDefault(); f(); }
+      }
+    });
+    // 줄바꿈까지 살려 복사한다. 이 문서에서 복사한 글을 다시 붙이면 글자 모양도 따라온다
+    let mine = '';
+    const copied = () => { const [a, b] = order(anchor, pos), out = []; for (let i = a.para; i <= b.para; i++) { const p = at(a, i, 0), s = i === a.para ? a.off : 0; out.push(text(p, s, (i === b.para ? b.off : len(p)) - s)); } a.path ? doc.copySelectionInCellByPathLogical(a.sec, a.par, K(a), a.para, a.off, b.para, b.off) : doc.copySelectionLogical(a.sec, a.para, a.off, b.para, b.off); return out.join('\n'); };
+    ['copy', 'cut'].forEach(t => ta.addEventListener(t, e => { e.preventDefault(); if (!picked()) return; mine = copied(); e.clipboardData.setData('text/plain', mine); if (t === 'cut') edit(erase); }));
+    ta.addEventListener('paste', e => {
+      e.preventDefault(); const f = [...e.clipboardData.files].find(f => f.type.startsWith('image/')), t = e.clipboardData.getData('text/plain'); if (!t && f) return void photo(f); if (!t) return;
+      edit(() => {
+        if (picked()) erase(); const s = t.replace(/\r\n?/g, '\n');
+        if (s !== mine) return insert(s);
+        const r = J(pos.path ? doc.pasteInternalInCellByPathLogical(pos.sec, pos.par, K(pos), pos.off) : doc.pasteInternalLogical(pos.sec, pos.para, pos.off)); pos = at(pos, r.cellParaIdx ?? r.paraIdx ?? pos.para, r.charOffset);
+      }); follow();
+    });
+
+    // ---- 누르기 ----
+    const hit = (s, e) => { const r = s.box.getBoundingClientRect(); return spot(J(doc.hitTest(s.n, (e.clientX - r.left) / s.z, (e.clientY - r.top) / s.z))); };
+    const sheetAt = e => sheets.find(s => s.box === e.target.closest?.('.sheet'));
+    let drag = false, last = { t: 0, n: 0, x: 0, y: 0 };
+    function tap(e) {
+      const s = sheetAt(e); if (!s || !doc || locked) return; let p; try { p = hit(s, e); } catch (x) { return; }
+      last = { n: e.timeStamp - last.t < 400 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 12 ? last.n + 1 : 1, t: e.timeStamp, x: e.clientX, y: e.clientY };
+      if (last.n === 2) { const [a, b] = word(text(p, 0, len(p)), plain(p)).map(o => full(p, o)); put(at(p, p.para, b), at(p, p.para, a)); }
+      else if (last.n > 2) put(at(p, p.para, len(p)), at(p, p.para, 0));
+      else if (e.shiftKey && pos && same(pos, p)) put(p, anchor || pos); else put(p);
+      status(''); focus();
+    }
+    view.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button || !sheetAt(e)) return; e.preventDefault(); if (composing) ta.blur(); tap(e); drag = last.n === 1; if (drag) view.setPointerCapture(e.pointerId); });
+    view.addEventListener('pointermove', e => { if (!drag || !pos) return; const u = document.elementFromPoint(e.clientX, e.clientY), s = u && sheetAt({ target: u }); if (!s) return; try { const p = hit(s, e), a = anchor || pos; if (same(a, p) && (p.para !== pos.para || p.off !== pos.off)) put(p, a); } catch (x) { /* 글이 없는 곳 */ } });
+    ['pointerup', 'pointercancel'].forEach(t => view.addEventListener(t, () => { drag = false; }));
+    view.addEventListener('click', e => { if (e.pointerType !== 'mouse') tap(e); });
+
+    // ---- 모양 ----
+    function style(o) {
+      if (!pos) return; if (!picked()) { brush = { ...brush, ...o }; focus(); return bar(); }
+      const [a, b] = order(anchor, pos), hold = [anchor, pos];
+      edit(() => { for (let i = a.para; i <= b.para; i++) { const p = at(a, i, 0), s = i === a.para ? a.off : 0, e = i === b.para ? b.off : len(p); if (e > s) ink(p, s, e, o); } }); [anchor, pos] = hold; rest(); mark();
+    }
+    function align(v) {
+      const [a, b] = picked() ? order(anchor, pos) : [pos, pos], hold = [anchor, pos];
+      edit(() => { for (let i = a.para; i <= b.para; i++) { const p = at(a, i, 0), o = JSON.stringify({ alignment: v }); p.path ? doc.applyParaFormatInCellByPath(p.sec, p.par, K(p), o) : doc.applyParaFormat(p.sec, p.para, o); } }); [anchor, pos] = hold; rest(); mark();
+    }
+    async function photo(f) {
+      if (!pos || busy || locked) return; const p = picked() ? order(anchor, pos)[1] : pos;
+      try {
+        const b = await bitmap(f, kind(await head(f), f.name)), k = Math.min(1, 1800 / Math.max(b.width, b.height)), c = canvas(b.width * k, b.height * k), png = /png|gif|svg/.test(f.type); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); b.close();
+        const bytes = new Uint8Array(await (await encode(c, png ? 'image/png' : 'image/jpeg', .9)).arrayBuffer()), i = sheets[rect(p).pageIndex].info; let room = (i.columns?.[0]?.width || i.width - i.marginLeft - i.marginRight), high = i.height * .5;
+        let cellHigh = 1e9; if (p.path) { const r = rect(p).cellBounds; if (r) { room = Math.max(24, r.w - 8); cellHigh = r.h; if (r.h > 60) high = r.h - 8; } }
+        const w = Math.min(room, c.width * .5, high * c.width / c.height), h = w * c.height / c.width; pos = p; anchor = null;
+        edit(() => {
+          if (p.path && !p.box && cellHigh < h + 8) { const t = table(), l = []; if (t) for (let i = 0; i < t.cellCount; i++) { const q = into(i), x = J(doc.getCellInfoByPath(q.sec, q.par, K(q))); if (x.row === t.row && x.rowSpan === 1) l.push({ cellIdx: i, heightDelta: Math.round((h + 8 - cellHigh) * PX) }); } if (l.length) doc.resizeTableCellsByPath(p.sec, p.par, K(p), JSON.stringify(l)); }
+          const r = J(doc.insertPicture(p.sec, p.path ? p.par : p.para, plain(p), p.path ? K(p) : '', bytes, Math.round(w * PX), Math.round(h * PX), c.width, c.height, png ? 'png' : 'jpg', '')); if (!r.ok) throw Error('picture');
+          if (!p.path) { doc.setPictureProperties(p.sec, r.paraIdx, r.controlIdx, '{"treatAsChar":true}'); pos = at(p, r.paraIdx, r.logicalOffset ?? p.off + 1); } // 글자처럼 글 사이에 놓는다
+        }); free(c);
+        sheets.forEach(s => { s.seen = false; }); refresh(); follow(); focus();
+      } catch (e) { console.error(e); status('사진을 열지 못했어요. 다른 사진으로 해 주세요.'); }
+    }
+    function grid(rows, cols) {
+      if (pos.path) return status('표 안에는 표를 넣을 수 없어요. 표 밖을 누른 뒤 넣어 주세요.');
+      edit(() => { if (picked()) erase(); const r = J(doc.createTable(pos.sec, pos.para, plain(pos), rows, cols)); if (!r.ok) throw Error('table'); const p = { sec: pos.sec, par: r.paraIdx, para: 0, off: 0, path: [{ controlIndex: r.controlIdx, cellIndex: 0, cellParaIndex: 0 }] }; paras(p); pos = p; }); follow(); focus();
+    }
+    const into = (i, p = pos) => ({ ...p, para: 0, off: 0, path: [...p.path.slice(0, -1), { ...p.path.at(-1), cellIndex: i, cellParaIndex: 0 }] });
+    function line(kind) {
+      const t = table(); if (!t) return; const a = [pos.sec, pos.par, K(pos)], wide = () => J(doc.getTablePropertiesByPath(...a)).tableWidth;
+      if (kind === 'row-' && t.rowCount < 2 || kind === 'col-' && t.colCount < 2) return status('마지막 줄은 지울 수 없어요.');
+      edit(() => {
+        const old = wide(), here = pos; ({ 'row+': () => doc.insertTableRowByPath(...a, t.row + t.rowSpan - 1, true), 'row-': () => doc.deleteTableRowByPath(...a, t.row), 'col+': () => doc.insertTableColumnByPath(...a, t.col + t.colSpan - 1, true), 'col-': () => doc.deleteTableColumnByPath(...a, t.col) })[kind]();
+        const n = J(doc.getTableDimensionsByPath(a[0], a[1], K(into(0)))), k = old / J(doc.getTablePropertiesByPath(a[0], a[1], K(into(0)))).tableWidth;
+        // 칸을 늘리거나 줄여도 표 전체 폭은 그대로 둔다. 종이 밖으로 나가지 않게
+        if (kind[0] === 'c' && k !== 1) doc.resizeTableCellsByPath(a[0], a[1], K(into(0)), JSON.stringify(Array.from({ length: n.cellCount }, (_, i) => { const w = J(doc.getCellPropertiesByPath(a[0], a[1], K(into(0)), i)).width; return { cellIdx: i, widthDelta: Math.round(w * k) - w }; })));
+        // 쓰던 칸에 그대로 있는다
+        const row = Math.min(t.row, n.rowCount - 1), col = Math.min(t.col, n.colCount - 1); pos = into(0);
+        for (let i = 0; i < n.cellCount; i++) { const q = into(i, here), c = J(doc.getCellInfoByPath(q.sec, q.par, K(q))); if (row >= c.row && row < c.row + c.rowSpan && col >= c.col && col < c.col + c.colSpan) { pos = q; break; } }
+      }); focus();
+    }
+    function tool(k) {
+      if (!pos) return; const now = () => ({ ...chars(picked() ? at(order(anchor, pos)[0], order(anchor, pos)[0].para, order(anchor, pos)[0].off + 1) : pos), ...brush });
+      if (/^(bold|italic|underline)$/.test(k)) style({ [k]: !now()[k] });
+      else if (/^(left|center|right)$/.test(k)) { align(k === 'left' ? 'justify' : k); focus(); }
+      else if (k === 'photo') $('pic').click(); else if (k === 'table') $('tabler').showModal();
+      else if (k === 'find') { $('p-find').hidden = !$('p-find').hidden; if (!$('p-find').hidden) { $('p-find').scrollIntoView({ block: 'nearest', inline: 'nearest' }); $('q').focus(); $('q').select(); } else focus(); }
+      else line(k);
+    }
+
+    // ---- 찾아 바꾸기 ----
+    const list = () => { const q = $('q').value; if (!q) return []; return J(doc.searchAllText(q, false, true)).map(m => { const c = m.cellContext, path = c && (c.cellPath || [{ controlIndex: c.ctrlIdx, cellIndex: c.cellIdx, cellParaIndex: c.cellPara }]); return { a: path ? { sec: m.sec, par: c.parentPara, path, para: c.cellPara, off: m.charOffset } : { sec: m.sec, para: m.para, off: m.charOffset }, n: m.length }; }); };
+    function seek() { const l = list(), q = $('q').value; if (!l.length) { $('q-n').textContent = q ? '없어요' : ''; return; } found = { q, i: found.q === q ? (found.i + 1) % l.length : 0 }; const m = l[found.i]; put(at(m.a, m.a.para, full(m.a, m.a.off + m.n)), at(m.a, m.a.para, full(m.a, m.a.off))); $('q-n').textContent = `${found.i + 1}/${l.length}`; follow(); }
+    $('p-find').addEventListener('submit', e => { e.preventDefault(); seek(); });
+    $('q-all').addEventListener('click', () => { const q = $('q').value; if (!q) return; const n = list().length; if (!n) return void ($('q-n').textContent = '없어요'); let done = 0; edit(() => { done = J(doc.replaceAll(q, $('w').value, false)).count; pos = pos.path ? at(pos, 0, 0) : { sec: 0, para: 0, off: 0 }; anchor = null; }); $('q-n').textContent = `${done}곳 바꿨어요`; found.i = -1; });
+
+    // ---- 파일 ----
+    const ask = () => new Promise(r => { const d = $('locker'); $('pw').value = ''; d.returnValue = ''; d.onclose = () => r(d.returnValue === 'ok' ? $('pw').value : null); d.showModal(); $('pw').focus(); });
+    async function load() { try { mod = await hangul(); Doc = await mod.load(p => status(`한글 여는 기능 받는 중 ${p}%`)); } catch (e) { throw new Say('한글 여는 기능을 받지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.'); } }
+    async function start(name, make) {
+      if (busy || (doc && !clean && !confirm('고친 내용이 사라져요. 다른 문서를 열까요?'))) return;
+      busy = true; bar(); $('errs').replaceChildren(); status('문서 여는 중');
+      try {
+        await load(); status('문서 여는 중'); const got = await make(), d = got.doc; if (!d.pageCount()) throw new Say('내용이 없는 파일이에요.');
+        await mod.fonts([...new Set(d.getTextFileText() + '가나다라마바사아자차카타파하0123456789')].join(''));
+        if (doc) { eye.disconnect(); sheets.forEach(s => { s.box.remove(); if (s.pic) free(s.pic); }); sheets = []; doc.free(); }
+        doc = d; it = { name, type: got.type, pw: got.pw }; locked = !!got.locked; back = []; next = []; pos = anchor = brush = null; clean = true; zoom = 1; made = null; mine = ''; $('done').hidden = true; $('p-find').hidden = true;
+        $('desk').hidden = false; $('start').hidden = true; $('drop').classList.add('is-small'); $('drop').querySelector('strong').textContent = '다른 파일 열기'; $('status').textContent = '';
+        lay(); busy = false; if (locked) status('고칠 수 없게 만든 배포용 문서예요. 보고 PDF로 저장할 수만 있어요.'); else { let p = { sec: 0, para: 0, off: 0 }; put(p); status('고칠 곳을 누르고 쓰세요'); if (matchMedia('(pointer:fine)').matches) focus(); }
+        sheets.forEach(s => draw(s));
+      } catch (e) { console.error(e); status(''); $('errs').replaceChildren(banner(`${name}: ${why(e)}`)); }
+      busy = false; bar();
+    }
+    drop(files => { const f = files[0]; if (!f) return; start(f.name, async () => {
+      const type = kind(await head(f), f.name); if (type === 'pdf') throw new Say('PDF는 PDF 편집 도구에서 열어 주세요.'); if (type !== 'hwp') throw new Say('hwp나 hwpx 파일을 넣어 주세요.');
+      const bytes = new Uint8Array(await f.arrayBuffer()); let d, pw = null;
+      const bad = m => new Say(m.includes('EMPTY_FILE') ? '내용이 없는 파일이에요.' : '이 한글 파일은 열지 못했어요. 파일이 깨졌거나 오래된 형식일 수 있어요.');
+      try { d = new Doc(bytes); } catch (e) {
+        if (!String(e?.message || e).includes('비밀번호')) throw bad(String(e?.message || e));
+        for (let n = 0; !d; n++) { $('pw-bad').hidden = !n; pw = await ask(); if (pw === null) throw new Say('비밀번호가 있어야 열 수 있어요.'); try { d = Doc.openWithPassword(bytes, pw); } catch (x) { if (!/비밀번호|암호/.test(String(x?.message || x))) throw bad(String(x?.message || x)); } }
+      }
+      // 만든 사람이 고치지 못하게 잠근 배포용 문서는 풀지 않고 보기만 한다
+      const type2 = d.getSourceFormat() === 'hwpx' ? 'hwpx' : 'hwp'; if (J(d.convertToEditable()).converted) { d.free(); return { doc: pw === null ? new Doc(bytes) : Doc.openWithPassword(bytes, pw), type: type2, pw, locked: true }; }
+      return { doc: d, type: type2, pw };
+    }); });
+    $('blank').addEventListener('click', () => start('새 문서.hwp', async () => { const d = Doc.createEmpty(); d.createBlankDocument(); return { doc: d, type: 'hwp', pw: null }; }));
+
+    // ---- 저장 ----
+    const TYPES = { hwp: 'application/x-hwp', hwpx: 'application/hwp+zip', pdf: 'application/pdf' };
+    async function out(type) {
+      if (busy || !doc) return; busy = true; bar(); status('저장하는 중'); await new Promise(r => setTimeout(r, 30));
+      try {
+        let bytes, warn = '';
+        if (type === 'pdf') { const r = await mod.toPdf(doc.exportHwp(), await pdfLib(), status); bytes = r.pdf; if (r.cut.length) warn = `${r.cut.join(', ')}쪽의 그림이 종이 밖으로 나가 잘렸어요.`; }
+        else {
+          const lock = it.pw !== null; bytes = type === 'hwpx' ? lock ? doc.exportHwpxWithPassword(it.pw) : doc.exportHwpx() : lock ? doc.exportHwpWithPassword(it.pw) : doc.exportHwp();
+          // 저장한 파일을 다시 열어 글과 쪽수가 그대로인지 본다
+          let again; try { again = lock ? Doc.openWithPassword(bytes, it.pw) : new Doc(bytes); if (again.getTextFileText() !== doc.getTextFileText()) warn = '저장한 파일을 다시 열어 보니 글이 조금 달라요. 원본도 함께 보관하세요.'; else if (again.pageCount() !== doc.pageCount()) warn = `저장한 파일을 다시 열면 ${again.pageCount()}쪽이에요. 쪽이 나뉘는 곳을 확인하세요.`; } finally { again?.free(); }
+        }
+        made = { blob: new Blob([bytes], { type: TYPES[type] }), name: `${stem(it.name)}${it.name === '새 문서.hwp' ? '' : '_수정'}.${type}` }; if (type !== 'pdf') clean = true; save(made.blob, made.name);
+        $('out').textContent = '저장했어요'; $('detail').textContent = `${made.name} · ${doc.pageCount()}쪽 · ${P.size(made.blob.size)}`; $('note').hidden = !warn; $('note').firstElementChild.textContent = warn; $('done').hidden = false; status('');
+      } catch (e) { console.error(e); status('저장하지 못했어요. 다시 해 주세요.'); }
+      busy = false; bar();
+    }
+    $('save').addEventListener('click', () => locked ? out('pdf') : out(it.type)); $('get').addEventListener('click', () => made && save(made.blob, made.name));
+    document.querySelectorAll('[data-out]').forEach(b => b.addEventListener('click', () => out(b.dataset.out)));
+
+    // ---- 단추 ----
+    // 파일을 고르는 동안 여는 기능을 미리 받는다
+    $('drop').addEventListener('click', () => { hangul().then(m => m.load(() => {})).catch(() => {}); });
+    picker = root.Color.mount($('p-color'), { value: { color: '#000000' }, sets: SETS, change: (c, _, more) => { if (!more) style({ textColor: c }); } });
+    $('p-color').addEventListener('change', e => { if (e.target.type === 'color') style({ textColor: e.target.value }); });
+    FONTS.forEach(f => $('font').add(new Option(f, f)));
+    $('bar').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.target.closest('button')) e.preventDefault(); });
+    document.querySelectorAll('[data-do]').forEach(b => b.addEventListener('click', () => tool(b.dataset.do)));
+    $('undo').addEventListener('click', () => { step(back, next); follow(); }); $('redo').addEventListener('click', () => { step(next, back); follow(); });
+    $('zoom-in').addEventListener('click', () => { zoom = Math.min(4, zoom * 1.25); refresh(); follow(); }); $('zoom-out').addEventListener('click', () => { zoom = Math.max(.5, zoom / 1.25); refresh(); follow(); });
+    $('size').addEventListener('change', () => { const v = Number($('size').value); if (v >= 1 && v <= 400) { style({ fontSize: Math.round(v * 100) }); focus(); } });
+    $('font').addEventListener('change', () => { if (doc) { style({ fontId: doc.findOrCreateFontId($('font').value), fontFamily: $('font').value }); focus(); } });
+    $('pic').addEventListener('change', () => { const f = $('pic').files[0]; $('pic').value = ''; if (f) photo(f); });
+    $('tabler').addEventListener('close', () => { const d = $('tabler'); if (d.returnValue === 'ok') { const n = id => Math.min(50, Math.max(1, Math.round(Number($(id).value)) || 1)); grid(n('t-rows'), Math.min(20, n('t-cols'))); } d.returnValue = ''; });
+    let wide = 0; new ResizeObserver(() => { if (doc && view.clientWidth !== wide) { wide = view.clientWidth; refresh(); } }).observe(view);
+    document.fonts.addEventListener('loadingdone', () => { if (doc) refresh(); }); // 새로 쓴 글자의 글꼴이 늦게 오면 다시 그린다
+    addEventListener('beforeunload', e => { if (!clean) e.preventDefault(); });
+    if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) document.querySelector('meta[name=viewport]').content += ',maximum-scale=1';
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

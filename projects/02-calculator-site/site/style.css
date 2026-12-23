@@ -1230,6 +1230,25 @@ h1,h2{text-wrap:balance}
 .ob.is-on .grip{display:block}
 .word{padding:0;border:1px dashed var(--ds-palette-brand-400);background:rgb(28 39 66/.06);cursor:text}
 .word:hover,.word:focus-visible{outline:none;border-style:solid;background:rgb(28 39 66/.16)}
+/* 한글 파일 편집. 쪽 위에 깜빡이는 자리와 고른 글자를 겹친다 */
+.tool-row .file-act[aria-pressed=true]{background:var(--ds-palette-brand-100);color:var(--ds-palette-brand-600)}
+.gap{flex:none;width:var(--ds-border-width);height:24px;margin:auto var(--ds-space-8);background:var(--ds-palette-gray-200)}
+.view.is-doc{position:relative;cursor:text}
+.is-doc .sheet{user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#over{display:contents}
+.pick,.caret,#typer{position:absolute;pointer-events:none}
+.pick{background:rgb(29 78 216/.24)}
+.caret{width:2px!important;background:var(--ds-palette-brand-600);opacity:.35}
+.caret.is-live{opacity:1;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#typer{width:1px;height:24px;padding:0;border:0;outline:0;opacity:0;resize:none;overflow:hidden;font-size:16px;white-space:pre}
+.props .ds-input.is-font{width:128px}
+.props .ds-input.is-find{width:136px}
+#q-n{min-width:40px;font-size:var(--ds-text-body-size);color:var(--ds-palette-gray-700)}
+#start{margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:var(--ds-space-8);margin-top:var(--ds-space-8)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--ds-space-16);margin-block:var(--ds-space-16)}
+.two.is-one{grid-template-columns:1fr;gap:var(--ds-space-8)}
 .saved{display:grid;gap:var(--ds-space-8);justify-items:start}
 .saved[hidden]{display:none}
 .signer{width:min(520px,calc(100vw - 32px));margin:auto;padding:var(--ds-space-24);border:0;border-radius:var(--ds-radius-10)}

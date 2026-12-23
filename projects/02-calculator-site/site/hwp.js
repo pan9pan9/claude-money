@@ -24,7 +24,7 @@ export function load(tell) {
 
 let sheet;
 // 문서에 나온 글자가 든 글꼴 조각을 먼저 받는다. 못 받으면 기기 글꼴로 그린다
-async function fonts(text) {
+export async function fonts(text) {
   sheet ||= new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = FONTS; l.onload = ok; l.onerror = () => { sheet = null; ok(); }; document.head.append(l); });
   await Promise.race([sheet, wait(8000)]);
   await Promise.race([Promise.allSettled(FAMILIES.flatMap(f => [400, 700].map(w => document.fonts.load(`${w} 16px "${f}"`, text)))), wait(20000)]);
@@ -95,10 +95,14 @@ function flatten(d, w, h, photos) {
   for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p++) { if (small) out[y * row + (x >> 1)] |= to[id[p]] << (x & 1 ? 0 : 4); else out[p] = to[id[p]]; }
   return { out, pal, bits: small ? 4 : 8 };
 }
-async function drawPage(doc, i, scale, hasImage) {
-  const c = document.createElement('canvas'), pen = c.getContext('2d', { willReadFrequently: true }), stroke = pen.strokeText;
-  // 굵은 글자를 글자 크기의 2% 테두리로만 그려 얇아 보인다. 한컴 PDF와 비슷한 굵기로 키운다
+// 굵은 글자를 글자 크기의 2% 테두리로만 그려 얇아 보인다. 한컴 PDF와 비슷한 굵기로 키운다
+export function heavy(pen) {
+  const stroke = pen.strokeText;
   pen.strokeText = function (...a) { const w = this.lineWidth, size = parseFloat(this.font.match(/([\d.]+)px/)?.[1]); if (Math.abs(w / size - .02) < .002) this.lineWidth = w * 2.6; stroke.apply(this, a); this.lineWidth = w; };
+}
+async function drawPage(doc, i, scale, hasImage) {
+  const c = document.createElement('canvas'), pen = c.getContext('2d', { willReadFrequently: true });
+  heavy(pen);
   const shot = () => pen.getImageData(0, 0, c.width, c.height).data;
   doc.renderPageToCanvas(i, c, scale);
   if (!hasImage) return { c, data: shot() };
