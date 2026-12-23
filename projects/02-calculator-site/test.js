@@ -55,6 +55,8 @@ assert.ok(mobile.includes('.calc,.tools{grid-template-columns:minmax(0,1fr)}'));
 const defined = new Set(css.match(/--ds-[\w-]+(?=\s*:)/g));
 assert.deepEqual([...new Set([...css.matchAll(/var\((--ds-[\w-]+)\)/g)].map(m => m[1]))].filter(v => !defined.has(v)), []);
 for (const f of require('fs').readdirSync(__dirname + '/site').filter(f => f.endsWith('.html'))) assert.ok(!/>undefined</.test(require('fs').readFileSync(__dirname + '/site/' + f, 'utf8')), f);
+const cnt = c.count('가나 ab\r\n1'); assert.deepEqual(cnt, { all: 7, bare: 5, line: 1, words: 3, neis: 11, euc: 9 });
+assert.equal(c.count('가'.repeat(500)).neis, 1500); assert.equal(c.count('').words, 0); assert.equal(c.count('👍').all, 1);
 const pa = require('./site/papers.js'), by = s => Uint8Array.from(s, ch => ch.charCodeAt(0));
 assert.equal(pa.kind(by('%PDF-1.7'), 'a.jpg'), 'pdf');
 assert.equal(pa.kind(by('\xff\xd8\xff\xe0'), 'a'), 'image');
@@ -66,6 +68,11 @@ assert.equal(pa.kind(by('hello'), 'a.txt'), 'unknown');
 assert.equal(pa.size(1234567), '1.2MB'); assert.equal(pa.size(199400), '199KB'); assert.equal(pa.size(10), '1KB');
 assert.equal(pa.safeName('../이력서:최종.pdf', 'x'), '..이력서최종'); assert.equal(pa.safeName(' ??? ', '제출서류'), '제출서류');
 for (const [w, h] of [[3000, 2000], [1000, 4000], [500, 500]]) { const b = pa.a4(w, h); assert.ok(b.x >= 23.9 && b.y >= 23.9 && Math.abs(b.w / b.h - w / h) < 1e-9 && (w > h) === (b.W > b.H)); }
+assert.deepEqual(pa.range('1-3, 5 7~8', 9), [1, 2, 3, 5, 7, 8]); assert.deepEqual(pa.range('3,1,3', 5), [1, 3]); assert.deepEqual(pa.range('', 5), []);
+for (const bad of ['0', '6', '3-1', 'a', '1-', '2-9']) assert.equal(pa.range(bad, 5), null, bad);
+assert.equal(pa.ranges([5, 1, 2, 3, 9, 8]), '1-3, 5, 8-9'); assert.equal(pa.crc32(by('123456789')), 0xcbf43926);
+{ const z = Buffer.concat(pa.zip([{ name: '한글_1.txt', bytes: by('hello') }, { name: 'b.txt', bytes: by('') }])), t = require('path').join(require('os').tmpdir(), 'toolpang-' + process.pid + '.zip');
+  require('fs').writeFileSync(t, z); try { assert.match(require('child_process').execFileSync('python3', ['-c', 'import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;print(ascii(z.namelist()),z.read(z.namelist()[0]))', t]).toString(), /\\ud55c\\uae00_1\.txt.*b\.txt.*hello/); } finally { require('fs').unlinkSync(t); } }
 (async () => {
 const enc = async q => ({ size: Math.round(q * 400000), q });
 let r = await pa.bestQuality(enc, 200000, .1); assert.ok(r.size <= 200000 && r.size > 190000);

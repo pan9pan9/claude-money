@@ -46,6 +46,17 @@
     const total = service + payment + vat;
     return { service, payment, vat, total, net: price - total };
   }
-  const api = { MIN_WAGE, pay, withholding, otherIncome, priceFor, profitAt, kmong };
+  // 글자수. 줄바꿈은 1글자, 1바이트로 센다. 나이스: 한글 3바이트(2026 학교생활기록부 기재요령), 옛 방식(EUC-KR): 한글 2바이트
+  function count(text) {
+    const all = [...text.replace(/\r\n?/g, '\n')], line = all.filter(c => c === '\n').length;
+    const wide = c => { const n = c.codePointAt(0); return n < 0x80 ? 1 : n < 0x800 ? 2 : n < 0x10000 ? 3 : 4; };
+    return {
+      all: all.length, bare: all.filter(c => !/\s/.test(c)).length, line,
+      words: text.split(/\s+/).filter(Boolean).length,
+      neis: all.reduce((a, c) => a + wide(c), 0),
+      euc: all.reduce((a, c) => a + (c.codePointAt(0) < 0x80 ? 1 : 2), 0)
+    };
+  }
+  const api = { count, MIN_WAGE, pay, withholding, otherIncome, priceFor, profitAt, kmong };
   if (typeof module !== 'undefined') module.exports = api; else root.Calc = api;
 })(globalThis);

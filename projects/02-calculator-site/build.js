@@ -8,6 +8,9 @@ if (ADSENSE && !/^ca-pub-\d{16}$/.test(ADSENSE)) throw new Error('애드센스 �
 const TOOLS = [
   ['/hwp-to-pdf', '한글 파일 PDF 변환', 'hwp와 hwpx를 PDF로', '서류를 제출할 때', 'hwp', 'hwp hwpx pdf 한글문서 한컴 변환 뷰어 열기 보기 아래아한글'],
   ['/pdf-merge', 'PDF 합치기·용량 줄이기', '한글 파일, 사진, PDF를 한 파일로', '서류를 제출할 때', 'files', '한글 hwp hwpx 사진 jpg png heic 변환 pdf로 이력서 포트폴리오 자격증 증명서 압축 병합 채용 생활기록부'],
+  ['/pdf-split', 'PDF 나누기·페이지 정리', '쪽을 골라 나누고 지우고 순서 바꾸기', '서류를 제출할 때', 'split', 'pdf 분할 추출 페이지 삭제 회전 순서 바꾸기 자르기 쪼개기 분리'],
+  ['/pdf-to-jpg', 'PDF JPG 변환', 'PDF와 한글 파일을 그림으로', '서류를 제출할 때', 'image', 'pdf 이미지 png 사진 그림 변환 고화질 캡처 hwp hwpx 한글'],
+  ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '서류를 제출할 때', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
   ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞춘 JPG', '서류를 제출할 때', 'photo', '증명사진 여권사진 크기 조절 자르기 압축 원서접수 heic jpg png webp 변환 픽셀 200kb 100kb 50kb'],
   ['/ad-disclosure', '공정위 문구 생성기', '협찬·제휴 글에 넣을 문구와 이미지 만들기', 'SNS로 부업할 때', 'mega', '협찬 광고 표시 제휴 쿠팡파트너스 인스타 블로그 유튜브 대가성 체험단'],
   ['/nutrition-label-check', '영양성분표시 의무대상 확인', '내 식품이 대상인지, 언제부터인지 확인', '식품을 만들어 팔 때', 'nutrition', '영양표시 식품 표시사항 칼로리 떡 소스 김치'],
@@ -26,6 +29,7 @@ const ICONS = {
   close: '<path d="M18 6 6 18M6 6l12 12"/>',
   save: '<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  forward: '<path d="m12 5 7 7-7 7"/><path d="M5 12h14"/>',
   right: '<path d="m9 18 6-6-6-6"/>', down: '<path d="m6 9 6 6 6-6"/>', left: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>', check: '<path d="M20 6 9 17l-5-5"/>',
   yes: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>', no: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>', alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>'
 };
@@ -34,6 +38,9 @@ const icon = (n, size = 'medium', cls = '') => `<span class="ds-system-icon ds-s
 const ART = {
   hwp: '<path class="d" d="M9 3h9.500L26 10.500V25a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path class="l" d="M18.500 3v5a2.500 2.500 0 0 0 2.500 2.500h5z"/><path class="ws" d="M10 13h4.500M10 18h7"/><path class="os" d="M10 23h3.500"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M20.800 24h6M24.300 21.300l2.700 2.700-2.700 2.700"/>',
   files: '<path class="l" d="M12 3h11a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H12z"/><path class="d" d="M8 7h7.500L22 13.500V25a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4z"/><path class="l" d="M15.500 7v4a2.500 2.500 0 0 0 2.500 2.500h4z"/><path class="ws" d="M9 18.500h8"/><path class="os" d="M9 23.500h4"/>',
+  split: '<path class="d" d="M7 4h6v24H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/><path class="l" d="M19 4h6a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4h-6z"/><path class="ws" d="M7.500 11h2M7.500 16h2"/><path class="os" d="M16 4v.01M16 10v.01M16 16v.01M16 22v.01M16 28v.01"/>',
+  image: '<path class="l" d="M9 3h9.500L26 10.500V25a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><rect class="d" x="3" y="13" width="19" height="14" rx="3"/><circle class="o" cx="8" cy="17.500" r="1.800"/><path class="ws" d="m6.500 23.500 4-3.500 2.500 2 3-3.500 3 3.500"/><circle class="b" cx="25" cy="24" r="6"/><path class="wt" d="M25 21.300v5M22.900 24.300l2.100 2.100 2.100-2.100"/>',
+  count: '<path class="d" d="M7 4h18a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H15l-6 4.500V25H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/><path class="ws" d="M9 10.500h7M12.500 10.500v8.500"/><path class="os" d="M20.500 14h3M20.500 19h3"/>',
   photo: '<rect class="d" x="3" y="5" width="22" height="20" rx="4"/><circle class="o" cx="9.500" cy="11" r="2.500"/><path class="l" d="M3 21l5.300-4.800a2 2 0 0 1 2.700 0l2.500 2.300 3.800-4.200a2 2 0 0 1 3 0L25 19v2a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M24 20.800v6M21.300 24.300l2.700 2.700 2.700-2.700"/>',
   mega: '<path class="l" d="M8.5 19h5.8l1.6 7a1.6 1.6 0 0 1-1.6 2h-2.1a1.6 1.6 0 0 1-1.6-1.2z"/><path class="d" d="M6 11h5.5L20 5.6A1.3 1.3 0 0 1 22 6.7v17.6a1.3 1.3 0 0 1-2 1.1L11.5 20H6a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3z"/><path class="os" d="M25.5 11.5a5.7 5.7 0 0 1 0 8"/>',
   nutrition: '<rect class="d" x="5" y="3" width="19" height="26" rx="4"/><path class="ws" d="M9.5 9h10"/><path class="ls" d="M9.5 14.5h10M9.5 20h4"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="m20.9 24.2 2.2 2.2 4.1-4.5"/>',
@@ -125,6 +132,38 @@ page('pdf-merge.html', 'PDF 합치기 무료 - 사진 JPG·한글파일 병합, 
 <h2>아이폰 사진도 되나요?</h2><p>네. HEIC 사진도 바로 넣으면 돼요.</p>
 <h2>온라인에서 발급받은 증명서도 합쳐도 되나요?</h2><p>합치면 전자서명이나 위조 방지 확인이 안 될 수 있어요. 원본 파일을 따로 내라고 하면 합치지 말고 그대로 내세요.</p>
 <p class="note">한글, HWP, HWPX는 한글과컴퓨터의 등록 상표이고, 도구팡은 한글과컴퓨터와 관계가 없어요.</p>`), `const run=()=>{};Papers.merge();`, '<script src="/papers.js"></script>');
+
+const range = after => field('pages', '쪽 번호' + after, '<input class="ds-input ds-input--large" id="pages" type="text" inputmode="text" autocomplete="off" placeholder="예: 1-3, 5">');
+page('pdf-split.html', 'PDF 나누기 무료 - 분할, 페이지 삭제, 순서 바꾸기, 회전', 'PDF에서 필요한 쪽만 빼내고 필요 없는 쪽은 지워요. 순서 바꾸기, 회전, 한 쪽씩 나누기도 횟수 제한 없이 무료예요. 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF나 한글 파일 넣기', '.pdf,.hwp,.hwpx,application/pdf', false)}<div id="errs"></div><div><p class="crop-info" id="name"></p><ul class="pages" id="grid"></ul></div></div>
+<section class="panel result stack is-sticky" aria-label="PDF 만들기"><p class="panel-title" id="sum"></p>${select('how', '어떻게 할까요?', '<option value="keep">고른 쪽만 저장</option><option value="drop">고른 쪽 지우고 저장</option><option value="all">모든 쪽 저장 (순서·방향만)</option><option value="each">한 쪽씩 나누기</option><option value="every">몇 쪽마다 나누기</option>')}<div id="which">${range('')}</div><div id="each" hidden>${number('n', '몇 쪽마다 나눌까요?', 'inputmode="numeric" min="1" step="1" value="2"')}</div>
+<div><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="go" disabled>PDF 만들기</button><p id="status" role="status"></p></div>${done('완성')}</section></form>
+<template id="cell"><li class="page" draggable="true"><button type="button" class="page-pick" aria-pressed="false"><span class="page-pic"></span><span class="page-no"></span></button><span class="page-acts">${act('up', '앞으로', 'left')}${act('turn', '돌리기', 'turn')}${act('down', '뒤로', 'forward')}</span></li></template>
+<div class="prose">${fold(`<h2>PDF 페이지를 지우려면 어떻게 하나요?</h2><p>'고른 쪽 지우고 저장'을 고르고, 지울 쪽을 누르거나 번호를 넣으세요.</p>
+<h2>돌린 방향 그대로 저장되나요?</h2><p>네. 쪽 아래의 돌리기를 누르고 저장하면 다음에 열어도 그 방향으로 보여요.</p>
+<h2>화질이 나빠지나요?</h2><p>아니요. 원래 쪽을 그대로 옮겨서 글자와 그림이 똑같아요. 일부 보호된 PDF만 그림으로 바뀌고, 그때는 알려 드려요.</p>
+<h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 처리해요.</p>
+<h2>나눈 PDF를 다시 합칠 수 있나요?</h2><p>네. <a href="/pdf-merge">PDF 합치기</a>에 넣으면 돼요.</p>`)}</div>`, `const run=()=>{};Papers.split();`, '<script src="/papers.js"></script>');
+page('pdf-to-jpg.html', 'PDF JPG 변환 무료 - 고화질 이미지로, 한글파일도 가능', 'PDF를 JPG나 PNG 이미지로 바꿔요. 한글파일(hwp·hwpx)도 바로 그림으로 저장해요. 설치와 횟수 제한 없이 무료이고 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF나 한글 파일 넣기', '.pdf,.hwp,.hwpx,application/pdf', true)}<ul class="files" id="list"></ul><div id="errs"></div><ul class="pages" id="shots"></ul></div>
+<section class="panel result stack is-sticky" aria-label="그림 만들기"><p class="panel-title" id="sum"></p>${select('type', '그림 종류', '<option value="jpg">JPG</option><option value="png">PNG (글자가 많은 문서)</option>')}${select('dpi', '화질', '<option value="150">보통 (150dpi)</option><option value="200" selected>고화질 (200dpi)</option><option value="300">인쇄용 (300dpi)</option>')}${range(' (비워 두면 모두)')}
+<div><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="go" disabled>그림으로 바꾸기</button><p id="status" role="status"></p></div>${done('완성된 그림')}</section></form>
+<template id="row"><li class="file"><span class="file-pic"></span><span class="file-body"><strong></strong><span class="file-info"></span></span><span class="file-acts">${act('del', '빼기', 'close')}</span></li></template>
+<div class="prose">${fold(`<h2>아이폰이나 갤럭시에서도 되나요?</h2><p>네. 앱을 설치하지 않고 인터넷 브라우저에서 바꿀 수 있어요. 휴대폰에서는 그림마다 있는 저장 단추를 쓰면 편해요.</p>
+<h2>JPG와 PNG 중 무엇을 고르나요?</h2><p>보통은 JPG가 용량이 작아요. 글자가 많고 또렷해야 하면 PNG를 고르세요.</p>
+<h2>한글 파일도 이미지로 바꿀 수 있나요?</h2><p>네. hwp와 hwpx를 그대로 넣으면 돼요. 글꼴은 비슷한 무료 글꼴로 바뀔 수 있어요.</p>
+<h2>반대로 사진을 PDF로 만들 수도 있나요?</h2><p>네. <a href="/pdf-merge">PDF 합치기</a>에 사진을 넣으면 한 파일이 돼요.</p>
+<h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 바꿔요.</p>`)}</div>`, `const run=()=>{};Papers.images();`, '<script src="/papers.js"></script>');
+page('character-count.html', '글자수 세기 - 공백 포함·제외, 생기부 나이스 바이트', '자기소개서와 생기부 글자수를 바로 세요. 공백 포함, 공백 제외, 나이스(NEIS) 바이트를 한 번에 보고 500자, 1,500바이트 제한까지 남은 양을 알려드려요.', calc(
+  field('t', '글 붙여넣기', '<textarea class="ds-input ds-input--large" id="t" rows="14" placeholder="여기에 글을 쓰거나 붙여넣으세요"></textarea>') +
+  select('u', '세는 방법', '<option value="all">글자수 (공백 포함)</option><option value="bare">글자수 (공백 제외)</option><option value="neis">나이스 바이트 (한글 3바이트)</option><option value="euc">바이트 (한글 2바이트)</option>') +
+  number('m', '제한 (선택)', 'inputmode="numeric" min="1" max="1000000" placeholder="없음"', [[500, '500'], [700, '700'], [1000, '1,000'], [1500, '1,500'], [2000, '2,000']]),
+  `<h2>나이스 바이트는 어떻게 세나요?</h2><p>한글과 한자는 3바이트, 영어·숫자·띄어쓰기·줄바꿈은 1바이트로 세요. 한글로만 쓰면 1,500바이트가 500자예요.</p>
+<h2>줄바꿈을 2바이트로 세는 곳도 있던데요?</h2><p>2026 학교생활기록부 기재요령에는 엔터가 1바이트라고 적혀 있어서 그대로 따랐어요. 꽉 채웠다면 나이스 입력 화면에서 마지막으로 확인하세요. <a href="https://star.moe.go.kr/web/contents/m30103.do?id=123657&schM=view">학교생활기록부 종합지원포털 답변</a></p>
+<h2>줄바꿈도 글자수에 들어가나요?</h2><p>공백 포함에서는 줄바꿈 하나를 한 글자로 세요. 공백 제외에서는 세지 않아요.</p>
+<h2>채용 사이트와 숫자가 달라요. 왜 그런가요?</h2><p>회사마다 공백과 줄바꿈을 세는 방법이 달라요. 지원 화면에 적힌 기준을 고르고, 제출하기 전에 그 화면의 숫자를 확인하세요.</p>
+<h2>쓴 글이 저장되나요?</h2><p>아니요. 저장하거나 보내지 않아요. 창을 닫으면 사라지니 다른 곳에 따로 보관하세요.</p>`), `
+function run(){const c=Calc.count($('t').value),u=$('u').value,b=u==='neis'||u==='euc',unit=b?'바이트':'자',f=n=>n.toLocaleString('ko-KR'),m=num('m'),v=c[u];
+const name={all:'공백 포함',bare:'공백 제외',neis:'나이스 바이트',euc:'한글 2바이트'};
+$('r').innerHTML=main(name[u],f(v)+unit)+(m?'<div class="bar"><i style="width:'+Math.min(100,v/m*100)+'%"></i></div><p class="legend"><span>'+(v>m?'<b>'+f(v-m)+unit+' 넘었어요</b>':f(m-v)+unit+' 남았어요')+'</span><span>제한 '+f(m)+unit+'</span></p>':'')+rows(row('공백 포함',f(c.all)+'자')+row('공백 제외',f(c.bare)+'자')+row('나이스 바이트',f(c.neis)+'바이트')+row('바이트 (한글 2바이트)',f(c.euc)+'바이트')+row('단어',f(c.words)+'개')+row('줄바꿈',f(c.line)+'번'))}`);
 
 page('photo-resize.html', '사진 용량 줄이기 - 증명사진 50KB·100KB·200KB 맞추기', '이미지 용량을 원하는 KB보다 작게 무료로 줄여요. 증명사진 크기로 자르고 픽셀도 맞춰요. 아이폰 HEIC 사진도 JPG로 바꿔요.', `<form class="calc"><div class="panel stack">${dropzone('사진 넣기', '.jpg,.jpeg,.png,.webp,.heic,.heif,image/*', false)}<div id="stage" hidden><canvas id="view" class="crop" role="img" aria-label="자른 사진 미리보기"></canvas><p class="crop-info" id="before"></p>${field('zoom', '확대', '<input id="zoom" type="range" min="1" max="4" step="0.02" value="1">')}</div></div>
 <section class="panel result stack" aria-label="사진 만들기">${number('kb', '용량 제한 (KB)', 'inputmode="numeric" min="5" max="20000" value="200"', [[50, '50KB'], [100, '100KB'], [200, '200KB'], [500, '500KB']])}
