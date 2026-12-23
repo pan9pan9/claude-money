@@ -93,7 +93,7 @@
         b.setAttribute('aria-label', it.name + ' 빼기'); b.disabled = busy; b.addEventListener('click', () => { if (busy) return; items.splice(i, 1)[0].doc.destroy(); clear(); paint(); });
         return li;
       }));
-      $('sum').textContent = items.length ? `${items.length}개 파일, ${P.size(total(i => i.bytes))}` : '파일을 넣어 주세요';
+      $('sum').textContent = items.length ? `파일 ${items.length}개 · ${P.size(total(i => i.bytes))}` : '파일을 넣어 주세요';
       $('go').disabled = busy || !items.length; $('errs').replaceChildren(...errs.map(banner)); $('want').hidden = $('level').value !== 'limit';
     }
     drop(async files => {

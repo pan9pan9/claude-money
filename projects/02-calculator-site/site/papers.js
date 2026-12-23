@@ -182,14 +182,23 @@
   function save(blob, name) { if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); }
   function drop(onFiles) {
     const zone = $('drop'), input = $('file');
+    // 도구 화면: 파일을 넣으면 올리는 곳은 한 줄로 줄고 설정이 나온다. 다 되면 결과가 보이게 옮긴다
+    const calc = zone.closest('.calc'), got = onFiles; if (calc) { onFiles = f => { if (f.length) calc.classList.add('is-on'); return got(f); }; new MutationObserver(() => { if (!$('done').hidden) $('done').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }).observe($('done'), { attributeFilter: ['hidden'] }); }
+    const over = on => { zone.classList.toggle('is-over', on); document.body.classList.toggle('is-dropping', on); };
     input.addEventListener('change', () => { onFiles([...input.files]); input.value = ''; });
+    $('pick')?.addEventListener('click', () => input.click());
     ['dragover', 'drop'].forEach(t => document.addEventListener(t, e => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); }));
-    document.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) zone.classList.add('is-over'); });
-    document.addEventListener('dragleave', e => { if (!e.relatedTarget) zone.classList.remove('is-over'); });
+    document.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) over(true); });
+    document.addEventListener('dragleave', e => { if (!e.relatedTarget) over(false); });
     // 앱으로 설치한 뒤 파일을 두 번 누르면 이리로 온다
     root.launchQueue?.setConsumer(async p => { const files = await Promise.all((p.files || []).map(h => h.getFile())); if (files.length) onFiles(files); });
-    document.addEventListener('drop', e => { zone.classList.remove('is-over'); if (e.dataTransfer.files.length) onFiles([...e.dataTransfer.files]); });
+    document.addEventListener('drop', e => { over(false); if (e.dataTransfer.files.length) onFiles([...e.dataTransfer.files]); });
+    // 첫 화면에서 고른 파일을 들고 왔으면 바로 연다
+    if (location.hash === '#file') { history.replaceState(null, '', location.pathname); Hand.take().then(f => onFiles(f)); return true; }
+    return false;
   }
+  // 편집기의 저장 알림
+  function toast() { $('done-x').addEventListener('click', () => { $('done').hidden = true; }); }
 
   api.merge = () => {
     let items = [], busy = false, made = null, dragged = null;
@@ -217,7 +226,7 @@
       }));
       $('go').disabled = busy || !items.length;
       const pages = items.reduce((a, b) => a + b.pages, 0);
-      $('sum').textContent = items.length ? `${items.length}개 파일, ${pages}쪽` : '파일을 넣어 주세요';
+      $('sum').textContent = items.length ? `파일 ${items.length}개 · ${pages}쪽` : '파일을 넣어 주세요';
       $('errs').replaceChildren(...errors.map(t => { const d = document.createElement('div'), p = document.createElement('p'); d.className = 'ds-banner'; p.className = 'ds-banner__message'; p.textContent = t; d.append(p); return d; }));
     }
     async function act(what, i) {
@@ -287,7 +296,7 @@
         b.setAttribute('aria-label', it.name + ' 빼기'); b.disabled = busy; b.addEventListener('click', () => { if (busy) return; items.splice(i, 1)[0].doc.destroy(); clear(); paint(); });
         return li;
       }));
-      $('sum').textContent = items.length ? `${items.length}개 파일, ${items.reduce((a, b) => a + b.pages, 0)}쪽` : '파일을 넣어 주세요';
+      $('sum').textContent = items.length ? `파일 ${items.length}개 · ${items.reduce((a, b) => a + b.pages, 0)}쪽` : '파일을 넣어 주세요';
       $('go').disabled = busy || !items.length; $('errs').replaceChildren(...errs.map(banner));
     }
     drop(async files => {
@@ -377,7 +386,7 @@
     function mark() {
       pages.forEach((p, i) => { p.li.classList.toggle('is-picked', picked.has(p)); p.li.querySelector('.page-pick').setAttribute('aria-pressed', picked.has(p)); p.li.querySelector('[data-do=up]').disabled = !i; p.li.querySelector('[data-do=down]').disabled = i === pages.length - 1; });
       $('which').hidden = !needs(); $('each').hidden = $('how').value !== 'every';
-      $('sum').textContent = it ? `${pages.length}쪽` + (needs() && picked.size ? ` 중 ${picked.size}쪽 고름` : '') : '파일을 넣어 주세요';
+      $('sum').textContent = !it ? '파일을 넣어 주세요' : !needs() ? `${pages.length}쪽` : picked.size ? `${pages.length}쪽 중 ${picked.size}쪽 고름` : $('how').value === 'keep' ? '남길 쪽을 눌러 고르세요' : '지울 쪽을 눌러 고르세요';
       $('go').disabled = busy || !it || (needs() && !picked.size);
     }
     drop(async files => {
@@ -465,6 +474,6 @@
     ['pointerup', 'pointercancel'].forEach(t => v.addEventListener(t, () => { from = null; }));
     $('get').addEventListener('click', () => { if (result) save(result, safeName(name, '사진') + '_' + Math.round(result.size / 1000) + 'KB.jpg'); });
   };
-  api.inside = { Say, hangul, build, open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free };
+  api.inside = { toast, Say, hangul, build, open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free };
   root.Papers = api;
 })(globalThis);

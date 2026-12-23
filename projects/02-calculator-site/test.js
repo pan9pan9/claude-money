@@ -114,6 +114,12 @@ r = await pa.bestQuality(enc, 1000, .1); assert.equal(r.q, .1);
 console.log('모든 검사 통과');
 })().catch(e => { console.error(e); process.exit(1); });
 
+{ // 파일 도구는 첫 화면에서 넘긴 파일을 받아야 하고, 펼친 단추는 숨긴 select와 값이 같아야 한다
+  const at = __dirname + '/site/', x = require('fs');
+  for (const f of x.readdirSync(at).filter(f => f.endsWith('.html'))) {
+    const h = x.readFileSync(at + f, 'utf8'); if (h.includes('/papers.js')) assert.ok(h.indexOf('/hand.js') > 0 && h.indexOf('/hand.js') < h.indexOf('/papers.js'), f);
+    for (const [, id, b] of h.matchAll(/data-seg="([a-z]+)"[^>]*>([\s\S]*?)<\/div>/g)) { const s = new RegExp(`<select id="${id}" hidden>([\\s\\S]*?)</select>`).exec(h); assert.deepEqual([...b.matchAll(/data-v="([^"]*)"/g)].map(m => m[1]), [...s[1].matchAll(/value="([^"]*)"/g)].map(m => m[1]), f + ' ' + id); }
+  } }
 { // 앱 설치 정보: 아이콘과 파일을 여는 쪽이 실제로 있어야 한다
   const at = __dirname + '/site', x = require('fs'), m = JSON.parse(x.readFileSync(at + '/app.webmanifest', 'utf8'));
   for (const i of m.icons) assert.equal(x.readFileSync(at + i.src).readUInt32BE(16) + 'x' + x.readFileSync(at + i.src).readUInt32BE(20), i.sizes);

@@ -12,7 +12,11 @@ const row=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>',rows=h=>'<dl class="r
 const main=(k,v)=>'<p class="result-label">'+k+'</p><p class="result-value">'+v+'</p>';
 const bar=(net,all,a,b)=>{const p=Math.round(net/all*1000)/10;return '<div class="bar"><i style="width:'+p+'%"></i></div><p class="legend"><span>'+a+' '+p+'%</span><span>'+b+' '+Math.round((100-p)*10)/10+'%</span></p>'};
 const warn=t=>'<div class="ds-banner"><p class="ds-banner__message">'+t+'</p></div>';
-const num=id=>{const e=$(id);return e.value!==''&&e.checkValidity()?Number(e.value):null};
+const num=id=>{const e=$(id);if(e.dataset.money===undefined)return e.value!==''&&e.checkValidity()?Number(e.value):null;const s=e.value.replace(/[,\s]/g,''),n=Number(s);return /^\d+$/.test(s)&&n>=e.dataset.min&&n<=e.dataset.max?n:null};
+const tidy=()=>{document.querySelectorAll('[data-money]').forEach(e=>{const d=e.value.replace(/\D/g,'').replace(/^0+(?=\d)/,''),v=d?Number(d).toLocaleString('ko-KR'):'';if(v===e.value)return;const left=e.value.slice(0,e.selectionStart).replace(/\D/g,'').length;e.value=v;if(e===document.activeElement){let i=0,n=0;while(i<v.length&&n<left)if(v[i++]!==',')n++;e.setSelectionRange(i,i)}});
+document.querySelectorAll('[data-for]').forEach(b=>b.setAttribute('aria-pressed',$(b.dataset.for).value.replace(/,/g,'')===b.dataset.value));
+document.querySelectorAll('[data-seg]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===$(g.dataset.seg).value)))};
+document.querySelectorAll('[data-seg] button').forEach(b=>b.addEventListener('click',()=>{const e=$(b.parentNode.dataset.seg);e.value=b.dataset.v;['input','change'].forEach(t=>e.dispatchEvent(new Event(t,{bubbles:true})))}));
 const RATE=new Date().getFullYear()>=2027?2:3;
 const copyBtn=(b,t)=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(t);b.textContent='복사됨'}catch(e){b.textContent='복사 실패'}setTimeout(()=>b.textContent='복사',1500)});
 const bad=t=>{$('r').innerHTML='<p>'+t+'</p>'};
@@ -21,6 +25,6 @@ function run(){const a=Allergy.scan($('ig').value);if(a.empty)return bad('원재
 $('r').innerHTML=(a.now.length?'<div class="phrase"><div><p class="result-label">표시 문구</p><p class="verdict">'+t+'</p></div><button type="button" class="ds-button ds-button--medium ds-button--primary" id="cp">복사</button></div>':'<p class="verdict is-no">이름으로 찾은 표시 대상이 없어요</p>')
 +(a.later.length?'<p class="result-label" style="margin-top:16px">2028년 1월 1일부터 추가</p><p>'+a.later.join(', ')+'</p>':'')+(a.now.includes('아황산류')?warn('아황산류는 최종 제품 1kg당 10mg 이상일 때만 표시해요.'):'')
 +(a.ask.length?'<p class="result-label" style="margin-top:16px">납품처에 확인할 것</p><ul class="where">'+a.ask.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'');if($('cp'))copyBtn($('cp'),t)}
-document.querySelector('form')?.addEventListener('input',run);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
-document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;run()}));run();
+document.querySelector('form')?.addEventListener('input',()=>{tidy();run()});addEventListener('pageshow',tidy);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
+document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;tidy();run()}));tidy();run();
 </script></body></html>

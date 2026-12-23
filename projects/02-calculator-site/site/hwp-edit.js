@@ -29,14 +29,14 @@
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   const P = root.Papers, $ = id => document.getElementById(id), J = JSON.parse, Z = '\u200b', PX = 75;
-  const { Say, hangul, pdfLib, drop, save, stem, banner, why, encode, el, bitmap, kind, head, canvas, free } = P.inside;
+  const { Say, hangul, pdfLib, drop, save, stem, banner, why, encode, el, bitmap, kind, head, canvas, free, toast } = P.inside;
   const FONTS = ['함초롬바탕', '함초롬돋움', '맑은 고딕', '바탕', '돋움', '굴림', '궁서', '나눔고딕', '나눔명조'];
   const SETS = { color: { '#000000': '검정', '#c81e1e': '빨강', '#1d4ed8': '파랑', '#15803d': '초록', '#6b7280': '회색' } };
 
   P.hwp = () => {
-    let mod, Doc, doc = null, it = null, sheets = [], pos = null, anchor = null, want = null, brush = null, zoom = 1, busy = false, clean = true, back = [], next = [], burst = 0, made = null, locked = false, later = 0, frame = 0, picker, found = { q: '', i: -1 };
+    let mod, Doc, doc = null, it = null, sheets = [], pos = null, anchor = null, want = null, brush = null, zoom = 1, busy = false, clean = true, back = [], next = [], burst = 0, made = null, locked = false, later = 0, frame = 0, picker, began = false, eager = false, opening = false, queue = null, found = { q: '', i: -1 };
     const ta = $('typer'), caret = $('caret'), view = $('view'), over = $('over');
-    const status = t => { $($('desk').hidden ? 'status' : 'hint').textContent = t; if (!$('desk').hidden) $('status').textContent = ''; };
+    const status = t => { $('hint').textContent = t; };
 
     // ---- 문서에 시키는 일. 본문과 칸 안을 같은 방법으로 다룬다 ----
     const K = p => JSON.stringify(p.path);
@@ -70,7 +70,7 @@
     // ---- 되돌리기 ----
     const shot = () => ({ id: doc.saveSnapshot(), pos });
     const drain = list => { for (const s of list) try { doc.discardSnapshot(s.id); } catch (e) { /* 이미 지워진 것 */ } list.length = 0; };
-    function keep() { back.push(shot()); if (back.length > 60) drain(back.splice(0, 1)); drain(next); clean = false; $('done').hidden = true; }
+    function keep() { back.push(shot()); if (back.length > 60) drain(back.splice(0, 1)); drain(next); clean = false; $('done').hidden = true; $('invite')?.remove(); status(''); }
     function step(from, to) { if (!from.length || busy) return; const s = from.pop(); to.push(shot()); doc.restoreSnapshot(s.id); doc.discardSnapshot(s.id); pos = s.pos; anchor = null; clean = false; $('done').hidden = true; rest(); refresh(); }
     // 문서를 바꾸는 일은 모두 여기를 지난다. 하다가 안 되면 바꾸기 전으로 돌린다
     function edit(run, quiet) {
@@ -81,7 +81,7 @@
     }
 
     // ---- 화면 ----
-    const scale = s => Math.min(1.7, view.clientWidth / s.w) * zoom; // 가로 쪽이 섞여도 쪽마다 화면 폭에 맞춘다
+    const scale = s => Math.min(1.1, view.clientWidth / s.w) * zoom; // 가로 쪽이 섞여도 쪽마다 화면 폭에 맞춘다
     const eye = new IntersectionObserver(list => list.forEach(e => { const s = sheets.find(x => x.box === e.target); if (!s) return; s.near = e.isIntersecting; if (s.near) draw(s); else if (s.pic) { s.pic.remove(); free(s.pic); s.pic = null; s.old = true; } }), { rootMargin: '900px' });
     function lay() { // 쪽 수와 크기를 문서에 맞춘다
       if (!doc) return; const n = doc.pageCount();
@@ -120,13 +120,13 @@
       const x = parseFloat(caret.style.left); if (view.scrollWidth > view.clientWidth) { if (x < view.scrollLeft + 16) view.scrollLeft = x - 40; else if (x > view.scrollLeft + view.clientWidth - 16) view.scrollLeft = x - view.clientWidth + 60; }
     }
     function bar() {
-      const on = !!pos && !busy && !locked; document.querySelectorAll('[data-do],#save,#size,#font').forEach(b => { b.disabled = b.id === 'save' ? !doc || busy : !on; });
+      const on = !!pos && !busy && !locked; document.querySelectorAll('[data-do],#save,#size,#font').forEach(b => { b.disabled = !doc ? false : b.id === 'save' ? busy : !on; }); $('zoom-n').textContent = Math.round(zoom * 100) + '%';
       $('undo').disabled = busy || !back.length; $('redo').disabled = busy || !next.length; $('p-table').hidden = !on || !table(); if (!on) return;
       try {
         const c = { ...chars(picked() ? at(...((o) => [o, o.para, o.off + 1])(order(anchor, pos)[0])) : pos), ...brush }, p = parts(pos), press = (k, v) => document.querySelector(`[data-do=${k}]`).setAttribute('aria-pressed', !!v);
         press('bold', c.bold); press('italic', c.italic); press('underline', c.underline); press('left', /left|justify/.test(p.alignment)); press('center', p.alignment === 'center'); press('right', p.alignment === 'right');
         if (document.activeElement !== $('size')) $('size').value = c.fontSize / 100;
-        const f = $('font'); if (c.fontFamily && ![...f.options].some(o => o.value === c.fontFamily)) f.add(new Option(c.fontFamily, c.fontFamily)); f.value = c.fontFamily; if (/^#[0-9a-f]{6}$/i.test(c.textColor)) picker.set(c.textColor.toLowerCase());
+        const f = $('font'); if (c.fontFamily && ![...f.options].some(o => o.value === c.fontFamily)) f.add(new Option(c.fontFamily, c.fontFamily)); f.value = c.fontFamily; if (/^#[0-9a-f]{6}$/i.test(c.textColor)) { picker.set(c.textColor.toLowerCase()); $('ink').style.setProperty('--now', c.textColor); }
       } catch (e) { /* 모양을 못 읽는 자리 */ }
     }
 
@@ -195,7 +195,7 @@
       else if (k === 'Tab') { e.preventDefault(); const q = pos.path && cell(pos, e.shiftKey ? -1 : 1); if (q) { put(q); follow(); } else if (!pos.path && !e.shiftKey) edit(() => { if (picked()) erase(); insert('\t'); }); }
       else if (cmd) {
         const c = k.toLowerCase(), code = e.code.slice(-1).toLowerCase(), h = /^[a-z]$/.test(c) ? c : code; // 한글 자판이어도 같은 단축키가 된다
-        const f = { z: () => e.shiftKey ? step(next, back) : step(back, next), y: () => step(next, back), b: () => tool('bold'), i: () => tool('italic'), u: () => tool('underline'), a: () => { const n = paras(pos) - 1, l = at(pos, n, 0); put(at(l, n, len(l)), at(pos, 0, 0)); }, f: () => tool('find'), s: () => $('save').click() }[h];
+        const f = { z: () => e.shiftKey ? step(next, back) : step(back, next), y: () => step(next, back), b: () => tool('bold'), i: () => tool('italic'), u: () => tool('underline'), a: () => { const n = paras(pos) - 1, l = at(pos, n, 0); put(at(l, n, len(l)), at(pos, 0, 0)); }, f: () => tool('find'), s: () => out(locked ? 'pdf' : it.type) }[h];
         if (f) { e.preventDefault(); f(); }
       }
     });
@@ -217,17 +217,17 @@
     const sheetAt = e => sheets.find(s => s.box === e.target.closest?.('.sheet'));
     let drag = false, last = { t: 0, n: 0, x: 0, y: 0 };
     function tap(e) {
-      const s = sheetAt(e); if (!s || !doc || locked) return; let p; try { p = hit(s, e); } catch (x) { return; }
+      if (!doc) return void wake(); const s = sheetAt(e); if (!s || locked) return; $('invite')?.remove(); let p; try { p = hit(s, e); } catch (x) { return; }
       last = { n: e.timeStamp - last.t < 400 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 12 ? last.n + 1 : 1, t: e.timeStamp, x: e.clientX, y: e.clientY };
       if (last.n === 2) { const [a, b] = word(text(p, 0, len(p)), plain(p)).map(o => full(p, o)); put(at(p, p.para, b), at(p, p.para, a)); }
       else if (last.n > 2) put(at(p, p.para, len(p)), at(p, p.para, 0));
       else if (e.shiftKey && pos && same(pos, p)) put(p, anchor || pos); else put(p);
-      status(''); focus();
+      status('바로 쓰세요. 두 번 누르면 낱말이 골라져요'); focus();
     }
-    view.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button || !sheetAt(e)) return; e.preventDefault(); if (composing) ta.blur(); tap(e); drag = last.n === 1; if (drag) view.setPointerCapture(e.pointerId); });
+    view.addEventListener('pointerdown', e => { if (!doc || e.pointerType !== 'mouse' || e.button || !sheetAt(e)) return; e.preventDefault(); if (composing) ta.blur(); tap(e); drag = last.n === 1; if (drag) view.setPointerCapture(e.pointerId); });
     view.addEventListener('pointermove', e => { if (!drag || !pos) return; const u = document.elementFromPoint(e.clientX, e.clientY), s = u && sheetAt({ target: u }); if (!s) return; try { const p = hit(s, e), a = anchor || pos; if (same(a, p) && (p.para !== pos.para || p.off !== pos.off)) put(p, a); } catch (x) { /* 글이 없는 곳 */ } });
     ['pointerup', 'pointercancel'].forEach(t => view.addEventListener(t, () => { drag = false; }));
-    view.addEventListener('click', e => { if (e.pointerType !== 'mouse') tap(e); });
+    view.addEventListener('click', e => { if (e.target.closest('.invite')) return; if (!doc || e.pointerType !== 'mouse') tap(e); });
 
     // ---- 모양 ----
     function style(o) {
@@ -273,10 +273,10 @@
       }); focus();
     }
     function tool(k) {
-      if (!pos) return; const now = () => ({ ...chars(picked() ? at(order(anchor, pos)[0], order(anchor, pos)[0].para, order(anchor, pos)[0].off + 1) : pos), ...brush });
+      if (!pos) return wake(); const now = () => ({ ...chars(picked() ? at(order(anchor, pos)[0], order(anchor, pos)[0].para, order(anchor, pos)[0].off + 1) : pos), ...brush });
       if (/^(bold|italic|underline)$/.test(k)) style({ [k]: !now()[k] });
       else if (/^(left|center|right)$/.test(k)) { align(k === 'left' ? 'justify' : k); focus(); }
-      else if (k === 'photo') $('pic').click(); else if (k === 'table') $('tabler').showModal();
+      else if (k === 'ink') pop('ink'); else if (k === 'photo') $('pic').click(); else if (k === 'table') $('tabler').showModal();
       else if (k === 'find') { $('p-find').hidden = !$('p-find').hidden; if (!$('p-find').hidden) { $('p-find').scrollIntoView({ block: 'nearest', inline: 'nearest' }); $('q').focus(); $('q').select(); } else focus(); }
       else line(k);
     }
@@ -289,23 +289,30 @@
 
     // ---- 파일 ----
     const ask = () => new Promise(r => { const d = $('locker'); $('pw').value = ''; d.returnValue = ''; d.onclose = () => r(d.returnValue === 'ok' ? $('pw').value : null); d.showModal(); $('pw').focus(); });
-    async function load() { try { mod = await hangul(); Doc = await mod.load(p => status(`한글 여는 기능 받는 중 ${p}%`)); } catch (e) { throw new Say('한글 여는 기능을 받지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.'); } }
-    async function start(name, make) {
+    async function load() { try { mod = await hangul(); Doc = await mod.load(p => status(`편집기 준비하는 중 ${p}%`)); } catch (e) { throw new Say('한글 여는 기능을 받지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.'); } }
+    async function start(name, make, auto) { // auto: 들어오면 미리 깔아 두는 빈 종이
+      began = true;
       if (busy || (doc && !clean && !confirm('고친 내용이 사라져요. 다른 문서를 열까요?'))) return;
-      busy = true; bar(); $('errs').replaceChildren(); status('문서 여는 중');
+      busy = opening = true; bar(); $('errs').replaceChildren(); if (!auto) status('문서 여는 중');
       try {
-        await load(); status('문서 여는 중'); const got = await make(), d = got.doc; if (!d.pageCount()) throw new Say('내용이 없는 파일이에요.');
-        await mod.fonts([...new Set(d.getTextFileText() + '가나다라마바사아자차카타파하0123456789')].join(''));
+        await load(); if (!auto) status('문서 여는 중'); const got = await make(), d = got.doc; if (!d.pageCount()) throw new Say('내용이 없는 파일이에요.');
+        const letters = mod.fonts([...new Set(d.getTextFileText() + '가나다라마바사아자차카타파하0123456789')].join('')); if (!auto) await letters; // 빈 종이는 글꼴을 기다리지 않는다
         if (doc) { eye.disconnect(); sheets.forEach(s => { s.box.remove(); if (s.pic) free(s.pic); }); sheets = []; doc.free(); }
         doc = d; it = { name, type: got.type, pw: got.pw }; locked = !!got.locked; back = []; next = []; pos = anchor = brush = null; clean = true; zoom = 1; made = null; mine = ''; $('done').hidden = true; $('p-find').hidden = true;
-        $('desk').hidden = false; $('start').hidden = true; $('drop').classList.add('is-small'); $('drop').querySelector('strong').textContent = '다른 파일 열기'; $('status').textContent = '';
-        lay(); busy = false; if (locked) status('고칠 수 없게 만든 배포용 문서예요. 보고 PDF로 저장할 수만 있어요.'); else { let p = { sec: 0, para: 0, off: 0 }; put(p); status('고칠 곳을 누르고 쓰세요'); if (matchMedia('(pointer:fine)').matches) focus(); }
+        $('first')?.remove(); if (!auto) $('invite')?.remove(); $('doc-name').textContent = name === '새 문서.hwp' ? '제목 없는 문서' : name; document.querySelectorAll('[data-out=hwp],[data-out=hwpx]').forEach(b => { b.hidden = locked; });
+        // 휴대폰에서는 종이 여백을 빼고 글 폭에 맞춰 크게 보인다
+        const i = J(doc.getPageInfo(0)), body = i.width - i.marginLeft - i.marginRight; if (view.clientWidth < 600 && body > 100) zoom = Math.min(1.6, Math.max(1, i.width / (body + 32)));
+        lay(); if (zoom > 1) view.scrollLeft = (i.marginLeft - 16) * sheets[0].z; busy = false; if (locked) status('고칠 수 없게 만든 배포용 문서예요. 보고 PDF로 저장할 수만 있어요.'); else { let p = { sec: 0, para: 0, off: 0 }; put(p); status(it.name === '새 문서.hwp' ? auto && !eager ? '종이를 눌러 바로 쓰거나, 한글 파일을 열어 보세요' : '바로 쓰세요' : '고칠 곳을 누르고 쓰세요'); if (auto ? eager : matchMedia('(pointer:fine)').matches) focus(); if (auto && eager) $('invite')?.remove(); }
         sheets.forEach(s => draw(s));
-      } catch (e) { console.error(e); status(''); $('errs').replaceChildren(banner(`${name}: ${why(e)}`)); }
-      busy = false; bar();
+      } catch (e) { console.error(e); status(''); $('errs').replaceChildren(banner(auto ? why(e) : `${name}: ${why(e)}`)); if (!doc) began = false; }
+      busy = opening = false; bar(); const q = queue; queue = null; q?.();
     }
-    drop(files => { const f = files[0]; if (!f) return; start(f.name, async () => {
-      const type = kind(await head(f), f.name); if (type === 'pdf') throw new Say('PDF는 PDF 편집 도구에서 열어 주세요.'); if (type !== 'hwp') throw new Say('hwp나 hwpx 파일을 넣어 주세요.');
+    const empty = auto => start('새 문서.hwp', async () => { const d = Doc.createEmpty(); d.createBlankDocument(); return { doc: d, type: 'hwp', pw: null }; }, auto);
+    // 들어오면 빈 종이를 미리 준비한다. 그동안 연 파일이 있으면 그 파일이 먼저다
+    async function warm() { if (doc || began) return; try { await load(); } catch (e) { status(''); $('errs').replaceChildren(banner(why(e))); return; } if (!doc && !began) await empty(true); }
+    function wake() { eager = true; if (!opening) { status('편집기 준비하는 중'); warm(); } }
+    const coming = drop(function take(files) { const f = files[0]; if (!f) return void warm(); if (opening) { queue = () => take(files); return; } start(f.name, async () => {
+      const type = kind(await head(f), f.name); if (type === 'pdf') throw new Say('PDF는 PDF 편집 도구에서 열어 주세요.'); if (type !== 'hwp') throw new Say('한글 파일(hwp, hwpx)만 열 수 있어요.');
       const bytes = new Uint8Array(await f.arrayBuffer()); let d, pw = null;
       const bad = m => new Say(m.includes('EMPTY_FILE') ? '내용이 없는 파일이에요.' : '이 한글 파일은 열지 못했어요. 파일이 깨졌거나 오래된 형식일 수 있어요.');
       try { d = new Doc(bytes); } catch (e) {
@@ -316,7 +323,7 @@
       const type2 = d.getSourceFormat() === 'hwpx' ? 'hwpx' : 'hwp'; if (J(d.convertToEditable()).converted) { d.free(); return { doc: pw === null ? new Doc(bytes) : Doc.openWithPassword(bytes, pw), type: type2, pw, locked: true }; }
       return { doc: d, type: type2, pw };
     }); });
-    $('blank').addEventListener('click', () => start('새 문서.hwp', async () => { const d = Doc.createEmpty(); d.createBlankDocument(); return { doc: d, type: 'hwp', pw: null }; }));
+    $('blank').addEventListener('click', () => { if (!opening) empty(); });
 
     // ---- 저장 ----
     const TYPES = { hwp: 'application/x-hwp', hwpx: 'application/hwp+zip', pdf: 'application/pdf' };
@@ -330,18 +337,29 @@
           // 저장한 파일을 다시 열어 글과 쪽수가 그대로인지 본다
           let again; try { again = lock ? Doc.openWithPassword(bytes, it.pw) : new Doc(bytes); if (again.getTextFileText() !== doc.getTextFileText()) warn = '저장한 파일을 다시 열어 보니 글이 조금 달라요. 원본도 함께 보관하세요.'; else if (again.pageCount() !== doc.pageCount()) warn = `저장한 파일을 다시 열면 ${again.pageCount()}쪽이에요. 쪽이 나뉘는 곳을 확인하세요.`; } finally { again?.free(); }
         }
-        made = { blob: new Blob([bytes], { type: TYPES[type] }), name: `${stem(it.name)}${it.name === '새 문서.hwp' ? '' : '_수정'}.${type}` }; if (type !== 'pdf') clean = true; save(made.blob, made.name);
-        $('out').textContent = '저장했어요'; $('detail').textContent = `${made.name} · ${doc.pageCount()}쪽 · ${P.size(made.blob.size)}`; $('note').hidden = !warn; $('note').firstElementChild.textContent = warn; $('done').hidden = false; status('');
+        made = { blob: new Blob([bytes], { type: TYPES[type] }), name: `${stem(it.name)}${it.name === '새 문서.hwp' ? '' : '_수정'}.${type}` }; if (type !== 'pdf') clean = true; save(made.blob, made.name); if (type === 'pdf' && it.name === '새 문서.hwp') clean = true;
+        $('out').textContent = '저장했어요'; $('detail').textContent = `${made.name} · ${doc.pageCount()}쪽 · ${P.size(made.blob.size)}`; $('note').hidden = !warn; $('note').firstElementChild.textContent = warn; $('done').hidden = false; status('저장했어요');
       } catch (e) { console.error(e); status('저장하지 못했어요. 다시 해 주세요.'); }
       busy = false; bar();
     }
-    $('save').addEventListener('click', () => locked ? out('pdf') : out(it.type)); $('get').addEventListener('click', () => made && save(made.blob, made.name));
-    document.querySelectorAll('[data-out]').forEach(b => b.addEventListener('click', () => out(b.dataset.out)));
+    $('save').addEventListener('click', () => doc ? pop('save') : wake()); $('get').addEventListener('click', () => made && save(made.blob, made.name));
+    document.querySelectorAll('[data-out]').forEach(b => b.addEventListener('click', () => { pop(); out(b.dataset.out); }));
+
+    // ---- 단추 아래로 펼치는 창 ----
+    const POPS = { save: $('save'), ink: document.querySelector('[data-do=ink]') };
+    function pop(name) { // 이름이 없으면 모두 닫는다
+      for (const [k, b] of Object.entries(POPS)) {
+        const p = $('p-' + k), show = k === name && p.hidden; p.hidden = !show; b.setAttribute('aria-expanded', show); if (!show) continue;
+        const a = $('bar').getBoundingClientRect(), r = b.getBoundingClientRect(); p.style.top = r.bottom - a.top + 4 + 'px'; p.style.left = Math.max(8, Math.min(r.left - a.left, a.width - p.offsetWidth - 8)) + 'px';
+      }
+    }
+    document.addEventListener('pointerdown', e => { if (!e.target.closest?.('.pop,#save,[data-do=ink]')) pop(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') pop(); });
 
     // ---- 앱으로 설치. 컴퓨터의 크롬·엣지에서만, 한 번 저장해 본 뒤에 보여 준다 ----
-    let offer = null; addEventListener('beforeinstallprompt', e => { if (!root.launchQueue || !matchMedia('(pointer:fine)').matches) return; e.preventDefault(); offer = e; $('app').hidden = false; });
-    $('install').addEventListener('click', async () => { if (!offer) return; offer.prompt(); await offer.userChoice; offer = null; $('app').hidden = true; });
-    addEventListener('appinstalled', () => { $('app').hidden = true; });
+    let offer = null; addEventListener('beforeinstallprompt', e => { if (!root.launchQueue || !matchMedia('(pointer:fine)').matches) return; e.preventDefault(); offer = e; $('install').hidden = false; });
+    $('install').addEventListener('click', async () => { if (!offer) return; offer.prompt(); await offer.userChoice; offer = null; $('install').hidden = true; });
+    addEventListener('appinstalled', () => { $('install').hidden = true; });
 
     // ---- 단추 ----
     // 파일을 고르는 동안 여는 기능을 미리 받는다
@@ -352,11 +370,17 @@
     $('bar').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.target.closest('button')) e.preventDefault(); });
     document.querySelectorAll('[data-do]').forEach(b => b.addEventListener('click', () => tool(b.dataset.do)));
     $('undo').addEventListener('click', () => { step(back, next); follow(); }); $('redo').addEventListener('click', () => { step(next, back); follow(); });
-    $('zoom-in').addEventListener('click', () => { zoom = Math.min(4, zoom * 1.25); refresh(); follow(); }); $('zoom-out').addEventListener('click', () => { zoom = Math.max(.5, zoom / 1.25); refresh(); follow(); });
+    $('zoom-in').addEventListener('click', () => { zoom = Math.min(4, zoom * 1.25); refresh(); follow(); }); $('zoom-out').addEventListener('click', () => { zoom = Math.max(.5, zoom / 1.25); refresh(); follow(); }); toast();
     $('size').addEventListener('change', () => { const v = Number($('size').value); if (v >= 1 && v <= 400) { style({ fontSize: Math.round(v * 100) }); focus(); } });
     $('font').addEventListener('change', () => { if (doc) { style({ fontId: doc.findOrCreateFontId($('font').value), fontFamily: $('font').value }); focus(); } });
     $('pic').addEventListener('change', () => { const f = $('pic').files[0]; $('pic').value = ''; if (f) photo(f); });
     $('tabler').addEventListener('close', () => { const d = $('tabler'); if (d.returnValue === 'ok') { const n = id => Math.min(50, Math.max(1, Math.round(Number($(id).value)) || 1)); grid(n('t-rows'), Math.min(20, n('t-cols'))); } d.returnValue = ''; });
+    // 표 크기를 칸 그림에서 고른다. 누르면 바로 들어간다
+    const cells = [...$('t-grid').children], size2 = e => { const i = cells.indexOf(document.elementFromPoint(e.clientX, e.clientY)); if (i < 0) return false; $('t-rows').value = Math.floor(i / 10) + 1; $('t-cols').value = i % 10 + 1; tint(); return true; };
+    const tint = () => { const r = Number($('t-rows').value), c = Number($('t-cols').value); cells.forEach((x, i) => x.classList.toggle('is-on', i / 10 < r && i % 10 < c)); }; tint();
+    $('t-grid').addEventListener('pointermove', size2); $('t-grid').addEventListener('click', e => { if (size2(e)) $('tabler').close('ok'); }); ['t-rows', 't-cols'].forEach(i => $(i).addEventListener('input', tint));
+    // 컴퓨터에서는 들어오자마자, 휴대폰에서는 종이를 누를 때 준비한다(약 9MB)
+    if (!coming && matchMedia('(pointer:fine)').matches && !navigator.connection?.saveData) warm();
     let wide = 0; new ResizeObserver(() => { if (doc && view.clientWidth !== wide) { wide = view.clientWidth; refresh(); } }).observe(view);
     document.fonts.addEventListener('loadingdone', () => { if (doc) refresh(); }); // 새로 쓴 글자의 글꼴이 늦게 오면 다시 그린다
     addEventListener('beforeunload', e => { if (!clean) e.preventDefault(); });

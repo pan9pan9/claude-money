@@ -25,7 +25,7 @@
   const api = { lines, colors, inverse };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
-  const { open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free } = P.inside;
+  const { open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free, toast } = P.inside;
   const $ = id => document.getElementById(id);
   const FONT = { sans: '"Pretendard Variable",Pretendard,sans-serif', serif: '"Nanum Myeongjo",serif' };
   const pen = canvas(1, 1).getContext('2d');
@@ -66,7 +66,7 @@
   P.edit = () => {
     let it = null, sheets = [], objs = [], sel = 0, tool = 'move', zoom = 1, busy = false, id = 0, clean = true, back = [], next = [], line = Promise.resolve(), sign = null;
     const nodes = new Map(), style = { size: 12, color: '#111111', font: 'sans', bold: false }, shade = { mark: '#ffe45c', hide: '#000000', pen: '#1d4ed8', check: '#111111' };
-    const status = t => { $($('desk').hidden ? 'status' : 'hint').textContent = t; if (!$('desk').hidden) $('status').textContent = ''; }, find = i => objs.find(o => o.id === i);
+    const status = t => { $('hint').textContent = t; }, find = i => objs.find(o => o.id === i);
     const stale = () => { clean = false; $('done').hidden = true; };
     const keep = () => { back.push(objs); if (back.length > 100) back.shift(); next = []; stale(); };
     const change = (i, patch) => { objs = objs.map(o => o.id === i ? fit({ ...o, ...patch }) : o); };
@@ -75,9 +75,9 @@
     const step = (from, to) => { if (!from.length) return; do { to.push(objs); objs = from.pop(); } while (from.length && objs.some(o => o.type === 'text' && !o.text && !o.cover)); sel = 0; stale(); sync(); };
 
     // ---- 화면 ----
-    const scale = () => { const room = $('view').clientWidth, wide = Math.max(...sheets.map(s => s.w)); return Math.min(1.7, room / wide) * zoom; };
+    const scale = () => { const room = $('view').clientWidth, wide = Math.max(...sheets.map(s => s.w)); return Math.min(1.45, room / wide) * zoom; };
     function lay() {
-      if (!it) return; const z = scale();
+      if (!it) return; const z = scale(); $('zoom-n').textContent = Math.round(zoom * 100) + '%';
       for (const s of sheets) { s.z = z; s.box.style.width = s.w * z + 'px'; s.box.style.height = s.h * z + 'px'; for (const l of [s.layer, s.marks]) { l.style.transform = `scale(${z})`; l.style.setProperty('--z', z); } if (s.near) show(s); }
     }
     function show(s) {
@@ -162,6 +162,8 @@
     }
     function type(i) { const n = nodes.get(i); if (!n?.text) return; n.box.classList.add('is-typing'); n.text.focus({ preventScroll: true }); n.text.setSelectionRange(n.text.value.length, n.text.value.length); }
     // 도구 줄
+    // 파일이 없을 때 도구를 누르면 파일 여는 곳을 가리킨다
+    function nudge() { status('먼저 PDF나 한글 파일을 열어 주세요'); $('invite')?.animate([{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.04)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 300 }); }
     function choose(t) {
       if (t === tool && t !== 'move') t = 'move';
       tool = t; if (t !== 'move') sel = 0; $('view').dataset.tool = t; sheets.forEach(words); sync();
@@ -227,7 +229,7 @@
         const got = await open(files[0], status, true), views = []; for (let n = 1; n <= got.pages; n++) views.push((await got.doc.getPage(n)).getViewport({ scale: 1 }));
         if (it) it.doc.destroy();
         it = got; eye.disconnect(); nodes.clear(); objs = []; back = []; next = []; sel = 0; clean = true; zoom = 1; $('done').hidden = true;
-        sheets = views.map((v, i) => sheet(i + 1, v)); $('view').replaceChildren(...sheets.map(s => s.box)); status(''); $('desk').hidden = false; $('drop').classList.add('is-small'); $('drop').querySelector('strong').textContent = '다른 파일 열기'; lay(); choose('move'); status('');
+        sheets = views.map((v, i) => sheet(i + 1, v)); $('view').replaceChildren(...sheets.map(s => s.box)); status(''); $('doc-name').textContent = it.name; lay(); choose('move'); status('위에서 도구를 고르고 종이를 누르세요');
       } catch (e) { status(''); $('errs').replaceChildren(banner(files[0].name + ': ' + why(e))); }
       busy = false; tools();
     });
@@ -275,18 +277,19 @@
       return { bytes: await out.save(), flat: flat.length };
     }
     let made = null;
+    toast(); status('PDF나 한글 파일을 열면 여기에서 바로 고칠 수 있어요');
     $('save').addEventListener('click', async () => {
-      if (busy || !it) return; document.activeElement?.blur?.(); sel = 0; choose('move'); busy = true; tools(); status('PDF 만드는 중');
+      if (!it) return nudge(); if (busy) return; document.activeElement?.blur?.(); sel = 0; choose('move'); busy = true; tools(); status('PDF 만드는 중');
       try {
         const r = await make(); made = { blob: new Blob([r.bytes], { type: 'application/pdf' }), name: stem(it.name) + '_편집.pdf' }; clean = true; save(made.blob, made.name);
-        $('out').textContent = '저장했어요'; $('detail').textContent = `${sheets.length}쪽 · ${P.size(made.blob.size)}`; const over = objs.some(o => o.cover && !sheets.some(s => s.n === o.p && objs.some(b => b.p === o.p && b.type === 'box' && !b.mark))); $('note').hidden = !r.flat && !(it.lib && over); $('note').firstElementChild.textContent = [r.flat && (it.lib ? `가린 ${r.flat}쪽은 그림으로 바꿔서 뒤에 있던 글자까지 지웠어요. 그 쪽의 글자는 선택하거나 검색할 수 없어요.` : '이 PDF는 쪽을 그림으로 바꿔 저장했어요. 글자를 선택하거나 검색할 수 없어요.'), it.lib && over && "'글자 고치기'로 덮은 원래 글자는 보이지 않지만 파일 안에 남아 있어요. 완전히 지우려면 가리기를 쓰세요."].filter(Boolean).join(' '); $('done').hidden = false; status('');
+        $('out').textContent = '저장했어요'; $('detail').textContent = `${sheets.length}쪽 · ${P.size(made.blob.size)}`; const over = objs.some(o => o.cover && !sheets.some(s => s.n === o.p && objs.some(b => b.p === o.p && b.type === 'box' && !b.mark))); $('note').hidden = !r.flat && !(it.lib && over); $('note').firstElementChild.textContent = [r.flat && (it.lib ? `가린 ${r.flat}쪽은 그림으로 바꿔서 뒤에 있던 글자까지 지웠어요. 그 쪽의 글자는 선택하거나 검색할 수 없어요.` : '이 PDF는 쪽을 그림으로 바꿔 저장했어요. 글자를 선택하거나 검색할 수 없어요.'), it.lib && over && "'글자 고치기'로 덮은 원래 글자는 보이지 않지만 파일 안에 남아 있어요. 완전히 지우려면 가리기를 쓰세요."].filter(Boolean).join(' '); $('done').hidden = false; status('저장했어요');
       } catch (e) { console.error(e); made = null; status('저장하지 못했어요. 다시 해 주세요.'); }
       busy = false; tools();
     });
     $('get').addEventListener('click', () => { if (made) save(made.blob, made.name); });
 
     // ---- 단추와 자판 ----
-    document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.tool; if (t === 'sign') { choose('move'); $('signer').showModal(); sign.size(); } else if (t === 'image') $('pic').click(); else choose(t); }));
+    document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.tool; if (!it) return nudge(); if (t === 'sign') { choose('move'); $('signer').showModal(); sign.size(); } else if (t === 'image') $('pic').click(); else choose(t); }));
     $('undo').addEventListener('click', () => step(back, next)); $('redo').addEventListener('click', () => step(next, back));
     $('zoom-in').addEventListener('click', () => { zoom = Math.min(3, zoom * 1.25); lay(); }); $('zoom-out').addEventListener('click', () => { zoom = Math.max(.5, zoom / 1.25); lay(); });
     $('size').addEventListener('change', () => { const v = Number($('size').value); if (v >= 4 && v <= 200) restyle({ size: v }); });
