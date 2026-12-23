@@ -16,6 +16,7 @@
 | /kmong-fee | 크몽 수수료 계산기 | 미확인 |
 | /freelancer-tax | 프리랜서 3.3 계산기 | 많을 것으로 봄 |
 | /hwp-to-pdf | hwp pdf 변환 무료, 한글파일 pdf 변환, hwpx pdf 변환 | 많음(알툴즈 웹, smallpdf, pdfcandy, allinpdf 등). 우리 차이: 서버에 안 올림, 사진·PDF와 바로 합침 |
+| /hwpx-to-hwp | hwpx(41), hwpx 변환(10), hwpx to hwp(9), hwpx hwp 변환(7) | 약함. 첫 화면에 TextBrush(20MB까지), 2023년 블로그 글, 폴라리스(2026-12-23). 우리 차이: 여러 파일, 양쪽 방향, 서버에 안 올림, 바꾼 뒤 글·쪽수 확인 |
 | /hwp-edit | 한글 뷰어(19), hwp 뷰어(8), hwp 편집(4), 한글파일 편집(3) | 한컴독스(로그인), rhwp 확장(크롬 20만 명, 2026-12-23). 우리 차이: 설치·가입 없음, 휴대폰에서도 됨, 저장 뒤 다시 열어 확인 |
 | /pdf-merge | pdf 합치기, 사진 pdf로 합치기 | 큰 사이트 많음(ilovepdf, smallpdf 등) |
 | /pdf-compress | pdf 용량 줄이기, pdf 압축, pdf 10mb 이하로 | 큰 사이트 많음(ilovepdf, smallpdf 등). 우리 차이: 글자는 그대로 두고 사진만 줄임, 정한 용량에 맞춤, 서버에 안 올림 |
@@ -67,4 +68,7 @@
   - 검사(2026-12-23): 공개 견본 87개를 고쳐 저장한 뒤 다시 열어 hwp 85개, hwpx 86개가 글이 같았다. 다른 읽기 프로그램(kordoc)으로도 87개 모두 열렸다. 한컴 한글 프로그램에서 여는 확인은 못 했다.
 - 편집기를 준비하는 동안 쓰기(`hwp-edit.js`의 `early`, `hand`): 엔진을 받는 몇 초 동안 입력칸을 종이 위에 보여주고, 준비가 끝나면 쓴 글을 문서로 옮긴다. 조합 중인 한글도 이어진다.
 - 첫 화면 파일 넘기기(`hand.js`): 넣은 파일을 IndexedDB `toolpang`/`hand`에 두고 `/도구#file`로 옮긴다. 도구가 `Hand.take()`로 꺼내면 바로 지운다. `hand.js`는 `papers.js`보다 먼저 불러야 한다(`test.js`가 확인).
+- HWPX HWP 변환(`swap.js`): 넣으면 바로 바꾼다. 바꾼 파일을 다시 열어 글과 쪽수를 비교한다. 배포용 문서는 바꾸지 않는다. 공개 견본 86개 중 85개가 글과 쪽수까지 같았다(2026-12-23). 한컴 프로그램으로 여는 확인은 못 했다.
+- 공유 미리보기 그림(`og.js`): `node build.js` 뒤에 `node og.js`. 도구를 더하거나 이름을 바꾸면 다시 만든다. 없으면 `test.js`가 막는다.
+- 네이버·빙에 알리기: 공개한 뒤 `node skills/indexnow.mjs`. 바뀐 쪽만 보낸다. `site/`의 32글자 txt는 이때 쓰는 확인 파일이라 지우지 않는다.
 - 앱 설치(2026-12-23): `app.webmanifest`는 `build.js`가 만든다. 컴퓨터의 크롬·엣지에서 설치하면 hwp·hwpx는 `/hwp-edit`, pdf는 `/pdf-edit`가 연다(`papers.js`의 `launchQueue`). 실제 설치 뒤 두 번 눌러 여는 것은 확인 못 했다.

@@ -14,7 +14,8 @@
 | 사진 용량 줄이기 | 사진 용량 줄이기 | 18 |
 | PDF JPG 변환 | pdf jpg 변환 | 17 |
 | PDF 나누기 | pdf 분할 | 16 |
-| 한글 파일 PDF 변환 | hwp pdf 변환 | 10 |
+| HWPX HWP 변환 | hwpx / hwpx 변환 / hwpx to hwp / hwpx hwp 변환 | 41 / 10 / 9 / 7 (`hwpx to hwp 변환` +120%) |
+| 한글 파일 PDF 변환 | hwp to pdf / hwp pdf 변환 | 23 / 10 |
 | 한글 뷰어·편집기 | 한글 뷰어 / hwp 뷰어 / hwp 편집 | 19 / 8 / 4 |
 
 ## 1단계: 많이 찾고 바로 만들 수 있는 것
