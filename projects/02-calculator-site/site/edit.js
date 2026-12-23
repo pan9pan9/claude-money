@@ -176,11 +176,15 @@
       const cur = o || style, color = o ? o.color : text ? style.color : shade[tool];
       if (text) { if (document.activeElement !== $('size')) $('size').value = cur.size; $('font').value = cur.font; $('bold').setAttribute('aria-pressed', !!cur.bold); }
       if (o?.type === 'image') $('clean').checked = !!o.clean;
-      const list = kindOf === 'mark' ? ['#ffe45c', '#a7f3a0', '#ffb3c7', '#a5d8ff'] : kindOf === 'hide' ? ['#000000', '#ffffff'] : ['#111111', '#1d4ed8', '#d92d20', '#ffffff'];
-      if (color && !list.includes(color)) list.unshift(color);
-      $('p-color').replaceChildren(...list.map(c => { const b = el('button', 'dot'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', ({ '#111111': '검정', '#000000': '검정', '#ffffff': '흰색', '#1d4ed8': '파랑', '#d92d20': '빨강', '#ffe45c': '노랑', '#a7f3a0': '초록', '#ffb3c7': '분홍', '#a5d8ff': '하늘' }[c] || '원래 색')); b.setAttribute('aria-pressed', c === color); b.addEventListener('click', () => { if (o) { keep(); change(o.id, { color: c }); } else if (text) style.color = c; else shade[tool] = c; if (text) style.color = c; sync(); }); return b; }));
+      if (color) picker.show(SETS[kindOf] || SETS.ink, color);
       $('save').disabled = busy || !it;
     }
+    // more: 색판을 끄는 동안에는 되돌리기 단계를 하나만 남긴다
+    const recolor = (c, more) => { const o = find(sel); if (o) { if (!more) keep(); change(o.id, { color: c }); if (o.type === 'text') style.color = c; } else if (tool === 'text') style.color = c; else if (shade[tool]) shade[tool] = c; sync(); };
+    const mid = s => { const r = s.box.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - innerHeight / 2); };
+    const SETS = { mark: { '#ffe45c': '노랑', '#a7f3a0': '초록', '#ffb3c7': '분홍', '#a5d8ff': '하늘' }, hide: { '#000000': '검정', '#ffffff': '흰색' }, ink: { '#111111': '검정', '#1d4ed8': '파랑', '#d92d20': '빨강', '#ffffff': '흰색' } };
+    // 스포이드가 없는 브라우저에서는 지금 보고 있는 쪽에서 고른다
+    const picker = Color.mount($('p-color'), { value: { color: '#111111' }, sets: { color: SETS.ink }, change: (c, side, more) => recolor(c, more), source: () => sheets.filter(s => s.pic).sort((a, b) => mid(a) - mid(b))[0]?.pic });
     const restyle = patch => { Object.assign(style, patch); const o = find(sel); if (o?.type === 'text') { keep(); change(o.id, patch); sync(); ready(find(o.id)).then(() => { change(o.id, {}); sync(); }); } };
     const at = (s, e) => { const r = s.box.getBoundingClientRect(); return [(e.clientX - r.left) / s.z, (e.clientY - r.top) / s.z]; };
     function sheet(n, view) {

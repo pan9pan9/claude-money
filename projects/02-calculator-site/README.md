@@ -58,3 +58,4 @@
 - QR코드(`qr.js`): qrcode-generator 2.0.4(MIT). 로고를 넣으면 오류 수정 단계를 H로 올린다. 검사는 만든 그림을 jsQR로 다시 읽어서 한다.
 - 브라우저 검사에서 `MessageChannel`로 쉬지 않고 기다리면 사진 저장이 밀려 수십 초로 잘못 재진다(2026-12-23). 50ms 간격으로 확인한다.
 - 검색에 나오는 이름과 아이콘(2026-12-23): 구글이 이름을 `pangpang.me`, 아이콘을 지구본으로 보여 줘서 첫 화면에 `WebSite` 이름 정보를 넣고 아이콘을 파일(ICO·PNG)로 바꿨다. 구글은 SVG 아이콘을 받지 않는다. 아이콘은 `swift make-icons.swift site`로 다시 만든다. 주소는 바꾸지 않는다. 구글이 다시 읽는 데 며칠에서 몇 주 걸린다.
+- 색 고르기는 공통 부품 하나(`build.js`의 `colorPicker`, `site/color.js`)를 QR코드, PDF 편집, 공정위 문구가 함께 쓴다. 공통 부품 목록은 `design-system/DESIGN_SYSTEM.md`. 화면 스포이드는 지원하는 브라우저에서만 되고, 안 되면 그림을 띄워 눌러서 고른다.

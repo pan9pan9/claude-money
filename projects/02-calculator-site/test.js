@@ -68,6 +68,10 @@ assert.equal(qr.payload('link', { link: ' tool.pangpang.me/a?b=1 ' }), 'https://
 assert.equal(qr.payload('wifi', { ssid: '가게;2층', pass: 'a:b"c\\' }), 'WIFI:T:WPA;S:가게\\;2층;P:a\\:b\\"c\\\\;;'); assert.equal(qr.payload('wifi', { ssid: 'x', pass: '' }), 'WIFI:T:nopass;S:x;;');
 assert.equal(qr.payload('tel', { tel: '010-1234-5678' }), 'tel:01012345678'); assert.match(qr.payload('card', { name: '홍길동', phone: '010-1', org: 'A, B' }), /FN:홍길동\r\nORG:A\\, B\r\nTEL;TYPE=CELL:0101\r\nEND:VCARD$/);
 assert.ok(qr.readable('#000000', '#ffffff')); assert.ok(!qr.readable('#ffffff', '#000000')); assert.ok(!qr.readable('#ffe45c', '#ffffff')); assert.equal(qr.path(3, (r, c) => r === 0 || c === 2), 'M4 4h3v1h-3zM6 5h1v1h-1zM6 6h1v1h-1z');
+{ const C = require('./site/color.js');
+  for (const [i, o] of [['#1C2742', '#1c2742'], ['1c2742', '#1c2742'], ['#abc', '#aabbcc'], ['28, 39, 66', '#1c2742'], ['rgb(28 39 66)', '#1c2742'], ['300,1,1', null], ['#12', null], ['', null]]) assert.equal(C.parse(i), o, i);
+  assert.equal(C.hex(...C.rgb('#0a0b0c')), '#0a0b0c'); assert.equal(Math.round(C.contrast('#ffffff', '#000000')), 21); assert.deepEqual(C.top([10, 20, 30, 255, 10, 20, 30, 255, 250, 0, 0, 255, 0, 255, 0, 0], 4), ['#0a141e', '#fa0000']);
+  for (const i of Object.keys(qr.INKS)) for (const b of Object.keys(qr.BACKS)) assert.ok(qr.readable(i, b), i + ' ' + b); }
 const ed = require('./site/edit.js');
 { const w = (s, x, w, o) => ({ s, x, y: 100, w, size: 10, font: 'f', ...o }), l = ed.lines([w('계약', 0, 20), w('금액', 24, 20), w('100', 90, 15), w('원', 105, 10), w('B', 0, 8, { y: 120 }), w('C', 8, 8, { y: 120, font: 'g' }), w(' ', 0, 5, { y: 140 })]);
   assert.deepEqual(l.map(i => i.s), ['계약 금액', '100원', 'B', 'C']); assert.equal(l[0].w, 44); }
@@ -94,6 +98,9 @@ const enc = async q => ({ size: Math.round(q * 400000), q });
 let r = await pa.bestQuality(enc, 200000, .1); assert.ok(r.size <= 200000 && r.size > 190000);
 r = await pa.bestQuality(enc, 500000, .1); assert.equal(r.q, .95);
 r = await pa.bestQuality(enc, 1000, .1); assert.equal(r.q, .1);
+{ // 색 고르기는 공통 부품만 쓴다
+  const dir = __dirname + '/site/', fs = require('fs');
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.html'))) { const h = fs.readFileSync(dir + f, 'utf8'), n = (h.match(/type="color"/g) || []).length; assert.equal((h.match(/data-wheel/g) || []).length, n, f); if (n) assert.ok(h.includes('<script src="/color.js">'), f); } }
 { // 구글 검색에 나오는 이름과 아이콘: 이름 정보는 첫 화면에만 하나
   const read = f => require('fs').readFileSync(__dirname + '/site/' + f), home = read('index.html').toString(), site = [...home.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m => JSON.parse(m[1])).filter(o => o['@type'] === 'WebSite');
   assert.equal(site.length, 1); assert.equal(site[0].name, '도구팡'); assert.equal(site[0].url, 'https://tool.pangpang.me/'); assert.ok(!read('pdf-merge.html').toString().includes('"WebSite"'));

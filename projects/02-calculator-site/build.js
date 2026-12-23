@@ -26,6 +26,7 @@ const TOOLS = [
   ['/weekly-holiday-pay', '주휴수당 계산기 2027', '알바 주휴수당과 예상 월급', '일하고 받을 때', 'clock', '알바 월급 시급 최저임금 급여']
 ];
 const ICONS = {
+  drop: '<path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.400-3.400a2.100 2.100 0 1 1 3 3L18 9l.400.400a2.100 2.100 0 1 1-3 3l-3.800-3.800a2.100 2.100 0 1 1 3-3z"/>',
   move: '<path d="m4 4 7 17 2.500-7.500L21 11z"/>', text: '<path d="M5 7V5h14v2"/><path d="M12 5v14"/><path d="M9 19h6"/>',
   fix: '<path d="M4 7V5h10v2"/><path d="M9 5v12"/><path d="M7 17h4"/><path d="m14 19 6-6"/><path d="M13 20.500 14 19l1 1z"/>',
   mark: '<path d="m9 11-5 5v3h5l3-3"/><path d="m9 11 8-8 4 4-9 9z"/><path d="M14 21h7"/>', hide: '<rect x="3" y="7" width="18" height="10" rx="1" fill="currentColor"/>',
@@ -123,6 +124,9 @@ $('none').textContent=n?'':'맞는 도구가 없어요. 다른 말로 찾아보�
 addEventListener('pageshow',run);`);
 
 const dropzone = (label, accept, many) => `<label class="drop" id="drop"><input id="file" type="file" accept="${accept}"${many ? ' multiple' : ''}>${icon('plus')}<strong>${label}</strong></label>`;
+// 색 고르기 공통 부품. sides: [자리, 이름]. compact는 도구 줄에 넣는 한 줄 모양. 움직임은 site/color.js의 Color.mount
+const colorPicker = (id, sides, compact = false) => `<div class="colors${compact ? ' is-compact' : ''}" id="${id}" role="group" aria-label="색 고르기">${sides.length > 1 ? `<div class="sides">${sides.map(([k, t]) => `<button type="button" data-side="${k}"><i></i>${t}</button>`).join('')}</div>` : ''}<div class="dots"><div class="dots" data-dots></div><label class="dot wheel" title="직접 고르기"><input type="color" data-wheel aria-label="색 직접 고르기"></label></div>
+<div class="rgb">${compact ? '' : ['R', 'G', 'B'].map(c => `<label>${c}<input class="ds-input" data-rgb type="number" inputmode="numeric" min="0" max="255"></label>`).join('')}<label>${compact ? '' : 'HEX'}<input class="ds-input" data-hex autocomplete="off" spellcheck="false" maxlength="22"${compact ? ' aria-label="색 값 (HEX나 RGB)"' : ''}></label><button type="button" class="ds-button ds-button--medium ds-button--secondary" data-drop>${icon('drop', 'small')}스포이드</button></div></div>`;
 const act = (d, t, i) => `<button type="button" class="ds-button ds-button--ghost file-act" data-do="${d}" title="${t}">${icon(i, 'small')}</button>`;
 const done = (label, hide = ' hidden') => `<div id="done"${hide}><p class="result-label">${label}</p><p class="result-value" id="out"></p><p id="detail"></p><div class="ds-banner" id="note" hidden><p class="ds-banner__message"></p></div><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="get">저장하기</button></div>`;
 const DOCS = '.hwp,.hwpx,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,image/*';
@@ -163,14 +167,15 @@ page('qr-code.html', 'QR코드 만들기 무료 - 유효기간 없이, 로고·�
 <div class="stack" data-kind="card" hidden>${input('name', '이름')}${input('phone', '휴대폰', 'inputmode="tel"')}${input('mail', '이메일 (선택)', 'inputmode="email"')}${input('org', '회사 (선택)')}${input('job', '직책 (선택)')}</div>
 <div data-kind="tel" hidden>${input('tel', '전화번호', 'inputmode="tel"')}</div>
 <div data-kind="text" hidden>${field('text', '글', '<textarea class="ds-input ds-textarea" id="text" rows="4"></textarea>')}</div>
-<div class="colors">${field('ink', 'QR 색', '<input type="color" class="color" id="ink" value="#000000">')}${field('back', '바탕색', '<input type="color" class="color" id="back" value="#ffffff">')}<div class="ds-field"><div class="ds-field-label-row"><span class="ds-field-label">가운데 로고</span></div><div class="logo-acts"><label class="ds-button ds-button--medium ds-button--secondary logo-pick">사진 넣기<input id="logo" type="file" accept="image/*"></label><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="logo-off" hidden>빼기</button></div></div></div></div>
+${colorPicker('tone', [['ink', 'QR 색'], ['back', '바탕색']])}
+<div><div class="ds-field"><div class="ds-field-label-row"><span class="ds-field-label">가운데 로고</span></div><div class="logo-acts"><label class="ds-button ds-button--medium ds-button--secondary logo-pick">사진 넣기<input id="logo" type="file" accept="image/*"></label><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="logo-off" hidden>빼기</button></div></div></div></div>
 <section class="panel result stack" aria-label="QR코드"><p id="empty">내용을 넣으면 여기에 나와요.</p><div class="stack" id="made" hidden><canvas id="qr" role="img" aria-label="만든 QR코드"></canvas>${select('px', 'PNG 크기', '<option value="600">화면용</option><option value="1200" selected>인쇄용</option><option value="2400">크게 인쇄</option>')}<div class="two"><button type="button" class="ds-button ds-button--large ds-button--primary" id="png">PNG 저장</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="svg">SVG 저장</button></div></div><p id="status" role="status"></p></section></form>
 <div class="prose">${fold(`<h2>QR코드에 유효기간이 있나요?</h2><p>없어요. 내용이 QR 그림 안에 바로 담겨서 도구팡이 없어져도 계속 읽혀요. 다만 연결한 주소가 사라지면 그 페이지는 열리지 않아요.</p>
 <h2>만든 뒤에 주소를 바꿀 수 있나요?</h2><p>아니요. 내용이 바뀌면 QR을 새로 만들어야 해요. 인쇄하기 전에 휴대폰으로 읽어 보세요.</p>
 <h2>얼마나 크게 인쇄해야 하나요?</h2><p>담은 내용이 길수록 칸이 작아져서 더 크게 인쇄해야 해요. 실제 크기로 한 장 뽑아 읽어 본 뒤에 여러 장 인쇄하세요.</p>
 <h2>와이파이 QR은 어떻게 쓰나요?</h2><p>휴대폰 카메라로 비추면 비밀번호를 치지 않고 연결할 수 있어요. 비밀번호가 QR 안에 들어 있으니 손님용 와이파이로 만드세요.</p>
 <h2>넣은 내용이 저장되나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 만들고 서버로 보내지 않아요.</p>
-<p class="note">QR코드는 덴소웨이브의 등록 상표예요.</p>`)}</div>`, `const run=()=>{};QR.start();`, '<script src="/qr.js"></script>');
+<p class="note">QR코드는 덴소웨이브의 등록 상표예요.</p>`)}</div>`, `const run=()=>{};QR.start();`, '<script src="/color.js"></script><script src="/qr.js"></script>');
 const range = after => field('pages', '쪽 번호' + after, '<input class="ds-input ds-input--large" id="pages" type="text" inputmode="text" autocomplete="off" placeholder="예: 1-3, 5">');
 page('pdf-split.html', 'PDF 나누기 무료 - 분할, 페이지 삭제, 순서 바꾸기, 회전', 'PDF에서 필요한 쪽만 빼내고 필요 없는 쪽은 지워요. 순서 바꾸기, 회전, 한 쪽씩 나누기도 횟수 제한 없이 무료예요. 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF나 한글 파일 넣기', '.pdf,.hwp,.hwpx,application/pdf', false)}<div id="errs"></div><div><p class="crop-info" id="name"></p><ul class="pages" id="grid"></ul></div></div>
 <section class="panel result stack is-sticky" aria-label="PDF 만들기"><p class="panel-title" id="sum"></p>${select('how', '어떻게 할까요?', '<option value="keep">고른 쪽만 저장</option><option value="drop">고른 쪽 지우고 저장</option><option value="all">모든 쪽 저장 (순서·방향만)</option><option value="each">한 쪽씩 나누기</option><option value="every">몇 쪽마다 나누기</option>')}<div id="which">${range('')}</div><div id="each" hidden>${number('n', '몇 쪽마다 나눌까요?', 'inputmode="numeric" min="1" step="1" value="2"')}</div>
@@ -186,7 +191,7 @@ const small = (id, label, i) => `<button type="button" class="ds-button ds-butto
 page('pdf-edit.html', 'PDF 편집 무료 - 글자 넣기, 수정, 서명, 형광펜, 가리기', 'PDF에 글자와 서명, 도장, 체크 표시를 넣고 이미 있는 글자도 고쳐요. 가입과 횟수 제한 없이 무료이고 한글파일도 열려요. 파일을 서버에 올리지 않아요.', `<div class="editor">${dropzone('PDF나 한글 파일 넣기', '.pdf,.hwp,.hwpx,application/pdf', false)}<div id="errs"></div>
 <div id="desk" hidden><div class="bar-top"><div class="tool-row" role="toolbar" aria-label="편집 도구">${tool('move', '선택', 'move')}${tool('text', '글자', 'text')}${tool('fix', '글자 고치기', 'fix')}${tool('sign', '서명', 'sign')}${tool('image', '도장·사진', 'picture')}${tool('check', '체크', 'check')}${tool('mark', '형광펜', 'mark')}${tool('hide', '가리기', 'hide')}${tool('pen', '펜', 'pen')}</div>
 <div class="tool-side">${small('undo', '되돌리기', 'undo')}${small('redo', '다시 하기', 'redo')}${small('zoom-out', '작게 보기', 'minus')}${small('zoom-in', '크게 보기', 'plus')}<button type="button" class="ds-button ds-button--medium ds-button--primary" id="save">저장하기</button></div>
-<div class="props" id="props"><p id="hint" role="status"></p><div id="p-text"><input class="ds-input" id="size" type="number" min="4" max="200" step="0.5" aria-label="글자 크기"><select class="ds-input" id="font" aria-label="글꼴"><option value="sans">고딕</option><option value="serif">명조</option></select><button type="button" class="ds-button ds-button--small ds-button--secondary" id="bold" aria-pressed="false">굵게</button></div><div id="p-color" role="group" aria-label="색"></div><div id="p-clean">${check('clean', '흰 바탕 지우기')}</div><div id="p-one"><button type="button" class="ds-button ds-button--small ds-button--secondary" id="p-all">모든 쪽에 넣기</button>${small('p-del', '지우기', 'trash')}</div></div></div>
+<div class="props" id="props"><p id="hint" role="status"></p><div id="p-text"><input class="ds-input" id="size" type="number" min="4" max="200" step="0.5" aria-label="글자 크기"><select class="ds-input" id="font" aria-label="글꼴"><option value="sans">고딕</option><option value="serif">명조</option></select><button type="button" class="ds-button ds-button--small ds-button--secondary" id="bold" aria-pressed="false">굵게</button></div>${colorPicker('p-color', [['color', '색']], true)}<div id="p-clean">${check('clean', '흰 바탕 지우기')}</div><div id="p-one"><button type="button" class="ds-button ds-button--small ds-button--secondary" id="p-all">모든 쪽에 넣기</button>${small('p-del', '지우기', 'trash')}</div></div></div>
 <div class="view" id="view" data-tool="move"></div></div><p id="status" role="status"></p>
 <div class="panel saved" id="done" hidden><p class="result-label" id="out"></p><p id="detail"></p><div class="ds-banner" id="note" hidden><p class="ds-banner__message"></p></div><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="get">다시 저장하기</button></div>
 <input id="pic" type="file" accept="image/*,.heic" hidden></div>
@@ -196,7 +201,7 @@ page('pdf-edit.html', 'PDF 편집 무료 - 글자 넣기, 수정, 서명, 형광
 <h2>도장 사진도 넣을 수 있나요?</h2><p>네. 흰 종이에 찍은 도장 사진을 넣고 '흰 바탕 지우기'를 켜면 도장만 남아요.</p>
 <h2>한글 파일도 편집할 수 있나요?</h2><p>hwp와 hwpx를 넣으면 PDF로 바꿔서 열어요. 저장도 PDF로 해요.</p>
 <h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 고치고 저장해요.</p>
-<h2>여기서 넣은 서명도 효력이 있나요?</h2><p>서명 그림을 넣는 기능이에요. 누가 언제 서명했는지 증명하는 전자계약 서비스와는 달라요. 받는 곳에서 어떤 서명을 인정하는지 먼저 확인하세요.</p>`)}</div>`, `const run=()=>{};Papers.edit();`, '<script src="/papers.js"></script><script src="/edit.js"></script>');
+<h2>여기서 넣은 서명도 효력이 있나요?</h2><p>서명 그림을 넣는 기능이에요. 누가 언제 서명했는지 증명하는 전자계약 서비스와는 달라요. 받는 곳에서 어떤 서명을 인정하는지 먼저 확인하세요.</p>`)}</div>`, `const run=()=>{};Papers.edit();`, '<script src="/papers.js"></script><script src="/color.js"></script><script src="/edit.js"></script>');
 page('pdf-to-jpg.html', 'PDF JPG 변환 무료 - 고화질 이미지로, 한글파일도 가능', 'PDF를 JPG나 PNG 이미지로 바꿔요. 한글파일(hwp·hwpx)도 바로 그림으로 저장해요. 설치와 횟수 제한 없이 무료이고 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF나 한글 파일 넣기', '.pdf,.hwp,.hwpx,application/pdf', true)}<ul class="files" id="list"></ul><div id="errs"></div><ul class="pages" id="shots"></ul></div>
 <section class="panel result stack is-sticky" aria-label="그림 만들기"><p class="panel-title" id="sum"></p>${select('type', '그림 종류', '<option value="jpg">JPG</option><option value="png">PNG (글자가 많은 문서)</option>')}${select('dpi', '화질', '<option value="150">보통 (150dpi)</option><option value="200" selected>고화질 (200dpi)</option><option value="300">인쇄용 (300dpi)</option>')}${range(' (비워 두면 모두)')}
 <div><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="go" disabled>그림으로 바꾸기</button><p id="status" role="status"></p></div>${done('완성된 그림')}</section></form>
@@ -317,7 +322,7 @@ page('ad-disclosure.html', '공정위 문구 예시와 이미지 만들기 - 블
   select('k', '무엇을 받았나요?', '') + select('pl', '어디에 올리나요?', '')
   + field('b', '브랜드 이름 (선택)', '<input class="ds-input ds-input--large" id="b" type="text" maxlength="20" autocomplete="off" placeholder="예: 도구팡">')
   + '<div class="checks">' + check('ai', 'AI로 만든 가상인물이 나와요') + '</div>', `<h2>이미지로 저장하기</h2><div class="panel stack" style="margin-top:16px"><canvas id="cv" style="width:100%;height:auto;display:block" role="img" aria-label="광고 표시 문구 이미지"></canvas>
-${select('st', '이미지 색', '<option value="0">흰 바탕</option><option value="1">남색 바탕</option><option value="2">노란 바탕</option>')}
+${colorPicker('tone', [['back', '바탕색'], ['ink', '글자색']])}<p id="low" role="status"></p>
 <div><button type="button" id="dl" class="ds-button ds-button--large ds-button--primary">PNG로 저장</button></div></div>
 <h2>내가 쓴 문구 확인하기</h2><div class="panel stack" style="margin-top:16px">${field('mine', '내 문구', '<textarea class="ds-input ds-input--large" id="mine" rows="2" maxlength="300" placeholder="예: 소정의 수수료를 받을 수 있음"></textarea>')}<div id="mr" aria-live="polite"></div></div>
 <h2>공정위 문구는 어디에 넣어야 하나요?</h2><p>블로그는 제목이나 글의 첫 부분이에요. 예전처럼 글 끝에만 넣으면 안 돼요. 인스타그램은 사진 안이나 글의 첫 부분, 유튜브는 제목이나 영상 안에 넣어요.</p>
@@ -330,16 +335,17 @@ ${select('st', '이미지 색', '<option value="0">흰 바탕</option><option va
 const safe=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');let cur='';
 $('k').innerHTML=Object.entries(Disclosure.KINDS).map(([v,x])=>'<option value="'+v+'">'+x[0]+'</option>').join('');
 $('pl').innerHTML=Object.entries(Disclosure.PLACES).map(([v,x])=>'<option value="'+v+'">'+x[0]+'</option>').join('');
+const tone=Color.mount($('tone'),{value:{back:'#ffffff',ink:'#171717'},sets:{back:{'#ffffff':'흰색','#1c2742':'남색','#171717':'검정','#ffe27a':'노랑','#fff8e7':'아이보리','#ffe4e6':'연분홍','#e0f2fe':'하늘','#dcfce7':'연두'},ink:{'#171717':'검정','#ffffff':'흰색','#1c2742':'남색','#1d4ed8':'파랑','#b91c1c':'빨강','#166534':'초록'}},
+change(c,side){if(side==='back'&&Color.contrast(c,tone.value.ink)<4.5)tone.set(['#171717','#ffffff'].sort((a,b)=>Color.contrast(c,b)-Color.contrast(c,a))[0],'ink');$('low').textContent=Color.contrast(tone.value.back,tone.value.ink)<4.5?'글자가 잘 안 보여요. 바탕과 차이가 큰 색으로 골라 주세요.':'';draw()}});
 async function draw(){const text=cur,F='600 34px "Pretendard Variable", sans-serif';try{await document.fonts.load(F,text)}catch(e){}if(text!==cur)return;
-const c=$('cv'),x=c.getContext('2d'),W=860,[bg,fg]=[['#ffffff','#171717'],['#1c2742','#ffffff'],['#ffe27a','#171717']][$('st').value];x.font=F;
+const c=$('cv'),x=c.getContext('2d'),W=860,{back:bg,ink:fg}=tone.value;x.font=F;
 const lines=[];let l='';for(const w of text.split(' ')){const n=l?l+' '+w:w;if(l&&x.measureText(n).width>W-96){lines.push(l);l=w}else l=n}lines.push(l);
 c.width=W;c.height=72+lines.length*50;x.fillStyle=bg;x.fillRect(0,0,W,c.height);x.strokeStyle=fg;x.lineWidth=2;x.strokeRect(1,1,W-2,c.height-2);x.fillStyle=fg;x.font=F;x.textAlign='center';x.textBaseline='middle';lines.forEach((t,i)=>x.fillText(t,W/2,36+25+i*50));c.setAttribute('aria-label',text)}
 function run(){const d=Disclosure.make({kind:$('k').value,place:$('pl').value,brand:$('b').value,ai:$('ai').checked});cur=d.list[0][1];
 $('r').innerHTML=d.list.map((x,i)=>'<div class="phrase"><div><p class="result-label">'+x[0]+'</p><p>'+safe(x[1])+'</p></div><button type="button" class="ds-button ds-button--medium ds-button--primary" data-copy="'+i+'">복사</button></div>').join('')+'<p class="result-label" style="margin-top:16px">넣는 곳</p><ul class="where">'+d.where.map(w=>'<li>'+w+'</li>').join('')+'</ul>';
 $('r').querySelectorAll('[data-copy]').forEach(b=>copyBtn(b,d.list[b.dataset.copy][1]));draw()}
-$('st').addEventListener('input',draw);
 $('dl').addEventListener('click',()=>$('cv').toBlob(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='광고표시문구.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}));
-$('mine').addEventListener('input',()=>{const o=Disclosure.check($('mine').value);$('mr').innerHTML=o===null?'':o.length?o.map(warn).join(''):'<p>문제가 될 만한 표현을 찾지 못했어요. 넣는 위치와 글자 크기도 함께 확인하세요.</p>'});`, '<script src="/disclosure.js"></script>');
+$('mine').addEventListener('input',()=>{const o=Disclosure.check($('mine').value);$('mr').innerHTML=o===null?'':o.length?o.map(warn).join(''):'<p>문제가 될 만한 표현을 찾지 못했어요. 넣는 위치와 글자 크기도 함께 확인하세요.</p>'});`, '<script src="/color.js"></script><script src="/disclosure.js"></script>');
 
 page('about.html', '도구팡 소개', '서류 정리부터 세금 계산까지, 자주 필요한 일을 바로 끝내는 무료 도구 모음이에요.', `<h2>어떻게 만드나요?</h2><p>AI를 활용해 만들고, 결과가 공개된 기준과 맞는지 검사해요.</p>
 <h2>어떤 기준을 쓰나요?</h2><ul><li>최저임금: 2027년 10,700원, 2026년 10,320원</li><li>영양표시: 식품 등의 표시·광고에 관한 법률 시행규칙 별표 4</li><li>프리랜서 원천징수: 2026년 3.3%, 2027년 1월 1일 지급분부터 2.2% (국회 통과 기준)</li><li>통신판매업 신고: 공정거래위원회고시 제2022-4호</li><li>알레르기 표시: 식품표시광고법 시행규칙 별표 2</li><li>협찬·광고 표시: <a href="https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000280130">추천·보증 등에 관한 표시·광고 심사지침</a> (2026년 6월 1일 시행)</li><li>크몽 수수료: <a href="https://kmong.com/support/expert-center/posts/751">크몽 판매 수수료 정책</a></li></ul>
