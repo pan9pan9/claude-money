@@ -19,6 +19,6 @@ const bad=t=>{$('r').innerHTML='<p>'+t+'</p>'};
 
 function run(){const g=num('g');if(g===null)return bad('받는 금액을 1원 이상의 정수로 넣어 주세요.');const t=Calc.otherIncome(g);
 $('r').innerHTML=main('실제로 받는 금액',won(t.net))+bar(t.net,g,'입금','세금')+rows(row('경비로 빼는 금액 (60%)',won(t.expense))+row('기타소득금액',won(t.taxable))+row('소득세 20%',won(t.income))+row('지방소득세',won(t.local))+row('떼는 금액',won(t.total)))+(t.total?'':warn('한 건에 12만 5천 원 이하라 떼는 세금이 없어요.'))}
-document.querySelector('form').addEventListener('input',run);document.querySelector('form').addEventListener('submit',e=>e.preventDefault());
+document.querySelector('form')?.addEventListener('input',run);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;run()}));run();
 </script></body></html>

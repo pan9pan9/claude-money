@@ -21,6 +21,6 @@ function run(){const m=$('md').value==='price';$('vm').hidden=!m;$('vp').hidden=
 if([c,e,f,v].includes(null))return bad('빈칸 없이 0 이상의 숫자를 넣어 주세요.');if(m&&c+e===0)return bad('원가나 배송비를 넣어 주세요.');
 const r=m?Calc.priceFor(c,e,f,v):Calc.profitAt(v,c,e,f);if(!r)return bad('수수료와 마진율을 더해 100%보다 작아야 해요.');
 $('r').innerHTML=(m?main('필요한 판매가',won(r.price)):main('마진율',r.margin+'%'))+rows((m?'':row('판매가',won(r.price)))+row('원가와 배송비·포장비',won(c+e))+row('판매 수수료',won(r.charge))+row(r.profit<0?'손해':'남는 돈',won(Math.abs(r.profit)))+(m?row('마진율',r.margin+'%'):''))+(r.profit<0?warn('팔수록 손해예요. 판매가를 올리거나 비용을 줄여야 해요.'):'')}
-document.querySelector('form').addEventListener('input',run);document.querySelector('form').addEventListener('submit',e=>e.preventDefault());
+document.querySelector('form')?.addEventListener('input',run);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;run()}));run();
 </script></body></html>

@@ -136,7 +136,7 @@
     let doc;
     try { doc = await js.getDocument({ data: data.slice(), isEvalSupported: false, cMapUrl: PDFJS + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDFJS + 'standard_fonts/' }).promise; }
     catch (e) { throw new Say(e.name === 'PasswordException' ? '비밀번호가 걸린 PDF예요. 비밀번호를 푼 뒤 넣어 주세요.' : e.name === 'InvalidPDFException' ? '파일이 깨져서 열 수 없어요.' : '파일을 열지 못했어요. 인터넷 연결을 확인하고 다시 넣어 주세요.'); }
-    const item = { cut: made && made.cut, photo: false, name: file.name, bytes: file.size, doc, pages: doc.numPages, rot: 0 };
+    const item = { data, cut: made && made.cut, photo: false, name: file.name, bytes: file.size, doc, pages: doc.numPages, rot: 0 };
     try { item.lib = await (await pdfLib()).PDFDocument.load(data, { updateMetadata: false }); }
     catch (e) {
       const may = await doc.getPermissions();
@@ -463,5 +463,6 @@
     ['pointerup', 'pointercancel'].forEach(t => v.addEventListener(t, () => { from = null; }));
     $('get').addEventListener('click', () => { if (result) save(result, safeName(name, '사진') + '_' + Math.round(result.size / 1000) + 'KB.jpg'); });
   };
+  api.inside = { open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free };
   root.Papers = api;
 })(globalThis);

@@ -22,6 +22,6 @@ $('i').innerHTML=Nutrition.ITEMS.map(g=>'<optgroup label="'+g[0]+'">'+g[1].map(x
 function run(){const x=Nutrition.check({item:$('i').value,maker:$('m').value,sales:$('s').value,small:$('sm').checked,material:$('mt').checked});
 const t={yes:'영양표시 의무 대상이에요',later:'2028년부터 의무 대상이에요',no:'영양표시 대상이 아니에요',ask:'시작일을 확인해야 해요'}[x.need];
 $('r').innerHTML='<p class="verdict is-'+x.need+'">'+ICON[x.need]+t+'</p><p class="why">'+x.why+'</p>'+(x.since?rows(row('시작일',x.since)):'')}
-document.querySelector('form').addEventListener('input',run);document.querySelector('form').addEventListener('submit',e=>e.preventDefault());
+document.querySelector('form')?.addEventListener('input',run);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;run()}));run();
 </script></body></html>

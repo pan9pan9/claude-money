@@ -57,6 +57,11 @@ assert.deepEqual([...new Set([...css.matchAll(/var\((--ds-[\w-]+)\)/g)].map(m =>
 for (const f of require('fs').readdirSync(__dirname + '/site').filter(f => f.endsWith('.html'))) assert.ok(!/>undefined</.test(require('fs').readFileSync(__dirname + '/site/' + f, 'utf8')), f);
 const cnt = c.count('가나 ab\r\n1'); assert.deepEqual(cnt, { all: 7, bare: 5, line: 1, words: 3, neis: 11, euc: 9 });
 assert.equal(c.count('가'.repeat(500)).neis, 1500); assert.equal(c.count('').words, 0); assert.equal(c.count('👍').all, 1);
+const ed = require('./site/edit.js');
+{ const w = (s, x, w, o) => ({ s, x, y: 100, w, size: 10, font: 'f', ...o }), l = ed.lines([w('계약', 0, 20), w('금액', 24, 20), w('100', 90, 15), w('원', 105, 10), w('B', 0, 8, { y: 120 }), w('C', 8, 8, { y: 120, font: 'g' }), w(' ', 0, 5, { y: 140 })]);
+  assert.deepEqual(l.map(i => i.s), ['계약 금액', '100원', 'B', 'C']); assert.equal(l[0].w, 44); }
+{ const px = (n, ...c) => Array(n).fill([...c, 255]).flat(); assert.deepEqual(ed.colors([...px(90, 255, 255, 255), ...px(10, 0, 0, 160)]), { back: '#ffffff', ink: '#0000a0' }); assert.equal(ed.colors(px(50, 250, 250, 250)).ink, '#111111'); }
+{ const m = [0, 1.5, 1.5, 0, 10, 20], i = ed.inverse(m), [x, y] = [7, 9], X = m[0] * x + m[2] * y + m[4], Y = m[1] * x + m[3] * y + m[5]; assert.ok(Math.abs(i[0] * X + i[2] * Y + i[4] - x) < 1e-9 && Math.abs(i[1] * X + i[3] * Y + i[5] - y) < 1e-9); }
 const pa = require('./site/papers.js'), by = s => Uint8Array.from(s, ch => ch.charCodeAt(0));
 assert.equal(pa.kind(by('%PDF-1.7'), 'a.jpg'), 'pdf');
 assert.equal(pa.kind(by('\xff\xd8\xff\xe0'), 'a'), 'image');

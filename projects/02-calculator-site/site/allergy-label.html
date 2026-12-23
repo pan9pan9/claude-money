@@ -21,6 +21,6 @@ function run(){const a=Allergy.scan($('ig').value);if(a.empty)return bad('원재
 $('r').innerHTML=(a.now.length?'<div class="phrase"><div><p class="result-label">표시 문구</p><p class="verdict">'+t+'</p></div><button type="button" class="ds-button ds-button--medium ds-button--primary" id="cp">복사</button></div>':'<p class="verdict is-no">이름으로 찾은 표시 대상이 없어요</p>')
 +(a.later.length?'<p class="result-label" style="margin-top:16px">2028년 1월 1일부터 추가</p><p>'+a.later.join(', ')+'</p>':'')+(a.now.includes('아황산류')?warn('아황산류는 최종 제품 1kg당 10mg 이상일 때만 표시해요.'):'')
 +(a.ask.length?'<p class="result-label" style="margin-top:16px">납품처에 확인할 것</p><ul class="where">'+a.ask.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'');if($('cp'))copyBtn($('cp'),t)}
-document.querySelector('form').addEventListener('input',run);document.querySelector('form').addEventListener('submit',e=>e.preventDefault());
+document.querySelector('form')?.addEventListener('input',run);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;run()}));run();
 </script></body></html>

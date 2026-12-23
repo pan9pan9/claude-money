@@ -9,6 +9,7 @@ const TOOLS = [
   ['/hwp-to-pdf', '한글 파일 PDF 변환', 'hwp와 hwpx를 PDF로', '서류를 제출할 때', 'hwp', 'hwp hwpx pdf 한글문서 한컴 변환 뷰어 열기 보기 아래아한글'],
   ['/pdf-merge', 'PDF 합치기·용량 줄이기', '한글 파일, 사진, PDF를 한 파일로', '서류를 제출할 때', 'files', '한글 hwp hwpx 사진 jpg png heic 변환 pdf로 이력서 포트폴리오 자격증 증명서 압축 병합 채용 생활기록부'],
   ['/pdf-split', 'PDF 나누기·페이지 정리', '쪽을 골라 나누고 지우고 순서 바꾸기', '서류를 제출할 때', 'split', 'pdf 분할 추출 페이지 삭제 회전 순서 바꾸기 자르기 쪼개기 분리'],
+  ['/pdf-edit', 'PDF 편집·서명', 'PDF에 글자와 서명을 넣고 고치기', '서류를 제출할 때', 'edit', 'pdf 편집기 수정 글자 넣기 텍스트 추가 고치기 서명 도장 형광펜 가리기 모자이크 체크 필기 작성 에디터'],
   ['/pdf-to-jpg', 'PDF JPG 변환', 'PDF와 한글 파일을 그림으로', '서류를 제출할 때', 'image', 'pdf 이미지 png 사진 그림 변환 고화질 캡처 hwp hwpx 한글'],
   ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '서류를 제출할 때', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
   ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞춘 JPG', '서류를 제출할 때', 'photo', '증명사진 여권사진 크기 조절 자르기 압축 원서접수 heic jpg png webp 변환 픽셀 200kb 100kb 50kb'],
@@ -23,6 +24,12 @@ const TOOLS = [
   ['/weekly-holiday-pay', '주휴수당 계산기 2027', '알바 주휴수당과 예상 월급', '일하고 받을 때', 'clock', '알바 월급 시급 최저임금 급여']
 ];
 const ICONS = {
+  move: '<path d="m4 4 7 17 2.500-7.500L21 11z"/>', text: '<path d="M5 7V5h14v2"/><path d="M12 5v14"/><path d="M9 19h6"/>',
+  fix: '<path d="M4 7V5h10v2"/><path d="M9 5v12"/><path d="M7 17h4"/><path d="m14 19 6-6"/><path d="M13 20.500 14 19l1 1z"/>',
+  mark: '<path d="m9 11-5 5v3h5l3-3"/><path d="m9 11 8-8 4 4-9 9z"/><path d="M14 21h7"/>', hide: '<rect x="3" y="7" width="18" height="10" rx="1" fill="currentColor"/>',
+  pen: '<path d="M17 3a2.800 2.800 0 1 1 4 4L7.500 20.500 2 22l1.500-5.500z"/><path d="m15 5 4 4"/>', sign: '<path d="M3 16c3-8 6-12 7-9s-4 9-2 9 3-5 5-5 0 4 2 4 2-1 5-1"/><path d="M3 21h18"/>',
+  picture: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m21 16-5-5L6 20"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>', redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>', minus: '<path d="M5 12h14"/>', trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 13h10l1-13"/>',
   clock: '<path d="M16 14v2.2l1.6 1"/><path d="M16 2v4"/><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M3 10h5"/><path d="M8 2v4"/><circle cx="16" cy="16" r="6"/>',
   up: '<path d="m18 15-6-6-6 6"/>',
   turn: '<path d="M21 12a9 9 0 1 1-9-9c2.520 0 4.930 1 6.740 2.740L21 8"/><path d="M21 3v5h-5"/>',
@@ -39,6 +46,7 @@ const ART = {
   hwp: '<path class="d" d="M9 3h9.500L26 10.500V25a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path class="l" d="M18.500 3v5a2.500 2.500 0 0 0 2.500 2.500h5z"/><path class="ws" d="M10 13h4.500M10 18h7"/><path class="os" d="M10 23h3.500"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M20.800 24h6M24.300 21.300l2.700 2.700-2.700 2.700"/>',
   files: '<path class="l" d="M12 3h11a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H12z"/><path class="d" d="M8 7h7.500L22 13.500V25a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4z"/><path class="l" d="M15.500 7v4a2.500 2.500 0 0 0 2.500 2.500h4z"/><path class="ws" d="M9 18.500h8"/><path class="os" d="M9 23.500h4"/>',
   split: '<path class="d" d="M7 4h6v24H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/><path class="l" d="M19 4h6a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4h-6z"/><path class="ws" d="M7.500 11h2M7.500 16h2"/><path class="os" d="M16 4v.01M16 10v.01M16 16v.01M16 22v.01M16 28v.01"/>',
+  edit: '<path class="d" d="M8 3h9.5L25 10.500V25a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path class="l" d="M17.500 3v5a2.500 2.500 0 0 0 2.500 2.500h5z"/><path class="ws" d="M9 13h5M9 18h7"/><path class="os" d="M9 23.500h3"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="m21.200 26.800.6-2.500 4-4 1.900 1.900-4 4z"/>',
   image: '<path class="l" d="M9 3h9.500L26 10.500V25a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><rect class="d" x="3" y="13" width="19" height="14" rx="3"/><circle class="o" cx="8" cy="17.500" r="1.800"/><path class="ws" d="m6.500 23.500 4-3.500 2.500 2 3-3.500 3 3.500"/><circle class="b" cx="25" cy="24" r="6"/><path class="wt" d="M25 21.300v5M22.900 24.300l2.100 2.100 2.100-2.100"/>',
   count: '<path class="d" d="M7 4h18a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H15l-6 4.500V25H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/><path class="ws" d="M9 10.500h7M12.500 10.500v8.500"/><path class="os" d="M20.500 14h3M20.500 19h3"/>',
   photo: '<rect class="d" x="3" y="5" width="22" height="20" rx="4"/><circle class="o" cx="9.500" cy="11" r="2.500"/><path class="l" d="M3 21l5.300-4.800a2 2 0 0 1 2.700 0l2.500 2.300 3.800-4.200a2 2 0 0 1 3 0L25 19v2a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M24 20.800v6M21.300 24.300l2.700 2.700 2.700-2.700"/>',
@@ -93,14 +101,14 @@ const RATE=new Date().getFullYear()>=2027?2:3;
 const copyBtn=(b,t)=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(t);b.textContent='복사됨'}catch(e){b.textContent='복사 실패'}setTimeout(()=>b.textContent='복사',1500)});
 const bad=t=>{$('r').innerHTML='<p>'+t+'</p>'};
 ${script}
-document.querySelector('form').addEventListener('input',run);document.querySelector('form').addEventListener('submit',e=>e.preventDefault());
+document.querySelector('form')?.addEventListener('input',run);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;run()}));run();
 </script>` : ''}</body></html>
 `);
 };
 const MONEY = [[50000, '5만'], [300000, '30만'], [1000000, '100만'], [3500000, '350만']];
 
-page('index.html', 'PDF 합치기, 한글파일 PDF 변환, 사진 용량 줄이기 무료', '사진, 한글파일, PDF를 한 파일로 합치고 용량을 줄여요. 설치와 가입 없이 무료이고 파일은 기기 밖으로 나가지 않아요. 프리랜서 세금과 수수료도 계산해요.',
+page('index.html', 'PDF 편집·합치기, 한글파일 PDF 변환, 글자수 세기 무료', 'PDF를 편집하고 합치고 나누고 용량을 줄여요. 한글파일과 사진도 바꿔요. 설치와 가입 없이 무료이고 파일은 기기 밖으로 나가지 않아요. 프리랜서 세금과 수수료도 계산해요.',
   `<div class="wrap home"><form class="tools-head" role="search"><h1>전체 도구</h1><input class="ds-input ds-input--large" id="find" type="search" aria-label="도구 검색" placeholder="도구 검색 (예: 3.3, 알레르기)" autocomplete="off"></form>
 <p id="none" role="status"></p>${[...new Set(TOOLS.map(t => t[3]))].map(g => `<section class="group"><h2>${g}</h2><ul class="tools">${TOOLS.filter(t => t[3] === g).map(t => link(t, 0, 0, false)).join('')}</ul></section>`).join('')}</div>`, `
 function run(){const w=$('find').value.toLowerCase().replace(/[ㄱ-ㅎㅏ-ㅣ]+$/,'').split(' ').filter(Boolean);let n=0;
@@ -143,6 +151,22 @@ page('pdf-split.html', 'PDF 나누기 무료 - 분할, 페이지 삭제, 순서 
 <h2>화질이 나빠지나요?</h2><p>아니요. 원래 쪽을 그대로 옮겨서 글자와 그림이 똑같아요. 일부 보호된 PDF만 그림으로 바뀌고, 그때는 알려 드려요.</p>
 <h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 처리해요.</p>
 <h2>나눈 PDF를 다시 합칠 수 있나요?</h2><p>네. <a href="/pdf-merge">PDF 합치기</a>에 넣으면 돼요.</p>`)}</div>`, `const run=()=>{};Papers.split();`, '<script src="/papers.js"></script>');
+const tool = (t, label, i) => `<button type="button" class="ds-button ds-button--ghost tool-btn" data-tool="${t}" aria-pressed="false">${icon(i, 'medium')}<span>${label}</span></button>`;
+const small = (id, label, i) => `<button type="button" class="ds-button ds-button--ghost file-act" id="${id}" title="${label}" aria-label="${label}">${icon(i, 'medium')}</button>`;
+page('pdf-edit.html', 'PDF 편집 무료 - 글자 넣기, 수정, 서명, 형광펜, 가리기', 'PDF에 글자와 서명, 도장, 체크 표시를 넣고 이미 있는 글자도 고쳐요. 가입과 횟수 제한 없이 무료이고 한글파일도 열려요. 파일을 서버에 올리지 않아요.', `<div class="editor">${dropzone('PDF나 한글 파일 넣기', '.pdf,.hwp,.hwpx,application/pdf', false)}<div id="errs"></div>
+<div id="desk" hidden><div class="bar-top"><div class="tool-row" role="toolbar" aria-label="편집 도구">${tool('move', '선택', 'move')}${tool('text', '글자', 'text')}${tool('fix', '글자 고치기', 'fix')}${tool('sign', '서명', 'sign')}${tool('image', '도장·사진', 'picture')}${tool('check', '체크', 'check')}${tool('mark', '형광펜', 'mark')}${tool('hide', '가리기', 'hide')}${tool('pen', '펜', 'pen')}</div>
+<div class="tool-side">${small('undo', '되돌리기', 'undo')}${small('redo', '다시 하기', 'redo')}${small('zoom-out', '작게 보기', 'minus')}${small('zoom-in', '크게 보기', 'plus')}<button type="button" class="ds-button ds-button--medium ds-button--primary" id="save">저장하기</button></div>
+<div class="props" id="props"><p id="hint" role="status"></p><div id="p-text"><input class="ds-input" id="size" type="number" min="4" max="200" step="0.5" aria-label="글자 크기"><select class="ds-input" id="font" aria-label="글꼴"><option value="sans">고딕</option><option value="serif">명조</option></select><button type="button" class="ds-button ds-button--small ds-button--secondary" id="bold" aria-pressed="false">굵게</button></div><div id="p-color" role="group" aria-label="색"></div><div id="p-clean">${check('clean', '흰 바탕 지우기')}</div><div id="p-one"><button type="button" class="ds-button ds-button--small ds-button--secondary" id="p-all">모든 쪽에 넣기</button>${small('p-del', '지우기', 'trash')}</div></div></div>
+<div class="view" id="view" data-tool="move"></div></div><p id="status" role="status"></p>
+<div class="panel saved" id="done" hidden><p class="result-label" id="out"></p><p id="detail"></p><div class="ds-banner" id="note" hidden><p class="ds-banner__message"></p></div><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="get">다시 저장하기</button></div>
+<input id="pic" type="file" accept="image/*,.heic" hidden></div>
+<dialog class="signer" id="signer" aria-label="서명 그리기"><p class="panel-title">서명을 그려 주세요</p><canvas id="ink"></canvas><div class="signer-acts"><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="sign-clear">다시 그리기</button><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="sign-no">닫기</button><button type="button" class="ds-button ds-button--medium ds-button--primary" id="sign-ok" disabled>넣기</button></div></dialog>
+<div class="prose">${fold(`<h2>PDF에 있는 글자를 고칠 수 있나요?</h2><p>네. '글자 고치기'를 누르고 고칠 글자를 누르세요. 원래 글자를 바탕색으로 덮고 새 글자를 써요. 글꼴은 고딕이나 명조로 바뀌어요. 스캔한 PDF는 글자를 읽을 수 없어서 덮고 새로 써야 해요.</p>
+<h2>고치기 전 글자가 파일에 남나요?</h2><p>'글자 고치기'로 덮은 글자는 보이지 않지만 파일 안에는 남아요. 주민등록번호처럼 남으면 안 되는 글자는 '가리기'를 쓰세요. 가린 쪽은 통째로 그림으로 바꿔서 뒤에 있던 글자까지 지워요.</p>
+<h2>도장 사진도 넣을 수 있나요?</h2><p>네. 흰 종이에 찍은 도장 사진을 넣고 '흰 바탕 지우기'를 켜면 도장만 남아요.</p>
+<h2>한글 파일도 편집할 수 있나요?</h2><p>hwp와 hwpx를 넣으면 PDF로 바꿔서 열어요. 저장도 PDF로 해요.</p>
+<h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 고치고 저장해요.</p>
+<h2>여기서 넣은 서명도 효력이 있나요?</h2><p>서명 그림을 넣는 기능이에요. 누가 언제 서명했는지 증명하는 전자계약 서비스와는 달라요. 받는 곳에서 어떤 서명을 인정하는지 먼저 확인하세요.</p>`)}</div>`, `const run=()=>{};Papers.edit();`, '<script src="/papers.js"></script><script src="/edit.js"></script>');
 page('pdf-to-jpg.html', 'PDF JPG 변환 무료 - 고화질 이미지로, 한글파일도 가능', 'PDF를 JPG나 PNG 이미지로 바꿔요. 한글파일(hwp·hwpx)도 바로 그림으로 저장해요. 설치와 횟수 제한 없이 무료이고 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF나 한글 파일 넣기', '.pdf,.hwp,.hwpx,application/pdf', true)}<ul class="files" id="list"></ul><div id="errs"></div><ul class="pages" id="shots"></ul></div>
 <section class="panel result stack is-sticky" aria-label="그림 만들기"><p class="panel-title" id="sum"></p>${select('type', '그림 종류', '<option value="jpg">JPG</option><option value="png">PNG (글자가 많은 문서)</option>')}${select('dpi', '화질', '<option value="150">보통 (150dpi)</option><option value="200" selected>고화질 (200dpi)</option><option value="300">인쇄용 (300dpi)</option>')}${range(' (비워 두면 모두)')}
 <div><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="go" disabled>그림으로 바꾸기</button><p id="status" role="status"></p></div>${done('완성된 그림')}</section></form>
@@ -293,7 +317,7 @@ page('about.html', '도구팡 소개', '서류 정리부터 세금 계산까지,
 <h2>꼭 알아두세요</h2><p>여기서 보여드리는 결과는 일반적인 참고 정보이며, 세무·노무·법률 자문이 아니에요. 신고, 계약, 제품 표시처럼 중요한 결정을 하기 전에는 관할 기관이나 전문가에게 확인하세요.</p>
 <p>도구팡은 크몽, 공정거래위원회, 식품의약품안전처, 고용노동부를 비롯한 기관·회사와 관련이 없는 개인 운영 사이트예요. 상표와 서비스 이름은 각 소유자의 것이에요.</p>`);
 page('privacy.html', '개인정보처리방침', '도구팡이 다루는 정보와 다루지 않는 정보를 알려드려요.', `<h2>입력한 금액과 시간</h2><p>계산은 사용 중인 기기 안에서만 이뤄져요. 입력한 값을 저장하거나 전송하지 않아요.</p>
-<h2>넣은 파일</h2><p>한글 파일, PDF, 사진도 사용 중인 기기 안에서만 처리해요. 도구팡 서버로 보내거나 저장하지 않아요. 처리에 필요한 프로그램만 jsDelivr에서 불러와요. 한글 파일을 넣으면 문서에 필요한 글꼴을 Google Fonts에서 불러와요. 이때 IP 주소 같은 접속 정보가 Google에 전달될 수 있고, 파일 내용은 보내지 않아요.</p>
+<h2>넣은 파일</h2><p>한글 파일, PDF, 사진도 사용 중인 기기 안에서만 처리해요. 도구팡 서버로 보내거나 저장하지 않아요. 처리에 필요한 프로그램만 jsDelivr에서 불러와요. 한글 파일을 넣거나 PDF 편집에서 명조 글꼴을 쓰면 필요한 글꼴을 Google Fonts에서 불러와요. 이때 IP 주소 같은 접속 정보가 Google에 전달될 수 있고, 파일 내용은 보내지 않아요.</p>
 <h2>접속 정보</h2><p>사이트를 제공하는 Cloudflare가 보안과 서비스 운영을 위해 IP 주소 같은 접속 정보를 처리할 수 있어요. 자세한 내용은 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 개인정보처리방침</a>에서 볼 수 있어요.</p>
 <p>글꼴은 jsDelivr에서 불러와요. 이때 IP 주소 같은 접속 정보가 jsDelivr에 전달될 수 있고, 입력한 값은 전달되지 않아요. 자세한 내용은 <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net">jsDelivr 개인정보처리방침</a>에서 볼 수 있어요.</p>
 <h2>쿠키와 광고</h2><p>${ADSENSE ? '도구팡은 직접 쿠키를 만들지 않지만, Google 애드센스 광고를 위해 아래처럼 쿠키가 쓰일 수 있어요.' : '도구팡은 직접 쿠키를 만들지 않으며, 현재 광고를 싣고 있지 않아요. 앞으로 Google 애드센스 광고를 실을 계획이고, 광고가 실리면 아래 내용이 적용돼요.'}</p>

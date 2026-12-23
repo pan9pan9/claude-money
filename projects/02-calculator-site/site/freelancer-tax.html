@@ -20,6 +20,6 @@ const bad=t=>{$('r').innerHTML='<p>'+t+'</p>'};
 $('t').value=RATE;
 function run(){const g=num('g');if(g===null)return bad('계약 금액을 1원 이상의 정수로 넣어 주세요.');const p=$('ex').checked?3:Number($('t').value),t=Calc.withholding(g,p);
 $('r').innerHTML=main('입금되는 금액',won(t.net))+bar(t.net,g,'입금','세금')+rows(row('소득세 '+p+'%',won(t.income))+row('지방소득세 0.'+p+'%',won(t.local))+row('떼는 금액',won(t.total)))+($('ex').checked&&$('t').value==='2'?warn('2027년에도 3.3%가 유지되는 경우로 계산했어요.'):'')}
-document.querySelector('form').addEventListener('input',run);document.querySelector('form').addEventListener('submit',e=>e.preventDefault());
+document.querySelector('form')?.addEventListener('input',run);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;run()}));run();
 </script></body></html>

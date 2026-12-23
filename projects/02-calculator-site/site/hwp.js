@@ -108,10 +108,21 @@ async function drawPage(doc, i, scale, hasImage) {
   return { c, data };
 }
 
+// 보이지 않는 글자를 놓을 때 쓰는 빈 글꼴. PDF 편집에서도 쓴다
+export function blankFont(pdf, { PDFString }) {
+  const cx = pdf.context;
+  const file = cx.register(cx.flateStream(Uint8Array.from(atob(BLANK), ch => ch.charCodeAt(0))));
+  const info = cx.register(cx.obj({ Type: 'FontDescriptor', FontName: 'Blank', Flags: 4, FontBBox: [0, -120, 1000, 880], ItalicAngle: 0, Ascent: 880, Descent: -120, CapHeight: 880, StemV: 80, FontFile2: file }));
+  const map = new Uint8Array(131072); for (let i = 1; i < map.length; i += 2) map[i] = 1;
+  const child = cx.register(cx.obj({ Type: 'Font', Subtype: 'CIDFontType2', BaseFont: 'Blank', CIDSystemInfo: { Registry: PDFString.of('Adobe'), Ordering: PDFString.of('Identity'), Supplement: 0 }, FontDescriptor: info, DW: 1000, CIDToGIDMap: cx.register(cx.flateStream(map)) }));
+  const uni = cx.register(cx.flateStream('/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n1 beginbfrange\n<0000> <FFFF> <0000>\nendbfrange\nendcmap\nCMapName currentdict /CMap defineresource pop\nend\nend'));
+  return cx.register(cx.obj({ Type: 'Font', Subtype: 'Type0', BaseFont: 'Blank', Encoding: 'Identity-H', DescendantFonts: [child], ToUnicode: uni }));
+}
+
 // bytes: 한글 파일, lib: pdf-lib, tell(문구): 진행 상황. 돌려주는 값은 PDF 바이트와 그림이 잘린 쪽 번호
 export async function toPdf(bytes, lib, tell) {
   const Doc = await load(p => tell(`한글 여는 기능 받는 중 ${p}%`));
-  const { PDFDocument, PDFName, PDFString, PDFHexString } = lib, doc = new Doc(bytes);
+  const { PDFDocument, PDFName, PDFHexString } = lib, doc = new Doc(bytes);
   try {
     try { hideHints(doc); } catch (e) { /* 입력 칸을 못 읽어도 변환은 계속한다 */ }
     const count = doc.pageCount(), read = i => new DOMParser().parseFromString(doc.renderPageSvg(i), 'image/svg+xml').documentElement;
@@ -120,12 +131,7 @@ export async function toPdf(bytes, lib, tell) {
     const chars = new Set(); for (let i = 0; i < count; i++) { for (const t of read(i).querySelectorAll('text')) for (const ch of t.textContent) chars.add(ch); if (i % 10 === 9) await breathe(); }
     await fonts([...chars].join(''));
     const pdf = await PDFDocument.create(), cx = pdf.context, cut = [];
-    const file = cx.register(cx.flateStream(Uint8Array.from(atob(BLANK), ch => ch.charCodeAt(0))));
-    const info = cx.register(cx.obj({ Type: 'FontDescriptor', FontName: 'Blank', Flags: 4, FontBBox: [0, -120, 1000, 880], ItalicAngle: 0, Ascent: 880, Descent: -120, CapHeight: 880, StemV: 80, FontFile2: file }));
-    const map = new Uint8Array(131072); for (let i = 1; i < map.length; i += 2) map[i] = 1;
-    const child = cx.register(cx.obj({ Type: 'Font', Subtype: 'CIDFontType2', BaseFont: 'Blank', CIDSystemInfo: { Registry: PDFString.of('Adobe'), Ordering: PDFString.of('Identity'), Supplement: 0 }, FontDescriptor: info, DW: 1000, CIDToGIDMap: cx.register(cx.flateStream(map)) }));
-    const uni = cx.register(cx.flateStream('/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n1 beginbfrange\n<0000> <FFFF> <0000>\nendbfrange\nendcmap\nCMapName currentdict /CMap defineresource pop\nend\nend'));
-    const font = cx.register(cx.obj({ Type: 'Font', Subtype: 'Type0', BaseFont: 'Blank', Encoding: 'Identity-H', DescendantFonts: [child], ToUnicode: uni }));
+    const font = blankFont(pdf, lib);
     for (let i = 0; i < count; i++) {
       tell(`한글 쪽 바꾸는 중 ${i + 1}/${count}`); await breathe();
       const svg = read(i), w = +svg.getAttribute('width').replace('px', ''), h = +svg.getAttribute('height').replace('px', ''), W = w * .75, H = h * .75;

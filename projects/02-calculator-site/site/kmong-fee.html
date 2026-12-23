@@ -20,6 +20,6 @@ const bad=t=>{$('r').innerHTML='<p>'+t+'</p>'};
 
 function run(){const p=num('p');if(p===null)return bad('판매 금액을 1원 이상의 정수로 넣어 주세요.');const k=Calc.kmong(p);
 $('r').innerHTML=main('남는 수익금',won(k.net))+bar(k.net,p,'수익','수수료')+rows(row('서비스 이용료',won(k.service))+row('결제망 이용료',won(k.payment))+row('부가세',won(k.vat))+row('떼는 금액',won(k.total)))}
-document.querySelector('form').addEventListener('input',run);document.querySelector('form').addEventListener('submit',e=>e.preventDefault());
+document.querySelector('form')?.addEventListener('input',run);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;run()}));run();
 </script></body></html>

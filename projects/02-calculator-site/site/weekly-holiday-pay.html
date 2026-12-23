@@ -22,6 +22,6 @@ $('y').addEventListener('input',()=>{$('w').value=Calc.MIN_WAGE[$('y').value]});
 function run(){const w=num('w'),h=num('h');if(w===null||h===null)return bad('시급과 1~40시간 사이의 근무시간(0.5시간 단위)을 넣어 주세요.');
 const p=Calc.pay(w,h),m=Calc.MIN_WAGE[$('y').value];
 $('r').innerHTML=main('예상 월급 (세전)',won(p.month))+rows(row('일한 만큼 받는 주급',won(p.base))+row('주휴수당 (일주일)',won(p.holiday))+row('주휴 포함 주급',won(p.week)))+(h<15?warn('주 15시간 미만은 주휴수당 대상이 아니에요.'):'')+(w<m?warn('입력한 시급이 '+$('y').value+'년 최저시급 '+won(m)+'보다 낮아요.'):'')}
-document.querySelector('form').addEventListener('input',run);document.querySelector('form').addEventListener('submit',e=>e.preventDefault());
+document.querySelector('form')?.addEventListener('input',run);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;run()}));run();
 </script></body></html>
