@@ -7,13 +7,15 @@ const ADSENSE = 'ca-pub-6716045273843042';
 if (ADSENSE && !/^ca-pub-\d{16}$/.test(ADSENSE)) throw new Error('애드센스 게시자 ID 형식을 확인하세요');
 const TOOLS = [
   ['/hwp-to-pdf', '한글 파일 PDF 변환', 'hwp와 hwpx를 PDF로', '서류를 제출할 때', 'hwp', 'hwp hwpx pdf 한글문서 한컴 변환 뷰어 열기 보기 아래아한글'],
-  ['/pdf-merge', 'PDF 합치기·용량 줄이기', '한글 파일, 사진, PDF를 한 파일로', '서류를 제출할 때', 'files', '한글 hwp hwpx 사진 jpg png heic 변환 pdf로 이력서 포트폴리오 자격증 증명서 압축 병합 채용 생활기록부'],
+  ['/pdf-merge', 'PDF 합치기', '한글 파일, 사진, PDF를 한 파일로', '서류를 제출할 때', 'files', '한글 hwp hwpx 사진 jpg png heic 변환 pdf로 이력서 포트폴리오 자격증 증명서 압축 병합 채용 생활기록부'],
+  ['/pdf-compress', 'PDF 용량 줄이기', '글자는 그대로 두고 사진만 줄이기', '서류를 제출할 때', 'zip', 'pdf 압축 크기 줄이기 용량 축소 10mb 5mb 메일 첨부 제출 스캔 hwp 한글'],
   ['/pdf-split', 'PDF 나누기·페이지 정리', '쪽을 골라 나누고 지우고 순서 바꾸기', '서류를 제출할 때', 'split', 'pdf 분할 추출 페이지 삭제 회전 순서 바꾸기 자르기 쪼개기 분리'],
   ['/pdf-edit', 'PDF 편집·서명', 'PDF에 글자와 서명을 넣고 고치기', '서류를 제출할 때', 'edit', 'pdf 편집기 수정 글자 넣기 텍스트 추가 고치기 서명 도장 형광펜 가리기 모자이크 체크 필기 작성 에디터'],
   ['/pdf-to-jpg', 'PDF JPG 변환', 'PDF와 한글 파일을 그림으로', '서류를 제출할 때', 'image', 'pdf 이미지 png 사진 그림 변환 고화질 캡처 hwp hwpx 한글'],
   ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '서류를 제출할 때', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
   ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞춘 JPG', '서류를 제출할 때', 'photo', '증명사진 여권사진 크기 조절 자르기 압축 원서접수 heic jpg png webp 변환 픽셀 200kb 100kb 50kb'],
   ['/ad-disclosure', '공정위 문구 생성기', '협찬·제휴 글에 넣을 문구와 이미지 만들기', 'SNS로 부업할 때', 'mega', '협찬 광고 표시 제휴 쿠팡파트너스 인스타 블로그 유튜브 대가성 체험단'],
+  ['/qr-code', 'QR코드 만들기', '링크·와이파이·명함 QR, 유효기간 없음', '가게를 운영할 때', 'qr', 'qr 큐알코드 생성기 링크 url 와이파이 wifi 명함 연락처 로고 메뉴판 인쇄 svg'],
   ['/nutrition-label-check', '영양성분표시 의무대상 확인', '내 식품이 대상인지, 언제부터인지 확인', '식품을 만들어 팔 때', 'nutrition', '영양표시 식품 표시사항 칼로리 떡 소스 김치'],
   ['/allergy-label', '알레르기 표시 문구 만들기', '원재료에서 알레르기 표시 대상 찾기', '식품을 만들어 팔 때', 'alert', '알러지 알레르겐 식품 표시사항 원재료 함유'],
   ['/price-margin', '판매가·마진율 계산기', '원하는 마진이 남는 판매가', '부업으로 팔 때', 'tag', '마진 원가 이익 수수료 가격 스마트스토어 쿠팡'],
@@ -47,6 +49,8 @@ const ART = {
   files: '<path class="l" d="M12 3h11a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H12z"/><path class="d" d="M8 7h7.500L22 13.500V25a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4z"/><path class="l" d="M15.500 7v4a2.500 2.500 0 0 0 2.500 2.500h4z"/><path class="ws" d="M9 18.500h8"/><path class="os" d="M9 23.500h4"/>',
   split: '<path class="d" d="M7 4h6v24H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/><path class="l" d="M19 4h6a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4h-6z"/><path class="ws" d="M7.500 11h2M7.500 16h2"/><path class="os" d="M16 4v.01M16 10v.01M16 16v.01M16 22v.01M16 28v.01"/>',
   edit: '<path class="d" d="M8 3h9.5L25 10.500V25a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path class="l" d="M17.500 3v5a2.500 2.500 0 0 0 2.500 2.500h5z"/><path class="ws" d="M9 13h5M9 18h7"/><path class="os" d="M9 23.500h3"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="m21.200 26.800.6-2.500 4-4 1.900 1.900-4 4z"/>',
+  zip: '<path class="l" d="M9 3h9.500L26 10.500V25a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path class="d" d="M3 12h23v8H3z"/><path class="ws" d="M7.500 16h2M19.500 16h2"/><path class="os" d="M14.500 16v.01"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M24 20.500v2.800M22.600 22.300l1.400 1.400 1.400-1.400M24 27.500v-2.800M22.600 25.700l1.400-1.400 1.400 1.400"/>',
+  qr: '<rect class="d" x="3" y="3" width="11.500" height="11.500" rx="2.500"/><rect class="w" x="6.500" y="6.500" width="4.500" height="4.500" rx="1"/><rect class="d" x="17.500" y="3" width="11.500" height="11.500" rx="2.500"/><rect class="w" x="21" y="6.500" width="4.500" height="4.500" rx="1"/><rect class="d" x="3" y="17.500" width="11.500" height="11.500" rx="2.500"/><rect class="w" x="6.500" y="21" width="4.500" height="4.500" rx="1"/><rect class="o" x="17.500" y="17.500" width="5" height="5" rx="1.200"/><rect class="l" x="24.500" y="17.500" width="4.500" height="5" rx="1.200"/><rect class="l" x="17.500" y="24.500" width="5" height="4.500" rx="1.200"/><rect class="d" x="24.500" y="24.500" width="4.500" height="4.500" rx="1.200"/>',
   image: '<path class="l" d="M9 3h9.500L26 10.500V25a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><rect class="d" x="3" y="13" width="19" height="14" rx="3"/><circle class="o" cx="8" cy="17.500" r="1.800"/><path class="ws" d="m6.500 23.500 4-3.500 2.500 2 3-3.500 3 3.500"/><circle class="b" cx="25" cy="24" r="6"/><path class="wt" d="M25 21.300v5M22.900 24.300l2.100 2.100 2.100-2.100"/>',
   count: '<path class="d" d="M7 4h18a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H15l-6 4.500V25H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/><path class="ws" d="M9 10.500h7M12.500 10.500v8.500"/><path class="os" d="M20.500 14h3M20.500 19h3"/>',
   photo: '<rect class="d" x="3" y="5" width="22" height="20" rx="4"/><circle class="o" cx="9.500" cy="11" r="2.500"/><path class="l" d="M3 21l5.300-4.800a2 2 0 0 1 2.700 0l2.500 2.300 3.800-4.200a2 2 0 0 1 3 0L25 19v2a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M24 20.800v6M21.300 24.300l2.700 2.700 2.700-2.700"/>',
@@ -141,6 +145,30 @@ page('pdf-merge.html', 'PDF 합치기 무료 - 사진 JPG·한글파일 병합, 
 <h2>온라인에서 발급받은 증명서도 합쳐도 되나요?</h2><p>합치면 전자서명이나 위조 방지 확인이 안 될 수 있어요. 원본 파일을 따로 내라고 하면 합치지 말고 그대로 내세요.</p>
 <p class="note">한글, HWP, HWPX는 한글과컴퓨터의 등록 상표이고, 도구팡은 한글과컴퓨터와 관계가 없어요.</p>`), `const run=()=>{};Papers.merge();`, '<script src="/papers.js"></script>');
 
+page('pdf-compress.html', 'PDF 용량 줄이기 무료 - 글자는 선명하게, 10MB·5MB 맞추기', 'PDF 용량을 무료로 줄여요. 글자는 그대로 두고 안에 든 사진만 줄여서 선명해요. 5MB, 10MB처럼 제출 용량에 맞출 수 있고 파일을 서버에 올리지 않아요.', `<form class="calc"><div class="panel stack">${dropzone('PDF나 한글 파일 넣기', '.pdf,.hwp,.hwpx,application/pdf', true)}<ul class="files" id="list"></ul><div id="errs"></div></div>
+<section class="panel result stack" aria-label="용량 줄이기"><p class="panel-title" id="sum"></p>${select('level', '얼마나 줄일까요?', '<option value="good">선명하게 (추천)</option><option value="small">더 작게</option><option value="limit">정한 용량 아래로</option>')}<div id="want" hidden>${number('mb', '용량 제한 (MB)', 'inputmode="decimal" min="0.1" step="0.1" value="10"', [[2, '2MB'], [5, '5MB'], [10, '10MB'], [20, '20MB']])}</div>
+<div><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="go" disabled>용량 줄이기</button><p id="status" role="status"></p></div>${done('줄인 뒤 용량')}</section></form>
+<template id="row"><li class="file"><span class="file-pic"></span><span class="file-body"><strong></strong><span class="file-info"></span></span><span class="file-acts">${act('del', '빼기', 'close')}</span></li></template>
+<div class="prose">${fold(`<h2>줄이면 글자가 흐려지나요?</h2><p>아니요. 글자는 그대로 두고 안에 든 사진만 줄여요. '정한 용량 아래로'를 골랐는데 사진만 줄여서 안 되면 쪽을 그림으로 바꾸고, 그때는 알려 드려요.</p>
+<h2>왜 용량이 안 줄어드나요?</h2><p>사진이 없고 글자만 있는 PDF는 이미 작아서 거의 줄지 않아요.</p>
+<h2>전자서명이 있는 PDF도 줄여도 되나요?</h2><p>줄이면 서명 확인이 깨져요. 계약서나 증명서 원본을 내야 하는 곳에는 원본을 내세요.</p>
+<h2>파일 개수나 횟수 제한이 있나요?</h2><p>없어요. 여러 파일을 한 번에 넣어도 돼요.</p>
+<h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 줄여요.</p>`)}</div>`, `const run=()=>{};Papers.compress();`, '<script src="/papers.js"></script><script src="/compress.js"></script>');
+const input = (id, label, attrs = '') => field(id, label, `<input class="ds-input ds-input--large" id="${id}" autocomplete="off" ${attrs}>`);
+page('qr-code.html', 'QR코드 만들기 무료 - 유효기간 없이, 로고·와이파이·명함', '링크, 와이파이, 명함 QR코드를 무료로 만들어요. 유효기간과 가입이 없고 로고와 색을 넣을 수 있어요. 인쇄용 큰 PNG와 SVG로 저장해요.', `<form class="calc"><div class="panel stack">${select('type', '무엇을 담을까요?', '<option value="link">링크</option><option value="wifi">와이파이</option><option value="card">명함·연락처</option><option value="tel">전화 걸기</option><option value="text">글</option>')}
+<div data-kind="link">${input('link', '주소', 'type="text" inputmode="url" placeholder="예: tool.pangpang.me"')}</div>
+<div class="stack" data-kind="wifi" hidden>${input('ssid', '와이파이 이름')}${input('pass', '비밀번호 (없으면 비워 두기)')}</div>
+<div class="stack" data-kind="card" hidden>${input('name', '이름')}${input('phone', '휴대폰', 'inputmode="tel"')}${input('mail', '이메일 (선택)', 'inputmode="email"')}${input('org', '회사 (선택)')}${input('job', '직책 (선택)')}</div>
+<div data-kind="tel" hidden>${input('tel', '전화번호', 'inputmode="tel"')}</div>
+<div data-kind="text" hidden>${field('text', '글', '<textarea class="ds-input ds-textarea" id="text" rows="4"></textarea>')}</div>
+<div class="colors">${field('ink', 'QR 색', '<input type="color" class="color" id="ink" value="#000000">')}${field('back', '바탕색', '<input type="color" class="color" id="back" value="#ffffff">')}<div class="ds-field"><div class="ds-field-label-row"><span class="ds-field-label">가운데 로고</span></div><div class="logo-acts"><label class="ds-button ds-button--medium ds-button--secondary logo-pick">사진 넣기<input id="logo" type="file" accept="image/*"></label><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="logo-off" hidden>빼기</button></div></div></div></div>
+<section class="panel result stack" aria-label="QR코드"><p id="empty">내용을 넣으면 여기에 나와요.</p><div class="stack" id="made" hidden><canvas id="qr" role="img" aria-label="만든 QR코드"></canvas>${select('px', 'PNG 크기', '<option value="600">화면용</option><option value="1200" selected>인쇄용</option><option value="2400">크게 인쇄</option>')}<div class="two"><button type="button" class="ds-button ds-button--large ds-button--primary" id="png">PNG 저장</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="svg">SVG 저장</button></div></div><p id="status" role="status"></p></section></form>
+<div class="prose">${fold(`<h2>QR코드에 유효기간이 있나요?</h2><p>없어요. 내용이 QR 그림 안에 바로 담겨서 도구팡이 없어져도 계속 읽혀요. 다만 연결한 주소가 사라지면 그 페이지는 열리지 않아요.</p>
+<h2>만든 뒤에 주소를 바꿀 수 있나요?</h2><p>아니요. 내용이 바뀌면 QR을 새로 만들어야 해요. 인쇄하기 전에 휴대폰으로 읽어 보세요.</p>
+<h2>얼마나 크게 인쇄해야 하나요?</h2><p>담은 내용이 길수록 칸이 작아져서 더 크게 인쇄해야 해요. 실제 크기로 한 장 뽑아 읽어 본 뒤에 여러 장 인쇄하세요.</p>
+<h2>와이파이 QR은 어떻게 쓰나요?</h2><p>휴대폰 카메라로 비추면 비밀번호를 치지 않고 연결할 수 있어요. 비밀번호가 QR 안에 들어 있으니 손님용 와이파이로 만드세요.</p>
+<h2>넣은 내용이 저장되나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 만들고 서버로 보내지 않아요.</p>
+<p class="note">QR코드는 덴소웨이브의 등록 상표예요.</p>`)}</div>`, `const run=()=>{};QR.start();`, '<script src="/qr.js"></script>');
 const range = after => field('pages', '쪽 번호' + after, '<input class="ds-input ds-input--large" id="pages" type="text" inputmode="text" autocomplete="off" placeholder="예: 1-3, 5">');
 page('pdf-split.html', 'PDF 나누기 무료 - 분할, 페이지 삭제, 순서 바꾸기, 회전', 'PDF에서 필요한 쪽만 빼내고 필요 없는 쪽은 지워요. 순서 바꾸기, 회전, 한 쪽씩 나누기도 횟수 제한 없이 무료예요. 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF나 한글 파일 넣기', '.pdf,.hwp,.hwpx,application/pdf', false)}<div id="errs"></div><div><p class="crop-info" id="name"></p><ul class="pages" id="grid"></ul></div></div>
 <section class="panel result stack is-sticky" aria-label="PDF 만들기"><p class="panel-title" id="sum"></p>${select('how', '어떻게 할까요?', '<option value="keep">고른 쪽만 저장</option><option value="drop">고른 쪽 지우고 저장</option><option value="all">모든 쪽 저장 (순서·방향만)</option><option value="each">한 쪽씩 나누기</option><option value="every">몇 쪽마다 나누기</option>')}<div id="which">${range('')}</div><div id="each" hidden>${number('n', '몇 쪽마다 나눌까요?', 'inputmode="numeric" min="1" step="1" value="2"')}</div>

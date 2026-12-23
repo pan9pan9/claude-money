@@ -83,9 +83,9 @@
   // ---- 그림 ----
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   const free = c => { c.width = c.height = 1; };
-  // 다른 탭을 보는 동안에는 toBlob이 몇 초씩 밀려서 OffscreenCanvas로 저장한다
+  // toBlob은 창이 가려지면 몇 초씩 밀려서, 되는 브라우저에서는 OffscreenCanvas로 저장한다
   const encode = (c, type, quality) => {
-    if (document.hidden && typeof OffscreenCanvas !== 'undefined') { const o = new OffscreenCanvas(c.width, c.height); o.getContext('2d').drawImage(c, 0, 0); return o.convertToBlob({ type, quality }); }
+    if (typeof OffscreenCanvas !== 'undefined' && OffscreenCanvas.prototype.convertToBlob) { const o = new OffscreenCanvas(c.width, c.height); o.getContext('2d').drawImage(c, 0, 0); return o.convertToBlob({ type, quality }); }
     return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(Error('encode')), type, quality));
   };
   const jpeg = (c, q) => encode(c, 'image/jpeg', q);
@@ -463,6 +463,6 @@
     ['pointerup', 'pointercancel'].forEach(t => v.addEventListener(t, () => { from = null; }));
     $('get').addEventListener('click', () => { if (result) save(result, safeName(name, '사진') + '_' + Math.round(result.size / 1000) + 'KB.jpg'); });
   };
-  api.inside = { open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free };
+  api.inside = { build, open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free };
   root.Papers = api;
 })(globalThis);

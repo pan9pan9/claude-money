@@ -57,6 +57,17 @@ assert.deepEqual([...new Set([...css.matchAll(/var\((--ds-[\w-]+)\)/g)].map(m =>
 for (const f of require('fs').readdirSync(__dirname + '/site').filter(f => f.endsWith('.html'))) assert.ok(!/>undefined</.test(require('fs').readFileSync(__dirname + '/site/' + f, 'utf8')), f);
 const cnt = c.count('가나 ab\r\n1'); assert.deepEqual(cnt, { all: 7, bare: 5, line: 1, words: 3, neis: 11, euc: 9 });
 assert.equal(c.count('가'.repeat(500)).neis, 1500); assert.equal(c.count('').words, 0); assert.equal(c.count('👍').all, 1);
+const cp = require('./site/compress.js'), qr = require('./site/qr.js');
+{ const j = [0xff, 0xd8, 0xff, 0xe0, 0, 3, 7, 0xff, 0xe1, 0, 4, 1, 2, 0xff, 0xe2, 0, 2, 0xff, 0xdb, 0, 3, 9, 0xff, 0xda, 0, 2, 5, 0xff, 0xe1, 0xff, 0xd9];
+  assert.deepEqual([...cp.bareJpeg(Uint8Array.from(j))], [0xff, 0xd8, 0xff, 0xe0, 0, 3, 7, 0xff, 0xdb, 0, 3, 9, 0xff, 0xda, 0, 2, 5, 0xff, 0xe1, 0xff, 0xd9]); }
+{ // 다섯 가지 방식으로 저장한 줄이 모두 원래 값으로 돌아오는지
+  const w = 4, n = 3, row = w * n, raw = Uint8Array.from({ length: row * 5 }, (_, i) => i * 37 % 256), enc = [];
+  for (let y = 0; y < 5; y++) { enc.push(y); for (let x = 0; x < row; x++) { const g = (r, c) => r < 0 || c < 0 ? 0 : raw[r * row + c], A = g(y, x - n), B = g(y - 1, x), C = x >= n ? g(y - 1, x - n) : 0, p = A + B - C, near = [A, B, C].reduce((m, v) => Math.abs(p - v) < Math.abs(p - m) ? v : m); enc.push((raw[y * row + x] - [0, A, B, A + B >> 1, near][y] + 256) % 256); } }
+  assert.deepEqual([...cp.unfilter(Uint8Array.from(enc), w, 5, n)], [...raw]); assert.equal(cp.unfilter(new Uint8Array(3), w, 5, n), null); }
+assert.equal(qr.payload('link', { link: ' tool.pangpang.me/a?b=1 ' }), 'https://tool.pangpang.me/a?b=1'); assert.equal(qr.payload('link', { link: 'http://a.kr' }), 'http://a.kr'); assert.equal(qr.payload('link', {}), '');
+assert.equal(qr.payload('wifi', { ssid: '가게;2층', pass: 'a:b"c\\' }), 'WIFI:T:WPA;S:가게\\;2층;P:a\\:b\\"c\\\\;;'); assert.equal(qr.payload('wifi', { ssid: 'x', pass: '' }), 'WIFI:T:nopass;S:x;;');
+assert.equal(qr.payload('tel', { tel: '010-1234-5678' }), 'tel:01012345678'); assert.match(qr.payload('card', { name: '홍길동', phone: '010-1', org: 'A, B' }), /FN:홍길동\r\nORG:A\\, B\r\nTEL;TYPE=CELL:0101\r\nEND:VCARD$/);
+assert.ok(qr.readable('#000000', '#ffffff')); assert.ok(!qr.readable('#ffffff', '#000000')); assert.ok(!qr.readable('#ffe45c', '#ffffff')); assert.equal(qr.path(3, (r, c) => r === 0 || c === 2), 'M4 4h3v1h-3zM6 5h1v1h-1zM6 6h1v1h-1z');
 const ed = require('./site/edit.js');
 { const w = (s, x, w, o) => ({ s, x, y: 100, w, size: 10, font: 'f', ...o }), l = ed.lines([w('계약', 0, 20), w('금액', 24, 20), w('100', 90, 15), w('원', 105, 10), w('B', 0, 8, { y: 120 }), w('C', 8, 8, { y: 120, font: 'g' }), w(' ', 0, 5, { y: 140 })]);
   assert.deepEqual(l.map(i => i.s), ['계약 금액', '100원', 'B', 'C']); assert.equal(l[0].w, 44); }
