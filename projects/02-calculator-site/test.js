@@ -114,6 +114,10 @@ r = await pa.bestQuality(enc, 1000, .1); assert.equal(r.q, .1);
 console.log('모든 검사 통과');
 })().catch(e => { console.error(e); process.exit(1); });
 
+{ // 앱 설치 정보: 아이콘과 파일을 여는 쪽이 실제로 있어야 한다
+  const at = __dirname + '/site', x = require('fs'), m = JSON.parse(x.readFileSync(at + '/app.webmanifest', 'utf8'));
+  for (const i of m.icons) assert.equal(x.readFileSync(at + i.src).readUInt32BE(16) + 'x' + x.readFileSync(at + i.src).readUInt32BE(20), i.sizes);
+  for (const u of [...m.file_handlers.map(h => h.action), ...m.shortcuts.map(s => s.url)]) assert.ok(x.existsSync(at + u + '.html'), u); }
 const fs = require('fs');
 for (const f of fs.readdirSync(__dirname + '/site').filter(f => /\.(html|xml|txt)$/.test(f))) {
   const s = fs.readFileSync(__dirname + '/site/' + f, 'utf8');

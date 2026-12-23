@@ -338,6 +338,11 @@
     $('save').addEventListener('click', () => locked ? out('pdf') : out(it.type)); $('get').addEventListener('click', () => made && save(made.blob, made.name));
     document.querySelectorAll('[data-out]').forEach(b => b.addEventListener('click', () => out(b.dataset.out)));
 
+    // ---- 앱으로 설치. 컴퓨터의 크롬·엣지에서만, 한 번 저장해 본 뒤에 보여 준다 ----
+    let offer = null; addEventListener('beforeinstallprompt', e => { if (!root.launchQueue || !matchMedia('(pointer:fine)').matches) return; e.preventDefault(); offer = e; $('app').hidden = false; });
+    $('install').addEventListener('click', async () => { if (!offer) return; offer.prompt(); await offer.userChoice; offer = null; $('app').hidden = true; });
+    addEventListener('appinstalled', () => { $('app').hidden = true; });
+
     // ---- 단추 ----
     // 파일을 고르는 동안 여는 기능을 미리 받는다
     $('drop').addEventListener('click', () => { hangul().then(m => m.load(() => {})).catch(() => {}); });

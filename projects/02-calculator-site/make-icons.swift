@@ -1,5 +1,5 @@
 import AppKit
-// 사용: swift icon.swift 저장폴더. 로고를 48, 192, 180 크기 PNG와 ICO로 만든다
+// 사용: swift icon.swift 저장폴더. 로고를 48, 192, 512, 180 크기 PNG와 ICO로 만든다
 let dir = CommandLine.arguments[1]
 func png(_ n: Int, round: Bool) -> Data {
   let r = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: n, pixelsHigh: n, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
@@ -14,4 +14,4 @@ func png(_ n: Int, round: Bool) -> Data {
 let p = png(48, round: true)
 var ico = Data([0,0,1,0,1,0,48,48,0,0,1,0,32,0]); var n = UInt32(p.count).littleEndian, o = UInt32(22).littleEndian
 ico.append(Data(bytes: &n, count: 4)); ico.append(Data(bytes: &o, count: 4)); ico.append(p)
-try! ico.write(to: URL(fileURLWithPath: dir + "/favicon.ico")); try! png(192, round: true).write(to: URL(fileURLWithPath: dir + "/icon-192.png")); try! png(180, round: false).write(to: URL(fileURLWithPath: dir + "/apple-touch-icon.png"))
+try! ico.write(to: URL(fileURLWithPath: dir + "/favicon.ico")); try! png(192, round: true).write(to: URL(fileURLWithPath: dir + "/icon-192.png")); try! png(512, round: true).write(to: URL(fileURLWithPath: dir + "/icon-512.png")); try! png(180, round: false).write(to: URL(fileURLWithPath: dir + "/apple-touch-icon.png"))

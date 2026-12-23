@@ -186,6 +186,8 @@
     ['dragover', 'drop'].forEach(t => document.addEventListener(t, e => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); }));
     document.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) zone.classList.add('is-over'); });
     document.addEventListener('dragleave', e => { if (!e.relatedTarget) zone.classList.remove('is-over'); });
+    // 앱으로 설치한 뒤 파일을 두 번 누르면 이리로 온다
+    root.launchQueue?.setConsumer(async p => { const files = await Promise.all((p.files || []).map(h => h.getFile())); if (files.length) onFiles(files); });
     document.addEventListener('drop', e => { zone.classList.remove('is-over'); if (e.dataTransfer.files.length) onFiles([...e.dataTransfer.files]); });
   }
 
