@@ -94,6 +94,10 @@ const enc = async q => ({ size: Math.round(q * 400000), q });
 let r = await pa.bestQuality(enc, 200000, .1); assert.ok(r.size <= 200000 && r.size > 190000);
 r = await pa.bestQuality(enc, 500000, .1); assert.equal(r.q, .95);
 r = await pa.bestQuality(enc, 1000, .1); assert.equal(r.q, .1);
+{ // 구글 검색에 나오는 이름과 아이콘: 이름 정보는 첫 화면에만 하나
+  const read = f => require('fs').readFileSync(__dirname + '/site/' + f), home = read('index.html').toString(), site = [...home.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m => JSON.parse(m[1])).filter(o => o['@type'] === 'WebSite');
+  assert.equal(site.length, 1); assert.equal(site[0].name, '도구팡'); assert.equal(site[0].url, 'https://tool.pangpang.me/'); assert.ok(!read('pdf-merge.html').toString().includes('"WebSite"'));
+  assert.ok(home.includes('<link rel="icon" href="/favicon.ico"')); assert.deepEqual([...read('favicon.ico').subarray(0, 8)], [0, 0, 1, 0, 1, 0, 48, 48]); assert.equal(read('icon-192.png').readUInt32BE(16), 192); }
 console.log('모든 검사 통과');
 })().catch(e => { console.error(e); process.exit(1); });
 
