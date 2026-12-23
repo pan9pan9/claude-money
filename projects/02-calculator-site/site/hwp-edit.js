@@ -132,8 +132,20 @@
 
     // ---- 글자 쓰기 ----
     // 입력칸에 쓴 글을 문서에 그대로 옮긴다. 조합 중인 한글도, 휴대폰 자판의 고침도 이 한 길로 받는다
-    let had = '', base = 0, composing = false;
+    let had = '', base = 0, composing = false, pre = false, late = false;
     function rest() { had = ''; base = pos ? pos.off : 0; burst = 0; if (composing) return; ta.value = Z; picked() ? ta.select() : ta.setSelectionRange(1, 1); }
+    // 편집기를 준비하는 몇 초 동안에도 빈 종이에 바로 쓰게 한다. 입력칸을 종이 위에 보이고, 준비가 끝나면 쓴 글을 문서로 옮긴다
+    const typed = () => pre && !!ta.value.replaceAll(Z, '');
+    function early() {
+      const s = $('first'); if (doc || !s) return; if (!pre) { pre = true; ta.value = Z; $('invite')?.remove(); ta.classList.add('is-early'); }
+      const w = s.offsetWidth; ta.style.cssText = `left:${s.offsetLeft + w / 7}px;top:${s.offsetTop + w / 6}px;width:${w * 5 / 7}px;height:${w}px;font-size:${matchMedia('(pointer:fine)').matches ? w * .0168 : 16}px`; ta.focus({ preventScroll: true });
+    }
+    const leave = () => { pre = false; ta.classList.remove('is-early'); ta.style.cssText = ''; };
+    function hand(p) {
+      const t = ta.value.replaceAll(Z, ''); leave(); if (!t && !composing) return put(p);
+      pos = p; anchor = want = brush = null; had = ''; base = burst = 0; mark(); if (t) ta.dispatchEvent(new Event('input'));
+      if (composing && t.includes('\n')) { base = pos.off - [...t].length; late = true; } // 조합이 끝날 때까지는 마지막 문단을 기준으로 고친다
+    }
     const focus = () => { if (!locked) ta.focus({ preventScroll: true }); };
     const put = (p, a, keepBrush) => { pos = p; anchor = a || null; want = null; if (!keepBrush) brush = null; rest(); mark(); };
     function remove(dir) { // 뒤로 지우기 -1, 앞으로 지우기 1
@@ -145,7 +157,7 @@
       });
     }
     ta.addEventListener('input', () => {
-      const v = ta.value, t = v.replaceAll(Z, ''), gone = !v.includes(Z); if (!pos || busy || locked) return rest();
+      if (pre) return; const v = ta.value, t = v.replaceAll(Z, ''), gone = !v.includes(Z); if (!pos || busy || locked) return rest();
       if (t === had) { if (gone && !had) remove(-1); return; }
       const now = Date.now(), d = diff(had, t);
       if (now - burst > 1500 || picked()) keep(); burst = now;
@@ -159,7 +171,7 @@
       follow();
     });
     ta.addEventListener('compositionstart', () => { composing = true; });
-    ta.addEventListener('compositionend', () => { composing = false; if (!ta.value.replaceAll(Z, '')) rest(); });
+    ta.addEventListener('compositionend', () => { composing = false; if (late || !ta.value.replaceAll(Z, '')) { late = false; rest(); } });
     ta.addEventListener('focus', () => caret.classList.add('is-live')); ta.addEventListener('blur', () => caret.classList.remove('is-live'));
 
     // ---- 자리 옮기기 ----
@@ -202,9 +214,9 @@
     // 줄바꿈까지 살려 복사한다. 이 문서에서 복사한 글을 다시 붙이면 글자 모양도 따라온다
     let mine = '';
     const copied = () => { const [a, b] = order(anchor, pos), out = []; for (let i = a.para; i <= b.para; i++) { const p = at(a, i, 0), s = i === a.para ? a.off : 0; out.push(text(p, s, (i === b.para ? b.off : len(p)) - s)); } a.path ? doc.copySelectionInCellByPathLogical(a.sec, a.par, K(a), a.para, a.off, b.para, b.off) : doc.copySelectionLogical(a.sec, a.para, a.off, b.para, b.off); return out.join('\n'); };
-    ['copy', 'cut'].forEach(t => ta.addEventListener(t, e => { e.preventDefault(); if (!picked()) return; mine = copied(); e.clipboardData.setData('text/plain', mine); if (t === 'cut') edit(erase); }));
+    ['copy', 'cut'].forEach(t => ta.addEventListener(t, e => { if (pre) return; e.preventDefault(); if (!picked()) return; mine = copied(); e.clipboardData.setData('text/plain', mine); if (t === 'cut') edit(erase); }));
     ta.addEventListener('paste', e => {
-      e.preventDefault(); const f = [...e.clipboardData.files].find(f => f.type.startsWith('image/')), t = e.clipboardData.getData('text/plain'); if (!t && f) return void photo(f); if (!t) return;
+      if (pre) return; e.preventDefault(); const f = [...e.clipboardData.files].find(f => f.type.startsWith('image/')), t = e.clipboardData.getData('text/plain'); if (!t && f) return void photo(f); if (!t) return;
       edit(() => {
         if (picked()) erase(); const s = t.replace(/\r\n?/g, '\n');
         if (s !== mine) return insert(s);
@@ -289,10 +301,10 @@
 
     // ---- 파일 ----
     const ask = () => new Promise(r => { const d = $('locker'); $('pw').value = ''; d.returnValue = ''; d.onclose = () => r(d.returnValue === 'ok' ? $('pw').value : null); d.showModal(); $('pw').focus(); });
-    async function load() { try { mod = await hangul(); Doc = await mod.load(p => status(`편집기 준비하는 중 ${p}%`)); } catch (e) { throw new Say('한글 여는 기능을 받지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.'); } }
+    async function load() { try { mod = await hangul(); Doc = await mod.load(p => status(pre ? `바로 쓰세요. 나머지 기능을 준비하고 있어요 ${p}%` : `편집기 준비하는 중 ${p}%`)); } catch (e) { throw new Say('한글 여는 기능을 받지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.'); } }
     async function start(name, make, auto) { // auto: 들어오면 미리 깔아 두는 빈 종이
       began = true;
-      if (busy || (doc && !clean && !confirm('고친 내용이 사라져요. 다른 문서를 열까요?'))) return;
+      if (busy || ((typed() && !auto || doc && !clean) && !confirm('고친 내용이 사라져요. 다른 문서를 열까요?'))) return;
       busy = opening = true; bar(); $('errs').replaceChildren(); if (!auto) status('문서 여는 중');
       try {
         await load(); if (!auto) status('문서 여는 중'); const got = await make(), d = got.doc; if (!d.pageCount()) throw new Say('내용이 없는 파일이에요.');
@@ -302,7 +314,7 @@
         $('first')?.remove(); if (!auto) $('invite')?.remove(); $('doc-name').textContent = name === '새 문서.hwp' ? '제목 없는 문서' : name; document.querySelectorAll('[data-out=hwp],[data-out=hwpx]').forEach(b => { b.hidden = locked; });
         // 휴대폰에서는 종이 여백을 빼고 글 폭에 맞춰 크게 보인다
         const i = J(doc.getPageInfo(0)), body = i.width - i.marginLeft - i.marginRight; if (view.clientWidth < 600 && body > 100) zoom = Math.min(1.6, Math.max(1, i.width / (body + 32)));
-        lay(); if (zoom > 1) view.scrollLeft = (i.marginLeft - 16) * sheets[0].z; busy = false; if (locked) status('고칠 수 없게 만든 배포용 문서예요. 보고 PDF로 저장할 수만 있어요.'); else { let p = { sec: 0, para: 0, off: 0 }; put(p); status(it.name === '새 문서.hwp' ? auto && !eager ? '종이를 눌러 바로 쓰거나, 한글 파일을 열어 보세요' : '바로 쓰세요' : '고칠 곳을 누르고 쓰세요'); if (auto ? eager : matchMedia('(pointer:fine)').matches) focus(); if (auto && eager) $('invite')?.remove(); }
+        lay(); if (zoom > 1) view.scrollLeft = (i.marginLeft - 16) * sheets[0].z; busy = false; if (locked && pre) leave(); if (locked) status('고칠 수 없게 만든 배포용 문서예요. 보고 PDF로 저장할 수만 있어요.'); else { const p = { sec: 0, para: 0, off: 0 }; if (pre && auto) hand(p); else { if (pre) leave(); put(p); } status(it.name === '새 문서.hwp' ? auto && !eager ? '종이를 눌러 바로 쓰거나, 한글 파일을 열어 보세요' : '바로 쓰세요' : '고칠 곳을 누르고 쓰세요'); if (auto ? eager : matchMedia('(pointer:fine)').matches) focus(); if (auto && eager) $('invite')?.remove(); }
         sheets.forEach(s => draw(s));
       } catch (e) { console.error(e); status(''); $('errs').replaceChildren(banner(auto ? why(e) : `${name}: ${why(e)}`)); if (!doc) began = false; }
       busy = opening = false; bar(); const q = queue; queue = null; q?.();
@@ -310,7 +322,7 @@
     const empty = auto => start('새 문서.hwp', async () => { const d = Doc.createEmpty(); d.createBlankDocument(); return { doc: d, type: 'hwp', pw: null }; }, auto);
     // 들어오면 빈 종이를 미리 준비한다. 그동안 연 파일이 있으면 그 파일이 먼저다
     async function warm() { if (doc || began) return; try { await load(); } catch (e) { status(''); $('errs').replaceChildren(banner(why(e))); return; } if (!doc && !began) await empty(true); }
-    function wake() { eager = true; if (!opening) { status('편집기 준비하는 중'); warm(); } }
+    function wake() { eager = true; early(); if (!opening) { status('편집기 준비하는 중'); warm(); } }
     const coming = drop(function take(files) { const f = files[0]; if (!f) return void warm(); if (opening) { queue = () => take(files); return; } start(f.name, async () => {
       const type = kind(await head(f), f.name); if (type === 'pdf') throw new Say('PDF는 PDF 편집 도구에서 열어 주세요.'); if (type !== 'hwp') throw new Say('한글 파일(hwp, hwpx)만 열 수 있어요.');
       const bytes = new Uint8Array(await f.arrayBuffer()); let d, pw = null;

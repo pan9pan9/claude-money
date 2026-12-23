@@ -265,6 +265,7 @@ h1,h2{text-wrap:balance}
 .caret.is-live{opacity:1;animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 #typer{width:1px;height:24px;padding:0;border:0;outline:0;opacity:0;resize:none;overflow:hidden;font-size:16px;white-space:pre}
+#typer.is-early{z-index:1;opacity:1;pointer-events:auto;white-space:pre-wrap;line-height:1.6;background:transparent;color:#000;font-family:'Nanum Myeongjo','AppleMyungjo','Batang',serif;caret-color:var(--ds-palette-brand-600)}
 .props .ds-input.is-find{width:136px}
 #q-n{min-width:40px;font-size:var(--ds-text-body-size);color:var(--ds-palette-gray-700)}
 .acts{display:flex;flex-wrap:wrap;gap:var(--ds-space-8);margin-top:var(--ds-space-8)}
