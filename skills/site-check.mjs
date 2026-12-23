@@ -9,7 +9,7 @@ const get = async (url, tries = 3) => {
     if (r.ok || i === tries) return { status: r.status, body: Buffer.from(await r.arrayBuffer()) };
   } catch (e) { if (i === tries) return { status: e.name, body: Buffer.alloc(0) }; } finally { if (i < tries) await sleep(300); }
 };
-const files = fs.readdirSync(SITE).filter(f => f !== '404.html');
+const files = fs.readdirSync(SITE, { recursive: true }).filter(f => f !== '404.html' && fs.statSync(SITE + f).isFile());
 const urlOf = f => BASE + '/' + (f === 'index.html' ? '' : f.replace(/\.html$/, ''));
 const titles = new Map();
 
