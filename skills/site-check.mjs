@@ -26,6 +26,7 @@ await Promise.all(files.map(async f => {
   if (/name="robots" content="noindex/.test(h)) bad.push(`${url} 검색 막힘(noindex)`);
   if (!h.includes('google-adsense-account')) bad.push(`${url} 애드센스 태그 없음`);
   if (f === 'index.html' && !h.includes('google-site-verification')) bad.push('첫 화면에 서치콘솔 확인 태그 없음');
+  if (f === 'index.html' && !h.includes('naver-site-verification')) bad.push('첫 화면에 네이버 확인 태그 없음');
 }));
 
 const map = [...fs.readFileSync(SITE + 'sitemap.xml', 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
