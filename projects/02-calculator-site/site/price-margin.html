@@ -27,4 +27,4 @@ const r=m?Calc.priceFor(c,e,f,v):Calc.profitAt(v,c,e,f);if(!r)return bad('수수
 $('r').innerHTML=(m?main('필요한 판매가',won(r.price)):main('마진율',r.margin+'%'))+rows((m?'':row('판매가',won(r.price)))+row('원가와 배송비·포장비',won(c+e))+row('판매 수수료',won(r.charge))+row(r.profit<0?'손해':'남는 돈',won(Math.abs(r.profit)))+(m?row('마진율',r.margin+'%'):''))+(r.profit<0?warn('팔수록 손해예요. 판매가를 올리거나 비용을 줄여야 해요.'):'')}
 document.querySelector('form')?.addEventListener('input',()=>{tidy();run()});addEventListener('pageshow',tidy);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;tidy();run()}));tidy();run();
-</script></body></html>
+</script><script>try{if(location.hostname==='tool.pangpang.me'&&!localStorage.getItem('nocount')){const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"5076fffdf3044a98a0cee004a66419a9"}';document.body.append(s)}}catch(e){}</script></body></html>

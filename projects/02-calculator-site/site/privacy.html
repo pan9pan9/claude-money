@@ -7,6 +7,8 @@
 <h2>넣은 파일</h2><p>한글 파일, PDF, 사진도 사용 중인 기기 안에서만 처리해요. 도구팡 서버로 보내거나 저장하지 않아요. 첫 화면에서 넣은 파일은 고른 도구로 넘기려고 이 브라우저 안에 잠깐 두고, 도구가 열리면 지워요. 처리에 필요한 프로그램만 jsDelivr에서 불러와요. 한글 파일을 넣거나 PDF 편집에서 명조 글꼴을 쓰면 필요한 글꼴을 Google Fonts에서 불러와요. 이때 IP 주소 같은 접속 정보가 Google에 전달될 수 있고, 파일 내용은 보내지 않아요.</p>
 <h2>접속 정보</h2><p>사이트를 제공하는 Cloudflare가 보안과 서비스 운영을 위해 IP 주소 같은 접속 정보를 처리할 수 있어요. 자세한 내용은 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 개인정보처리방침</a>에서 볼 수 있어요.</p>
 <p>글꼴은 jsDelivr에서 불러와요. 이때 IP 주소 같은 접속 정보가 jsDelivr에 전달될 수 있고, 입력한 값은 전달되지 않아요. 자세한 내용은 <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net">jsDelivr 개인정보처리방침</a>에서 볼 수 있어요.</p>
+<h2 id="count">방문 통계</h2><p>어떤 도구가 많이 쓰이는지 알려고 <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>로 방문 수를 세요. 열어 본 페이지 주소, 들어온 사이트, 나라, 기기와 브라우저 종류, 페이지가 열리는 데 걸린 시간을 봐요. 통계에 쿠키를 쓰지 않고, 누구인지 알아보지 않아요. 넣은 파일과 입력한 값은 보내지 않아요.</p>
+<div class="checks"><div class="ds-checkbox ds-checkbox--large"><input class="ds-checkbox__input" id="nocount" type="checkbox"><label class="ds-checkbox__label" for="nocount"><span class="ds-checkbox__control"><span class="ds-system-icon ds-system-icon--medium " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6 9 17l-5-5"/></svg></span></span>이 브라우저는 방문 수에서 빼기</label></div></div><p id="counted" role="status"></p>
 <h2>쿠키와 광고</h2><p>도구팡은 직접 쿠키를 만들지 않지만, Google 애드센스 광고를 위해 아래처럼 쿠키가 쓰일 수 있어요.</p>
 <ul><li>Google을 포함한 제3자 광고 사업자가 쿠키를 사용해, 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 보여줄 수 있어요.</li>
 <li>Google과 파트너는 광고 쿠키를 사용해 이 사이트와 인터넷의 다른 사이트 방문 기록을 바탕으로 광고를 보여줄 수 있어요.</li>
@@ -14,6 +16,25 @@
 <li>브라우저 설정에서 쿠키를 지우거나 막을 수 있어요. 막아도 계산 기능은 그대로 쓸 수 있어요.</li></ul>
 <p>Google이 정보를 사용하는 방법은 <a href="https://policies.google.com/technologies/partner-sites">Google 안내</a>에서 볼 수 있어요.</p>
 <h2>내용이 바뀔 때</h2><p>처리하는 정보나 광고 방식이 바뀌면 이 페이지에 먼저 알릴게요.</p>
-<p class="note">시행일 2026년 12월 22일</p></div></div></main>
+<p class="note">시행일 2026년 12월 25일 (방문 통계 추가)</p></div></div></main>
 <footer class="site-footer"><div class="wrap">참고용이며 세무·노무·법률 자문이 아닙니다. 기준 확인일 2026년 12월 22일<nav aria-label="사이트 정보"><a href="/about">소개</a><a href="/privacy">개인정보처리방침</a></nav></div></footer>
-</body></html>
+<script>
+const $=id=>document.getElementById(id),won=n=>n.toLocaleString('ko-KR')+'원';
+const row=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>',rows=h=>'<dl class="rows">'+h+'</dl>';
+const main=(k,v)=>'<p class="result-label">'+k+'</p><p class="result-value">'+v+'</p>';
+const bar=(net,all,a,b)=>{const p=Math.round(net/all*1000)/10;return '<div class="bar"><i style="width:'+p+'%"></i></div><p class="legend"><span>'+a+' '+p+'%</span><span>'+b+' '+Math.round((100-p)*10)/10+'%</span></p>'};
+const warn=t=>'<div class="ds-banner"><p class="ds-banner__message">'+t+'</p></div>';
+const num=id=>{const e=$(id);if(e.dataset.money===undefined)return e.value!==''&&e.checkValidity()?Number(e.value):null;const s=e.value.replace(/[,\s]/g,''),n=Number(s);return /^\d+$/.test(s)&&n>=e.dataset.min&&n<=e.dataset.max?n:null};
+const tidy=()=>{document.querySelectorAll('[data-money]').forEach(e=>{const d=e.value.replace(/\D/g,'').replace(/^0+(?=\d)/,''),v=d?Number(d).toLocaleString('ko-KR'):'';if(v===e.value)return;const left=e.value.slice(0,e.selectionStart).replace(/\D/g,'').length;e.value=v;if(e===document.activeElement){let i=0,n=0;while(i<v.length&&n<left)if(v[i++]!==',')n++;e.setSelectionRange(i,i)}});
+document.querySelectorAll('[data-for]').forEach(b=>b.setAttribute('aria-pressed',$(b.dataset.for).value.replace(/,/g,'')===b.dataset.value));
+document.querySelectorAll('[data-seg]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===$(g.dataset.seg).value)))};
+document.querySelectorAll('[data-seg] button').forEach(b=>b.addEventListener('click',()=>{const e=$(b.parentNode.dataset.seg);e.value=b.dataset.v;['input','change'].forEach(t=>e.dispatchEvent(new Event(t,{bubbles:true})))}));
+const RATE=new Date().getFullYear()>=2027?2:3;
+const copyBtn=(b,t)=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(t);b.textContent='복사됨'}catch(e){b.textContent='복사 실패'}setTimeout(()=>b.textContent='복사',1500)});
+const bad=t=>{$('r').innerHTML='<p>'+t+'</p>'};
+const run=()=>{},box=$('nocount'),say=()=>{$('counted').textContent=box.checked?'빼고 있어요. 이 브라우저로 들어온 방문은 세지 않아요.':''};
+try{if(new URLSearchParams(location.search).get('count')==='off'){localStorage.setItem('nocount','1');history.replaceState(null,'','/privacy#count');$('count').scrollIntoView()}box.checked=!!localStorage.getItem('nocount')}catch(e){}
+say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('nocount','1'):localStorage.removeItem('nocount')}catch(e){box.checked=false}say()});
+document.querySelector('form')?.addEventListener('input',()=>{tidy();run()});addEventListener('pageshow',tidy);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
+document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;tidy();run()}));tidy();run();
+</script><script>try{if(location.hostname==='tool.pangpang.me'&&!localStorage.getItem('nocount')){const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"5076fffdf3044a98a0cee004a66419a9"}';document.body.append(s)}}catch(e){}</script></body></html>

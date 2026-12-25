@@ -28,4 +28,4 @@ const t={yes:'영양표시 의무 대상이에요',later:'2028년부터 의무 �
 $('r').innerHTML='<p class="verdict is-'+x.need+'">'+ICON[x.need]+t+'</p><p class="why">'+x.why+'</p>'+(x.since?rows(row('시작일',x.since)):'')}
 document.querySelector('form')?.addEventListener('input',()=>{tidy();run()});addEventListener('pageshow',tidy);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;tidy();run()}));tidy();run();
-</script></body></html>
+</script><script>try{if(location.hostname==='tool.pangpang.me'&&!localStorage.getItem('nocount')){const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"5076fffdf3044a98a0cee004a66419a9"}';document.body.append(s)}}catch(e){}</script></body></html>

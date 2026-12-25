@@ -27,4 +27,4 @@ $('r').innerHTML=(a.now.length?'<div class="phrase"><div><p class="result-label"
 +(a.ask.length?'<p class="result-label" style="margin-top:16px">납품처에 확인할 것</p><ul class="where">'+a.ask.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'');if($('cp'))copyBtn($('cp'),t)}
 document.querySelector('form')?.addEventListener('input',()=>{tidy();run()});addEventListener('pageshow',tidy);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;tidy();run()}));tidy();run();
-</script></body></html>
+</script><script>try{if(location.hostname==='tool.pangpang.me'&&!localStorage.getItem('nocount')){const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"5076fffdf3044a98a0cee004a66419a9"}';document.body.append(s)}}catch(e){}</script></body></html>

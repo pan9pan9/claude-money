@@ -111,6 +111,10 @@ r = await pa.bestQuality(enc, 1000, .1); assert.equal(r.q, .1);
   const read = f => require('fs').readFileSync(__dirname + '/site/' + f), home = read('index.html').toString(), site = [...home.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m => JSON.parse(m[1])).filter(o => o['@type'] === 'WebSite');
   assert.equal(site.length, 1); assert.equal(site[0].name, '도구팡'); assert.equal(site[0].url, 'https://tool.pangpang.me/'); assert.ok(!read('pdf-merge.html').toString().includes('"WebSite"'));
   assert.ok(home.includes('<link rel="icon" href="/favicon.ico"')); assert.deepEqual([...read('favicon.ico').subarray(0, 8)], [0, 0, 1, 0, 1, 0, 48, 48]); assert.equal(read('icon-192.png').readUInt32BE(16), 192); }
+{ // 방문 수: 모든 쪽에 하나씩, '세지 않기'를 먼저 읽고 나서 센다
+  const fs = require('fs'), dir = __dirname + '/site/';
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.html'))) { const h = fs.readFileSync(dir + f, 'utf8'); assert.equal(h.split('static.cloudflareinsights.com/beacon.min.js').length, 2, f); assert.ok(h.includes("!localStorage.getItem('nocount')"), f); }
+  const h = fs.readFileSync(dir + 'privacy.html', 'utf8'); assert.ok(h.indexOf("setItem('nocount'") < h.indexOf('beacon.min.js')); }
 console.log('모든 검사 통과');
 })().catch(e => { console.error(e); process.exit(1); });
 

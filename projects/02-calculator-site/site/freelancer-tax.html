@@ -26,4 +26,4 @@ function run(){const g=num('g');if(g===null)return bad('계약 금액을 1원 �
 $('r').innerHTML=main('입금되는 금액',won(t.net))+bar(t.net,g,'입금','세금')+rows(row('소득세 '+p+'%',won(t.income))+row('지방소득세 0.'+p+'%',won(t.local))+row('떼는 금액',won(t.total)))+($('ex').checked&&$('t').value==='2'?warn('2027년에도 3.3%가 유지되는 경우로 계산했어요.'):'')}
 document.querySelector('form')?.addEventListener('input',()=>{tidy();run()});addEventListener('pageshow',tidy);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;tidy();run()}));tidy();run();
-</script></body></html>
+</script><script>try{if(location.hostname==='tool.pangpang.me'&&!localStorage.getItem('nocount')){const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"5076fffdf3044a98a0cee004a66419a9"}';document.body.append(s)}}catch(e){}</script></body></html>

@@ -4,6 +4,8 @@ const NAME = '도구팡', BASE = 'https://tool.pangpang.me';
 const MOVED = `<script>if(location.hostname==='bueopsem.pages.dev')location.replace('${BASE}'+location.pathname+location.search+location.hash)</script>`;
 // 애드센스 게시자 ID(예: 'ca-pub-1234567890123456'). 넣고 다시 만들면 광고 코드, ads.txt, 개인정보처리방침 문구가 함께 바뀐다.
 const ADSENSE = 'ca-pub-6716045273843042';
+// 방문 수(Cloudflare Web Analytics). 공개 주소에서만 세고, 개인정보처리방침에서 '세지 않기'를 켠 브라우저는 뺀다. 토큰은 공개용이다
+const COUNT = `<script>try{if(location.hostname==='${new URL(BASE).hostname}'&&!localStorage.getItem('nocount')){const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"5076fffdf3044a98a0cee004a66419a9"}';document.body.append(s)}}catch(e){}</script>`;
 if (ADSENSE && !/^ca-pub-\d{16}$/.test(ADSENSE)) throw new Error('애드센스 게시자 ID 형식을 확인하세요');
 const TOOLS = [
   ['/hwp-to-pdf', '한글 파일 PDF 변환', 'hwp와 hwpx를 PDF로', '서류를 제출할 때', 'hwp', 'hwp hwpx pdf 한글문서 한컴 변환 뷰어 열기 보기 아래아한글'],
@@ -139,7 +141,7 @@ const bad=t=>{$('r').innerHTML='<p>'+t+'</p>'};
 ${script}
 document.querySelector('form')?.addEventListener('input',()=>{tidy();run()});addEventListener('pageshow',tidy);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;tidy();run()}));tidy();run();
-</script>` : ''}</body></html>
+</script>` : ''}${COUNT}</body></html>
 `);
 };
 const MONEY = [[50000, '5만'], [300000, '30만'], [1000000, '100만'], [3500000, '350만']];
@@ -435,6 +437,8 @@ page('privacy.html', '개인정보처리방침', '도구팡이 다루는 정보�
 <h2>넣은 파일</h2><p>한글 파일, PDF, 사진도 사용 중인 기기 안에서만 처리해요. 도구팡 서버로 보내거나 저장하지 않아요. 첫 화면에서 넣은 파일은 고른 도구로 넘기려고 이 브라우저 안에 잠깐 두고, 도구가 열리면 지워요. 처리에 필요한 프로그램만 jsDelivr에서 불러와요. 한글 파일을 넣거나 PDF 편집에서 명조 글꼴을 쓰면 필요한 글꼴을 Google Fonts에서 불러와요. 이때 IP 주소 같은 접속 정보가 Google에 전달될 수 있고, 파일 내용은 보내지 않아요.</p>
 <h2>접속 정보</h2><p>사이트를 제공하는 Cloudflare가 보안과 서비스 운영을 위해 IP 주소 같은 접속 정보를 처리할 수 있어요. 자세한 내용은 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 개인정보처리방침</a>에서 볼 수 있어요.</p>
 <p>글꼴은 jsDelivr에서 불러와요. 이때 IP 주소 같은 접속 정보가 jsDelivr에 전달될 수 있고, 입력한 값은 전달되지 않아요. 자세한 내용은 <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net">jsDelivr 개인정보처리방침</a>에서 볼 수 있어요.</p>
+<h2 id="count">방문 통계</h2><p>어떤 도구가 많이 쓰이는지 알려고 <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>로 방문 수를 세요. 열어 본 페이지 주소, 들어온 사이트, 나라, 기기와 브라우저 종류, 페이지가 열리는 데 걸린 시간을 봐요. 통계에 쿠키를 쓰지 않고, 누구인지 알아보지 않아요. 넣은 파일과 입력한 값은 보내지 않아요.</p>
+<div class="checks">${check('nocount', '이 브라우저는 방문 수에서 빼기')}</div><p id="counted" role="status"></p>
 <h2>쿠키와 광고</h2><p>${ADSENSE ? '도구팡은 직접 쿠키를 만들지 않지만, Google 애드센스 광고를 위해 아래처럼 쿠키가 쓰일 수 있어요.' : '도구팡은 직접 쿠키를 만들지 않으며, 현재 광고를 싣고 있지 않아요. 앞으로 Google 애드센스 광고를 실을 계획이고, 광고가 실리면 아래 내용이 적용돼요.'}</p>
 <ul><li>Google을 포함한 제3자 광고 사업자가 쿠키를 사용해, 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 보여줄 수 있어요.</li>
 <li>Google과 파트너는 광고 쿠키를 사용해 이 사이트와 인터넷의 다른 사이트 방문 기록을 바탕으로 광고를 보여줄 수 있어요.</li>
@@ -442,12 +446,14 @@ page('privacy.html', '개인정보처리방침', '도구팡이 다루는 정보�
 <li>브라우저 설정에서 쿠키를 지우거나 막을 수 있어요. 막아도 계산 기능은 그대로 쓸 수 있어요.</li></ul>
 <p>Google이 정보를 사용하는 방법은 <a href="https://policies.google.com/technologies/partner-sites">Google 안내</a>에서 볼 수 있어요.</p>
 <h2>내용이 바뀔 때</h2><p>처리하는 정보나 광고 방식이 바뀌면 이 페이지에 먼저 알릴게요.</p>
-<p class="note">시행일 2026년 12월 22일</p>`);
+<p class="note">시행일 2026년 12월 25일 (방문 통계 추가)</p>`, `const run=()=>{},box=$('nocount'),say=()=>{$('counted').textContent=box.checked?'빼고 있어요. 이 브라우저로 들어온 방문은 세지 않아요.':''};
+try{if(new URLSearchParams(location.search).get('count')==='off'){localStorage.setItem('nocount','1');history.replaceState(null,'','/privacy#count');$('count').scrollIntoView()}box.checked=!!localStorage.getItem('nocount')}catch(e){}
+say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('nocount','1'):localStorage.removeItem('nocount')}catch(e){box.checked=false}say()});`, '');
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${u === '/about' ? '2026-12-22' : '2026-12-23'}</lastmod></url>`).join('\n')}
+${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${{ '/about': '2026-12-22', '/privacy': '2026-12-25' }[u] || '2026-12-23'}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 fs.writeFileSync(path.join(__dirname, 'site', 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${BASE}/sitemap.xml\n`);

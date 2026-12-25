@@ -26,4 +26,4 @@ function run(){const p=num('p');if(p===null)return bad('판매 금액을 1원 �
 $('r').innerHTML=main('남는 수익금',won(k.net))+bar(k.net,p,'수익','수수료')+rows(row('서비스 이용료',won(k.service))+row('결제망 이용료',won(k.payment))+row('부가세',won(k.vat))+row('떼는 금액',won(k.total)))}
 document.querySelector('form')?.addEventListener('input',()=>{tidy();run()});addEventListener('pageshow',tidy);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;tidy();run()}));tidy();run();
-</script></body></html>
+</script><script>try{if(location.hostname==='tool.pangpang.me'&&!localStorage.getItem('nocount')){const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"5076fffdf3044a98a0cee004a66419a9"}';document.body.append(s)}}catch(e){}</script></body></html>
