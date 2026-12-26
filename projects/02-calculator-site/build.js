@@ -9,6 +9,7 @@ const COUNT = `<script>try{if(location.hostname==='${new URL(BASE).hostname}'&&!
 if (ADSENSE && !/^ca-pub-\d{16}$/.test(ADSENSE)) throw new Error('애드센스 게시자 ID 형식을 확인하세요');
 const TOOLS = [
   ['/salary', '2027 연봉 실수령액 계산기', '연봉이나 월급을 넣으면 통장에 들어오는 돈', '새해를 준비할 때', 'pay', '실수령액 계산기 연봉 월급 세후 세전 실수령 급여 4대보험 국민연금 건강보험 장기요양 고용보험 소득세 간이세액표 공제 연봉표 최저임금'],
+  ['/year-end-tax', '연말정산 계산기 2026년 귀속', '카드·월세·의료비를 넣으면 돌려받을 돈', '새해를 준비할 때', 'back', '2027 연말정산 환급금 미리보기 모의계산 홈택스 국세청 간소화 13월의 월급 소득공제 세액공제 신용카드 체크카드 의료비 교육비 월세 연금저축 irp 부양가족 인적공제 기부금 고향사랑 결정세액 총급여'],
   ['/calendar', '2027 달력 만들기', '공휴일이 든 달력을 PDF·엑셀·한글파일로', '새해를 준비할 때', 'cal', '2027년 달력 무료 다운로드 공휴일 대체공휴일 음력 절기 인쇄 출력 a4 a3 pdf 엑셀 한글파일 hwp 이미지 사진 달력 제작 탁상 벽걸이 월별 연간 일정표 플래너'],
   ['/hwp-to-pdf', '한글파일 PDF 변환', 'hwp와 hwpx를 PDF로', '서류를 제출할 때', 'hwp', 'hwp hwpx pdf 한글문서 한컴 변환 뷰어 열기 보기 아래아한글'],
   ['/hwpx-to-hwp', 'HWPX HWP 변환', 'hwpx와 hwp를 서로 바꾸기', '서류를 제출할 때', 'swap', 'hwpx to hwp 한글 파일 확장자 변경 바꾸기 변환기 호환 안 열림 구버전 한컴 아래아한글'],
@@ -76,6 +77,7 @@ const ART = {
   wallet: '<rect class="o" x="7" y="4" width="17" height="12" rx="2.5"/><rect class="d" x="3" y="8.5" width="26" height="19.5" rx="4.5"/><path class="l" d="M22 14.5h7v7.5h-7a3.75 3.75 0 0 1 0-7.5z"/><circle class="d" cx="22.5" cy="18.25" r="1.5"/>',
   receipt: '<path class="d" d="M6 6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v21.8a1 1 0 0 1-1.6.8l-2-1.5-2.6 1.9a1 1 0 0 1-1.2 0L16 27.1 13.4 29a1 1 0 0 1-1.2 0l-2.6-1.9-2 1.5a1 1 0 0 1-1.6-.8z"/><path class="ws" d="M11 9.5h10"/><path class="ls" d="M11 14.5h10"/><path class="os" d="M11 20h5"/>',
   pay: '<path class="l" d="M9 3h13a4 4 0 0 1 4 4v12H5V7a4 4 0 0 1 4-4z"/><path class="ds" d="M10 8.500h11M10 13h6"/><path class="d" d="M3 13.500 13.300 19.200a4.500 4.500 0 0 0 4.400 0L28 13.500V25a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="m20.800 21.800 1.500 4.600L24 22.600l1.700 3.800 1.500-4.600M20.500 24h7"/>',
+  back: '<path class="d" d="M6 6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v21.800a1 1 0 0 1-1.600.800l-2-1.500-2.600 1.900a1 1 0 0 1-1.200 0L16 27.100 13.400 29a1 1 0 0 1-1.200 0l-2.600-1.900-2 1.500a1 1 0 0 1-1.600-.800z"/><path class="ws" d="M11 9.500h10"/><path class="ls" d="M11 14.500h7M11 19.500h4"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M23 26.800h2.200a2.100 2.100 0 0 0 0-4.200h-4M22.800 20.800l-1.800 1.800 1.800 1.800"/>',
   cal: '<path class="l" d="M10 2.500a1.500 1.500 0 0 1 1.500 1.500v4h-3V4A1.500 1.500 0 0 1 10 2.500zM22 2.500A1.500 1.500 0 0 1 23.500 4v4h-3V4A1.500 1.500 0 0 1 22 2.500z"/><rect class="d" x="3.500" y="5.500" width="25" height="23" rx="4"/><path class="ws" d="M8.500 12h15"/><path class="ls" d="M9.500 17.500v.01M14 17.500v.01M18.500 17.500v.01M9.500 23v.01M14 23v.01"/><rect class="o" x="17.500" y="20" width="7" height="6" rx="1.500"/>',
   clock: '<path class="l" d="M9.5 2.5h0a1.5 1.5 0 0 1 1.5 1.5v4H8V4a1.5 1.5 0 0 1 1.5-1.5zM19.5 2.5h0A1.5 1.5 0 0 1 21 4v4h-3V4a1.5 1.5 0 0 1 1.5-1.5z"/><rect class="d" x="3.5" y="5.5" width="22" height="22" rx="4"/><path class="ws" d="M8.5 12h12"/><path class="ls" d="M9 17.5v.01M14 17.5v.01M9 22.5v.01"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M24 20.5V24l2.3 1.5"/>'
 };
@@ -376,7 +378,7 @@ ${number('free', '비과세 금액, 한 달 (원)', 'inputmode="numeric" min="0"
 <h2>2027년 최저임금 실수령액은 얼마인가요?</h2><p>시급 10,700원, 주 40시간이면 세전 월급은 2,236,300원이에요. 혼자이고 비과세가 없으면 실수령액은 약 ${n(S.pay({ month: 2236300 }).net)}원이에요.</p>
 <h2>비과세 금액에는 무엇을 넣나요?</h2><p>월급 안에 들어 있는 비과세 금액이에요. 식대는 한 달 20만 원까지예요. 급여명세서의 비과세 칸을 보고 넣으세요.</p>
 <h2>부양가족은 누구를 세나요?</h2><p>나와, 연 소득 100만 원 이하인 배우자와 가족이에요. 자녀는 '부양가족'에 넣고, 8~20세라면 '그중 8~20세 자녀'에도 넣으세요.</p>
-<h2>실제 월급과 왜 다른가요?</h2><p>국민연금과 건강보험은 회사가 신고한 지난 소득으로 떼는 때가 많고, 4월에는 건강보험료 정산이 있어요. 상여금, 노조비, 회사 대출 같은 공제는 계산하지 않았어요. 소득세는 연말정산에서 다시 맞춰요.</p>
+<h2>실제 월급과 왜 다른가요?</h2><p>국민연금과 건강보험은 회사가 신고한 지난 소득으로 떼는 때가 많고, 4월에는 건강보험료 정산이 있어요. 상여금, 노조비, 회사 대출 같은 공제는 계산하지 않았어요. 소득세는 연말정산에서 다시 맞춰요. 돌려받을 돈은 <a href="/year-end-tax">연말정산 계산기</a>에서 볼 수 있어요.</p>
 <p class="note">소득세는 소득세법 시행령 별표 2 근로소득 간이세액표(2026년 2월 27일 개정) 금액이고, 지방소득세는 소득세의 10%예요. 10원 미만은 버려요. 새 간이세액표가 나오면 1월 뒤 금액이 달라질 수 있어요.</p>`)}</div>`, `
 $('kids').addEventListener('input',()=>{$('family').value=Math.min(11,Math.max($('family').value,Number($('kids').value)+1))});$('family').addEventListener('input',()=>{$('kids').value=Math.min($('kids').value,$('family').value-1)});
 document.querySelectorAll('[data-pay]').forEach(b=>b.addEventListener('click',()=>{$('by').value='year';$('year').value=b.dataset.pay;tidy();run();document.querySelector('.calc').scrollIntoView({behavior:'smooth'})}));
@@ -386,6 +388,64 @@ const family=Number($('family').value),kids=Number($('kids').value);
 const o={month:by==='year'?Salary.monthly(v,$('retire').value):v,free,family,kids,share:Number($('share').value),job:Number($('job').value)},a=Salary.pay(o),b=Salary.pay({...o,year:2026,job:9}),d=b.net-a.net;
 document.querySelectorAll('[data-pay]').forEach(e=>e.closest('tr').classList.toggle('is-on',by==='year'&&Number(e.dataset.pay)===v));
 $('peek').innerHTML='월 실수령액 <strong>'+won(a.net)+'</strong>';$('r').innerHTML=main('2027년 월 실수령액',won(a.net))+(d?'<p class="diff">2026년보다 한 달에 <strong>'+won(Math.abs(d))+(d>0?' 적어요':' 많아요')+'</strong></p>':'')+bar(a.net,a.month,'받는 돈','떼는 돈')+rows(row('세전 월급',won(a.month))+row('국민연금 5%',won(a.pension))+row('건강보험 3.595%',won(a.health))+row('장기요양보험',won(a.care))+row('고용보험 '+(o.job/10).toFixed(1)+'%',won(a.job))+row('소득세',won(a.income))+row('지방소득세',won(a.local))+row('떼는 돈',won(a.total))+row('1년 실수령액',won(a.net*12)))+(free>=o.month?warn('비과세 금액이 월급보다 많아요. 금액을 확인하세요.'):'')}`, '<script src="/salary.js"></script>');
+}
+// 2026년 귀속 연말정산. 계산은 settle.js, 표도 그 파일로 만든다. 해마다 할 일은 README
+{ const T = require('./site/settle.js'), n = v => v.toLocaleString('ko-KR'), man = v => v >= 1e8 ? `${v / 1e8 | 0}억${v % 1e8 ? ' ' + n(v % 1e8 / 1e4) + '만' : ''}` : n(v / 1e4) + '만';
+  const money = (id, label, chips, after) => number(id, `${label} (원)`, 'inputmode="numeric" min="0" max="10000000000" placeholder="0"', chips, after);
+  const count = (id, label, max = 9) => `<div class="step"><span id="l-${id}">${label}</span><span class="step-set" role="group" aria-labelledby="l-${id}"><button type="button" data-step="-1" data-to="${id}" aria-label="줄이기">${icon('minus', 'small')}</button><output id="o-${id}">0</output><button type="button" data-step="1" data-to="${id}" aria-label="늘리기">${icon('plus', 'small')}</button></span><input type="hidden" id="${id}" value="0" data-max="${max}"></div>`;
+  const group = (id, title, body, open) => `<details class="fold" id="g-${id}"${open ? ' open' : ''}><summary><span>${title}</span><em class="cut" id="cut-${id}"></em>${icon('down', 'small')}</summary><div class="stack">${body}</div></details>`;
+  const say = id => `<p class="hint" id="say-${id}"></p>`;
+  const wages = [3e7, 4e7, 5e7, 55e6, 6e7, 7e7, 8e7, 9e7, 1e8];
+  const line = w => `<tr><td>${man(w)}</td><td>${man(w / 4)}</td><td>${man(w * 3 / 100)}</td><td>${T.rentCredit(w, 1e7) ? n(T.rentCredit(w, 1e7) * 1.1 / 1e4) + '만' : '없음'}</td><td>${n(T.pensionCredit(w, 6e6, 3e6) * 1.1 / 1e4)}만</td></tr>`;
+  page('year-end-tax.html', '연말정산 계산기 2026년 귀속 - 환급금 미리 계산 (2027년 1월)', '총급여와 카드, 월세, 의료비, 연금저축을 넣으면 2027년 초에 돌려받을 연말정산 환급금이 바로 나와요. 2026년 귀속 기준이고, 회원가입 없이 무료예요.', `<form class="calc"><div class="panel stack">${number('wage', '2026년 총급여 (원)', 'inputmode="numeric" min="1000000" max="10000000000" value="40000000"', [[3e7, '3,000만'], [4e7, '4,000만'], [5e7, '5,000만'], [6e7, '6,000만']], '<p class="hint">연봉에서 식대 같은 비과세를 뺀 금액이에요.</p>')}
+<div class="folds">${group('card', '카드·현금영수증', money('credit', '신용카드') + money('debit', '체크카드·현금영수증') + `<div class="two">${money('market', '전통시장')}${money('transit', '대중교통')}</div>` + money('culture', '책·공연·헬스장·수영장') + say('card'), true)}
+${group('kin', '가족', `<p class="hint">한 해 소득이 100만 원 이하인 가족만 넣으세요. 월급만 받는다면 총급여 500만 원까지예요.</p>${check('spouse', '배우자')}<div>${count('older', '자녀 (2006~2016년생)')}${count('younger', '자녀 (2017년 이후생)')}${count('sixty', '부모님 (1957~1966년생)', 4)}${count('seventy', '부모님 (1956년 이전생)', 4)}${count('disabled', '장애인 (나 포함)')}</div>${select('born', '2026년에 태어났거나 입양한 자녀', '<option value="0">없음</option><option value="300000">첫째</option><option value="500000">둘째</option><option value="700000">셋째 이상</option>')}${check('wed', '2026년에 혼인신고를 했어요')}${select('lone', '한부모·부녀자 공제', '<option value="">해당 없음</option><option value="parent">한부모</option><option value="woman">부녀자</option>')}`)}
+${group('old', '연금저축·IRP', money('annuity', '연금저축') + money('irp', 'IRP (퇴직연금에 내가 더 넣은 돈)') + say('old'))}
+${group('home', '월세·청약·주택대출', money('rent', '1년 월세') + money('saving', '주택청약 넣은 돈') + money('lease', '전세대출 원금과 이자') + money('mortgage', '주택담보대출 이자') + `<div id="kind" hidden>${select('limit', '주택담보대출 종류', '<option value="20000000">15년 이상, 고정금리이고 나눠 갚기</option><option value="18000000">15년 이상, 고정금리이거나 나눠 갚기</option><option value="8000000">15년 이상, 그 밖</option><option value="6000000">10년 이상, 고정금리이거나 나눠 갚기</option>')}</div>` + say('home'))}
+${group('care', '의료비', money('own', '나·6세 이하·65세 이상·장애인') + money('family', '그 밖의 가족') + money('baby', '난임 시술') + say('care'))}
+${group('study', '교육비', money('me', '내 교육비') + `<ul class="kids" id="kids"></ul><div class="two"><button type="button" class="ds-button ds-button--large ds-button--secondary" data-kid="school">${icon('plus', 'small')}유치원·초중고 자녀</button><button type="button" class="ds-button ds-button--large ds-button--secondary" data-kid="college">${icon('plus', 'small')}대학생 자녀</button></div>` + say('study'))}
+${group('give', '보험료·기부금', money('insurance', '보장성 보험료 (실손·암·자동차)') + money('hometown', '고향사랑 기부금') + money('church', '종교단체 기부금') + money('other', '그 밖의 기부금'))}
+${group('small', '중소기업 취업자 감면', select('cutrate', '감면받고 있나요?', '<option value="0">아니요</option><option value="90">청년 90%</option><option value="70">그 밖 70%</option>'))}
+${group('paid', '이미 낸 세금과 4대보험', money('tax', '1년 동안 뗀 소득세') + `<div class="two">${money('pension', '국민연금')}${money('health', '건강·고용보험')}</div><p class="hint">비워 두면 총급여로 어림해요. 급여명세서의 1년 합계를 넣으면 더 정확해요.</p>`)}</div>
+<p class="peek" id="peek" aria-hidden="true"></p></div>
+<section class="panel result is-sticky" aria-label="계산 결과"><div id="r" aria-live="polite"></div><div id="more"><div class="tips" id="tips"></div><details class="faq"><summary>계산 과정${icon('down', 'small')}</summary><div id="flow"></div></details></div></section></form>
+<div class="prose is-table is-num"><h2>총급여별 공제 기준</h2><table><thead><tr><th scope="col">총급여</th><th scope="col">카드</th><th scope="col">의료비</th><th scope="col">월세</th><th scope="col">연금</th></tr></thead><tbody>${wages.map(line).join('')}</tbody></table><p class="hint">카드와 의료비는 이 금액을 넘게 쓴 만큼 공제돼요. 월세와 연금은 월세 1,000만 원, 연금저축·IRP 900만 원을 냈을 때 가장 많이 줄어드는 세금이에요(지방소득세 포함).</p></div>
+<div class="prose">${fold(`<h2>2026년 귀속 연말정산은 무엇이 바뀌었나요?</h2><ul><li>카드 공제 한도가 자녀 수에 따라 늘었어요. 총급여 7,000만 원 이하면 자녀 1명 350만 원, 2명부터 400만 원이에요.</li><li>9세 미만이거나 초등학교 2학년 이하인 자녀의 예체능 학원비도 교육비 공제를 받아요.</li><li>대학생 자녀는 소득이 있어도 교육비 공제를 받아요.</li><li>고향사랑 기부금은 10만 원을 넘어 20만 원까지 40%를 공제해요.</li><li>6세 이하 자녀 보육수당은 자녀 1명마다 월 20만 원까지 비과세예요.</li><li>월세 공제는 따로 사는 맞벌이 부부가 각각 받을 수 있어요.</li></ul>
+<h2>환급금은 언제 받나요?</h2><p>회사가 2월분 월급을 줄 때 정산해요. 돌려받을 돈은 월급에 더해 주고, 더 낼 돈은 월급에서 떼요. 홈택스 간소화 서비스는 2027년 1월 15일에 열려요.</p>
+<h2>총급여는 어디에서 보나요?</h2><p>회사가 주는 근로소득 원천징수영수증의 '총급여'예요. 아직 없으면 연봉과 상여금을 더한 뒤 식대(한 달 20만 원까지) 같은 비과세 금액을 빼세요.</p>
+<h2>카드로 썼는데 공제되지 않는 돈은 무엇인가요?</h2><p>보험료, 세금, 전기·수도·가스·전화·인터넷 요금, 아파트 관리비, 통행료, 상품권, 새 차, 학교 등록금, 면세점에서 쓴 돈은 빼고 넣으세요.</p>
+<h2>맞벌이 부부는 자녀를 둘 다 넣어도 되나요?</h2><p>안 돼요. 자녀 한 명은 부모 한 사람만 공제받아요. 한 사람씩 따로 계산해서 두 사람의 결과를 더해 보세요.</p>
+<h2>홈택스 모의계산과 같나요?</h2><p>같은 숫자를 넣은 여덟 가지 경우를 2026년 귀속 홈택스 모의계산과 견줘서 결정세액이 모두 같은 것을 확인했어요. 실제 결과는 회사가 뗀 세금과 제출한 자료에 따라 달라져요.</p>
+<h2>넣은 금액이 저장되나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 계산하고, 창을 닫으면 사라져요.</p>
+<p class="note">소득세법(2026년 4월 21일 시행)과 조세특례제한법(2026년 9월 18일 시행), 국세청 2026년 12월 16일 안내를 2026년 12월 26일에 확인했어요. 벤처투자, 노란우산, 정치자금, 외국인 특례처럼 여기 없는 공제는 계산하지 않아요.</p>`)}</div>`, `
+const v=id=>num(id)||0,man=n=>'약 '+Math.round(n/1e4).toLocaleString('ko-KR')+'만 원',step=(id,d)=>{const e=$(id);e.value=Math.max(0,Math.min(e.dataset.max,Number(e.value)+d));$('o-'+id).textContent=e.value};
+document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{step(b.dataset.to,Number(b.dataset.step));run()}));
+$('born').addEventListener('input',()=>{if($('born').value!=='0'&&$('younger').value==='0')step('younger',1)});
+let last=0;document.querySelectorAll('[data-kid]').forEach(b=>b.addEventListener('click',()=>{const li=document.createElement('li'),id='kid'+(++last),name=b.textContent;li.dataset.kind=b.dataset.kid;
+li.innerHTML='<label class="ds-field-label" for="'+id+'">'+name+'</label><span class="unit"><input class="ds-input ds-input--large" id="'+id+'" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-money data-min="0" data-max="10000000000"><span>원</span></span><button type="button" class="ds-button ds-button--ghost" aria-label="'+name+' 칸 지우기">${icon('close', 'small')}</button>';
+li.querySelector('button').addEventListener('click',()=>{li.remove();run()});$('kids').append(li);$(id).focus();run()}));
+const PARTS={card:['credit','debit','culture','market','transit'],kin:['spouse','older','younger','sixty','seventy','disabled','lone','born','wed'],old:['annuity','irp'],home:['rent','saving','lease','mortgage'],care:['own','family','baby'],study:['me','school'],give:['insurance','hometown','church','other'],small:['small']};
+const LATE=Date.now()>=Date.parse('2027-01-01T00:00:00+09:00');
+function run(){const wage=num('wage');$('more').hidden=wage===null;$('peek').textContent='';if(wage===null)return bad('총급여를 100만 원 이상으로 넣어 주세요.');
+const o={wage,spouse:$('spouse').checked?1:0,lone:$('lone').value,wed:$('wed').checked?1:0,small:Number($('cutrate').value),paid:num('tax'),pension:num('pension'),health:num('health'),school:[...$('kids').children].map(e=>({kind:e.dataset.kind,amount:v(e.querySelector('input').id)}))};
+['credit','debit','culture','market','transit','rent','saving','lease','mortgage','annuity','irp','insurance','own','family','baby','me','church','other','hometown'].forEach(k=>o[k]=v(k));['older','younger','sixty','seventy','disabled','born','limit'].forEach(k=>o[k]=Number($(k).value));
+const a=Settle.settle(o),u=a.used,rich=wage>7e7;let any=false;
+for(const k in PARTS){const cut=Settle.saved(o,PARTS[k]),on=PARTS[k].some(p=>p==='school'?o.school.some(s=>s.amount):o[p]);any=any||on;$('cut-'+k).textContent=on?(cut>0?'−':'')+won(cut):'';$('cut-'+k).classList.toggle('is-none',!cut)}
+$('say-card').textContent=(u.all<=u.least?(u.all?won(u.least-u.all)+' 더 쓰면 그때부터 공제돼요. (총급여의 25%)':won(u.least)+'을 넘게 쓴 금액부터 공제돼요. (총급여의 25%)'):'소득에서 '+won(u.amount)+'을 빼요.'+(u.raw>=u.cap+u.extra&&u.raw>u.cap?' 한도를 다 채웠어요.':''))+(rich&&o.culture?' 총급여가 7,000만 원을 넘으면 문화비는 신용카드로 계산해요.':'');
+const back5=wage<=55e6;$('say-old').textContent='연금저축 600만 원, IRP와 합쳐 900만 원까지 '+(back5?'16.5%':'13.2%')+'만큼 세금이 줄어요. 연금으로 받지 않고 중간에 찾으면 16.5%를 떼요.';
+$('say-home').textContent=o.rent&&wage>8e7?'월세 공제는 총급여 8,000만 원까지 받을 수 있어요.':o.saving&&rich?'청약 공제는 총급여 7,000만 원까지 받을 수 있어요.':'집이 없는 세대만 월세·청약·전세대출 공제를 받아요.';$('kind').hidden=!o.mortgage;
+$('say-care').textContent=won(Math.floor(wage*3/100))+'을 넘은 금액부터 공제돼요. (총급여의 3%) 실손보험으로 받은 돈은 빼고 넣으세요.';
+$('say-study').textContent='자녀 1명마다 유치원·초중고 300만 원, 대학교 900만 원까지예요.';
+$('tax').placeholder=o.paid===null?won(a.paid).slice(0,-1):'0';$('pension').placeholder=o.pension===null?won(a.pension).slice(0,-1):'0';$('health').placeholder=o.health===null?won(a.health).slice(0,-1):'0';
+const get=a.back>=0,label=get?'돌려받을 돈':'더 낼 돈',sum=won(Math.abs(a.back));$('peek').innerHTML=label+' <strong>'+sum+'</strong>';
+$('r').innerHTML=main(label,sum)+(any?'':'<p class="diff">카드, 가족, 월세를 넣으면 달라져요.</p>')+rows(row('이미 낸 세금'+(o.paid===null?' (어림)':''),won(a.paid+Math.floor(a.paid/100)*10))+row('내가 낼 세금',won(a.due+a.local)));
+const after=p=>{const b=Settle.settle({...o,...p});return a.due+a.local-b.due-b.local},room=Math.max(0,9e6-Math.min(o.annuity,6e6)-o.irp),tips=[];
+if(room){const p={irp:o.irp+room},g=after(p);if(g>=1e4)tips.push(['IRP에 '+(room/1e4).toLocaleString('ko-KR')+'만 원 더 넣기',g,'irp',p.irp])}
+if(o.hometown<1e5){const g=after({hometown:1e5});if(g>=1e4)tips.push(['고향사랑 기부 10만 원 하기',g,'hometown',1e5])}
+$('tips').innerHTML=tips.length?'<h2>'+(LATE?'다음 연말정산에서 세금을 줄이려면':'12월 31일까지 하면 세금이 줄어요')+'</h2>'+tips.map(t=>'<button type="button" data-tip="'+t[2]+'" data-v="'+t[3]+'"><span>'+t[0]+'</span><strong>'+man(t[1])+'</strong></button>').join(''):a.due?'':'<p>낼 세금이 0원이라 더 줄일 세금이 없어요.</p>';
+const c=a.credits,m=(k,n)=>n?row(k,'−'+won(n)):'';
+$('flow').innerHTML=rows(row('총급여',won(a.wage))+m('근로소득공제',a.minus)+m('가족 공제 ('+a.heads+'명)',a.people)+m('국민연금',a.pension)+m('건강·고용보험',a.full?a.health:0)+m('주택 공제',a.house)+m('카드 공제',a.card)+(a.over?row('공제 한도를 넘은 금액','+'+won(a.over)):'')+row('세금을 매기는 금액',won(a.base))+row('산출세액',won(a.tax))+m('중소기업 감면',a.cutJob)+m('근로소득 세액공제',c.earned)+m('자녀',c.kids)+m('출산·입양',c.born)+m('혼인',c.wed)+m('연금저축·IRP',c.pension)+m('고향사랑 기부금',c.hometown)+m('보험료',c.insurance)+m('의료비',c.medical)+m('교육비',c.teach)+m('기부금',c.gift)+m('월세',c.rent)+m('표준세액공제',c.basic)+row('결정세액',won(a.due))+row('지방소득세',won(a.local)))}
+$('tips').addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;$(b.dataset.tip).value=b.dataset.v;$(b.dataset.tip==='irp'?'g-old':'g-give').open=true;tidy();run()});addEventListener('pageshow',e=>{if(e.persisted)run()});`, '<script src="/salary.js"></script><script src="/settle.js"></script>');
 }
 page('weekly-holiday-pay.html', '주휴수당 계산기 2027 - 알바 월급 계산, 최저시급 10,700원', '시급과 일주일 근무시간을 넣으면 주휴수당과 알바 월급(세전)이 나와요. 2027년 최저시급 10,700원 기준으로 계산해요.', calc(select('y', '적용 연도', '<option value="2027">2027년 (최저시급 10,700원)</option><option value="2026">2026년 (최저시급 10,320원)</option>')
   + number('w', '시급 (원)', 'inputmode="numeric" min="1" max="1000000" value="10700"')
@@ -501,7 +561,7 @@ $('dl').addEventListener('click',()=>$('cv').toBlob(f=>{const a=document.createE
 $('mine').addEventListener('input',()=>{const o=Disclosure.check($('mine').value);$('mr').innerHTML=o===null?'':o.length?o.map(warn).join(''):'<p>문제가 될 만한 표현을 찾지 못했어요. 넣는 위치와 글자 크기도 함께 확인하세요.</p>'});`, '<script src="/color.js"></script><script src="/disclosure.js"></script>');
 
 page('about.html', '도구팡 소개', '서류 정리부터 세금 계산까지, 자주 필요한 일을 바로 끝내는 무료 도구 모음이에요.', `<h2>어떻게 만드나요?</h2><p>AI를 활용해 만들고, 결과가 공개된 기준과 맞는지 검사해요.</p>
-<h2>어떤 기준을 쓰나요?</h2><ul><li>최저임금: 2027년 10,700원, 2026년 10,320원</li><li>영양표시: 식품 등의 표시·광고에 관한 법률 시행규칙 별표 4</li><li>프리랜서 원천징수: 2026년 3.3%, 2027년 1월 1일 지급분부터 2.2% (국회 통과 기준)</li><li>통신판매업 신고: 공정거래위원회고시 제2022-4호</li><li>알레르기 표시: 식품표시광고법 시행규칙 별표 2</li><li>협찬·광고 표시: <a href="https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000280130">추천·보증 등에 관한 표시·광고 심사지침</a> (2026년 6월 1일 시행)</li><li>크몽 수수료: <a href="https://kmong.com/support/expert-center/posts/751">크몽 판매 수수료 정책</a></li></ul>
+<h2>어떤 기준을 쓰나요?</h2><ul><li>최저임금: 2027년 10,700원, 2026년 10,320원</li><li>연봉 실수령액: 2027년 4대보험 요율과 소득세법 시행령 별표 2 근로소득 간이세액표</li><li>연말정산: 2026년 귀속 소득세법과 조세특례제한법</li><li>영양표시: 식품 등의 표시·광고에 관한 법률 시행규칙 별표 4</li><li>프리랜서 원천징수: 2026년 3.3%, 2027년 1월 1일 지급분부터 2.2% (국회 통과 기준)</li><li>통신판매업 신고: 공정거래위원회고시 제2022-4호</li><li>알레르기 표시: 식품표시광고법 시행규칙 별표 2</li><li>협찬·광고 표시: <a href="https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000280130">추천·보증 등에 관한 표시·광고 심사지침</a> (2026년 6월 1일 시행)</li><li>크몽 수수료: <a href="https://kmong.com/support/expert-center/posts/751">크몽 판매 수수료 정책</a></li></ul>
 <p>기준이 바뀌면 실제와 다를 수 있어요.</p>
 <h2>꼭 알아두세요</h2><p>여기서 보여드리는 결과는 일반적인 참고 정보이며, 세무·노무·법률 자문이 아니에요. 신고, 계약, 제품 표시처럼 중요한 결정을 하기 전에는 관할 기관이나 전문가에게 확인하세요.</p>
 <p>도구팡은 크몽, 공정거래위원회, 식품의약품안전처, 고용노동부를 비롯한 기관·회사와 관련이 없는 개인 운영 사이트예요. 상표와 서비스 이름은 각 소유자의 것이에요.</p>`);
@@ -524,7 +584,7 @@ say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('n
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 // 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
-const CHANGED = { '/': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-22', '/privacy': '2026-12-25' };
+const CHANGED = { '/': '2026-12-26', '/year-end-tax': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-25' };
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || '2026-12-23'}</lastmod></url>`).join('\n')}

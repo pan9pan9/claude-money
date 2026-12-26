@@ -168,6 +168,7 @@ h1,h2{text-wrap:balance}
 .prose th{font-size:var(--ds-text-body-size);color:var(--ds-palette-gray-700)}
 .prose td:first-child{font-variant-numeric:tabular-nums;white-space:nowrap}
 .prose.is-table img{display:block;width:100%;max-width:420px;height:auto;margin-top:var(--ds-space-12);border:var(--ds-border-width) solid var(--ds-palette-gray-200)}
+.is-num :is(th,td):not(:first-child){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* 실수령액 표 */
 .is-pay table{font-variant-numeric:tabular-nums}
 .is-pay :is(th,td):not(:first-child){text-align:right;white-space:nowrap}
@@ -176,6 +177,38 @@ h1,h2{text-wrap:balance}
 .is-pay button:focus-visible{outline:none;border-radius:var(--ds-radius-6);box-shadow:var(--ds-focus-ring)}
 .is-pay tr.is-on{background:var(--ds-palette-brand-100)}
 .diff{margin-top:var(--ds-space-4)}
+/* 접는 입력 묶음, 수 세기, 줄이는 방법 */
+.fold{border-top:var(--ds-border-width) solid var(--ds-palette-gray-200)}
+.fold:last-child{border-bottom:var(--ds-border-width) solid var(--ds-palette-gray-200)}
+.fold summary{display:flex;align-items:center;gap:var(--ds-space-8);min-height:60px;font-weight:var(--ds-font-weight-bold);cursor:pointer;list-style:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary>span:first-child{flex:1}
+.fold[open]>summary .ds-system-icon{transform:rotate(180deg)}
+.fold>.stack{padding-block:var(--ds-space-8) var(--ds-space-24)}
+.fold .stack>.hint{margin-top:0}
+.fold .stack>.hint:last-child{margin-top:calc(-1*var(--ds-space-8))}
+.cut{font-style:normal;color:var(--ds-palette-brand-600);font-variant-numeric:tabular-nums}
+.cut.is-none{color:var(--ds-palette-gray-600);font-weight:var(--ds-font-weight-regular)}
+.step{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-12);padding-block:var(--ds-space-4)}
+.step-set{flex:none;display:grid;grid-template-columns:44px 36px 44px;align-items:center;border:var(--ds-border-width) solid var(--ds-palette-gray-400);border-radius:var(--ds-radius-6);text-align:center}
+.step-set button{display:grid;place-items:center;height:42px;padding:0;border:0;border-radius:var(--ds-radius-6);background:none;color:inherit;cursor:pointer}
+.step-set button:hover{background:var(--ds-palette-gray-100)}
+.step-set button:focus-visible{outline:none;box-shadow:var(--ds-focus-ring)}
+.step-set output{font-weight:var(--ds-font-weight-bold);font-variant-numeric:tabular-nums}
+.kids{list-style:none;padding:0;display:grid;gap:var(--ds-space-16)}
+.kids:empty{display:none}
+.kids li{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:var(--ds-space-4)}
+.kids label{grid-column:1/-1}
+.kids li>button{height:48px;padding:0}
+.tips{display:grid;gap:var(--ds-space-8);margin-top:var(--ds-space-24)}
+.tips:empty{display:none}
+.tips h2{font-size:var(--ds-text-reading-size);line-height:1.5}
+.tips button{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-12);min-height:48px;padding:var(--ds-space-8) var(--ds-space-16);border:var(--ds-border-width) solid var(--ds-palette-brand-200);border-radius:var(--ds-radius-6);background:var(--ds-palette-gray-0);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tips button:hover{border-color:var(--ds-palette-brand-600)}
+.tips button:focus-visible{outline:none;box-shadow:var(--ds-focus-ring)}
+.tips strong{flex:none;color:var(--ds-palette-brand-600);font-variant-numeric:tabular-nums}
+.result .faq{margin-top:var(--ds-space-16);border-bottom:0}
+.result .faq .rows{margin-top:0}
 .peek{display:none}
 .print-only{display:none}
 @media print{body:has(>.print-only)>:not(.print-only){display:none!important}.print-only{display:block}.print-only img{display:block;width:100vw;height:100vh;object-fit:contain;break-after:page}.print-only img:last-child{break-after:auto}}

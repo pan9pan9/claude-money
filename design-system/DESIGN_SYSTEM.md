@@ -54,7 +54,10 @@
 | 편집기 틀 | `fileBar`, `zoomer`, `paper`, `toast` | `edit.js`, `hwp-edit.js` | PDF 편집, 한글파일 편집·서명 |
 | 서명 넣기 창 | `signer` | `sign.js`의 `Sign.mount` | PDF 편집, 한글파일 편집·서명 |
 | 결과와 저장 | `done` | 도구별 | 서류 도구 |
-| 휴대폰 아래 결과 띠 | `.peek`를 입력 상자의 맨 끝에 둔다 | 쪽에서 직접 채움. 비면 안 보임 | 연봉 실수령액 |
+| 휴대폰 아래 결과 띠 | `.peek`를 입력 상자의 맨 끝에 둔다 | 쪽에서 직접 채움. 비면 안 보임 | 연봉 실수령액, 연말정산 |
+| 접는 입력 묶음 | `.folds` 안에 `.fold`(제목, 오른쪽 `.cut`에 효과 금액) | 쪽에서 직접 채움 | 연말정산 |
+| 수 세기 | `.step`, `.step-set`(− 숫자 +) | 쪽에서 직접 | 연말정산 |
+| 누르면 값이 들어가는 추천 | `.tips` | 쪽에서 직접 | 연말정산 |
 | 미리보기와 저장 단추 | `.cal`, `.cal-view`, `.saves`, `.print-only` | `calendar.js` | 달력 |
 | 입력칸·고르기·체크 | `number`, `select`, `check`, `field` | 공통 스크립트 `num`, `tidy`(쉼표, 펼친 단추 상태) | 모든 도구 |
 | 편집 도구 모음 | `tool`, `small`, `press`, `mini` | `edit.js`, `hwp-edit.js` | PDF 편집, 한글 파일 편집 |

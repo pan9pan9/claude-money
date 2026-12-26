@@ -121,6 +121,38 @@ const ed = require('./site/edit.js');
   let last = 0; for (let y = 12e6; y < 3e8; y += 1e6) { const n = S.pay({ month: S.monthly(y), free: 200000 }).net; assert.ok(n > last, y + ' 연봉이 오르면 실수령액도 올라야 한다'); last = n; }
   const h = require('fs').readFileSync(__dirname + '/site/salary.html', 'utf8'); assert.equal((h.match(/data-pay="/g) || []).length, 67); assert.ok(h.includes('<strong>' + S.pay({ month: S.monthly(5e7), free: 200000 }).net.toLocaleString('ko-KR') + '</strong>')); }
 const pa = require('./site/papers.js'), by = s => Uint8Array.from(s, ch => ch.charCodeAt(0));
+{ // 연말정산. 아래 여덟 줄은 2026-12-26에 홈택스 '2026년 귀속 연말정산 자동계산'에 같은 숫자를 넣어 나온 결정세액, 소득세 차액, 지방소득세 차액
+  const T = require('./site/settle.js'), some = { credit: 13e6, debit: 8e6, culture: 8e5, market: 7e5, transit: 9e5, own: 12e5, family: 8e5, baby: 1e6, rent: 6e6, annuity: 2e6, insurance: 15e5, pension: 2374560, health: 2483520 };
+  const bare = { wage: 36e6, pension: 0, health: 0, paid: 1e5 }, gifts = { hometown: 3e5, church: 4e6, other: 5e5 };
+  for (const [o, ...want] of [
+    [{ wage: 5e7, pension: 0, health: 0, paid: 2607840 }, 3387500, -779660, -77960],
+    [{ ...some, wage: 5e7, paid: 2607840 }, 470538, 2137300, 213730],
+    [{ ...some, wage: 78e6, paid: 7e6 }, 5880860, 1119140, 111910],
+    [{ ...some, wage: 78e6, paid: 7e6, spouse: 1, older: 2, seventy: 1 }, 3681288, 3318710, 331870],
+    [bare, 1471500, -1371500, -137150],
+    [{ ...bare, ...gifts }, 1004841, -904840, -90480],
+    [{ ...bare, ...gifts, small: 70 }, 0, 100000, 10000],
+    [{ ...bare, hometown: 3e5 }, 1325591, -1225590, -122550]
+  ]) { const r = T.settle(o); assert.deepEqual([r.due, r.backTax, r.backLocal], want); assert.equal(r.back, r.backTax + r.backLocal); }
+  { const r = T.settle({ ...bare, small: 70 }); assert.equal(r.cutJob, 1622250); assert.equal(r.credits.earned, 214800); assert.equal(T.settle({ ...some, wage: 5e7 }).credits.medical, 375000); }
+  // 법에 적힌 금액
+  for (const [w, d] of [[5e6, 35e5], [15e6, 75e5], [45e6, 12e6], [1e8, 1475e4], [5e8, 2e7]]) assert.equal(T.earned(w), d);
+  for (const [b, x] of [[14e6, 84e4], [5e7, 624e4], [88e6, 1536e4], [15e7, 3706e4], [3e8, 9406e4], [5e8, 17406e4], [1e9, 38406e4]]) assert.equal(T.levy(b), x);
+  for (const [w, c] of [[33e6, 74e4], [43e6, 66e4], [7e7, 66e4], [72e6, 5e5], [12e7, 5e5], [13e7, 2e5]]) assert.equal(T.earnedCredit(1e7, w), c);
+  assert.deepEqual([0, 1, 2, 3, 4].map(T.kidsCredit), [0, 25e4, 55e4, 95e4, 135e4]); assert.equal(T.home(1e5), 90909); assert.equal(T.home(2e5), 130909);
+  assert.equal(T.pensionCredit(55e6, 9e6, 0), 9e5); assert.equal(T.pensionCredit(56e6, 6e6, 9e6), 108e4); assert.equal(T.rentCredit(55e6, 2e7), 17e5); assert.equal(T.rentCredit(8e7, 1e7), 15e5); assert.equal(T.rentCredit(80000001, 1e7), 0);
+  assert.equal(T.card(6e7, { credit: 15e6, debit: 0, culture: 0, market: 0, transit: 0 }, 0).amount, 0); assert.deepEqual([0, 1, 2, 3].map(k => T.card(5e7, { credit: 1e8, debit: 0, culture: 0, market: 0, transit: 0 }, k).amount), [3e6, 35e5, 4e6, 4e6]); assert.equal(T.card(9e7, { credit: 1e8, debit: 0, culture: 0, market: 1e7, transit: 0 }, 2).amount, 5e6);
+  // 무엇을 더 넣어도 낼 세금이 늘거나 0보다 작아지지 않고, 묶음이 줄인 세금은 0 이상이다
+  let seed = 7; const any = n => (seed = (seed * 48271) % 2147483647) % n;
+  for (let i = 0; i < 4000; i++) { const o = { wage: 1e6 + any(15e7), older: any(3), younger: any(2), spouse: any(2), small: [0, 70, 90][any(3)] };
+    for (const k of ['credit', 'debit', 'culture', 'market', 'transit', 'rent', 'saving', 'lease', 'mortgage', 'annuity', 'irp', 'insurance', 'own', 'family', 'baby', 'me', 'other', 'hometown', 'church']) if (any(2)) o[k] = any(12e6);
+    const r = T.settle(o); assert.ok(r.due >= 0 && Number.isInteger(r.due) && Number.isInteger(r.back) && r.base >= 0, JSON.stringify(o));
+    for (const k of ['credit', 'debit', 'market', 'transit', 'rent', 'annuity', 'irp', 'insurance', 'own', 'me', 'spouse', 'older']) assert.ok(T.settle({ ...o, [k]: (o[k] || 0) + (k === 'spouse' || k === 'older' ? 1 : 1e6) }).due <= r.due + 1, k + JSON.stringify(o));
+    assert.ok(T.saved(o, ['credit', 'debit', 'culture', 'market', 'transit']) >= 0); }
+  const h = require('fs').readFileSync(__dirname + '/site/year-end-tax.html', 'utf8'), js = h.slice(h.indexOf('const v=id'));
+  for (const [, id] of js.matchAll(/\$\('([a-z0-9-]+)'\)/g)) assert.ok(h.includes(`id="${id}"`), '없는 칸 ' + id);
+  for (const id of ['credit', 'debit', 'culture', 'market', 'transit', 'rent', 'saving', 'lease', 'mortgage', 'annuity', 'irp', 'insurance', 'own', 'family', 'baby', 'me', 'church', 'other', 'hometown', 'older', 'younger', 'sixty', 'seventy', 'disabled', 'born', 'limit']) assert.ok(h.includes(`id="${id}"`), id);
+  assert.ok(h.indexOf('/salary.js') < h.indexOf('/settle.js')); }
 assert.equal(pa.kind(by('%PDF-1.7'), 'a.jpg'), 'pdf');
 assert.equal(pa.kind(by('\xff\xd8\xff\xe0'), 'a'), 'image');
 assert.equal(pa.kind(by('\0\0\0\x18ftypheic'), 'IMG.HEIC'), 'heic');
