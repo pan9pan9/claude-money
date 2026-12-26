@@ -56,13 +56,16 @@
 | 결과와 저장 | `done` | 도구별 | 서류 도구 |
 | 휴대폰 아래 결과 띠 | `.peek`를 입력 상자의 맨 끝에 둔다 | 쪽에서 직접 채움. 비면 안 보임 | 연봉 실수령액, 연말정산 |
 | 접는 입력 묶음 | `.folds` 안에 `.fold`(제목, 오른쪽 `.cut`에 효과 금액) | 쪽에서 직접 채움 | 연말정산 |
-| 수 세기 | `.step`, `.step-set`(− 숫자 +) | 쪽에서 직접 | 연말정산 |
+| 수 세기 | `count(id, 이름, 최대, 처음, 최소)` | 공통 스크립트 `step`. 누르면 form에 `input`이 간다 | 연말정산, 사다리타기 |
+| 뽑기 판 | `.is-draw`, `.board`, `.draw-say`(안내·결과 한 줄), `.draw-acts`(단추 줄) | `Draw.setup`, `Draw.link`, `Draw.image`, `Draw.copy` (`draw.js`) | 사다리타기, 돌림판 |
 | 엑셀 파일 만들기 | 화면 없음 | `Book.book`(수식 있는 시트), `Book.pack`(`xlsx.js`) | 연말정산, 달력 |
 | 누르면 값이 들어가는 추천 | `.tips` | 쪽에서 직접 | 연말정산 |
 | 미리보기와 저장 단추 | `.cal`, `.cal-view`, `.saves`, `.print-only` | `calendar.js` | 달력 |
 | 입력칸·고르기·체크 | `number`, `select`, `check`, `field` | 공통 스크립트 `num`, `tidy`(쉼표, 펼친 단추 상태) | 모든 도구 |
 | 편집 도구 모음 | `tool`, `small`, `press`, `mini` | `edit.js`, `hwp-edit.js` | PDF 편집, 한글 파일 편집 |
 | 접는 설명 | `fold` | 없음 | 모든 도구 |
+
+여럿을 구분해야 할 때(사다리의 길, 돌림판의 칸)는 `Draw.COLORS` 12색을 `Draw.color(순서, 모두 몇 개)`로 쓴다. 모두 흰 글자가 읽힌다(대비 4.5 넘음).
 
 색을 고르는 화면에는 언제나 색 고르기 부품을 쓴다. 자주 쓰는 색, 색판, RGB·HEX 입력, 스포이드가 함께 들어 있다.
 

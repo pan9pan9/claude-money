@@ -18,6 +18,8 @@ const tidy=()=>{document.querySelectorAll('[data-money]').forEach(e=>{const d=e.
 document.querySelectorAll('[data-for]').forEach(b=>b.setAttribute('aria-pressed',$(b.dataset.for).value.replace(/,/g,'')===b.dataset.value));
 document.querySelectorAll('[data-seg]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===$(g.dataset.seg).value)))};
 document.querySelectorAll('[data-seg] button').forEach(b=>b.addEventListener('click',()=>{const e=$(b.parentNode.dataset.seg);e.value=b.dataset.v;['input','change'].forEach(t=>e.dispatchEvent(new Event(t,{bubbles:true})))}));
+const step=(id,d)=>{const e=$(id);e.value=Math.max(e.dataset.min,Math.min(e.dataset.max,Number(e.value)+d));$('o-'+id).textContent=e.value};
+document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{step(b.dataset.to,Number(b.dataset.step));$(b.dataset.to).dispatchEvent(new Event('input',{bubbles:true}))}));
 const RATE=new Date().getFullYear()>=2027?2:3;
 const copyBtn=(b,t)=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(t);b.textContent='복사됨'}catch(e){b.textContent='복사 실패'}setTimeout(()=>b.textContent='복사',1500)});
 const bad=t=>{$('r').innerHTML='<p>'+t+'</p>'};
