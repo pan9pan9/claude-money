@@ -82,7 +82,17 @@ const ed = require('./site/edit.js');
   assert.deepEqual(h.diff('안녕하', '안녕한'), { at: 2, cut: 1, put: '한' }); assert.deepEqual(h.diff('😀가', '😀가\n'), { at: 2, cut: 0, put: '\n' }); assert.deepEqual(h.diff('가가', '가'), { at: 1, cut: 1, put: '' });
   assert.equal(body.path, undefined); assert.equal(h.spot({ sectionIndex: 0, paragraphIndex: 29, charOffset: 1, cellPath: [[0, 0, 0]] }).para, 29); assert.equal(c.para, 1); assert.equal(h.at(c, 4, 0).path[0].cellParaIndex, 4); assert.equal(c.path[0].cellParaIndex, 1);
   assert.ok(h.same(c, h.at(c, 9, 9))); assert.ok(!h.same(c, body)); assert.ok(!h.same(c, { ...c, path: [{ controlIndex: 0, cellIndex: 3, cellParaIndex: 1 }] })); assert.deepEqual(h.order(h.at(body, 4, 0), body).map(p => p.para), [3, 4]);
+  // 서명란 찾기: 이름 옆 괄호와 ㊞만. '서명 생략', '날인합니다', '(인적사항)'은 아님
+  const sg = s => h.signs(s).map(i => [...s].slice(i.a, i.b).join(''));
+  for (const [s, o] of [['신청인: 홍길동 (서명 또는 인)', ['(서명 또는 인)']], ['😀 김철수 (인)', ['(인)']], ['보호자 (서명/인) 학생 (인)', ['(서명/인)', '(인)']], ['㊞ 홍', ['㊞']], ['( 서  명 )', ['( 서  명 )']], ['서 명 :      ', ['서 명 :']], ['위와 같이 서명 또는 날인합니다.', []], ['(서명 생략)', []], ['(인적사항) (인원)', []], ['(서명하여 제출)', []], ['확인)', []]]) assert.deepEqual(sg(s), o, s);
   assert.deepEqual(h.word('안녕 세계', 4), [3, 5]); assert.deepEqual(h.word('가, 나', 1), [0, 1]); }
+{ // 서명: 그림자 진 종이에서 도장만 남기기, 투명한 그림 알아보기, 둘레 자르기
+  const S = require('./site/sign.js'), W = 120, H = 90, d = new Uint8ClampedArray(W * H * 4), at = (x, y) => [...d.slice((y * W + x) * 4, (y * W + x) * 4 + 4)];
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) { const dim = 1 - x / W * .35, on = Math.abs(Math.hypot(x - 60, y - 45) - 24) < 3, c = on ? [200, 35, 44] : [233, 228, 216]; for (let k = 0; k < 3; k++) d[i + k] = c[k] * dim; d[i + 3] = 255; }
+  assert.ok(!S.clear(d)); S.lift(d, W, H); assert.ok(S.clear(d));
+  for (const [x, y] of [[2, 2], [117, 87], [60, 45], [110, 10]]) assert.equal(at(x, y)[3], 0, x + ',' + y);
+  for (const [x, y] of [[36, 45], [84, 45], [60, 21]]) { const [r, g, , a] = at(x, y); assert.ok(a > 230 && r > g + 90, x + ',' + y + ' ' + at(x, y)); }
+  const b = S.bounds(d, W, H); assert.ok(Math.abs(b.x - 34) < 3 && Math.abs(b.y - 19) < 3 && Math.abs(b.w - 53) < 5 && Math.abs(b.h - 53) < 5, JSON.stringify(b)); assert.equal(S.bounds(new Uint8ClampedArray(400), 10, 10), null); }
 const pa = require('./site/papers.js'), by = s => Uint8Array.from(s, ch => ch.charCodeAt(0));
 assert.equal(pa.kind(by('%PDF-1.7'), 'a.jpg'), 'pdf');
 assert.equal(pa.kind(by('\xff\xd8\xff\xe0'), 'a'), 'image');

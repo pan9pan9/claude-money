@@ -289,7 +289,7 @@
     $('get').addEventListener('click', () => { if (made) save(made.blob, made.name); });
 
     // ---- 단추와 자판 ----
-    document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.tool; if (!it) return nudge(); if (t === 'sign') { choose('move'); $('signer').showModal(); sign.size(); } else if (t === 'image') $('pic').click(); else choose(t); }));
+    document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.tool; if (!it) return nudge(); if (t === 'sign') { choose('move'); sign.open(); } else if (t === 'image') $('pic').click(); else choose(t); }));
     $('undo').addEventListener('click', () => step(back, next)); $('redo').addEventListener('click', () => step(next, back));
     $('zoom-in').addEventListener('click', () => { zoom = Math.min(3, zoom * 1.25); lay(); }); $('zoom-out').addEventListener('click', () => { zoom = Math.max(.5, zoom / 1.25); lay(); });
     $('size').addEventListener('change', () => { const v = Number($('size').value); if (v >= 4 && v <= 200) restyle({ size: v }); });
@@ -312,23 +312,8 @@
     // 아이폰이 글자를 넣을 때 화면을 확대하지 않게 한다
     if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) document.querySelector('meta[name=viewport]').content += ',maximum-scale=1';
 
-    // ---- 서명 그리기 ----
-    sign = (() => {
-      const c = $('ink'), x = c.getContext('2d', { willReadFrequently: true }); let last = null, any = false;
-      const size = () => { const r = c.getBoundingClientRect(); c.width = r.width * 3; c.height = r.height * 3; any = false; $('sign-ok').disabled = true; };
-      const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 3, (e.clientY - r.top) * 3]; };
-      const dot = (a, b) => { x.strokeStyle = '#111'; x.lineWidth = 9; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); };
-      c.addEventListener('pointerdown', e => { e.preventDefault(); c.setPointerCapture(e.pointerId); last = pos(e); dot(last, [last[0] + .1, last[1]]); any = true; $('sign-ok').disabled = false; });
-      c.addEventListener('pointermove', e => { if (!last) return; for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const p = pos(q); dot(last, p); last = p; } });
-      ['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, () => { last = null; }));
-      $('sign-clear').addEventListener('click', size); $('sign-no').addEventListener('click', () => $('signer').close());
-      $('sign-ok').addEventListener('click', () => {
-        if (!any) return; const d = x.getImageData(0, 0, c.width, c.height).data; let l = c.width, t = c.height, r = 0, b = 0;
-        for (let i = 3, n = 0; i < d.length; i += 4, n++) if (d[i]) { const px = n % c.width, py = n / c.width | 0; if (px < l) l = px; if (px > r) r = px; if (py < t) t = py; if (py > b) b = py; }
-        const o = canvas(r - l + 1, b - t + 1); o.getContext('2d').drawImage(c, -l, -t); $('signer').close(); place(o, 120);
-      });
-      return { size };
-    })();
+    // 서명은 약 4cm, 도장은 약 2cm 크기로 넣는다
+    sign = root.Sign.mount((c, how) => place(c, how === 'sign' ? 110 : 52));
     tools();
   };
 })(globalThis);

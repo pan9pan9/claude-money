@@ -51,7 +51,8 @@
 | 색 고르기 | `colorPicker(id, [[자리, 이름]], compact)` | `Color.mount` (`color.js`) | QR코드, PDF 편집, 한글 파일 편집, 공정위 문구 |
 | 파일 넣기 | `dropzone(할 일, 형식, 여러 개, 그림)` | `Papers.inside.drop` (`papers.js`) | 서류 도구, 첫 화면 |
 | 첫 화면에서 파일 넘기기 | 첫 화면 `JOBS` | `Hand` (`hand.js`) | 첫 화면 → 서류 도구 |
-| 편집기 틀 | `fileBar`, `zoomer`, `paper`, `toast` | `edit.js`, `hwp-edit.js` | PDF 편집, 한글 뷰어·편집기 |
+| 편집기 틀 | `fileBar`, `zoomer`, `paper`, `toast` | `edit.js`, `hwp-edit.js` | PDF 편집, 한글파일 편집·서명 |
+| 서명 넣기 창 | `signer` | `sign.js`의 `Sign.mount` | PDF 편집, 한글파일 편집·서명 |
 | 결과와 저장 | `done` | 도구별 | 서류 도구 |
 | 입력칸·고르기·체크 | `number`, `select`, `check`, `field` | 공통 스크립트 `num`, `tidy`(쉼표, 펼친 단추 상태) | 모든 도구 |
 | 편집 도구 모음 | `tool`, `small`, `press`, `mini` | `edit.js`, `hwp-edit.js` | PDF 편집, 한글 파일 편집 |

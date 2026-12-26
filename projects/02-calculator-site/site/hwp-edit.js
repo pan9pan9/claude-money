@@ -25,7 +25,14 @@
     while (ok(c[a - 1])) a--; while (ok(c[b])) b++;
     return a === b ? [i, Math.min(c.length, i + 1)] : [a, b];
   }
-  const api = { diff, spot, at, same, order, word };
+  // 서명할 자리로 보이는 글을 찾는다. '(서명 또는 인)', '(인)', '㊞', 없으면 '서명:' 뒤. 자리는 글자 단위
+  function signs(t) {
+    const out = [], n = i => [...t.slice(0, i)].length, add = (m, after) => out.push({ a: n(m.index), b: n(m.index + m[0].length), after });
+    for (const m of t.matchAll(/[(（〔[]\s*(?:[^()（）〔〕[\]]{0,8}?(?:서\s*명|날\s*인|싸인)[^()（）〔〕[\]]{0,12}|인|印)\s*[)）〕\]]|㊞/g)) if (!/생략|하여|하고|하세|하시|후|제출|첨부|스캔|여부|방법|없|않|인증|일/.test(m[0])) add(m, false);
+    if (!out.length) for (const m of t.matchAll(/(?:^|[\s,/])(?:서\s*명|날\s*인)\s*[:：]/g)) add(m, true);
+    return out;
+  }
+  const api = { diff, spot, at, same, order, word, signs };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   const P = root.Papers, $ = id => document.getElementById(id), J = JSON.parse, Z = '\u200b', PX = 75;
@@ -34,9 +41,9 @@
   const SETS = { color: { '#000000': '검정', '#c81e1e': '빨강', '#1d4ed8': '파랑', '#15803d': '초록', '#6b7280': '회색' } };
 
   P.hwp = () => {
-    let mod, Doc, doc = null, it = null, sheets = [], pos = null, anchor = null, want = null, brush = null, zoom = 1, busy = false, clean = true, back = [], next = [], burst = 0, made = null, locked = false, later = 0, frame = 0, picker, began = false, eager = false, opening = false, queue = null, found = { q: '', i: -1 };
-    const ta = $('typer'), caret = $('caret'), view = $('view'), over = $('over');
-    const status = t => { $('hint').textContent = t; };
+    let mod, Doc, doc = null, it = null, sheets = [], pos = null, anchor = null, want = null, brush = null, zoom = 1, busy = false, clean = true, back = [], next = [], burst = 0, made = null, locked = false, later = 0, frame = 0, picker, began = false, eager = false, opening = false, queue = null, found = { q: '', i: -1 }, chosen = null, held = null, left = 0, stamp = null, sealing = false, where = 'spot';
+    const ta = $('typer'), caret = $('caret'), grab = $('grab'), view = $('view'), over = $('over');
+    const WRITE = '고칠 곳을 누르고 쓰세요', status = t => { $('hint').textContent = t; };
 
     // ---- 문서에 시키는 일. 본문과 칸 안을 같은 방법으로 다룬다 ----
     const K = p => JSON.stringify(p.path);
@@ -71,7 +78,7 @@
     const shot = () => ({ id: doc.saveSnapshot(), pos });
     const drain = list => { for (const s of list) try { doc.discardSnapshot(s.id); } catch (e) { /* 이미 지워진 것 */ } list.length = 0; };
     function keep() { back.push(shot()); if (back.length > 60) drain(back.splice(0, 1)); drain(next); clean = false; $('done').hidden = true; $('invite')?.remove(); status(''); }
-    function step(from, to) { if (!from.length || busy) return; const s = from.pop(); to.push(shot()); doc.restoreSnapshot(s.id); doc.discardSnapshot(s.id); pos = s.pos; anchor = null; clean = false; $('done').hidden = true; rest(); refresh(); }
+    function step(from, to) { if (!from.length || busy) return; const s = from.pop(), had = chosen; to.push(shot()); doc.restoreSnapshot(s.id); doc.discardSnapshot(s.id); pos = s.pos; anchor = chosen = null; clean = false; $('done').hidden = true; rest(); refresh(); if (had) loose(); }
     // 문서를 바꾸는 일은 모두 여기를 지난다. 하다가 안 되면 바꾸기 전으로 돌린다
     function edit(run, quiet) {
       if (!doc || !pos || busy || locked) return false;
@@ -101,12 +108,13 @@
     const inside = s => { const r = s.box.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
     function refresh(all = true) {
       if (all) for (const s of sheets) s.old = true;
-      lay(); mark(); if (frame) return;
+      lay(); if (chosen && !held) chosen = [0, 1, -1].map(d => sheets[chosen.page + d] && same2(chosen, chosen.page + d)).find(Boolean) || null; // 글이 밀리면 서명도 따라간다
+      mark(); if (frame) return;
       frame = requestAnimationFrame(() => { frame = 0; sheets.filter(s => s.near && inside(s)).forEach(s => draw(s)); clearTimeout(later); later = setTimeout(() => sheets.forEach(s => draw(s)), 160); });
     }
     const box = (r, cls) => { const s = sheets[r.pageIndex], b = el('i', cls); if (!s) return null; Object.assign(b.style, { left: s.box.offsetLeft + r.x * s.z + 'px', top: s.box.offsetTop + r.y * s.z + 'px', width: (r.width || 0) * s.z + 'px', height: r.height * s.z + 'px' }); return b; };
     function mark() { // 깜빡이는 자리, 고른 글자, 도구 모음을 맞춘다
-      over.replaceChildren(); caret.hidden = true; if (!pos) return bar();
+      over.replaceChildren(); caret.hidden = true; grasp(); if (!pos || chosen) return bar();
       if (picked()) {
         const [a, b] = order(anchor, pos);
         try { over.append(...J(a.path ? doc.getSelectionRectsInCellByPath(a.sec, a.par, K(a), a.para, a.off, b.para, b.off) : doc.getSelectionRects(a.sec, a.para, a.off, b.para, b.off)).map(r => box(r, 'pick')).filter(Boolean)); } catch (e) { /* 자리를 못 재면 표시만 빠진다 */ }
@@ -121,7 +129,8 @@
     }
     function bar() {
       const on = !!pos && !busy && !locked; document.querySelectorAll('[data-do],#save,#size,#font').forEach(b => { b.disabled = !doc ? false : b.id === 'save' ? busy : !on; }); $('zoom-n').textContent = Math.round(zoom * 100) + '%';
-      $('undo').disabled = busy || !back.length; $('redo').disabled = busy || !next.length; $('p-table').hidden = !on || !table(); if (!on) return;
+      $('undo').disabled = busy || !back.length; $('redo').disabled = busy || !next.length; $('p-table').hidden = !on || !!chosen || !table();
+      $('p-sign').hidden = !on || !chosen; $('sign-next').hidden = !stamp || !left; $('sign-next').textContent = `다음 서명란에도 넣기 (${left}곳 남음)`; if (!on) return;
       try {
         const c = { ...chars(picked() ? at(...((o) => [o, o.para, o.off + 1])(order(anchor, pos)[0])) : pos), ...brush }, p = parts(pos), press = (k, v) => document.querySelector(`[data-do=${k}]`).setAttribute('aria-pressed', !!v);
         press('bold', c.bold); press('italic', c.italic); press('underline', c.underline); press('left', /left|justify/.test(p.alignment)); press('center', p.alignment === 'center'); press('right', p.alignment === 'right');
@@ -147,7 +156,8 @@
       if (composing && t.includes('\n')) { base = pos.off - [...t].length; late = true; } // 조합이 끝날 때까지는 마지막 문단을 기준으로 고친다
     }
     const focus = () => { if (!locked) ta.focus({ preventScroll: true }); };
-    const put = (p, a, keepBrush) => { pos = p; anchor = a || null; want = null; if (!keepBrush) brush = null; rest(); mark(); };
+    const loose = () => { status(WRITE); if (matchMedia('(pointer:fine)').matches) focus(); }; // 서명을 놓고 글로 돌아간다
+    const put = (p, a, keepBrush) => { if (chosen) { chosen = null; status(WRITE); } pos = p; anchor = a || null; want = null; if (!keepBrush) brush = null; rest(); mark(); };
     function remove(dir) { // 뒤로 지우기 -1, 앞으로 지우기 1
       if (picked()) return edit(erase);
       const n = len(pos); if (dir < 0 ? pos.off === 0 && pos.para === 0 : pos.off === n && pos.para + 1 >= paras(pos)) return rest();
@@ -228,15 +238,15 @@
     const hit = (s, e) => { const r = s.box.getBoundingClientRect(); return spot(J(doc.hitTest(s.n, (e.clientX - r.left) / s.z, (e.clientY - r.top) / s.z))); };
     const sheetAt = e => sheets.find(s => s.box === e.target.closest?.('.sheet'));
     let drag = false, last = { t: 0, n: 0, x: 0, y: 0 };
-    function tap(e) {
-      if (!doc) return void wake(); const s = sheetAt(e); if (!s || locked) return; $('invite')?.remove(); let p; try { p = hit(s, e); } catch (x) { return; }
+    function tap(e, s = sheetAt(e), under) {
+      if (!doc) return void wake(); if (!s || locked) return; $('invite')?.remove(); const o = !under && floatAt(s, e); if (o) return choose(o); let p; try { p = hit(s, e); } catch (x) { return; }
       last = { n: e.timeStamp - last.t < 400 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 12 ? last.n + 1 : 1, t: e.timeStamp, x: e.clientX, y: e.clientY };
       if (last.n === 2) { const [a, b] = word(text(p, 0, len(p)), plain(p)).map(o => full(p, o)); put(at(p, p.para, b), at(p, p.para, a)); }
       else if (last.n > 2) put(at(p, p.para, len(p)), at(p, p.para, 0));
       else if (e.shiftKey && pos && same(pos, p)) put(p, anchor || pos); else put(p);
       status('바로 쓰세요. 두 번 누르면 낱말이 골라져요'); focus();
     }
-    view.addEventListener('pointerdown', e => { if (!doc || e.pointerType !== 'mouse' || e.button || !sheetAt(e)) return; e.preventDefault(); if (composing) ta.blur(); tap(e); drag = last.n === 1; if (drag) view.setPointerCapture(e.pointerId); });
+    view.addEventListener('pointerdown', e => { if (!doc || e.pointerType !== 'mouse' || e.button || !sheetAt(e)) return; e.preventDefault(); if (composing) ta.blur(); tap(e); if (chosen) return hold(e, false, true); drag = last.n === 1; if (drag) view.setPointerCapture(e.pointerId); });
     view.addEventListener('pointermove', e => { if (!drag || !pos) return; const u = document.elementFromPoint(e.clientX, e.clientY), s = u && sheetAt({ target: u }); if (!s) return; try { const p = hit(s, e), a = anchor || pos; if (same(a, p) && (p.para !== pos.para || p.off !== pos.off)) put(p, a); } catch (x) { /* 글이 없는 곳 */ } });
     ['pointerup', 'pointercancel'].forEach(t => view.addEventListener(t, () => { drag = false; }));
     view.addEventListener('click', e => { if (e.target.closest('.invite')) return; if (!doc || e.pointerType !== 'mouse') tap(e); });
@@ -266,6 +276,109 @@
         sheets.forEach(s => { s.seen = false; }); refresh(); follow(); focus();
       } catch (e) { console.error(e); status('사진을 열지 못했어요. 다른 사진으로 해 주세요.'); }
     }
+    // ---- 서명. 글 앞에 띄워서 글과 표 칸을 밀지 않는다 ----
+    const HU = v => Math.round(v * PX), FRONT = { textWrap: 'InFrontOfText', restrictInPage: false, allowOverlap: true, vertAlign: 'Top', horzAlign: 'Left' }, L = o => JSON.stringify((o.path || []).map(c => ({ controlIndex: c.controlIndex, cellIndex: c.cellIndex, cellParaIndex: c.cellParaIndex }))); // 순서를 맞춰야 견줄 수 있다
+    const floats = n => J(doc.getPageControlLayout(n)).controls.filter(c => c.type === 'image' && c.wrap === 'inFrontOfText' && c.w * c.h < sheets[n].w * sheets[n].h * .2).map(c => ({ page: n, sec: c.secIdx, para: c.paraIdx, ctrl: c.controlIdx, path: c.cellPath?.length ? c.cellPath : null, x: c.x, y: c.y, w: c.w, h: c.h }));
+    const same2 = (o, page = o.page) => floats(page).find(f => f.sec === o.sec && f.para === o.para && f.ctrl === o.ctrl && L(f) === L(o));
+    const getPic = o => J(o.path ? doc.getCellPicturePropertiesByPath(o.sec, o.para, L(o), o.ctrl) : doc.getPictureProperties(o.sec, o.para, o.ctrl));
+    const setPic = (o, v) => o.path ? doc.setCellPicturePropertiesByPath(o.sec, o.para, L(o), o.ctrl, JSON.stringify(v)) : doc.setPictureProperties(o.sec, o.para, o.ctrl, JSON.stringify(v));
+    const floatAt = (s, e) => { const r = s.box.getBoundingClientRect(), x = (e.clientX - r.left) / s.z, y = (e.clientY - r.top) / s.z; return floats(s.n).reverse().find(o => x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h); };
+    // 같은 문단에 그림이 들고 나면 뒤에 있는 표의 번호가 바뀐다. 쓰던 칸의 자리도 맞춘다
+    const shift = (p, sec, para, ctrl, d) => p.path && p.sec === sec && p.par === para && p.path[0].controlIndex >= ctrl ? { ...p, path: [{ ...p.path[0], controlIndex: p.path[0].controlIndex + d }, ...p.path.slice(1)] } : p;
+    // 서명 o를 p가 있는 문단에 매고 page쪽의 (x, y)에 놓는다. 표 안이면 표를 품은 문단에 맨다. 칸에 매면 칸이 늘어난다
+    // 표가 여러 쪽에 걸쳐 그 문단이 다른 쪽에 있으면 칸에 매되, 자리를 종이에서 재면 칸이 늘어나지 않는다. 칸 글의 맨 뒤에 매야 글자 자리를 바로 잰다
+    function moor(o, p, page, x, y) {
+      for (const t of p.path ? [{ para: p.par }, { para: p.par, path: p.path }] : [{ para: p.para }]) {
+        if (o.sec !== p.sec || o.para !== t.para || L(o) !== L(t)) {
+          const r = J(doc.relocateFloatingPicture(o.sec, o.para, L(o), o.ctrl, p.sec, t.para, t.path ? len(p) : doc.getLogicalLength(p.sec, t.para), L(t), 0, 0)); if (!r.ok) throw Error('relocate');
+          if (!o.path) pos = shift(pos, o.sec, o.para, o.ctrl, -1); o = { sec: r.sec, para: r.paraIdx, ctrl: r.controlIdx, path: r.cellPath?.length ? r.cellPath : null }; if (!o.path) pos = shift(pos, o.sec, o.para, o.ctrl, 1);
+        }
+        setPic(o, t.path ? { ...FRONT, vertRelTo: 'Paper', horzRelTo: 'Paper', vertOffset: HU(y), horzOffset: HU(x) } : { ...FRONT, vertRelTo: 'Para', horzRelTo: 'Column', vertOffset: 0, horzOffset: 0 });
+        const f = same2(o, page); if (!f) continue; if (!t.path) setPic(o, { vertOffset: HU(y - f.y), horzOffset: HU(x - f.x) });
+        return same2(o, page) || null;
+      }
+      return null;
+    }
+    // 문서에서 서명할 자리를 모두 찾는다. 이미 서명이 놓인 자리는 full
+    function places() {
+      const out = [], seen = new Set();
+      for (const q of ['서명', '서 명', '날인', '날 인', '인)', '인 )', '印', '㊞', '싸인']) for (const { a } of hits(q)) {
+        const p = at(a, a.para, 0), k = JSON.stringify(p); if (seen.has(k)) continue; seen.add(k);
+        try {
+          const t = text(p, 0, len(p)), l = signs(t).map(s => { const r = rect(at(p, p.para, full(p, s.a))), e = rect(at(p, p.para, full(p, s.b))), one = e.pageIndex === r.pageIndex && Math.abs(e.y - r.y) < r.height; return s.after ? { p, page: e.pageIndex, x: e.x + 6, y: e.y, w: 0, h: e.height, box: e.cellBounds } : { p, page: r.pageIndex, x: r.x, y: r.y, w: one ? e.x - r.x : r.height * 4, h: r.height, box: r.cellBounds }; });
+          if (!l.length && p.path && !p.box && /^\s*(서\s*명|날\s*인)\s*란?\s*$/.test(t)) { // '서명' 칸의 옆 칸이 비어 있으면 거기
+            const q = cell(p, 1), row = c => J(doc.getCellInfoByPath(c.sec, c.par, K(c))).row; if (q && paras(q) === 1 && !text(q, 0, len(q)).trim() && row(p) === row(q)) { const r = rect(q), b = r.cellBounds; if (b) l.push({ p: q, page: r.pageIndex, x: b.x, y: b.y, w: b.w, h: b.h, box: b, cell: true }); }
+          }
+          out.push(...l);
+        } catch (e) { /* 자리를 못 재는 곳은 건너뛴다 */ }
+      }
+      // 띄운 그림 하나는 가장 가까운 서명란 하나를 채운다
+      for (const n of new Set(out.map(s => s.page))) for (const f of floats(n)) {
+        const far = s => { const x = s.x + (s.w / 2 || 30), y = s.y + s.h / 2, d = Math.hypot(Math.max(f.x - x, 0, x - f.x - f.w), Math.max(f.y - y, 0, y - f.y - f.h)); return d > 14 ? 1e9 : d + Math.abs(f.y + f.h / 2 - y) / 100; };
+        const s = out.filter(s => s.page === n).sort((a, b) => far(a) - far(b))[0]; if (s && far(s) < 1e9) s.full = true;
+      }
+      return out.sort((a, b) => a.page - b.page || a.y - b.y || a.x - b.x);
+    }
+    const open = () => places().filter(s => !s.full);
+    function choose(o) { chosen = o; anchor = null; left = open().length; mark(); grab.focus({ preventScroll: true }); status('끌어서 옮기고, 모서리를 당겨 크기를 바꾸세요'); }
+    function grasp() { const s = chosen && sheets[chosen.page]; grab.hidden = !s; if (s) Object.assign(grab.style, { left: s.box.offsetLeft + chosen.x * s.z + 'px', top: s.box.offsetTop + chosen.y * s.z + 'px', width: chosen.w * s.z + 'px', height: chosen.h * s.z + 'px' }); }
+    async function seal(c, how, aim) { // 서명란이 있으면 그 자리에, 없으면 커서 자리에 넣는다
+      if (!pos || busy || locked || sealing) return; const free1 = aim === 'spot' ? open() : [], goal = free1.find(s => same(s.p, pos) && s.p.para === pos.para) || free1[0], p = goal?.p || (picked() ? order(anchor, pos)[1] : pos), r = goal || (q => ({ page: q.pageIndex, x: q.x + 2, y: q.y, w: 0, h: q.height, box: q.cellBounds }))(rect(p));
+      const s = sheets[r.page], b = r.box, lim = (v, a, z) => Math.max(a, Math.min(z, v));
+      // 서명은 이름을 덮지 않게 '(서명)'이 시작하는 곳부터 오른쪽으로 쓰고, 도장은 '인)' 위에 겹쳐 찍는다
+      const sign = how === 'sign', high = sign ? lim(b ? b.h * 1.2 : r.h * 2.2, 22, 40) : lim(b ? b.h * 1.6 : 48, 32, 48), start = r.cell ? r.x + 4 : r.x - 4, end = b ? b.x + b.w - 3 : s.w - 24;
+      const z = Math.min(high / c.height, Math.max(48, Math.min(sign ? 110 : 60, end - start)) / c.width), w = c.width * z, h = c.height * z;
+      const x = lim(!sign && r.w && !r.cell ? r.x + r.w - Math.min(r.w / 2, r.h) - w / 2 : r.cell || w < r.w ? r.x + r.w / 2 - w / 2 : r.w ? start : r.x, 4, Math.max(4, end - w)), y = lim(r.y + r.h / 2 - h / 2, 4, s.h - h - 4); let o = null; stamp = { c, how };
+      // 보이는 크기의 6배까지만 담는다. 종이로 뽑아도 또렷하고 파일은 작다
+      const k = Math.min(1, z * 6), img = canvas(c.width * k, c.height * k), pen = img.getContext('2d'); pen.imageSmoothingQuality = 'high'; pen.drawImage(c, 0, 0, img.width, img.height); let bytes; sealing = true; try { bytes = new Uint8Array(await (await encode(img, 'image/png')).arrayBuffer()); } finally { sealing = false; }
+      const ok = edit(() => {
+        const para = p.path ? p.par : p.para, i = J(doc.insertPicture(p.sec, para, p.path ? doc.logicalToTextOffset(p.sec, para, doc.getLogicalLength(p.sec, para)) : 0, '', bytes, HU(w), HU(h), img.width, img.height, 'png', '서명')); if (!i.ok) throw Error('picture');
+        pos = shift(pos, p.sec, i.paraIdx, i.controlIdx, 1); o = moor({ sec: p.sec, para: i.paraIdx, ctrl: i.controlIdx, path: null }, shift(p, p.sec, i.paraIdx, i.controlIdx, 1), r.page, x, y); if (!o) throw Error('place');
+      });
+      free(img); if (!ok) return; sheets.forEach(q => { q.seen = false; }); refresh(); choose(o); show(o);
+      status(goal ? '서명란에 넣었어요. 끌어서 옮기고, 모서리를 당겨 크기를 바꾸세요' : '커서 자리에 넣었어요. 끌어서 옮기고, 모서리를 당겨 크기를 바꾸세요');
+    }
+    function show(o) { // 넣은 자리를 화면 가운데로 보여 준다
+      const s = sheets[o.page], y = s.box.getBoundingClientRect().top + (o.y + o.h / 2) * s.z, x = s.box.offsetLeft + (o.x + o.w / 2) * s.z; if (y < $('bar').getBoundingClientRect().bottom + 40 || y > innerHeight - 60) scrollBy({ top: y - innerHeight / 2 });
+      if (x < view.scrollLeft + 40 || x > view.scrollLeft + view.clientWidth - 40) view.scrollLeft = x - view.clientWidth / 2;
+    }
+    function peel() { const o = chosen; if (!o) return; chosen = null; edit(() => { o.path ? doc.deleteCellPictureControlByPath(o.sec, o.para, L(o), o.ctrl) : doc.deletePictureControl(o.sec, o.para, o.ctrl); if (!o.path) pos = shift(pos, o.sec, o.para, o.ctrl, -1); }); loose(); }
+    // 끄는 동안에는 테두리가 먼저 움직이고, 문서가 가벼우면 서명도 바로 따라온다
+    function hold(e, size, fresh) { if (!chosen || busy) return; e.preventDefault(); grab.setPointerCapture(e.pointerId); held = { x: e.clientX, y: e.clientY, o: { ...chosen }, size, fresh }; }
+    function live() {
+      if (held.slow || held.frame) return; held.frame = requestAnimationFrame(() => {
+        if (!held) return; held.frame = 0; const t = performance.now(), { o, base } = held;
+        setPic(o, held.size ? { width: HU(chosen.w), height: HU(chosen.h) } : { horzOffset: base.horzOffset + HU(chosen.x - o.x), vertOffset: base.vertOffset + HU(chosen.y - o.y) }); draw(sheets[o.page], 1); held.slow = performance.now() - t > 40;
+      });
+    }
+    grab.addEventListener('pointerdown', e => { if (e.button) return; e.stopPropagation(); hold(e, !!e.target.closest('.grip')); });
+    grab.addEventListener('pointermove', e => {
+      if (!held) return; const { o } = held, s = sheets[o.page], dx = (e.clientX - held.x) / s.z, dy = (e.clientY - held.y) / s.z;
+      if (!held.moved) { if (Math.hypot(e.clientX - held.x, e.clientY - held.y) < 4) return; held.moved = true; keep(); held.base = getPic(o); held.slow = held.base.horzAlign !== 'Left' || held.base.vertAlign !== 'Top'; }
+      if (held.size) { const k = Math.min((s.w - o.x) / o.w, Math.max(12 / Math.min(o.w, o.h), 1 + Math.max(dx / o.w, dy / o.h))); chosen = { ...o, w: o.w * k, h: o.h * k }; } else chosen = { ...o, x: o.x + dx, y: o.y + dy };
+      grasp(); live();
+    });
+    ['pointerup', 'pointercancel'].forEach(t => grab.addEventListener(t, e => {
+      if (!held) return; const h = held, now = chosen; held = null; cancelAnimationFrame(h.frame);
+      if (!h.moved) { if (!h.fresh && !h.size && t === 'pointerup') { const s = sheets[h.o.page]; chosen = null; tap(e, s, true); } return; } // 고른 서명을 한 번 더 누르면 밑의 글을 고친다
+      let o = null;
+      try {
+        if (h.size) { setPic(h.o, { width: HU(now.w), height: HU(now.h) }); o = same2(h.o); }
+        else { // 놓은 자리의 쪽과 문단에 다시 맨다. 그래야 글이 밀릴 때 함께 움직인다
+          const a = sheets[h.o.page], r = a.box.getBoundingClientRect(), cx = r.left + (now.x + now.w / 2) * a.z, cy = r.top + (now.y + now.h / 2) * a.z, s = sheets.find(q => { const b = q.box.getBoundingClientRect(); return cy >= b.top && cy <= b.bottom; }) || a, b = s.box.getBoundingClientRect();
+          const mx = (cx - b.left) / s.z, my = (cy - b.top) / s.z, x = Math.max(0, Math.min(s.w - now.w, mx - now.w / 2)), y = Math.max(0, Math.min(s.h - now.h, my - now.h / 2));
+          o = moor(h.o, spot(J(doc.hitTest(s.n, mx, my))), s.n, x, y); if (!o) throw Error('place');
+        }
+      } catch (x) { console.error(x); step(back, next); next.pop(); return status('여기에는 놓을 수 없어요.'); }
+      chosen = null; refresh(); if (o) choose(o);
+    }));
+    grab.addEventListener('keydown', e => {
+      const go = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], n = e.shiftKey ? 10 : 1;
+      if (go && chosen) { e.preventDefault(); const o = chosen, b = getPic(o); edit(() => setPic(o, { horzOffset: b.horzOffset + HU(go[0] * n), vertOffset: b.vertOffset + HU(go[1] * n) })); }
+      else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); peel(); }
+      else if (e.key === 'Escape') { put(pos); focus(); }
+      else if ((e.metaKey || e.ctrlKey) && e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? step(next, back) : step(back, next); }
+    });
     function grid(rows, cols) {
       if (pos.path) return status('표 안에는 표를 넣을 수 없어요. 표 밖을 누른 뒤 넣어 주세요.');
       edit(() => { if (picked()) erase(); const r = J(doc.createTable(pos.sec, pos.para, plain(pos), rows, cols)); if (!r.ok) throw Error('table'); const p = { sec: pos.sec, par: r.paraIdx, para: 0, off: 0, path: [{ controlIndex: r.controlIdx, cellIndex: 0, cellParaIndex: 0 }] }; paras(p); pos = p; }); follow(); focus();
@@ -288,13 +401,13 @@
       if (!pos) return wake(); const now = () => ({ ...chars(picked() ? at(order(anchor, pos)[0], order(anchor, pos)[0].para, order(anchor, pos)[0].off + 1) : pos), ...brush });
       if (/^(bold|italic|underline)$/.test(k)) style({ [k]: !now()[k] });
       else if (/^(left|center|right)$/.test(k)) { align(k === 'left' ? 'justify' : k); focus(); }
-      else if (k === 'ink') pop('ink'); else if (k === 'photo') $('pic').click(); else if (k === 'table') $('tabler').showModal();
+      else if (k === 'ink') pop('ink'); else if (k === 'photo') $('pic').click(); else if (k === 'table') $('tabler').showModal(); else if (k === 'sign') { $('sign-where').hidden = !open().length; signer.open(); }
       else if (k === 'find') { $('p-find').hidden = !$('p-find').hidden; if (!$('p-find').hidden) { $('p-find').scrollIntoView({ block: 'nearest', inline: 'nearest' }); $('q').focus(); $('q').select(); } else focus(); }
       else line(k);
     }
 
     // ---- 찾아 바꾸기 ----
-    const list = () => { const q = $('q').value; if (!q) return []; return J(doc.searchAllText(q, false, true)).map(m => { const c = m.cellContext, path = c && (c.cellPath || [{ controlIndex: c.ctrlIdx, cellIndex: c.cellIdx, cellParaIndex: c.cellPara }]); return { a: path ? { sec: m.sec, par: c.parentPara, path, para: c.cellPara, off: m.charOffset } : { sec: m.sec, para: m.para, off: m.charOffset }, n: m.length }; }); };
+    const hits = q => J(doc.searchAllText(q, false, true)).map(m => { const c = m.cellContext, path = c && (c.cellPath || [{ controlIndex: c.ctrlIdx, cellIndex: c.cellIdx, cellParaIndex: c.cellPara }]); return { a: path ? { sec: m.sec, par: c.parentPara, path, para: c.cellPara, off: m.charOffset } : { sec: m.sec, para: m.para, off: m.charOffset }, n: m.length }; }), list = () => $('q').value ? hits($('q').value) : [];
     function seek() { const l = list(), q = $('q').value; if (!l.length) { $('q-n').textContent = q ? '없어요' : ''; return; } found = { q, i: found.q === q ? (found.i + 1) % l.length : 0 }; const m = l[found.i]; put(at(m.a, m.a.para, full(m.a, m.a.off + m.n)), at(m.a, m.a.para, full(m.a, m.a.off))); $('q-n').textContent = `${found.i + 1}/${l.length}`; follow(); }
     $('p-find').addEventListener('submit', e => { e.preventDefault(); seek(); });
     $('q-all').addEventListener('click', () => { const q = $('q').value; if (!q) return; const n = list().length; if (!n) return void ($('q-n').textContent = '없어요'); let done = 0; edit(() => { done = J(doc.replaceAll(q, $('w').value, false)).count; pos = pos.path ? at(pos, 0, 0) : { sec: 0, para: 0, off: 0 }; anchor = null; }); $('q-n').textContent = `${done}곳 바꿨어요`; found.i = -1; });
@@ -310,11 +423,11 @@
         await load(); if (!auto) status('문서 여는 중'); const got = await make(), d = got.doc; if (!d.pageCount()) throw new Say('내용이 없는 파일이에요.');
         const letters = mod.fonts([...new Set(d.getTextFileText() + '가나다라마바사아자차카타파하0123456789')].join('')); if (!auto) await letters; // 빈 종이는 글꼴을 기다리지 않는다
         if (doc) { eye.disconnect(); sheets.forEach(s => { s.box.remove(); if (s.pic) free(s.pic); }); sheets = []; doc.free(); }
-        doc = d; it = { name, type: got.type, pw: got.pw }; locked = !!got.locked; back = []; next = []; pos = anchor = brush = null; clean = true; zoom = 1; made = null; mine = ''; $('done').hidden = true; $('p-find').hidden = true;
+        doc = d; it = { name, type: got.type, pw: got.pw }; locked = !!got.locked; back = []; next = []; pos = anchor = brush = null; clean = true; zoom = 1; made = null; mine = ''; chosen = null; $('done').hidden = true; $('p-find').hidden = true;
         $('first')?.remove(); if (!auto) $('invite')?.remove(); $('doc-name').textContent = name === '새 문서.hwp' ? '제목 없는 문서' : name; document.querySelectorAll('[data-out=hwp],[data-out=hwpx]').forEach(b => { b.hidden = locked; });
         // 휴대폰에서는 종이 여백을 빼고 글 폭에 맞춰 크게 보인다
         const i = J(doc.getPageInfo(0)), body = i.width - i.marginLeft - i.marginRight; if (view.clientWidth < 600 && body > 100) zoom = Math.min(1.6, Math.max(1, i.width / (body + 32)));
-        lay(); if (zoom > 1) view.scrollLeft = (i.marginLeft - 16) * sheets[0].z; busy = false; if (locked && pre) leave(); if (locked) status('고칠 수 없게 만든 배포용 문서예요. 보고 PDF로 저장할 수만 있어요.'); else { const p = { sec: 0, para: 0, off: 0 }; if (pre && auto) hand(p); else { if (pre) leave(); put(p); } status(it.name === '새 문서.hwp' ? auto && !eager ? '종이를 눌러 바로 쓰거나, 한글 파일을 열어 보세요' : '바로 쓰세요' : '고칠 곳을 누르고 쓰세요'); if (auto ? eager : matchMedia('(pointer:fine)').matches) focus(); if (auto && eager) $('invite')?.remove(); }
+        lay(); if (zoom > 1) view.scrollLeft = (i.marginLeft - 16) * sheets[0].z; busy = false; if (locked && pre) leave(); if (locked) status('고칠 수 없게 만든 배포용 문서예요. 보고 PDF로 저장할 수만 있어요.'); else { const p = { sec: 0, para: 0, off: 0 }; if (pre && auto) hand(p); else { if (pre) leave(); put(p); } status(it.name === '새 문서.hwp' ? auto && !eager ? '종이를 눌러 바로 쓰거나, 한글 파일을 열어 보세요' : '바로 쓰세요' : WRITE); if (auto ? eager : matchMedia('(pointer:fine)').matches) focus(); if (auto && eager) $('invite')?.remove(); }
         sheets.forEach(s => draw(s));
       } catch (e) { console.error(e); status(''); $('errs').replaceChildren(banner(auto ? why(e) : `${name}: ${why(e)}`)); if (!doc) began = false; }
       busy = opening = false; bar(); const q = queue; queue = null; q?.();
@@ -385,6 +498,9 @@
     $('zoom-in').addEventListener('click', () => { zoom = Math.min(4, zoom * 1.25); refresh(); follow(); }); $('zoom-out').addEventListener('click', () => { zoom = Math.max(.5, zoom / 1.25); refresh(); follow(); }); toast();
     $('size').addEventListener('change', () => { const v = Number($('size').value); if (v >= 1 && v <= 400) { style({ fontSize: Math.round(v * 100) }); focus(); } });
     $('font').addEventListener('change', () => { if (doc) { style({ fontId: doc.findOrCreateFontId($('font').value), fontFamily: $('font').value }); focus(); } });
+    const signer = root.Sign.mount((c, how) => seal(c, how, $('sign-where').hidden ? 'spot' : where));
+    document.querySelectorAll('[data-where]').forEach(b => b.addEventListener('click', () => { where = b.dataset.where; document.querySelectorAll('[data-where]').forEach(x => x.setAttribute('aria-pressed', x === b)); }));
+    $('sign-next').addEventListener('click', () => stamp && seal(stamp.c, stamp.how, 'spot')); $('sign-del').addEventListener('click', peel);
     $('pic').addEventListener('change', () => { const f = $('pic').files[0]; $('pic').value = ''; if (f) photo(f); });
     $('tabler').addEventListener('close', () => { const d = $('tabler'); if (d.returnValue === 'ok') { const n = id => Math.min(50, Math.max(1, Math.round(Number($(id).value)) || 1)); grid(n('t-rows'), Math.min(20, n('t-cols'))); } d.returnValue = ''; });
     // 표 크기를 칸 그림에서 고른다. 누르면 바로 들어간다

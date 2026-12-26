@@ -1317,6 +1317,8 @@ h1,h2{text-wrap:balance}
 .t-grid i.is-on{border-color:var(--ds-palette-brand-600);background:var(--ds-palette-brand-200)}
 .is-doc .sheet{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #over{display:contents}
+.is-doc>.ob{position:absolute;z-index:1}
+.is-doc>.ob:focus-visible{outline:2px solid var(--ds-palette-brand-600)}
 .pick,.caret,#typer{position:absolute;pointer-events:none}
 .pick{background:rgb(29 78 216/.24)}
 .caret{width:2px!important;background:var(--ds-palette-brand-600);opacity:.35}
@@ -1331,7 +1333,23 @@ h1,h2{text-wrap:balance}
 .signer .two.is-one{grid-template-columns:1fr}
 .signer{width:min(520px,calc(100vw - 32px));margin:auto;padding:var(--ds-space-24);border:0;border-radius:var(--ds-radius-10)}
 .signer::backdrop{background:var(--ds-overlay-dim)}
-.signer canvas{display:block;width:100%;height:200px;margin-block:var(--ds-space-16);border:var(--ds-border-width) solid var(--ds-palette-gray-300);border-radius:var(--ds-radius-6);touch-action:none;cursor:crosshair}
+.sign-area{position:relative;display:block;height:200px;margin-block:var(--ds-space-16);border:var(--ds-border-width) solid var(--ds-palette-gray-300);border-radius:var(--ds-radius-6);overflow:hidden}
+.sign-area[hidden]{display:none}
+.sign-area canvas{display:block;width:100%;height:100%}
+#signer .panel-title{margin-bottom:var(--ds-space-16)}
+#pad{touch-action:none;cursor:crosshair}
+#sign-draw::before{content:"";position:absolute;inset:auto var(--ds-space-24) 48px;border-top:var(--ds-border-width) dashed var(--ds-palette-gray-300);pointer-events:none}
+#sign-draw:not(.is-used)::after{content:"여기에 서명해 주세요";position:absolute;inset:0;display:grid;place-items:center;color:var(--ds-palette-gray-600);pointer-events:none}
+.sign-area.is-pick{display:grid;place-content:center;justify-items:center;gap:var(--ds-space-8);border:2px dashed var(--ds-palette-brand-300);background:var(--ds-palette-brand-50);text-align:center;cursor:pointer}
+.sign-area.is-pick[hidden]{display:none}
+/* 투명한 곳이 보이게 바둑판을 깐다 */
+.sign-area.is-proof{padding:var(--ds-space-12);background:repeating-conic-gradient(var(--ds-palette-gray-100) 0 25%,var(--ds-palette-gray-0) 0 50%) 0 0/16px 16px}
+.is-proof canvas{object-fit:contain}
+.sign-set{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-space-8) var(--ds-space-24);margin-bottom:var(--ds-space-16)}
+.sign-set[hidden]{display:none}
+.sign-cut{display:flex;flex:1 1 200px;align-items:center;gap:var(--ds-space-12);white-space:nowrap}
+#sign-bad{margin-bottom:var(--ds-space-16);color:var(--ds-palette-red-600)}
+#sign-where{margin-bottom:var(--ds-space-16)}
 .signer-acts{display:flex;justify-content:flex-end;gap:var(--ds-space-8)}
 #go{margin-top:0}
 .result .ds-button--large{height:48px;font-size:var(--ds-text-reading-size)}
@@ -1429,6 +1447,8 @@ textarea.ds-input--large{height:auto;padding-block:var(--ds-space-12);resize:ver
   #blank span:last-child{display:none}
   .tool-row .ds-input{order:1}
   .zoomer{order:2}
+  .tool-btn[data-do=sign]{order:-1}
+  #p-sign{order:-1}
   .tool-row{-webkit-mask:linear-gradient(to right,#000 calc(100% - 32px),transparent)}
   .view{padding-block:var(--ds-space-12);min-height:320px}
   .invite{padding:var(--ds-space-16) var(--ds-space-12);gap:var(--ds-space-12)}
