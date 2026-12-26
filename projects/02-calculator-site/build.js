@@ -523,9 +523,11 @@ try{if(new URLSearchParams(location.search).get('count')==='off'){localStorage.s
 say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('nocount','1'):localStorage.removeItem('nocount')}catch(e){box.checked=false}say()});`, '');
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
+// 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
+const CHANGED = { '/': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-22', '/privacy': '2026-12-25' };
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${{ '/about': '2026-12-22', '/privacy': '2026-12-25' }[u] || '2026-12-23'}</lastmod></url>`).join('\n')}
+${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || '2026-12-23'}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 fs.writeFileSync(path.join(__dirname, 'site', 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${BASE}/sitemap.xml\n`);
