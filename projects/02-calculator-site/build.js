@@ -22,6 +22,7 @@ const TOOLS = [
   ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '서류를 제출할 때', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
   ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞춘 JPG', '서류를 제출할 때', 'photo', '증명사진 여권사진 크기 조절 자르기 압축 원서접수 heic jpg png webp 변환 픽셀 200kb 100kb 50kb'],
   ['/ladder', '사다리타기', '이름을 넣고 당첨, 순서, 팀을 뽑기', '뽑고 정할 때', 'ladder', '사다리게임 사다리 게임 만들기 온라인 사이트 링크 공유 랜덤 뽑기 제비뽑기 추첨기 당첨 순서 정하기 팀 나누기 조 짜기 당번 자리 뽑기 복불복 이름 뽑기'],
+  ['/pinball', '핀볼 뽑기', '이름을 넣고 구슬을 굴려 1등, 꼴찌, 순서 정하기', '뽑고 정할 때', 'pinball', '핀볼 룰렛 핀볼뽑기 핀볼 추첨기 제비뽑기 구슬 뽑기 구슬 굴리기 레이스 마블 내기 순서 정하기 랜덤 뽑기 경품 추첨 이름 뽑기 녹화 온라인 링크'],
   ['/wheel', '돌림판 돌리기', '항목을 넣고 돌려서 하나 뽑기', '뽑고 정할 때', 'wheel', '룰렛 돌리기 만들기 돌림판 만들기 랜덤 뽑기 추첨기 경품 추첨 이름 뽑기 점심 메뉴 추천 제비뽑기 발표자 벌칙 온라인 링크'],
   ['/ad-disclosure', '공정위 문구 생성기', '협찬·제휴 글에 넣을 문구와 이미지 만들기', 'SNS로 부업할 때', 'mega', '협찬 광고 표시 제휴 쿠팡파트너스 인스타 블로그 유튜브 대가성 체험단'],
   ['/qr-code', 'QR코드 만들기', '링크·와이파이·명함 QR, 유효기간 없음', '가게를 운영할 때', 'qr', 'qr 큐알코드 생성기 링크 url 와이파이 wifi 명함 연락처 로고 메뉴판 인쇄 svg'],
@@ -54,12 +55,14 @@ const ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   forward: '<path d="m12 5 7 7-7 7"/><path d="M5 12h14"/>',
   right: '<path d="m9 18 6-6-6-6"/>', down: '<path d="m6 9 6 6 6-6"/>', left: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>', check: '<path d="M20 6 9 17l-5-5"/>',
+  fast: '<path d="m5 6 7 6-7 6zM13 6l7 6-7 6z"/>', skip: '<path d="m5 5 10 7-10 7z"/><path d="M19 5v14"/>', film: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 11 6-4v10l-6-4"/>', roll: '<path d="M21 12a9 9 0 1 1-3-6.700L21 8"/><path d="M21 3v5h-5"/>',
   copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>', send: '<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>', full: '<path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>', mix: '<path d="M3 7h3.500a4 4 0 0 1 3.300 1.700l4.400 6.600a4 4 0 0 0 3.300 1.700H21M3 17h3.500a4 4 0 0 0 3.300-1.700M14.200 8.700A4 4 0 0 1 17.500 7H21"/><path d="m18 4 3 3-3 3M18 14l3 3-3 3"/>',
   yes: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>', no: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>', alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>'
 };
 const icon = (n, size = 'medium', cls = '') => `<span class="ds-system-icon ds-system-icon--${size} ${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${ICONS[n]}</svg></span>`;
 // 도구 그림. 직접 그린 32칸 그림: d 남색, l 연한 색, o 주황, w 흰색, b 배지, *s·wt 선
 const ART = {
+  pinball: '<rect class="l" x="4" y="2.500" width="24" height="27" rx="5"/><circle class="d" cx="10.500" cy="15" r="2.300"/><circle class="d" cx="21.500" cy="15" r="2.300"/><circle class="d" cx="21.500" cy="8" r="2.300"/><circle class="o" cx="14" cy="8.500" r="4"/><path class="ds" d="m8.500 21.500 5 3.500M23.500 21.500l-5 3.500"/>',
   ladder: '<rect class="l" x="3" y="3" width="26" height="26" rx="5"/><path class="ds" d="M9.500 7.500v17M16 7.500v17M22.500 7.500v17M16 11h6.500M9.500 20h6.500"/><path class="os" d="M9.500 7.500V14.500H16V20"/><circle class="o" cx="16" cy="24.500" r="3"/>',
   wheel: '<circle class="d" cx="16" cy="17.500" r="12"/><path class="l" d="M16 17.500V5.500a12 12 0 0 1 10.400 6z"/><path class="o" d="M16 17.500l10.400-6a12 12 0 0 1 0 12z"/><path class="l" d="M16 17.500v12a12 12 0 0 1-10.400-6z"/><circle class="w" cx="16" cy="17.500" r="3.200"/><path class="o" d="M12.800 1.500h6.400L16 7.500z"/>',
   hwp: '<path class="d" d="M9 3h9.500L26 10.500V25a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path class="l" d="M18.500 3v5a2.500 2.500 0 0 0 2.500 2.500h5z"/><path class="ws" d="M10 13h4.500M10 18h7"/><path class="os" d="M10 23h3.500"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M20.800 24h6M24.300 21.300l2.700 2.700-2.700 2.700"/>',
@@ -123,7 +126,7 @@ const css = [...['palette', 'typography', 'spacing', 'shape', 'layout', 'elevati
 fs.writeFileSync(path.join(__dirname, 'site', 'style.css'), css);
 const esc = o => JSON.stringify(o).replace(/</g, '\\u003c');
 // 링크로 받은 이름은 광고·통계 코드가 주소를 읽기 전에 주소창에서 지운다. 새로 고쳐도 남게 history에 둔다
-const GIVEN = `<script>if(location.hash.startsWith('#s='))history.replaceState({made:location.hash.slice(3)},'',location.pathname)</script>`, SHARED = ['/ladder', '/wheel'];
+const GIVEN = `<script>if(location.hash.startsWith('#s='))history.replaceState({made:location.hash.slice(3)},'',location.pathname)</script>`, SHARED = ['/ladder', '/wheel', '/pinball'];
 const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js"></script>') => {
   const url = file === 'index.html' ? '/' : '/' + file.replace('.html', '');
   const tool = TOOLS.find(t => t[0] === url), home = url === '/';
@@ -293,7 +296,7 @@ ${select('start', '한 주의 시작', '<option value="0">일요일</option><opt
 <h2>가게나 회사에서 나눠 줘도 되나요?</h2><p>네. 만든 달력은 자유롭게 인쇄하고 나눠 줄 수 있어요. 직접 넣은 사진은 써도 되는 사진인지 확인하세요.</p>
 <p class="note">공휴일·음력·절기는 한국천문연구원 ${Y}년 달력자료(2026년 12월 26일 확인) 기준이에요. 임시공휴일이 새로 정해지면 달라질 수 있어요. 글꼴은 Pretendard(OFL)예요.</p>`)}</div>`, `const run=()=>{};Calendar.start();`, '<script src="/color.js"></script><script src="/hand.js"></script><script src="/papers.js"></script><script src="/xlsx.js"></script><script src="/calendar.js"></script>');
 }
-// 사다리타기와 돌림판. 계산은 ladder.js와 wheel.js, 함께 쓰는 것은 draw.js
+// 사다리타기, 돌림판, 핀볼 뽑기. 계산은 ladder.js, wheel.js, pinball.js, 함께 쓰는 것은 draw.js
 { const act = (id, label, i, kind = 'secondary', attrs = '') => `<button type="button" class="ds-button ds-button--large ds-button--${kind}" id="${id}" ${attrs}>${icon(i, 'small')}<span data-t>${label}</span></button>`;
   const names = (label, hint, rows) => field('names', label, `<textarea class="ds-input ds-input--large" id="names" rows="${rows}" autocomplete="off" spellcheck="false"></textarea>`, `<p class="hint">${hint}</p>`);
   const full = `<button type="button" class="ds-button ds-button--medium ds-button--ghost" id="full" hidden>${icon('full', 'small')}<span data-t>크게 보기</span></button>`;
@@ -328,6 +331,23 @@ ${select('mode', '무엇을 할까요?', '<option value="win">당첨 뽑기</opt
 <h2>만든 돌림판을 친구에게 보낼 수 있나요?</h2><p>네. 돌린 뒤에 나오는 '링크 보내기'를 누르면 항목이 담긴 주소가 나와요. 받은 사람도 같은 돌림판을 돌릴 수 있어요. 나온 결과를 보내려면 '이미지 저장'을 쓰세요.</p>
 <h2>수업이나 방송에서 크게 띄울 수 있나요?</h2><p>네. 컴퓨터에서 '크게 보기'를 누르면 돌림판이 화면에 가득 차요.</p>
 <h2>넣은 항목이 서버에 저장되나요?</h2><p>아니요. 마지막에 쓴 항목은 이 브라우저에만 남아요. 링크에는 항목이 들어 있으니 이름을 넣었다면 함께하는 사람에게만 보내세요.</p>`)}</div>`, `const run=()=>{};Wheel.start();`, '<script src="/draw.js"></script><script src="/wheel.js"></script>');
+  page('pinball.html', '핀볼 뽑기 - 이름 넣고 구슬 굴리기, 핀볼 룰렛 추첨 무료', '이름을 넣고 굴리면 구슬이 핀볼 코스를 내려가요. 1등 뽑기, 꼴찌 뽑기, 순서 정하기를 구슬 300개까지 할 수 있어요. 출발 자리를 고르게 섞어 확률이 같고, 같은 경기를 링크나 영상으로 남길 수 있어요. 설치와 가입 없이 무료예요.', `<form class="cal is-draw"><section class="panel board" id="board" aria-label="핀볼">
+<div class="cal-top"><p class="draw-say" id="say" role="status"></p>${full}</div>
+<div class="pin-box"><canvas id="view" aria-hidden="true"></canvas><button type="button" class="ds-button ds-button--large ds-button--primary" id="roll">굴리기</button></div>
+<ol class="seen" id="list" hidden></ol>
+<div class="draw-acts" id="run" hidden>${act('fast', '빨리 감기', 'fast', 'secondary', 'aria-pressed="false"')}${act('skip', '결과 바로 보기', 'skip')}</div>
+<div class="draw-acts" id="acts" hidden>${act('again', '다시 굴리기', 'roll', 'primary')}${act('minus', '당첨자 빼고 굴리기', 'minus')}${act('film', '영상 만들기', 'film')}${act('image', '이미지 저장', 'save')}${act('copy', '결과 복사', 'copy')}${act('link', '링크 보내기', 'send')}${act('edit', '새로 뽑기', 'pen', 'secondary', 'hidden')}</div></section>
+<div class="panel stack" id="settings">${names('이름', '줄을 바꾸거나 쉼표로 나눠요. <b>지민*2</b>처럼 쓰면 구슬이 2개예요.', 7)}
+${select('mode', '무엇을 뽑을까요?', '<option value="win">1등 뽑기</option><option value="last">꼴찌 뽑기</option><option value="order">순서 정하기</option><option value="nth">등수 고르기</option>')}
+<div id="box-count">${count('count', '당첨 인원', 7, 1, 1)}</div>
+<div id="box-seen" hidden><div class="ds-field-label-row"><span class="ds-field-label">뽑힌 순서</span></div><ol class="seen" id="seen"></ol><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="reset">${icon('undo', 'small')}<span data-t>기록 지우기</span></button></div></div></form>
+<div class="prose">${fold(`<h2>핀볼 뽑기 확률은 모두 같나요?</h2><p>네. 구슬은 크기와 무게가 모두 같고, 출발 자리는 이름을 넣은 차례와 상관없이 매번 새로 섞어요. 8명이 구슬을 하나씩 가지면 1등이 될 확률은 모두 12.5%예요.</p>
+<h2>결과를 조작할 수 있나요?</h2><p>누가 이길지 미리 정하는 기능은 없어요. 자리와 코스를 브라우저의 암호용 난수로 정하고, 그 뒤로는 구슬이 부딪히는 대로 굴러가요. 다만 링크나 영상만 보고는 몇 번 굴렸는지 알 수 없어요. 중요한 추첨은 함께 보면서 굴리세요.</p>
+<h2>영상으로 녹화할 수 있나요?</h2><p>네. 다 굴러간 뒤 '영상 만들기'를 누르면 같은 경기가 한 번 더 굴러가면서 세로 영상으로 녹화돼요. 끝나면 '영상 저장'을 누르세요. 녹화는 지금 쓰는 기기 안에서만 해요.</p>
+<h2>친구도 같은 경기를 볼 수 있나요?</h2><p>네. '링크 보내기'로 받은 주소를 열고 굴리면 구슬이 똑같이 움직이고 결과도 같아요. 아이폰과 갤럭시처럼 기기가 달라도 같아요.</p>
+<h2>경품 추첨에서 여러 명을 뽑으려면 어떻게 하나요?</h2><p>한꺼번에 뽑으려면 '당첨 인원'을 늘리세요. 한 명씩 뽑으려면 '당첨자 빼고 굴리기'를 누르세요. 뽑힌 사람은 빠지고 '뽑힌 순서'에 차례로 적혀요.</p>
+<h2>한 사람에게 구슬을 여러 개 줄 수 있나요?</h2><p>네. '지민*3'처럼 쓰면 지민의 구슬이 3개가 돼서 1등이 될 확률이 3배예요. 구슬이 여러 개여도 등수는 사람마다 하나예요. 1등 뽑기는 가장 먼저 들어온 구슬, 꼴찌 뽑기는 가장 늦게 들어온 구슬로 정해요.</p>
+<h2>넣은 이름이 서버에 저장되나요?</h2><p>아니요. 마지막에 쓴 이름은 이 브라우저에만 남아요. 링크와 영상에는 이름이 들어 있으니 함께하는 사람에게만 보내세요.</p>`)}</div>`, `const run=()=>{};Pinball.start();`, '<script src="/draw.js"></script><script src="/pinball.js"></script>');
 }
 const range = after => field('pages', '쪽 번호' + after, '<input class="ds-input ds-input--large" id="pages" type="text" inputmode="text" autocomplete="off" placeholder="예: 1-3, 5">');
 page('pdf-split.html', 'PDF 나누기 무료 - 분할, 페이지 삭제, 순서 바꾸기, 회전', 'PDF에서 필요한 쪽만 빼내고 필요 없는 쪽은 지워요. 순서 바꾸기, 회전, 한 쪽씩 나누기도 횟수 제한 없이 무료예요. 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF나 한글 파일을', '.pdf,.hwp,.hwpx,application/pdf', false, 'split')}<div id="errs"></div><div><p class="crop-info" id="name"></p><ul class="pages" id="grid"></ul></div></div>
@@ -633,7 +653,7 @@ say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('n
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 // 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
-const CHANGED = { '/': '2026-12-26', '/ladder': '2026-12-26', '/wheel': '2026-12-26', '/year-end-tax': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-25' };
+const CHANGED = { '/': '2026-12-27', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-25' };
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || '2026-12-23'}</lastmod></url>`).join('\n')}

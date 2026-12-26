@@ -1,8 +1,6 @@
 // 돌림판. 나올 칸을 먼저 고르게 뽑고, 그 칸이 화살표에 오도록 돌린다
 (root => {
-  const D = typeof module !== 'undefined' ? require('./draw.js') : root.Draw, MAX = 100;
-  // '피자*2'는 칸이 2배. 나머지는 1칸
-  function item(line) { const m = /^(.+?)\s*[*×]\s*(\d{1,3})$/.exec(line), n = m ? Number(m[2]) : 1; return m && n > 0 ? { name: m[1], n } : { name: line, n: 1 }; }
+  const D = typeof module !== 'undefined' ? require('./draw.js') : root.Draw, MAX = 100, item = D.item;
   const total = items => items.reduce((a, i) => a + i.n, 0);
   // 칸마다 [시작, 끝]. 한 바퀴가 1
   function slices(items) { const all = total(items); let at = 0; return items.map(i => [at / all, (at += i.n) / all]); }
@@ -15,7 +13,7 @@
     return { index, deg: now + 2160 + (stop - now % 360 + 360) % 360 };
   }
   const read = o => Array.isArray(o?.w) && o.w.length > 1 && o.w.length <= MAX && o.w.every(s => typeof s === 'string' && s.trim() && s.length <= 60) ? o.w : null;
-  const api = { MAX, item, slices, under, spin, read };
+  const api = { MAX, slices, under, spin, read };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   api.start = () => {

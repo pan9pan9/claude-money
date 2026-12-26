@@ -57,7 +57,7 @@
 | 휴대폰 아래 결과 띠 | `.peek`를 입력 상자의 맨 끝에 둔다 | 쪽에서 직접 채움. 비면 안 보임 | 연봉 실수령액, 연말정산 |
 | 접는 입력 묶음 | `.folds` 안에 `.fold`(제목, 오른쪽 `.cut`에 효과 금액) | 쪽에서 직접 채움 | 연말정산 |
 | 수 세기 | `count(id, 이름, 최대, 처음, 최소)` | 공통 스크립트 `step`. 누르면 form에 `input`이 간다 | 연말정산, 사다리타기 |
-| 뽑기 판 | `.is-draw`, `.board`, `.draw-say`(안내·결과 한 줄), `.draw-acts`(단추 줄) | `Draw.setup`, `Draw.link`, `Draw.image`, `Draw.copy` (`draw.js`) | 사다리타기, 돌림판 |
+| 뽑기 판 | `.is-draw`, `.board`, `.draw-say`(안내·결과 한 줄), `.draw-acts`(단추 줄) | `Draw.setup`, `Draw.link`, `Draw.image`, `Draw.copy`, `Draw.file`(영상 같은 파일), `Draw.item`(`이름*2`) (`draw.js`) | 사다리타기, 돌림판, 핀볼 뽑기 |
 | 엑셀 파일 만들기 | 화면 없음 | `Book.book`(수식 있는 시트), `Book.pack`(`xlsx.js`) | 연말정산, 달력 |
 | 누르면 값이 들어가는 추천 | `.tips` | 쪽에서 직접 | 연말정산 |
 | 미리보기와 저장 단추 | `.cal`, `.cal-view`, `.saves`, `.print-only` | `calendar.js` | 달력 |
