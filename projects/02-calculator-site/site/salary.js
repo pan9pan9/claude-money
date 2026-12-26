@@ -38,6 +38,7 @@
     return { month: o.month, free, base, pension, health, care, job, income, local, total, net: o.month - total };
   }
   const monthly = (year, severance) => Math.floor(year / (severance ? 13 : 12));
-  const api = { RATES, rows, tax, pay, monthly };
+  const LIMITS = { pension: [PENSION_MIN, PENSION_MAX], health: [HEALTH_MIN, HEALTH_MAX] };
+  const api = { RATES, LIMITS, TOP, OVER, KIDS, KID, rows, tax, pay, monthly };
   if (typeof module === 'object') module.exports = api; else root.Salary = api;
 })(globalThis);

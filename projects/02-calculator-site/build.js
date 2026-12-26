@@ -9,7 +9,7 @@ const COUNT = `<script>try{if(location.hostname==='${new URL(BASE).hostname}'&&!
 if (ADSENSE && !/^ca-pub-\d{16}$/.test(ADSENSE)) throw new Error('애드센스 게시자 ID 형식을 확인하세요');
 const TOOLS = [
   ['/salary', '2027 연봉 실수령액 계산기', '연봉이나 월급을 넣으면 통장에 들어오는 돈', '새해를 준비할 때', 'pay', '실수령액 계산기 연봉 월급 세후 세전 실수령 급여 4대보험 국민연금 건강보험 장기요양 고용보험 소득세 간이세액표 공제 연봉표 최저임금'],
-  ['/year-end-tax', '연말정산 계산기 2026년 귀속', '카드·월세·의료비를 넣으면 돌려받을 돈', '새해를 준비할 때', 'back', '2027 연말정산 환급금 미리보기 모의계산 홈택스 국세청 간소화 13월의 월급 소득공제 세액공제 신용카드 체크카드 의료비 교육비 월세 연금저축 irp 부양가족 인적공제 기부금 고향사랑 결정세액 총급여'],
+  ['/year-end-tax', '연말정산 계산기 2026년 귀속', '카드·월세·의료비를 넣으면 돌려받을 돈', '새해를 준비할 때', 'back', '2027 연말정산 환급금 미리보기 모의계산 홈택스 국세청 간소화 13월의 월급 소득공제 세액공제 신용카드 체크카드 의료비 교육비 월세 연금저축 irp 부양가족 인적공제 기부금 고향사랑 결정세액 총급여 엑셀 양식 자동계산'],
   ['/calendar', '2027 달력 만들기', '공휴일이 든 달력을 PDF·엑셀·한글파일로', '새해를 준비할 때', 'cal', '2027년 달력 무료 다운로드 공휴일 대체공휴일 음력 절기 인쇄 출력 a4 a3 pdf 엑셀 한글파일 hwp 이미지 사진 달력 제작 탁상 벽걸이 월별 연간 일정표 플래너'],
   ['/hwp-to-pdf', '한글파일 PDF 변환', 'hwp와 hwpx를 PDF로', '서류를 제출할 때', 'hwp', 'hwp hwpx pdf 한글문서 한컴 변환 뷰어 열기 보기 아래아한글'],
   ['/hwpx-to-hwp', 'HWPX HWP 변환', 'hwpx와 hwp를 서로 바꾸기', '서류를 제출할 때', 'swap', 'hwpx to hwp 한글 파일 확장자 변경 바꾸기 변환기 호환 안 열림 구버전 한컴 아래아한글'],
@@ -280,7 +280,7 @@ ${select('start', '한 주의 시작', '<option value="0">일요일</option><opt
 <h2>사진과 생일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 만들어요. 생일과 고른 모양은 다음에 다시 쓰도록 이 브라우저에만 남고, 사진은 남기지 않아요.</p>
 <h2>노동절과 제헌절도 빨간 날인가요?</h2><p>네. 두 날 모두 공휴일이에요. ${Y}년에는 둘 다 토요일이라 5월 3일(월)과 7월 19일(월)이 대체공휴일이에요. 현충일(6월 6일)은 일요일이지만 대체공휴일이 없어요.</p>
 <h2>가게나 회사에서 나눠 줘도 되나요?</h2><p>네. 만든 달력은 자유롭게 인쇄하고 나눠 줄 수 있어요. 직접 넣은 사진은 써도 되는 사진인지 확인하세요.</p>
-<p class="note">공휴일·음력·절기는 한국천문연구원 ${Y}년 달력자료(2026년 12월 26일 확인) 기준이에요. 임시공휴일이 새로 정해지면 달라질 수 있어요. 글꼴은 Pretendard(OFL)예요.</p>`)}</div>`, `const run=()=>{};Calendar.start();`, '<script src="/color.js"></script><script src="/hand.js"></script><script src="/papers.js"></script><script src="/calendar.js"></script>');
+<p class="note">공휴일·음력·절기는 한국천문연구원 ${Y}년 달력자료(2026년 12월 26일 확인) 기준이에요. 임시공휴일이 새로 정해지면 달라질 수 있어요. 글꼴은 Pretendard(OFL)예요.</p>`)}</div>`, `const run=()=>{};Calendar.start();`, '<script src="/color.js"></script><script src="/hand.js"></script><script src="/papers.js"></script><script src="/xlsx.js"></script><script src="/calendar.js"></script>');
 }
 const range = after => field('pages', '쪽 번호' + after, '<input class="ds-input ds-input--large" id="pages" type="text" inputmode="text" autocomplete="off" placeholder="예: 1-3, 5">');
 page('pdf-split.html', 'PDF 나누기 무료 - 분할, 페이지 삭제, 순서 바꾸기, 회전', 'PDF에서 필요한 쪽만 빼내고 필요 없는 쪽은 지워요. 순서 바꾸기, 회전, 한 쪽씩 나누기도 횟수 제한 없이 무료예요. 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF나 한글 파일을', '.pdf,.hwp,.hwpx,application/pdf', false, 'split')}<div id="errs"></div><div><p class="crop-info" id="name"></p><ul class="pages" id="grid"></ul></div></div>
@@ -397,7 +397,7 @@ $('peek').innerHTML='월 실수령액 <strong>'+won(a.net)+'</strong>';$('r').in
   const say = id => `<p class="hint" id="say-${id}"></p>`;
   const wages = [3e7, 4e7, 5e7, 55e6, 6e7, 7e7, 8e7, 9e7, 1e8];
   const line = w => `<tr><td>${man(w)}</td><td>${man(w / 4)}</td><td>${man(w * 3 / 100)}</td><td>${T.rentCredit(w, 1e7) ? n(T.rentCredit(w, 1e7) * 1.1 / 1e4) + '만' : '없음'}</td><td>${n(T.pensionCredit(w, 6e6, 3e6) * 1.1 / 1e4)}만</td></tr>`;
-  page('year-end-tax.html', '연말정산 계산기 2026년 귀속 - 환급금 미리 계산 (2027년 1월)', '총급여와 카드, 월세, 의료비, 연금저축을 넣으면 2027년 초에 돌려받을 연말정산 환급금이 바로 나와요. 2026년 귀속 기준이고, 회원가입 없이 무료예요.', `<form class="calc"><div class="panel stack">${number('wage', '2026년 총급여 (원)', 'inputmode="numeric" min="1000000" max="10000000000" value="40000000"', [[3e7, '3,000만'], [4e7, '4,000만'], [5e7, '5,000만'], [6e7, '6,000만']], '<p class="hint">연봉에서 식대 같은 비과세를 뺀 금액이에요.</p>')}
+  page('year-end-tax.html', '연말정산 계산기 2026년 귀속 - 환급금 미리 계산, 엑셀 저장', '총급여와 카드, 월세, 의료비, 연금저축을 넣으면 2027년 초에 돌려받을 연말정산 환급금이 바로 나와요. 수식이 든 엑셀 파일로도 저장돼요. 2026년 귀속 기준이고, 회원가입 없이 무료예요.', `<form class="calc"><div class="panel stack">${number('wage', '2026년 총급여 (원)', 'inputmode="numeric" min="1000000" max="10000000000" value="40000000"', [[3e7, '3,000만'], [4e7, '4,000만'], [5e7, '5,000만'], [6e7, '6,000만']], '<p class="hint">연봉에서 식대 같은 비과세를 뺀 금액이에요.</p>')}
 <div class="folds">${group('card', '카드·현금영수증', money('credit', '신용카드') + money('debit', '체크카드·현금영수증') + `<div class="two">${money('market', '전통시장')}${money('transit', '대중교통')}</div>` + money('culture', '책·공연·헬스장·수영장') + say('card'), true)}
 ${group('kin', '가족', `<p class="hint">한 해 소득이 100만 원 이하인 가족만 넣으세요. 월급만 받는다면 총급여 500만 원까지예요.</p>${check('spouse', '배우자')}<div>${count('older', '자녀 (2006~2016년생)')}${count('younger', '자녀 (2017년 이후생)')}${count('sixty', '부모님 (1957~1966년생)', 4)}${count('seventy', '부모님 (1956년 이전생)', 4)}${count('disabled', '장애인 (나 포함)')}</div>${select('born', '2026년에 태어났거나 입양한 자녀', '<option value="0">없음</option><option value="300000">첫째</option><option value="500000">둘째</option><option value="700000">셋째 이상</option>')}${check('wed', '2026년에 혼인신고를 했어요')}${select('lone', '한부모·부녀자 공제', '<option value="">해당 없음</option><option value="parent">한부모</option><option value="woman">부녀자</option>')}`)}
 ${group('old', '연금저축·IRP', money('annuity', '연금저축') + money('irp', 'IRP (퇴직연금에 내가 더 넣은 돈)') + say('old'))}
@@ -408,7 +408,7 @@ ${group('give', '보험료·기부금', money('insurance', '보장성 보험료 
 ${group('small', '중소기업 취업자 감면', select('cutrate', '감면받고 있나요?', '<option value="0">아니요</option><option value="90">청년 90%</option><option value="70">그 밖 70%</option>'))}
 ${group('paid', '이미 낸 세금과 4대보험', money('tax', '1년 동안 뗀 소득세') + `<div class="two">${money('pension', '국민연금')}${money('health', '건강·고용보험')}</div><p class="hint">비워 두면 총급여로 어림해요. 급여명세서의 1년 합계를 넣으면 더 정확해요.</p>`)}</div>
 <p class="peek" id="peek" aria-hidden="true"></p></div>
-<section class="panel result is-sticky" aria-label="계산 결과"><div id="r" aria-live="polite"></div><div id="more"><div class="tips" id="tips"></div><details class="faq"><summary>계산 과정${icon('down', 'small')}</summary><div id="flow"></div></details></div></section></form>
+<section class="panel result is-sticky" aria-label="계산 결과"><div id="r" aria-live="polite"></div><div id="more"><button type="button" class="ds-button ds-button--large ds-button--primary keep" id="excel">${icon('save')}엑셀 파일로 저장</button><p class="hint" id="made" role="status"></p><div class="tips" id="tips"></div><details class="faq"><summary>계산 과정${icon('down', 'small')}</summary><div id="flow"></div></details></div></section></form>
 <div class="prose is-table is-num"><h2>총급여별 공제 기준</h2><table><thead><tr><th scope="col">총급여</th><th scope="col">카드</th><th scope="col">의료비</th><th scope="col">월세</th><th scope="col">연금</th></tr></thead><tbody>${wages.map(line).join('')}</tbody></table><p class="hint">카드와 의료비는 이 금액을 넘게 쓴 만큼 공제돼요. 월세와 연금은 월세 1,000만 원, 연금저축·IRP 900만 원을 냈을 때 가장 많이 줄어드는 세금이에요(지방소득세 포함).</p></div>
 <div class="prose">${fold(`<h2>2026년 귀속 연말정산은 무엇이 바뀌었나요?</h2><ul><li>카드 공제 한도가 자녀 수에 따라 늘었어요. 총급여 7,000만 원 이하면 자녀 1명 350만 원, 2명부터 400만 원이에요.</li><li>9세 미만이거나 초등학교 2학년 이하인 자녀의 예체능 학원비도 교육비 공제를 받아요.</li><li>대학생 자녀는 소득이 있어도 교육비 공제를 받아요.</li><li>고향사랑 기부금은 10만 원을 넘어 20만 원까지 40%를 공제해요.</li><li>6세 이하 자녀 보육수당은 자녀 1명마다 월 20만 원까지 비과세예요.</li><li>월세 공제는 따로 사는 맞벌이 부부가 각각 받을 수 있어요.</li></ul>
 <h2>환급금은 언제 받나요?</h2><p>회사가 2월분 월급을 줄 때 정산해요. 돌려받을 돈은 월급에 더해 주고, 더 낼 돈은 월급에서 떼요. 홈택스 간소화 서비스는 2027년 1월 15일에 열려요.</p>
@@ -416,12 +416,13 @@ ${group('paid', '이미 낸 세금과 4대보험', money('tax', '1년 동안 뗀
 <h2>카드로 썼는데 공제되지 않는 돈은 무엇인가요?</h2><p>보험료, 세금, 전기·수도·가스·전화·인터넷 요금, 아파트 관리비, 통행료, 상품권, 새 차, 학교 등록금, 면세점에서 쓴 돈은 빼고 넣으세요.</p>
 <h2>맞벌이 부부는 자녀를 둘 다 넣어도 되나요?</h2><p>안 돼요. 자녀 한 명은 부모 한 사람만 공제받아요. 한 사람씩 따로 계산해서 두 사람의 결과를 더해 보세요.</p>
 <h2>홈택스 모의계산과 같나요?</h2><p>같은 숫자를 넣은 여덟 가지 경우를 2026년 귀속 홈택스 모의계산과 견줘서 결정세액이 모두 같은 것을 확인했어요. 실제 결과는 회사가 뗀 세금과 제출한 자료에 따라 달라져요.</p>
-<h2>넣은 금액이 저장되나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 계산하고, 창을 닫으면 사라져요.</p>
+<h2>엑셀 파일로 받을 수 있나요?</h2><p>네. '엑셀 파일로 저장'을 누르면 지금 넣은 숫자가 든 파일이 나와요. 수식이 들어 있어서 엑셀에서 노란 칸의 숫자를 바꾸면 환급금이 다시 계산돼요. 계산 과정, 공제 한도, 간이세액표도 함께 들어 있어요.</p>
+<h2>넣은 금액이 저장되나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 계산하고, 창을 닫으면 사라져요. 엑셀 파일도 이 기기에서 만들어요.</p>
 <p class="note">소득세법(2026년 4월 21일 시행)과 조세특례제한법(2026년 9월 18일 시행), 국세청 2026년 12월 16일 안내를 2026년 12월 26일에 확인했어요. 벤처투자, 노란우산, 정치자금, 외국인 특례처럼 여기 없는 공제는 계산하지 않아요.</p>`)}</div>`, `
 const v=id=>num(id)||0,man=n=>'약 '+Math.round(n/1e4).toLocaleString('ko-KR')+'만 원',step=(id,d)=>{const e=$(id);e.value=Math.max(0,Math.min(e.dataset.max,Number(e.value)+d));$('o-'+id).textContent=e.value};
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{step(b.dataset.to,Number(b.dataset.step));run()}));
 $('born').addEventListener('input',()=>{if($('born').value!=='0'&&$('younger').value==='0')step('younger',1)});
-let last=0;document.querySelectorAll('[data-kid]').forEach(b=>b.addEventListener('click',()=>{const li=document.createElement('li'),id='kid'+(++last),name=b.textContent;li.dataset.kind=b.dataset.kid;
+let now,last=0;document.querySelectorAll('[data-kid]').forEach(b=>b.addEventListener('click',()=>{const li=document.createElement('li'),id='kid'+(++last),name=b.textContent;li.dataset.kind=b.dataset.kid;
 li.innerHTML='<label class="ds-field-label" for="'+id+'">'+name+'</label><span class="unit"><input class="ds-input ds-input--large" id="'+id+'" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-money data-min="0" data-max="10000000000"><span>원</span></span><button type="button" class="ds-button ds-button--ghost" aria-label="'+name+' 칸 지우기">${icon('close', 'small')}</button>';
 li.querySelector('button').addEventListener('click',()=>{li.remove();run()});$('kids').append(li);$(id).focus();run()}));
 const PARTS={card:['credit','debit','culture','market','transit'],kin:['spouse','older','younger','sixty','seventy','disabled','lone','born','wed'],old:['annuity','irp'],home:['rent','saving','lease','mortgage'],care:['own','family','baby'],study:['me','school'],give:['insurance','hometown','church','other'],small:['small']};
@@ -429,7 +430,7 @@ const LATE=Date.now()>=Date.parse('2027-01-01T00:00:00+09:00');
 function run(){const wage=num('wage');$('more').hidden=wage===null;$('peek').textContent='';if(wage===null)return bad('총급여를 100만 원 이상으로 넣어 주세요.');
 const o={wage,spouse:$('spouse').checked?1:0,lone:$('lone').value,wed:$('wed').checked?1:0,small:Number($('cutrate').value),paid:num('tax'),pension:num('pension'),health:num('health'),school:[...$('kids').children].map(e=>({kind:e.dataset.kind,amount:v(e.querySelector('input').id)}))};
 ['credit','debit','culture','market','transit','rent','saving','lease','mortgage','annuity','irp','insurance','own','family','baby','me','church','other','hometown'].forEach(k=>o[k]=v(k));['older','younger','sixty','seventy','disabled','born','limit'].forEach(k=>o[k]=Number($(k).value));
-const a=Settle.settle(o),u=a.used,rich=wage>7e7;let any=false;
+now=o;$('made').textContent='';const a=Settle.settle(o),u=a.used,rich=wage>7e7;let any=false;
 for(const k in PARTS){const cut=Settle.saved(o,PARTS[k]),on=PARTS[k].some(p=>p==='school'?o.school.some(s=>s.amount):o[p]);any=any||on;$('cut-'+k).textContent=on?(cut>0?'−':'')+won(cut):'';$('cut-'+k).classList.toggle('is-none',!cut)}
 $('say-card').textContent=(u.all<=u.least?(u.all?won(u.least-u.all)+' 더 쓰면 그때부터 공제돼요. (총급여의 25%)':won(u.least)+'을 넘게 쓴 금액부터 공제돼요. (총급여의 25%)'):'소득에서 '+won(u.amount)+'을 빼요.'+(u.raw>=u.cap+u.extra&&u.raw>u.cap?' 한도를 다 채웠어요.':''))+(rich&&o.culture?' 총급여가 7,000만 원을 넘으면 문화비는 신용카드로 계산해요.':'');
 const back5=wage<=55e6;$('say-old').textContent='연금저축 600만 원, IRP와 합쳐 900만 원까지 '+(back5?'16.5%':'13.2%')+'만큼 세금이 줄어요. 연금으로 받지 않고 중간에 찾으면 16.5%를 떼요.';
@@ -445,7 +446,10 @@ if(o.hometown<1e5){const g=after({hometown:1e5});if(g>=1e4)tips.push(['고향사
 $('tips').innerHTML=tips.length?'<h2>'+(LATE?'다음 연말정산에서 세금을 줄이려면':'12월 31일까지 하면 세금이 줄어요')+'</h2>'+tips.map(t=>'<button type="button" data-tip="'+t[2]+'" data-v="'+t[3]+'"><span>'+t[0]+'</span><strong>'+man(t[1])+'</strong></button>').join(''):a.due?'':'<p>낼 세금이 0원이라 더 줄일 세금이 없어요.</p>';
 const c=a.credits,m=(k,n)=>n?row(k,'−'+won(n)):'';
 $('flow').innerHTML=rows(row('총급여',won(a.wage))+m('근로소득공제',a.minus)+m('가족 공제 ('+a.heads+'명)',a.people)+m('국민연금',a.pension)+m('건강·고용보험',a.full?a.health:0)+m('주택 공제',a.house)+m('카드 공제',a.card)+(a.over?row('공제 한도를 넘은 금액','+'+won(a.over)):'')+row('세금을 매기는 금액',won(a.base))+row('산출세액',won(a.tax))+m('중소기업 감면',a.cutJob)+m('근로소득 세액공제',c.earned)+m('자녀',c.kids)+m('출산·입양',c.born)+m('혼인',c.wed)+m('연금저축·IRP',c.pension)+m('고향사랑 기부금',c.hometown)+m('보험료',c.insurance)+m('의료비',c.medical)+m('교육비',c.teach)+m('기부금',c.gift)+m('월세',c.rent)+m('표준세액공제',c.basic)+row('결정세액',won(a.due))+row('지방소득세',won(a.local)))}
-$('tips').addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;$(b.dataset.tip).value=b.dataset.v;$(b.dataset.tip==='irp'?'g-old':'g-give').open=true;tidy();run()});addEventListener('pageshow',e=>{if(e.persisted)run()});`, '<script src="/salary.js"></script><script src="/settle.js"></script>');
+$('tips').addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;$(b.dataset.tip).value=b.dataset.v;$(b.dataset.tip==='irp'?'g-old':'g-give').open=true;tidy();run()});addEventListener('pageshow',e=>{if(e.persisted)run()});
+const got={},load=src=>got[src]||=new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{delete got[src];e.remove();no(Error(src))};document.head.append(e)});
+$('excel').addEventListener('click',async()=>{const b=$('excel'),say=t=>{$('made').textContent=t},name='2026년 귀속 연말정산.xlsx';b.disabled=true;say('엑셀 파일 만드는 중');
+try{for(const f of ['/papers.js','/xlsx.js','/settle-xlsx.js'])await load(f);Papers.inside.save(new Blob(Papers.zip(SettleBook.files(now)),{type:Book.TYPE}),name);say("'"+name+"' 파일을 저장했어요. 노란 칸의 숫자를 바꾸면 다시 계산돼요.")}catch(e){console.error(e);say('만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}b.disabled=false});`, '<script src="/salary.js"></script><script src="/settle.js"></script>');
 }
 page('weekly-holiday-pay.html', '주휴수당 계산기 2027 - 알바 월급 계산, 최저시급 10,700원', '시급과 일주일 근무시간을 넣으면 주휴수당과 알바 월급(세전)이 나와요. 2027년 최저시급 10,700원 기준으로 계산해요.', calc(select('y', '적용 연도', '<option value="2027">2027년 (최저시급 10,700원)</option><option value="2026">2026년 (최저시급 10,320원)</option>')
   + number('w', '시급 (원)', 'inputmode="numeric" min="1" max="1000000" value="10700"')
