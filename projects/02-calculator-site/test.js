@@ -50,7 +50,7 @@ assert.equal(now('멸치, 무게, 버터넛스쿼시, 밀크시슬'), '');
 for (const [name] of al.NOW) assert.ok(al.scan(name).now.length, name);
 // 휴대폰에서 한 줄로 나오는 배치가 지워지지 않게 한다
 const css = require('fs').readFileSync(__dirname + '/site/style.css', 'utf8'), mobile = css.slice(css.indexOf('@media (max-width:767px)'));
-assert.ok(mobile.includes('.calc,.tools{grid-template-columns:minmax(0,1fr)}'));
+assert.ok(mobile.includes('.calc,.tools,.cal{grid-template-columns:minmax(0,1fr)}'));
 // 정의되지 않은 디자인 값을 쓰면 여백이 사라지므로 막는다
 const defined = new Set(css.match(/--ds-[\w-]+(?=\s*:)/g));
 assert.deepEqual([...new Set([...css.matchAll(/var\((--ds-[\w-]+)\)/g)].map(m => m[1]))].filter(v => !defined.has(v)), []);
@@ -93,6 +93,33 @@ const ed = require('./site/edit.js');
   for (const [x, y] of [[2, 2], [117, 87], [60, 45], [110, 10]]) assert.equal(at(x, y)[3], 0, x + ',' + y);
   for (const [x, y] of [[36, 45], [84, 45], [60, 21]]) { const [r, g, , a] = at(x, y); assert.ok(a > 230 && r > g + 90, x + ',' + y + ' ' + at(x, y)); }
   const b = S.bounds(d, W, H); assert.ok(Math.abs(b.x - 34) < 3 && Math.abs(b.y - 19) < 3 && Math.abs(b.w - 53) < 5 && Math.abs(b.h - 53) < 5, JSON.stringify(b)); assert.equal(S.bounds(new Uint8ClampedArray(400), 10, 10), null); }
+{ // 달력: 공휴일·음력 자료가 서로 맞는지, 엑셀 파일이 열리는지
+  const C = require('./site/calendar.js'), fs = require('fs'), day = d => C.num(...d.split('-').map(Number));
+  for (const [y, Y] of Object.entries(C.YEARS)) {
+    Y.lunar.forEach(([s, m, n], i) => { const next = Y.lunar[i + 1]; if (next) { assert.equal(day(s) + n, day(next[0]), y + ' 음력 ' + m + '월'); assert.ok(next[1] === m || next[1] === m % 12 + 1); } });
+    assert.ok(day(Y.lunar[0][0]) <= C.num(+y, 1, 1)); { const [s, , n] = Y.lunar.at(-1); assert.ok(day(s) + n > C.num(+y, 12, 31)); }
+    const at = name => { const k = Object.keys(Y.off).find(k => Y.off[k] === name) || Object.keys(Y.days).find(k => Y.days[k] === name), l = C.lunar(+y, +y, ...k.split('-').map(Number)); return l.m + '.' + l.d; };
+    for (const [name, moon] of [['설날', '1.1'], ['정월대보름', '1.15'], ['부처님오신날', '4.8'], ['단오', '5.5'], ['추석', '8.15']]) assert.equal(at(name), moon, name);
+    for (const [k, name] of Object.entries({ '1-1': '신정', '3-1': '삼일절', '5-1': '노동절', '5-5': '어린이날', '6-6': '현충일', '7-17': '제헌절', '8-15': '광복절', '10-3': '개천절', '10-9': '한글날', '12-25': '성탄절' })) assert.equal(Y.off[k], name); }
+  let rest = 0; for (let m = 1; m <= 12; m++) for (const c of C.grid(2027, m).flat()) if (!c.out) { const l = C.look({ year: 2027, marks: {} }, c); if (l.red || c.w === 6) rest++; }
+  assert.equal(rest, 119); assert.equal(C.breaks(2027).length, 10); // 주 5일제 쉬는 날과 3일 이상 연휴(2027년)
+  assert.deepEqual(C.mark(2027, [{ name: 'a', m: 8, d: 15, moon: true }, { name: 'b', m: 12, d: 20, moon: true }, { name: 'c', m: 2, d: 30 }, { name: 'd', m: 5, d: 15 }]), { '9-15': ['a'], '1-27': ['b'], '5-15': ['d'] });
+  const o = { year: 2027, span: 'month', way: 'wide', look: 'line', start: 0, paper: 'a4', ink: '#1c2742', moon: true, days: true, marks: { '9-15': ['엄마 <생신> & 약속'] }, photos: [] }, f = require('path').join(require('os').tmpdir(), 'toolpang-cal-' + process.pid + '.xlsx');
+  fs.writeFileSync(f, Buffer.concat(require('./site/papers.js').zip(C.sheets(o))));
+  try { assert.equal(require('child_process').execFileSync('python3', ['-I', '-c', 'import sys,zipfile,xml.dom.minidom as d;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;[d.parseString(z.read(n)) for n in z.namelist()];print(sum(n.startswith("xl/worksheets/sheet") for n in z.namelist()))', f]).toString().trim(), '12'); } finally { fs.unlinkSync(f); }
+  const h = fs.readFileSync(__dirname + '/site/calendar.html', 'utf8'); assert.ok(h.includes('<td>9월 14일(화) ~ 16일(목)</td><td>추석</td>')); assert.equal(fs.readFileSync(__dirname + '/site/img/2027-calendar.png').readUInt32BE(16), 1786); }
+{ // 연봉 실수령액: 간이세액표(2026. 2. 27. 개정) 표본과 요율
+  const S = require('./site/salary.js'), R = S.rows();
+  assert.equal(R.length, 646); assert.equal(R[0][0], 770); assert.equal(R.at(-1)[1], 10000);
+  R.forEach((r, i) => { assert.equal(r.length, 13); if (i) assert.equal(r[0], R[i - 1][1]); for (let n = 3; n < 13; n++) assert.ok(r[n] <= r[n - 1]); });
+  for (const [m, list] of [[3200000, [91460, 73960, 38540, 33290, 28040]], [3519999, [127220, 102220, 62460, 49340, 37630]], [9990000, [1503990, 1428170, 1198650]], [1e7, [1507400, 1431570, 1200840]]]) list.forEach((t, i) => assert.equal(S.tax(m, i + 1), t, m + ' ' + (i + 1)));
+  assert.equal(S.tax(760000), 0); assert.equal(S.tax(3500000, 4, 2), 3510); assert.equal(S.tax(3500000, 5, 3), 0);
+  for (const [m, add] of [[14e6, 1397000], [28e6, 1397000 + 5213600], [30e6, 7394600], [45e6, 13394600], [87e6, 31034600]]) { assert.equal(S.tax(m), 1507400 + add, m); assert.ok(S.tax(m + 1000) - S.tax(m) < 460); }
+  const p = S.pay({ month: 3000000 }); assert.deepEqual([p.pension, p.health, p.care, p.job], [150000, 107850, 14990, 27000]); assert.equal(p.net, 3000000 - p.total); assert.equal(p.local, Math.floor(p.income / 100) * 10);
+  assert.equal(S.pay({ month: 1e7 }).pension, 329500); assert.equal(S.pay({ month: 3e6, year: 2026 }).pension, 142500); assert.equal(S.pay({ month: 3e6, job: 10 }).job, 30000);
+  assert.equal(S.monthly(39000000, true), 3000000); assert.equal(S.pay({ month: 100000, free: 200000 }).total, 0);
+  let last = 0; for (let y = 12e6; y < 3e8; y += 1e6) { const n = S.pay({ month: S.monthly(y), free: 200000 }).net; assert.ok(n > last, y + ' 연봉이 오르면 실수령액도 올라야 한다'); last = n; }
+  const h = require('fs').readFileSync(__dirname + '/site/salary.html', 'utf8'); assert.equal((h.match(/data-pay="/g) || []).length, 67); assert.ok(h.includes('<strong>' + S.pay({ month: S.monthly(5e7), free: 200000 }).net.toLocaleString('ko-KR') + '</strong>')); }
 const pa = require('./site/papers.js'), by = s => Uint8Array.from(s, ch => ch.charCodeAt(0));
 assert.equal(pa.kind(by('%PDF-1.7'), 'a.jpg'), 'pdf');
 assert.equal(pa.kind(by('\xff\xd8\xff\xe0'), 'a'), 'image');

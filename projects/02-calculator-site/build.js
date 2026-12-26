@@ -8,6 +8,8 @@ const ADSENSE = 'ca-pub-6716045273843042';
 const COUNT = `<script>try{if(location.hostname==='${new URL(BASE).hostname}'&&!localStorage.getItem('nocount')){const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"5076fffdf3044a98a0cee004a66419a9"}';document.body.append(s)}}catch(e){}</script>`;
 if (ADSENSE && !/^ca-pub-\d{16}$/.test(ADSENSE)) throw new Error('애드센스 게시자 ID 형식을 확인하세요');
 const TOOLS = [
+  ['/salary', '2027 연봉 실수령액 계산기', '연봉이나 월급을 넣으면 통장에 들어오는 돈', '새해를 준비할 때', 'pay', '실수령액 계산기 연봉 월급 세후 세전 실수령 급여 4대보험 국민연금 건강보험 장기요양 고용보험 소득세 간이세액표 공제 연봉표 최저임금'],
+  ['/calendar', '2027 달력 만들기', '공휴일이 든 달력을 PDF·엑셀·한글파일로', '새해를 준비할 때', 'cal', '2027년 달력 무료 다운로드 공휴일 대체공휴일 음력 절기 인쇄 출력 a4 a3 pdf 엑셀 한글파일 hwp 이미지 사진 달력 제작 탁상 벽걸이 월별 연간 일정표 플래너'],
   ['/hwp-to-pdf', '한글파일 PDF 변환', 'hwp와 hwpx를 PDF로', '서류를 제출할 때', 'hwp', 'hwp hwpx pdf 한글문서 한컴 변환 뷰어 열기 보기 아래아한글'],
   ['/hwpx-to-hwp', 'HWPX HWP 변환', 'hwpx와 hwp를 서로 바꾸기', '서류를 제출할 때', 'swap', 'hwpx to hwp 한글 파일 확장자 변경 바꾸기 변환기 호환 안 열림 구버전 한컴 아래아한글'],
   ['/hwp-edit', '한글파일 편집·서명', '열어서 고치고 서명이나 도장 넣기', '서류를 제출할 때', 'write', '한글 뷰어 편집기 사인 싸인 도장 날인 신청서 동의서 계약서 hwp hwpx 수정 한글문서 한컴 작성 뷰어 열기 보기 새 문서 만들기 표 찾아 바꾸기 온라인 에디터 아래아한글'],
@@ -73,6 +75,8 @@ const ART = {
   store: '<path class="l" d="M6 13h20v13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 6 26z"/><path class="d" d="M13 21.5a1.5 1.5 0 0 1 1.5-1.5h3a1.5 1.5 0 0 1 1.5 1.5v7h-6zM7.2 4h17.6a2 2 0 0 1 1.9 1.3L29 12H3l2.3-6.7A2 2 0 0 1 7.2 4zM3 12h8.67v.5a4.33 4.33 0 0 1-8.67 0zM20.33 12H29v.5a4.33 4.33 0 0 1-8.67 0z"/><path class="o" d="M11.67 12h8.66v.5a4.33 4.33 0 0 1-8.66 0z"/>',
   wallet: '<rect class="o" x="7" y="4" width="17" height="12" rx="2.5"/><rect class="d" x="3" y="8.5" width="26" height="19.5" rx="4.5"/><path class="l" d="M22 14.5h7v7.5h-7a3.75 3.75 0 0 1 0-7.5z"/><circle class="d" cx="22.5" cy="18.25" r="1.5"/>',
   receipt: '<path class="d" d="M6 6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v21.8a1 1 0 0 1-1.6.8l-2-1.5-2.6 1.9a1 1 0 0 1-1.2 0L16 27.1 13.4 29a1 1 0 0 1-1.2 0l-2.6-1.9-2 1.5a1 1 0 0 1-1.6-.8z"/><path class="ws" d="M11 9.5h10"/><path class="ls" d="M11 14.5h10"/><path class="os" d="M11 20h5"/>',
+  pay: '<path class="l" d="M9 3h13a4 4 0 0 1 4 4v12H5V7a4 4 0 0 1 4-4z"/><path class="ds" d="M10 8.500h11M10 13h6"/><path class="d" d="M3 13.500 13.300 19.200a4.500 4.500 0 0 0 4.400 0L28 13.500V25a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="m20.800 21.800 1.500 4.600L24 22.600l1.700 3.800 1.500-4.600M20.500 24h7"/>',
+  cal: '<path class="l" d="M10 2.500a1.500 1.500 0 0 1 1.500 1.500v4h-3V4A1.500 1.500 0 0 1 10 2.500zM22 2.500A1.500 1.500 0 0 1 23.500 4v4h-3V4A1.500 1.500 0 0 1 22 2.500z"/><rect class="d" x="3.500" y="5.500" width="25" height="23" rx="4"/><path class="ws" d="M8.500 12h15"/><path class="ls" d="M9.500 17.500v.01M14 17.500v.01M18.500 17.500v.01M9.500 23v.01M14 23v.01"/><rect class="o" x="17.500" y="20" width="7" height="6" rx="1.500"/>',
   clock: '<path class="l" d="M9.5 2.5h0a1.5 1.5 0 0 1 1.5 1.5v4H8V4a1.5 1.5 0 0 1 1.5-1.5zM19.5 2.5h0A1.5 1.5 0 0 1 21 4v4h-3V4a1.5 1.5 0 0 1 1.5-1.5z"/><rect class="d" x="3.5" y="5.5" width="22" height="22" rx="4"/><path class="ws" d="M8.5 12h12"/><path class="ls" d="M9 17.5v.01M14 17.5v.01M9 22.5v.01"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M24 20.5V24l2.3 1.5"/>'
 };
 const link = (t, i, all, badge = true) => `<li${badge ? '' : ` data-s="${[t[1], t[2], t[3], t[5]].join(' ').replace(/\s/g, '').toLowerCase()}"`}><a class="tool" href="${t[0]}"><span class="tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true">${ART[t[4]]}</svg></span><span class="tool-body">${badge ? `<em class="ds-badge ds-badge--category-accent">${t[3]}</em>` : ''}<strong>${t[1]}</strong></span>${icon('right', 'small')}</a></li>`;
@@ -249,6 +253,33 @@ ${colorPicker('tone', [['ink', 'QR 색'], ['back', '바탕색']])}
 <h2>와이파이 QR은 어떻게 쓰나요?</h2><p>휴대폰 카메라로 비추면 비밀번호를 치지 않고 연결할 수 있어요. 비밀번호가 QR 안에 들어 있으니 손님용 와이파이로 만드세요.</p>
 <h2>넣은 내용이 저장되나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 만들고 서버로 보내지 않아요.</p>
 <p class="note">QR코드는 덴소웨이브의 등록 상표예요.</p>`)}</div>`, `const run=()=>{};QR.start();`, '<script src="/color.js"></script><script src="/qr.js"></script>');
+// 달력. 공휴일 표는 calendar.js의 자료로 만든다
+{ const C = require('./site/calendar.js'), Y = 2027, d = c => `${c.m}월 ${c.d}일(${C.DOW[c.w]})`, span = (a, b) => a.m === b.m && a.d === b.d ? d(a) : `${d(a)} ~ ${a.m === b.m ? `${b.d}일(${C.DOW[b.w]})` : d(b)}`;
+  const nums = (n, on, unit) => Array.from({ length: n }, (_, i) => `<option value="${i + 1}"${i + 1 === on ? ' selected' : ''}>${i + 1}${unit}</option>`).join(''), pick = (id, label, options) => `<span class="ds-select-wrap"><select class="ds-input ds-input--large ds-select ds-select--large" id="${id}" aria-label="${label}">${options}</select>${icon('down', 'small', 'ds-select-icon')}</span>`;
+  const label = t => `<div class="ds-field-label-row"><span class="ds-field-label">${t}</span></div>`;
+  page('calendar.html', `${Y}년 달력 무료 다운로드 - 공휴일 포함 PDF·엑셀·한글파일·이미지`, `${Y}년 달력을 무료로 받으세요. 공휴일과 대체공휴일, 음력, 절기가 들어 있어요. A4 PDF, 엑셀, 한글파일(hwp), 이미지로 저장하고 사진과 생일도 넣을 수 있어요.`, `<form class="cal"><section class="panel result stack" aria-label="달력">
+<div class="cal-top"><strong id="when">${Y}년 1월</strong><span id="turn">${`<button type="button" class="ds-button ds-button--medium ds-button--secondary" id="prev" aria-label="이전 달">${icon('left', 'small')}</button><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="next" aria-label="다음 달">${icon('forward', 'small')}</button>`}</span></div>
+<div class="cal-view"><canvas id="view" width="842" height="595" role="img" aria-label="${Y}년 1월"></canvas><p id="drag" hidden>사진을 끌면 보이는 곳을 바꿀 수 있어요</p></div>
+<div class="saves"><button type="button" class="ds-button ds-button--large ds-button--primary" id="pdf">${icon('save')}PDF 저장</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="image">이미지</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="excel">엑셀</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="hwp">한글파일</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="print">인쇄</button></div>
+<div class="cal-say"><p id="status" role="status"></p><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="rest" hidden>12달 모두 받기 (ZIP)</button></div></section>
+<div class="panel stack">${select('span', '한 장에', '<option value="month">한 달</option><option value="year">1년</option>')}${select('way', '방향', '<option value="wide">가로</option><option value="tall">세로</option>')}${select('look', '디자인', '<option value="line">깔끔한</option><option value="band">색 띠</option><option value="huge">큰 글씨</option>')}
+${colorPicker('tone', [['ink', '색']], true)}
+<div>${label('사진')}<div class="pics"><label class="ds-button ds-button--medium ds-button--secondary logo-pick">${icon('picture', 'small')}사진 넣기<input id="photo" type="file" accept="image/*,.heic" multiple></label><span id="pics"></span></div><p class="hint" id="pic-say" hidden></p></div>
+<div>${label('생일·기념일')}<div class="mine-add">${pick('kind', '양력이나 음력', '<option value="sun">양력</option><option value="moon">음력</option>')}${pick('mm', '월', nums(12, 1, '월'))}${pick('dd', '일', nums(31, 1, '일'))}<input class="ds-input ds-input--large" id="name" maxlength="20" autocomplete="off" placeholder="예: 엄마 생신" aria-label="이름"><button type="button" class="ds-button ds-button--large ds-button--secondary" id="add">넣기</button></div><p class="hint" id="mine-say" role="status"></p><div class="chips" id="mine"></div></div>
+<div class="checks">${check('moon', '음력').replace('type="checkbox"', 'type="checkbox" checked')}${check('days', '절기·기념일').replace('type="checkbox"', 'type="checkbox" checked')}</div>
+${select('start', '한 주의 시작', '<option value="0">일요일</option><option value="1">월요일</option>')}${select('paper', '종이', '<option value="a4">A4</option><option value="a3">A3</option>')}</div></form>
+<div class="prose is-table"><h2>${Y}년 공휴일과 대체공휴일</h2><table><thead><tr><th scope="col">날짜</th><th scope="col">이름</th></tr></thead><tbody>${C.holidays(Y).map(h => `<tr><td>${span(h.from, h.to)}</td><td>${h.name}</td></tr>`).join('')}</tbody></table>
+<h2>${Y}년에 3일 넘게 쉬는 연휴</h2><table><thead><tr><th scope="col">날짜</th><th scope="col">며칠</th></tr></thead><tbody>${C.breaks(Y).map(r => `<tr><td>${span(r[0], r.at(-1))}</td><td>${r.length}일</td></tr>`).join('')}</tbody></table>
+<h2>${Y}년 달력 한 장</h2><a href="/img/2027-calendar.png" download="2027년 달력.png"><img src="/img/2027-calendar.png" width="1786" height="2526" loading="lazy" alt="${Y}년 달력, 공휴일과 대체공휴일이 표시된 A4 한 장"></a></div>
+<div class="prose">${fold(`<h2>${Y}년 달력을 엑셀로 받으면 일정을 쓸 수 있나요?</h2><p>네. 1월부터 12월까지 시트가 하나씩 있고, 날짜 아래 빈 칸에 일정을 쓰면 돼요. 오늘 날짜 칸에는 색이 들어와요.</p>
+<h2>한글파일 달력도 고칠 수 있나요?</h2><p>네. 달마다 표로 되어 있어서 칸을 눌러 바로 쓸 수 있어요. 한글 프로그램이 없으면 <a href="/hwp-edit">한글파일 편집·서명</a>에서 열어 고치세요.</p>
+<h2>음력 생일은 어떻게 넣나요?</h2><p>'생일·기념일'에서 음력을 고르고 날짜와 이름을 넣으면 ${Y}년 양력 날짜로 바꿔서 달력에 넣어요. 음력 30일이 없는 달이면 29일에 들어가요.</p>
+<h2>사진 달력도 만들 수 있나요?</h2><p>네. 사진을 1장 넣으면 모든 달에, 12장 넣으면 1월부터 차례로 들어가요. 사진을 끌어서 보이는 곳을 맞출 수 있어요. 선명하게 인쇄하려면 휴대폰 원본 사진을 넣으세요.</p>
+<h2>사진과 생일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 만들어요. 생일과 고른 모양은 다음에 다시 쓰도록 이 브라우저에만 남고, 사진은 남기지 않아요.</p>
+<h2>노동절과 제헌절도 빨간 날인가요?</h2><p>네. 두 날 모두 공휴일이에요. ${Y}년에는 둘 다 토요일이라 5월 3일(월)과 7월 19일(월)이 대체공휴일이에요. 현충일(6월 6일)은 일요일이지만 대체공휴일이 없어요.</p>
+<h2>가게나 회사에서 나눠 줘도 되나요?</h2><p>네. 만든 달력은 자유롭게 인쇄하고 나눠 줄 수 있어요. 직접 넣은 사진은 써도 되는 사진인지 확인하세요.</p>
+<p class="note">공휴일·음력·절기는 한국천문연구원 ${Y}년 달력자료(2026년 12월 26일 확인) 기준이에요. 임시공휴일이 새로 정해지면 달라질 수 있어요. 글꼴은 Pretendard(OFL)예요.</p>`)}</div>`, `const run=()=>{};Calendar.start();`, '<script src="/color.js"></script><script src="/hand.js"></script><script src="/papers.js"></script><script src="/calendar.js"></script>');
+}
 const range = after => field('pages', '쪽 번호' + after, '<input class="ds-input ds-input--large" id="pages" type="text" inputmode="text" autocomplete="off" placeholder="예: 1-3, 5">');
 page('pdf-split.html', 'PDF 나누기 무료 - 분할, 페이지 삭제, 순서 바꾸기, 회전', 'PDF에서 필요한 쪽만 빼내고 필요 없는 쪽은 지워요. 순서 바꾸기, 회전, 한 쪽씩 나누기도 횟수 제한 없이 무료예요. 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF나 한글 파일을', '.pdf,.hwp,.hwpx,application/pdf', false, 'split')}<div id="errs"></div><div><p class="crop-info" id="name"></p><ul class="pages" id="grid"></ul></div></div>
 <section class="panel result stack is-sticky" aria-label="PDF 만들기"><p class="panel-title" id="sum"></p>${select('how', '어떻게 할까요?', '<option value="keep">고른 쪽만 저장</option><option value="drop">고른 쪽 지우고 저장</option><option value="all">모든 쪽 저장 (순서·방향만)</option><option value="each">한 쪽씩 나누기</option><option value="every">몇 쪽마다 나누기</option>')}<div id="which">${range('')}</div><div id="each" hidden>${number('n', '몇 쪽마다 나눌까요?', 'inputmode="numeric" min="1" step="1" value="2"')}</div>
@@ -325,6 +356,37 @@ ${number('px', '가로 픽셀 (선택)', 'inputmode="numeric" min="50" max="6000
 <h2>사진이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 처리해요.</p>
 <h2>아이폰 사진도 JPG로 바뀌나요?</h2><p>네. HEIC, PNG, WebP 사진을 넣어도 JPG로 저장돼요.</p>`)}</div>`, `const run=()=>{};Papers.photo();`, '<script src="/hand.js"></script><script src="/papers.js"></script>');
 
+// 2027 연봉 실수령액. 표는 salary.js로 계산해서 넣는다(가족 1명, 비과세 월 20만 원)
+{ const S = require('./site/salary.js'), n = v => v.toLocaleString('ko-KR'), man = v => v >= 1e8 ? `${v / 1e8 | 0}억${v % 1e8 ? ' ' + n(v % 1e8 / 1e4) + '만' : ''}` : n(v / 1e4) + '만';
+  const list = []; for (let y = 24e6; y <= 2e8; y += y < 6e7 ? 1e6 : y < 1e8 ? 2e6 : 1e7) list.push(y);
+  const tr = y => { const o = { month: S.monthly(y), free: 200000 }, a = S.pay({ ...o, year: 2027 }), b = S.pay({ ...o, year: 2026 }), d = a.net - b.net; return `<tr><td><button type="button" data-pay="${y}">${man(y)}</button></td><td>${n(a.month)}</td><td>${n(a.total)}</td><td><strong>${n(a.net)}</strong></td><td>${d > 0 ? '+' : d < 0 ? '−' : ''}${n(Math.abs(d))}</td></tr>`; };
+  const people = Array.from({ length: 11 }, (_, i) => `<option value="${i + 1}">${i ? `${i + 1}명` : '1명 (나만)'}</option>`).join(''), kids = Array.from({ length: 11 }, (_, i) => `<option value="${i}">${i ? i + '명' : '없음'}</option>`).join('');
+  page('salary.html', '2027 연봉 실수령액 계산기·실수령액 표 - 4대보험, 세금 뗀 월급', '연봉이나 월급을 넣으면 2027년 4대보험과 세금을 뗀 월 실수령액이 바로 나와요. 연봉 2,400만 원부터 2억 원까지 실수령액 표와 2026년보다 줄어든 금액도 볼 수 있어요.', `<form class="calc"><div class="panel stack">${select('by', '무엇으로 계산할까요?', '<option value="year">연봉</option><option value="month">월급</option>')}
+<div data-by="year">${number('year', '연봉 (원)', 'inputmode="numeric" min="1000000" max="10000000000" value="40000000"', [[30000000, '3,000만'], [40000000, '4,000만'], [50000000, '5,000만'], [60000000, '6,000만']])}</div>
+<div data-by="month" hidden>${number('month', '세전 월급 (원)', 'inputmode="numeric" min="100000" max="1000000000" value="3000000"', [[2236300, '최저임금'], [2500000, '250만'], [3000000, '300만'], [4000000, '400만']])}</div>
+${number('free', '비과세 금액, 한 달 (원)', 'inputmode="numeric" min="0" max="100000000" value="200000"', [[0, '없음'], [200000, '식대 20만']])}
+<div class="two">${select('family', '부양가족 (나 포함)', people)}${select('kids', '그중 8~20세 자녀', kids)}</div>
+<details class="faq"><summary>더 고르기${icon('down', 'small')}</summary><div class="stack">${select('retire', '퇴직금', '<option value="">따로 받아요</option><option value="1">연봉에 들어 있어요</option>')}${select('share', '소득세 떼는 비율', '<option value="80">80%</option><option value="100" selected>100%</option><option value="120">120%</option>')}${select('job', '고용보험', '<option value="9">지금 0.9%</option><option value="10">인상안 1.0%</option>')}</div></details>
+<p class="peek" id="peek" aria-hidden="true"></p></div>
+<section class="panel result is-sticky" id="r" aria-live="polite" aria-label="계산 결과"></section></form>
+<div class="prose is-table is-pay"><h2>2027년 연봉 실수령액 표</h2><p class="hint">혼자, 식대 20만 원 기준이에요. 연봉을 누르면 자세히 나와요.</p><table><thead><tr><th scope="col">연봉</th><th scope="col">세전 월급</th><th scope="col">떼는 돈</th><th scope="col">월 실수령액</th><th scope="col">2026년보다</th></tr></thead><tbody>${list.map(tr).join('')}</tbody></table></div>
+<div class="prose">${fold(`<h2>연봉은 그대로인데 왜 실수령액이 줄었나요?</h2><p>2027년 1월부터 국민연금을 월급의 4.75%에서 5%로, 장기요양보험을 건강보험료의 13.14%에서 13.90%로 더 떼요. 세전 월급 300만 원에 식대 20만 원이면 한 달에 ${n(S.pay({ month: 3e6, free: 2e5, year: 2026 }).net - S.pay({ month: 3e6, free: 2e5 }).net)}원 줄어요.</p>
+<h2>2027년 4대보험은 몇 %를 떼나요?</h2><p>국민연금 5%, 건강보험 3.595%, 장기요양보험은 건강보험료의 13.90%, 고용보험 0.9%예요. 같은 금액을 회사도 내요. 국민연금은 월급 659만 원까지만 계산해서 한 달 329,500원이 가장 많아요(2027년 6월까지).</p>
+<h2>고용보험은 0.9%인가요, 1.0%인가요?</h2><p>2026년 12월 26일에 확인한 기준은 0.9%예요. 2027년부터 1.0%로 올리는 시행령 개정안이 입법예고됐지만, 확정됐다는 발표는 아직 찾지 못했어요. '더 고르기'에서 바꿔 비교할 수 있어요.</p>
+<h2>2027년 최저임금 실수령액은 얼마인가요?</h2><p>시급 10,700원, 주 40시간이면 세전 월급은 2,236,300원이에요. 혼자이고 비과세가 없으면 실수령액은 약 ${n(S.pay({ month: 2236300 }).net)}원이에요.</p>
+<h2>비과세 금액에는 무엇을 넣나요?</h2><p>월급 안에 들어 있는 비과세 금액이에요. 식대는 한 달 20만 원까지예요. 급여명세서의 비과세 칸을 보고 넣으세요.</p>
+<h2>부양가족은 누구를 세나요?</h2><p>나와, 연 소득 100만 원 이하인 배우자와 가족이에요. 자녀는 '부양가족'에 넣고, 8~20세라면 '그중 8~20세 자녀'에도 넣으세요.</p>
+<h2>실제 월급과 왜 다른가요?</h2><p>국민연금과 건강보험은 회사가 신고한 지난 소득으로 떼는 때가 많고, 4월에는 건강보험료 정산이 있어요. 상여금, 노조비, 회사 대출 같은 공제는 계산하지 않았어요. 소득세는 연말정산에서 다시 맞춰요.</p>
+<p class="note">소득세는 소득세법 시행령 별표 2 근로소득 간이세액표(2026년 2월 27일 개정) 금액이고, 지방소득세는 소득세의 10%예요. 10원 미만은 버려요. 새 간이세액표가 나오면 1월 뒤 금액이 달라질 수 있어요.</p>`)}</div>`, `
+$('kids').addEventListener('input',()=>{$('family').value=Math.min(11,Math.max($('family').value,Number($('kids').value)+1))});$('family').addEventListener('input',()=>{$('kids').value=Math.min($('kids').value,$('family').value-1)});
+document.querySelectorAll('[data-pay]').forEach(b=>b.addEventListener('click',()=>{$('by').value='year';$('year').value=b.dataset.pay;tidy();run();document.querySelector('.calc').scrollIntoView({behavior:'smooth'})}));
+function run(){$('peek').textContent='';const by=$('by').value;document.querySelectorAll('[data-by]').forEach(e=>{e.hidden=e.dataset.by!==by});
+const v=num(by),free=num('free');if(v===null)return bad(by==='year'?'연봉을 100만 원 이상으로 넣어 주세요.':'월급을 10만 원 이상으로 넣어 주세요.');if(free===null)return bad('비과세 금액을 0원 이상으로 넣어 주세요.');
+const family=Number($('family').value),kids=Number($('kids').value);
+const o={month:by==='year'?Salary.monthly(v,$('retire').value):v,free,family,kids,share:Number($('share').value),job:Number($('job').value)},a=Salary.pay(o),b=Salary.pay({...o,year:2026,job:9}),d=b.net-a.net;
+document.querySelectorAll('[data-pay]').forEach(e=>e.closest('tr').classList.toggle('is-on',by==='year'&&Number(e.dataset.pay)===v));
+$('peek').innerHTML='월 실수령액 <strong>'+won(a.net)+'</strong>';$('r').innerHTML=main('2027년 월 실수령액',won(a.net))+(d?'<p class="diff">2026년보다 한 달에 <strong>'+won(Math.abs(d))+(d>0?' 적어요':' 많아요')+'</strong></p>':'')+bar(a.net,a.month,'받는 돈','떼는 돈')+rows(row('세전 월급',won(a.month))+row('국민연금 5%',won(a.pension))+row('건강보험 3.595%',won(a.health))+row('장기요양보험',won(a.care))+row('고용보험 '+(o.job/10).toFixed(1)+'%',won(a.job))+row('소득세',won(a.income))+row('지방소득세',won(a.local))+row('떼는 돈',won(a.total))+row('1년 실수령액',won(a.net*12)))+(free>=o.month?warn('비과세 금액이 월급보다 많아요. 금액을 확인하세요.'):'')}`, '<script src="/salary.js"></script>');
+}
 page('weekly-holiday-pay.html', '주휴수당 계산기 2027 - 알바 월급 계산, 최저시급 10,700원', '시급과 일주일 근무시간을 넣으면 주휴수당과 알바 월급(세전)이 나와요. 2027년 최저시급 10,700원 기준으로 계산해요.', calc(select('y', '적용 연도', '<option value="2027">2027년 (최저시급 10,700원)</option><option value="2026">2026년 (최저시급 10,320원)</option>')
   + number('w', '시급 (원)', 'inputmode="numeric" min="1" max="1000000" value="10700"')
   + number('h', '일주일에 일하기로 한 시간 (시간)', 'inputmode="decimal" min="1" max="40" step="0.5" value="20"', [[15, '15시간'], [20, '20시간'], [30, '30시간'], [40, '40시간']]), `<h2>주휴수당은 언제 받나요?</h2><p>일주일에 일하기로 정한 시간이 15시간 이상이고, 정해진 근무일에 모두 출근했을 때 받아요. 딱 15시간이어도 포함돼요.</p>
