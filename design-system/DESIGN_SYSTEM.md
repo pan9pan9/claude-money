@@ -98,7 +98,7 @@
 | 둘을 나란히 | `.two` | 좁으면 저절로 한 줄에 하나 | 연봉, 연말정산, 달력, QR코드 |
 | 수 세기 | `count(id, 이름, 최대, 처음, 최소)` | 공통 스크립트 `step`. 누르면 form에 `input`이 간다 | 연말정산, 사다리타기 |
 | 뽑기 판 | `.is-draw`, `.board`, `.draw-say`(안내·결과 한 줄), `.draw-acts`(단추 줄) | `Draw.setup`, `Draw.link`, `Draw.image`, `Draw.copy`, `Draw.file`(영상 같은 파일), `Draw.item`(`이름*2`) (`draw.js`) | 사다리타기, 돌림판, 핀볼 뽑기 |
-| 대진표 쪽 | `teams`(명단 칸), `make`, `vsPad`(이긴 쪽 고르는 창), `cupPlay`, `leaguePlay`, `poolPlay` | 셈 `match.js`, 화면 `MatchUI.app`·`bracket`·`pad`·`picture`, 리그는 `games`·`table`·`cross`·`paper` (`match-ui.js`), 모양 `tools/match.css` | 토너먼트, 더블 엘리미네이션, 리그전, 조별리그 |
+| 대진표 쪽 | `teams`(명단 칸), `make`, `vsPad`(이긴 쪽 고르는 창), `cupPlay`, `leaguePlay`, `poolPlay` | 셈 `match.js`, 화면 `MatchUI.app`·`bracket`·`pad`·`picture`, 리그와 복식은 `games`·`table`·`cross`·`paper` (`match-ui.js`), 모양 `tools/match.css` | 토너먼트, 더블 엘리미네이션, 리그전, 조별리그, 배드민턴 |
 | 표를 엑셀·한글로 저장 | 화면 없음 | `Forms.saveXlsx`, `Forms.saveHwp` (`forms.js`). 칸마다 `{r, c, t, size, edge: 'lrtb'}` | 대진표 쪽 |
 | 엑셀 파일 만들기 | 화면 없음 | `Book.book`(수식 있는 시트), `Book.pack`(`xlsx.js`) | 연말정산, 달력 |
 | 누르면 값이 들어가는 추천 | `.tips` | 쪽에서 직접 | 연말정산 |

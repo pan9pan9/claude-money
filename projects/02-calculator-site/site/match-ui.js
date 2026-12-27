@@ -86,19 +86,20 @@
 
   // ---- 리그: 경기 목록, 순위, 리그표 ----
   // 라운드마다 제목과 경기 단추. rounds: [{ title, note, ids }], games[id]: [팀, 팀], res[id], now: 지금 할 경기
-  function games(box, { rounds, games, names, res, no, me = -1, now = -1, open }) {
-    const held = box.querySelector('.is-open')?.dataset.id;
+  // 한 편은 팀 번호 하나, 또는 복식이면 [사람, 사람]. no[id]는 앞에 적을 글자, tag[id]는 그 아래 이름표
+  function games(box, { rounds, games, names, res, no, tag, me = -1, now = -1, open }) {
+    const duo = x => [].concat(x), call = x => duo(x).map(w => names[w]).join('·'), held = box.querySelector('.is-open')?.dataset.id;
     box.replaceChildren(...rounds.flatMap(r => {
       const h = el('h3', '', r.title); if (r.note) h.append(el('span', '', r.note));
-      return [h, ...r.ids.map(id => { const [a, b] = games[id], s = res[id], e = el('button', 'kdk-game' + (id === now ? ' is-now' : '')), side = (who, k) => { const t = el('span', 'kdk-team' + (s && s[0] === 1 - k ? ' is-lost' : '')); t.append(el('b', who === me ? 'is-me' : '', names[who])); return t; }, mid = el('span', 'kdk-score'); e.type = 'button'; e.dataset.id = id;
-        if (s && s.length > 1) mid.append(el('b', '', score(s))); else mid.append(el('i', '', !s ? '결과' : s[0] === 2 ? '무승부' : s[0] ? '패 : 승' : '승 : 패')); e.append(el('span', 'kdk-no', String(no ? no[id] : id + 1)), side(a, 0), mid, side(b, 1));
-        e.setAttribute('aria-label', `${no ? no[id] : id + 1}경기, ${names[a]} 대 ${names[b]}, ${s ? (score(s) || (s[0] === 2 ? '무승부' : names[s[0] ? b : a] + ' 승리')) + ', 결과 고치기' : '결과 넣기'}`); e.addEventListener('click', () => { box.querySelector('.is-open')?.classList.remove('is-open'); e.classList.add('is-open'); open(id); }); return e; })];
+      return [h, ...r.ids.map(id => { const [a, b] = games[id], s = res[id], e = el('button', 'kdk-game' + (id === now ? ' is-now' : '')), side = (who, k) => { const t = el('span', 'kdk-team' + (s && s[0] === 1 - k ? ' is-lost' : '')); t.append(...duo(who).map(w => el('b', w === me ? 'is-me' : '', names[w]))); return t; }, mid = el('span', 'kdk-score'); e.type = 'button'; e.dataset.id = id;
+        if (s && s.length > 1) mid.append(el('b', '', score(s))); else mid.append(el('i', '', !s ? '결과' : s[0] === 2 ? '무승부' : s[0] ? '패 : 승' : '승 : 패')); const at = el('span', 'kdk-no', String(no ? no[id] : id + 1)); if (tag?.[id]) at.append(el('em', '', tag[id])); e.append(at, side(a, 0), mid, side(b, 1));
+        e.setAttribute('aria-label', `${no ? no[id] : id + 1 + '경기'}, ${tag?.[id] ? tag[id] + ', ' : ''}${call(a)} 대 ${call(b)}, ${s ? (score(s) || (s[0] === 2 ? '무승부' : call(s[0] ? b : a) + ' 승리')) + ', 결과 고치기' : '결과 넣기'}`); e.addEventListener('click', () => { box.querySelector('.is-open')?.classList.remove('is-open'); e.classList.add('is-open'); open(id); }); return e; })];
     }));
     if (held) box.querySelector(`button[data-id="${held}"]`)?.focus({ preventScroll: true });
   }
   // 순위표의 칸. rule: point(승점) | wins(이긴 경기)
-  const HEAD = { point: ['순위', '팀', '승', '무', '패', '득실', '승점'], wins: ['순위', '팀', '승', '패', '득실'] };
-  const line = (r, names, rule) => rule === 'point' ? [r.rank, names[r.who], r.win, r.draw, r.lose, M.signed(r.diff), r.point] : [r.rank, names[r.who], r.win, r.lose, M.signed(r.diff)];
+  const HEAD = { point: ['순위', '팀', '승', '무', '패', '득실', '승점'], wins: ['순위', '팀', '승', '패', '득실'], people: ['순위', '이름', '경기', '승', '패', '득실'] };
+  const line = (r, names, rule) => rule === 'people' ? [r.rank, names[r.who], r.all, r.win, r.lose, M.signed(r.diff)] : rule === 'point' ? [r.rank, names[r.who], r.win, r.draw, r.lose, M.signed(r.diff), r.point] : [r.rank, names[r.who], r.win, r.lose, M.signed(r.diff)];
   function table(box, list, names, rule, me = -1, up = 0) {
     const tr = (cells, tag, cls) => { const e = el('tr', cls); e.append(...cells.map(c => { const x = el(tag, '', c); if (tag === 'th') x.scope = 'col'; return x; })); return e; }, head = el('thead'), body = el('tbody'), done = list.some(r => r.play);
     head.append(tr(HEAD[rule], 'th')); body.append(...list.map((r, i) => tr(line(r, names, rule).map((c, k) => k || done ? c : '-'), 'td', [r.who === me ? 'is-me' : '', i < up ? 'is-up' : ''].filter(Boolean).join(' ')))); box.replaceChildren(head, body);
@@ -121,29 +122,31 @@
   }
 
   // ---- 쪽의 뼈대: 명단 → 만들기 → 보기. 마지막 것은 브라우저에, 받은 것은 주소 기록에 남는다 ----
+  // people(글) → 줄 목록(없으면 match.js의 것), row(줄, 번호, 고친 줄 넣기) → li, check(줄 목록, 고른 값) → 못 하는 까닭, lines(live) → 명단 칸에 적을 줄, same(live, 줄 목록) → 결과를 남겨도 되는지
   // o: { key, min, max, team, unit, opts: [select id], sum(n, 고른 값), build(이름, 고른 값) → live, free: 바꿔도 결과가 남는 고르기, read(링크 값) → live | null, pack(live), show(live, 앱), settle(n) }
   function app(o) {
     let names = [], live = null, made = null, given = false, me = -1; const form = $('setup'), picks = () => Object.fromEntries(o.opts.map(k => [k, $(k).value]));
     const store = () => given ? history.replaceState({ made: D.pack(o.pack(live)), me }, '') : D.keep(o.key, { text: $('names').value, names, picks: picks(), made, live: live && o.pack(live), me });
+    const list = text => (o.people || (t => M.people(t, o.team)))(text), lines = l => o.lines ? o.lines(l) : [...l.names];
     function roster() {
       const n = names.length, ok = n >= o.min && n <= o.max; $('found').textContent = !n ? '' : ok ? `${n}${o.unit}을 찾았어요` : n > o.max ? `${n}${o.unit}이에요. ${o.max}${o.unit}까지 할 수 있어요` : `${n}${o.unit}이에요. ${o.min}${o.unit}부터 할 수 있어요`;
-      $('found-box').hidden = !n; $('make').disabled = !ok; o.settle?.(n, picks()); $('sum').textContent = ok ? o.sum(n, picks()) : ''; $('who').replaceChildren(...names.map((s, i) => { const e = el('li'); e.append(el('span', '', i + 1), el('b', '', s)); return e; }));
+      $('found-box').hidden = !n; o.settle?.(n, picks()); const no = ok && o.check?.(names, picks()) || ''; $('make').disabled = !ok || !!no; $('sum').textContent = no || (ok ? o.sum(n, picks(), names) : ''); $('who').replaceChildren(...names.map((s, i) => { if (o.row) return o.row(s, i, now => { names[i] = now; $('names').value = names.join('\n'); roster(); store(); }); const e = el('li'); e.append(el('span', '', i + 1), el('b', '', s)); return e; }));
     }
-    const ui = { get live() { return live; }, get me() { return me; }, get given() { return given; }, get made() { return made; }, set(next) { live = next; store(); ui.show(); }, show() { fill(); o.show(live, ui); }, start: fresh => start(fresh) };
+    const ui = { get live() { return live; }, get me() { return me; }, get given() { return given; }, get made() { return made; }, set(next) { live = next; if (!given && o.lines) { names = lines(live); $('names').value = names.join('\n'); } store(); ui.show(); }, show() { fill(); o.show(live, ui); }, start: fresh => start(fresh) };
     function fill() { const e = $('me'); if (!e) return; e.replaceChildren(new Option(o.all, ''), ...live.names.map((s, i) => new Option(s, i))); e.value = me < 0 ? '' : me; }
     function view(play) { $('play').hidden = !play; form.hidden = play; if (play) { $('edit').querySelector('[data-t]').textContent = given ? '새 대진표' : '명단 고치기'; ui.show(); } else roster(); }
-    const type = () => { names = M.people($('names').value, o.team); roster(); store(); };
+    const type = () => { names = list($('names').value); roster(); store(); };
     form.addEventListener('submit', e => e.preventDefault()); $('names').addEventListener('input', type); form.addEventListener('input', e => { if (e.target.id !== 'names') { roster(); store(); } });
     document.querySelectorAll('[data-fill]').forEach(b => b.addEventListener('click', () => { $('names').value = M.range(Number(b.dataset.fill)).map(i => `${i + 1}${o.unit === '팀' ? '팀' : '번'}`).join('\n'); type(); }));
     // fresh면 다시 뽑는다. 이름만 고친 것이면 결과를 남긴다
-    const start = fresh => { const p = picks(), keep = !fresh && live && made && o.opts.every(k => made[k] === p[k] || o.free?.includes(k)) && M.renamed(live.names, names); if (!keep && live?.res.some(Boolean) && !confirm('넣은 결과가 지워져요. 대진표를 새로 만들까요?')) return; if (!keep) me = -1; live = o.build([...names], p, keep ? live : null); made = p; names = [...live.names]; $('names').value = names.join('\n'); store(); view(true); scrollTo({ top: 0 }); };
+    const start = fresh => { const p = picks(), keep = !fresh && live && made && o.opts.every(k => made[k] === p[k] || o.free?.includes(k)) && (o.same ? o.same(live, names) : M.renamed(live.names, names)); if (!keep && live?.res.some(Boolean) && !confirm('넣은 결과가 지워져요. 대진표를 새로 만들까요?')) return; if (!keep) me = -1; live = o.build([...names], p, keep ? live : null); made = p; names = lines(live); $('names').value = names.join('\n'); store(); view(true); scrollTo({ top: 0 }); };
     $('make').addEventListener('click', () => start(false));
     $('edit').addEventListener('click', () => { if (given) { given = false; D.forget(); load(); } view(false); scrollTo({ top: 0 }); });
     $('me')?.addEventListener('change', () => { me = $('me').value === '' ? -1 : Number($('me').value); store(); ui.show(); });
     $('link').addEventListener('click', e => D.link(e.currentTarget, o.title, o.pack(live)));
     const whose = v => Number.isInteger(v) && v >= 0 && live && v < live.names.length ? v : -1;
     function load() {
-      const s = D.kept(o.key); $('names').value = typeof s?.text === 'string' ? s.text : ''; names = Array.isArray(s?.names) && s.names.every(v => typeof v === 'string') ? s.names : M.people($('names').value, o.team);
+      const s = D.kept(o.key); $('names').value = typeof s?.text === 'string' ? s.text : ''; names = Array.isArray(s?.names) && s.names.every(v => typeof v === 'string') ? s.names : list($('names').value);
       o.opts.forEach(k => { const v = s?.picks?.[k]; if ([...$(k).options].some(e => e.value === v)) seg(k, v); }); live = s?.live ? o.read(s.live) : null; made = live && s.made || null; me = whose(s?.me);
     }
     addEventListener('hashchange', () => { if (location.hash.startsWith('#s=')) location.reload(); });

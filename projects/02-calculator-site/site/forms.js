@@ -40,9 +40,9 @@
       cells.push(put(i + 1, 0, short ? `${i + 1}. ${names[who]}` : names[who], { bold: !blank, soft: blank, h: blank ? 'left' : 'center' }), ...M.range(room).map(j => put(i + 1, j + 1, i === j ? '' : got.get(who + ',' + teams[j]) || '', { fill: i === j || j >= teams.length ? 'D5DAE4' : undefined })), ...v.map((t, k) => put(i + 1, room + 1 + k, t))); }); return cells;
   }
   const columns = (W, first, room, tail, rule) => { const n = rule === 'point' ? 6 : 4; return [first, ...Array(room).fill((W - first - tail * n) / room), ...Array(n).fill(tail)]; };
-  // 경기 순서: 한 장에 두 단, 넘치면 다음 장. all: [제목, 오른쪽 글] | [번호, 앞 팀, 결과, 뒤 팀]
-  function turns(all, title, wide) {
-    const W = wide ? 277 : 190, lines = wide ? 21 : 32, per = lines * 2, pages = []; for (let p = 0; p * per < all.length; p++) { const part = all.slice(p * per, (p + 1) * per), rows = Math.min(lines, part.length), two = part.length > lines, half = two ? W / 2 - 3 : Math.min(W, 130), cs = []; const col = [10, (half - 10 - 22) / 2, 22, (half - 10 - 22) / 2];
+  // 경기 순서: 한 장에 두 단, 넘치면 다음 장. all: [제목, 오른쪽 글] | [번호, 앞 팀, 결과, 뒤 팀]. no: 번호 칸 너비
+  function turns(all, title, wide, no = 10) {
+    const W = wide ? 277 : 190, lines = wide ? 21 : 32, per = lines * 2, pages = []; for (let p = 0; p * per < all.length; p++) { const part = all.slice(p * per, (p + 1) * per), rows = Math.min(lines, part.length), two = part.length > lines, half = two ? W / 2 - 3 : Math.min(W, 130), cs = []; const col = [no, (half - no - 22) / 2, 22, (half - no - 22) / 2];
       part.forEach((x, i) => { const r = i % lines, c = i >= lines ? 5 : 0; if (x.length === 2) { cs.push({ r, c, t: '', edge: 'b' }, { r, c: c + 1, t: x[0], size: 10, bold: true, edge: 'b' }, { r, c: c + 2, t: '', edge: 'b' }, { r, c: c + 3, t: x[1], size: 9, soft: true, h: 'right', edge: 'b' }); } else x.forEach((t, k) => cs.push({ r, c: c + k, t, size: k ? 11 : 9, soft: !k, bold: k === 1 || k === 3, h: k === 1 ? 'right' : k === 3 ? 'left' : 'center', edge: 'b' })); });
       pages.push({ name: '경기 순서', title: `${title} - 경기 순서`, wide, middle: true, cols: two ? [...col, 6, ...col] : col, rows: Array(rows).fill(Math.min(9, (wide ? 165 : 248) / lines)), cells: cs }); }
     return pages;
@@ -117,7 +117,7 @@
     e.endBatch(); return e;
   }
 
-  const api = { cup, league, leagueBook, pools, book, said, fit, edges, sheet, xlsx, hwp, ref, letter, safe, INK, SOFT, LINE };
+  const api = { cup, league, leagueBook, pools, turns, book, said, fit, edges, sheet, xlsx, hwp, ref, letter, safe, INK, SOFT, LINE };
   if (typeof module !== 'undefined') { module.exports = api; return; }
   // 단추를 누르면 만들어 저장한다. 한글은 만드는 부품(30MB쯤)을 처음 한 번 받는다
   const word = (b, s) => { const t = b.querySelector('[data-t]'); t.dataset.was ||= t.textContent; t.textContent = s || t.dataset.was; };

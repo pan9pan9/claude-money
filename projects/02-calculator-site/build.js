@@ -26,6 +26,7 @@ const TOOLS = [
   ['/league', '리그전 대진표 만들기', '라운드 순서와 순위표, 엑셀 자동 계산', '대진표를 짤 때', 'grid', '리그전 대진표 양식 풀리그 대진표 만들기 엑셀 한글 hwp 4팀 5팀 6팀 7팀 8팀 10팀 짜기 작성법 프로그램 탁구 축구 풋살 족구 승점 득실 순위표 계산'],
   ['/group-stage', '조별리그 대진표 만들기', '조 추첨부터 결선 토너먼트까지', '대진표를 짤 때', 'pools', '조별리그 대진표 프로그램 양식 엑셀 한글 랜덤 조 편성 조 추첨 조편성 예선 본선 결선 토너먼트 16강 8강 와일드카드 축구 풋살 족구 배드민턴 탁구 대회'],
   ['/double-elimination', '더블 엘리미네이션 대진표', '두 번 지면 탈락, 패자조 자동 연결', '대진표를 짤 때', 'twocup', '더블 엘리미네이션 대진표 만들기 더블엘리 패자조 승자조 4팀 8팀 16팀 패자부활전 브래킷 게임 대회 스타 롤 철권 당구 팔씨름 이중 토너먼트 엑셀 양식'],
+  ['/badminton', '배드민턴 대진표 만들기', '남복·여복·혼복, 급수, 늦참까지', '대진표를 짤 때', 'shuttle', '배드민턴 대진표 프로그램 어플 양식 복식 남복 여복 혼복 급수 코트 배정 자동 매칭 월례대회 정모 동호회 클럽 민턴 게임판'],
   ['/kdk', 'KDK 대진표', '명단을 넣으면 복식 대진과 순위까지', '대진표를 짤 때', 'court', 'kdk 대진표 만들기 테니스 대진표 복식 대진표 배드민턴 탁구 피클볼 3게임 4게임 월례대회 동호회 클럽 정모 순위 점수 매니저 프로그램 어플'],
   ['/ladder', '사다리타기', '이름을 넣고 당첨, 순서, 팀을 뽑기', '모여서 정할 때', 'ladder', '사다리게임 사다리 게임 만들기 온라인 사이트 링크 공유 랜덤 뽑기 제비뽑기 추첨기 당첨 순서 정하기 팀 나누기 조 짜기 당번 자리 뽑기 복불복 이름 뽑기'],
   ['/pinball', '핀볼 뽑기', '이름을 넣고 구슬을 굴려 1등, 꼴찌, 순서 정하기', '모여서 정할 때', 'pinball', '핀볼 룰렛 핀볼뽑기 핀볼 추첨기 제비뽑기 구슬 뽑기 구슬 굴리기 레이스 마블 내기 순서 정하기 랜덤 뽑기 경품 추첨 이름 뽑기 녹화 온라인 링크'],
@@ -72,6 +73,7 @@ const ART = {
   cup: '<path class="ds" d="M4 6h8v8H4M4 18h8v8H4M12 10h7v12h-7M19 16h9"/><circle class="o" cx="25" cy="16" r="5"/>',
   twocup: '<path class="ds" d="M4 5h8v6H4M12 8h8"/><path class="l" d="M4 19h7v8H4zM14 21h7v4h-7z"/><path class="ds" d="M4 19h7v8H4M11 23h9V8h2"/><circle class="o" cx="25" cy="15" r="4.500"/>',
   pools: '<rect class="l" x="3" y="4" width="11" height="10" rx="2.500"/><rect class="l" x="3" y="18" width="11" height="10" rx="2.500"/><path class="ds" d="M6.500 9h4M6.500 23h4M14 9h6v14h-6M20 16h3"/><circle class="o" cx="26" cy="16" r="4"/>',
+  shuttle: '<g transform="rotate(35 16 16)"><path class="l" d="M8 4h16l-4.500 15h-7z"/><path class="ds" d="M8 4l4.500 15M24 4l-4.500 15M16 4v15"/><path class="o" d="M10.500 20h11v2a5.500 5.500 0 0 1-11 0z"/></g>',
   grid: '<rect class="l" x="3" y="4" width="26" height="24" rx="4"/><path class="ds" d="M3 11h26M11 4v24"/><path class="o" d="M14 14h6v5h-6zM23 21h4v5h-4z"/>',
   court: '<rect class="l" x="4" y="2.500" width="24" height="27" rx="4"/><path class="ds" d="M9 7h14v18H9zM9 16h14M16 11v10"/><circle class="o" cx="24" cy="24" r="5"/>',
   pinball: '<rect class="l" x="4" y="2.500" width="24" height="27" rx="5"/><circle class="d" cx="10.500" cy="15" r="2.300"/><circle class="d" cx="21.500" cy="15" r="2.300"/><circle class="d" cx="21.500" cy="8" r="2.300"/><circle class="o" cx="14" cy="8.500" r="4"/><path class="ds" d="m8.500 21.500 5 3.500M23.500 21.500l-5 3.500"/>',
@@ -140,7 +142,7 @@ const css = [...['palette', 'typography', 'spacing', 'shape', 'layout', 'elevati
 fs.writeFileSync(path.join(__dirname, 'site', 'style.css'), css);
 const esc = o => JSON.stringify(o).replace(/</g, '\\u003c');
 // 링크로 받은 이름은 광고·통계 코드가 주소를 읽기 전에 주소창에서 지운다. 새로 고쳐도 남게 history에 둔다
-const GIVEN = `<script>if(location.hash.startsWith('#s='))history.replaceState({made:location.hash.slice(3)},'',location.pathname)</script>`, SHARED = ['/kdk', '/tournament', '/league', '/group-stage', '/double-elimination', '/ladder', '/wheel', '/pinball'];
+const GIVEN = `<script>if(location.hash.startsWith('#s='))history.replaceState({made:location.hash.slice(3)},'',location.pathname)</script>`, SHARED = ['/kdk', '/tournament', '/league', '/group-stage', '/badminton', '/double-elimination', '/ladder', '/wheel', '/pinball'];
 const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js"></script>') => {
   const url = file === 'index.html' ? '/' : '/' + file.replace('.html', '');
   const tool = TOOLS.find(t => t[0] === url), home = url === '/';
@@ -408,6 +410,27 @@ ${poolPlay}
 <h2>엑셀로 저장하면 순위도 계산되나요?</h2><p>네. 경기 시트의 노란 칸에 점수를 넣으면 순위 시트에서 조마다 순위가 바뀌어요. 다만 엑셀 안에서는 맞대결과 추첨을 계산하지 않고, 결선 시트의 팀 이름은 직접 적어야 해요. 자동으로 올라가게 하려면 이 화면에서 결과를 넣으세요.</p>
 ${RESEND}
 ${PRIVATE}`)}</div>`, `const run=()=>{};Pools.start();`, MATCH + '<script src="/cup.js"></script><script src="/pools.js"></script>'); }
+  // 배드민턴 복식: 성별과 급수를 맞춰 짜고, 사람이 바뀌면 남은 경기를 다시 짠다
+  { const B = require('./site/badminton.js'), crew = `<dialog class="signer" id="crew" aria-labelledby="crew-title"><p class="panel-title" id="crew-title" tabindex="-1">사람이 바뀌었나요?</p><div class="stack crew"><div><p class="hint">간 사람은 눌러서 빼세요. 다시 누르면 돌아와요.</p><div class="chips" id="crew-list"></div></div>${field('crew-new', '늦게 온 사람', '<textarea class="ds-input ds-input--large" id="crew-new" rows="2" autocomplete="off" spellcheck="false" placeholder="박구름 여 C"></textarea>')}${field('crew-from', '다시 짤 곳', `<span class="ds-select-wrap"><select class="ds-input ds-input--large ds-select ds-select--large" id="crew-from"></select>${icon('down', 'small', 'ds-select-icon')}</span>`, '<p class="hint">지금 치고 있는 라운드가 있으면 그다음 라운드를 고르세요.</p>')}<p id="crew-sum" role="status"></p></div><div class="kdk-save"><button type="button" class="ds-button ds-button--large ds-button--primary" id="crew-go">남은 경기 다시 짜기</button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="crew-close">닫기</button></div></dialog>`;
+  const rows = [[8, 2], [10, 2], [12, 2], [12, 3], [16, 3], [16, 4], [20, 4], [24, 4]].map(([n, c]) => { const t = B.total(n, 4), r = Math.ceil(t / c); return `<tr><td>${n}명</td><td>${c}개</td><td>${t}경기</td><td>${r}라운드</td><td>${[Math.floor(r * 15 / 60) + '시간', r * 15 % 60 ? r * 15 % 60 + '분' : ''].filter(Boolean).join(' ')}</td></tr>`; }).join('');
+  page('badminton.html', '배드민턴 대진표 만들기 - 남복·여복·혼복, 급수 맞춰 자동 복식', '이름을 붙여 넣으면 배드민턴 복식 대진표를 코트마다 짜요. 4명부터 40명까지 남복, 여복, 혼복과 급수를 맞추고 같은 짝과 상대를 되도록 피해요. 늦게 온 사람이 있으면 남은 경기만 다시 짜요. 한글, 엑셀로 저장할 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('참가자', '한 줄에 한 명씩 적어요. 카톡 명단을 붙여 넣어도 돼요. ‘김하늘 남 B’처럼 성별과 급수를 함께 적을 수 있어요.', ['김하늘 남 B', '이바다 여 C', '박나무 남 A', '최강산 남 초심'], [8, 12, 16], '명')}
+<div class="panel stack"><div class="two">${select('courts', '코트 수', M.range(10).map(i => `<option value="${i + 1}"${i === 1 ? ' selected' : ''}>${i + 1}개</option>`).join(''))}${select('per', '한 사람 경기 수', [2, 3, 4, 5, 6, 7, 8].map(i => `<option value="${i}"${i === 4 ? ' selected' : ''}>${i}경기</option>`).join(''))}</div>
+<div>${select('kind', '남녀', '<option value="any">섞어서</option><option value="set">성별 맞춰서</option><option value="mixed">혼복만</option>')}<p class="hint" id="kind-hint"></p></div>
+<div>${select('level', '급수', '<option value="0">안 봐요</option><option value="1">비슷하게</option>')}<p class="hint" id="level-hint"></p></div>${make}</div>
+<section class="panel cups-blank" aria-labelledby="blank-title"><h2 class="panel-title" id="blank-title">번호로 짠 대진표 양식</h2>${select('blank', '사람과 코트', ['8-2', '10-2', '12-2', '12-3', '16-3', '20-4'].map(v => `<option value="${v}"${v === '12-2' ? ' selected' : ''}>${v.replace('-', '명 ')}코트</option>`).join(''))}<p class="hint">번호 옆에 이름을 적어 쓰세요. 한 사람이 4경기씩 쳐요.</p>
+<div class="draw-acts cups-acts">${act('blank-hwp', '한글 저장', 'page')}${act('blank-excel', '엑셀 저장', 'table')}</div></section></form>
+<div class="cups is-draw" id="play" hidden><div class="kdk"><section class="panel kdk-me" aria-label="다음 경기">${wholeSelect('내 이름')}${mineCard}</section>
+<section class="panel kdk-list" aria-label="경기"><div class="kdk-head"><h2 class="panel-title" id="left"></h2>${linker}</div><p class="hint" id="say" role="status"></p><div class="match-games" id="games"></div></section>
+<section class="panel kdk-rank" aria-labelledby="rank-title"><h2 class="panel-title" id="rank-title"></h2><table id="rank"></table></section>
+<div class="draw-acts kdk-acts"><div class="crew-open">${act('crew-open', '늦게 온 사람·간 사람', 'mix')}</div>${files}${act('again-draw', '다시 짜기', 'mix')}${act('edit', '명단 고치기', 'pen')}</div></div></div>${vsPad}${crew}
+<div class="prose">${fold(`<h2>배드민턴 복식 대진표는 어떤 순서로 짜나요?</h2><p>경기를 적게 친 사람과 오래 쉰 사람을 먼저 넣어요. 그다음 같은 사람과 다시 짝이 되거나 같은 상대를 또 만나는 일이 적게 자리를 바꿔요. 예를 들어 12명이 코트 2개에서 4경기씩 치면 12경기를 6라운드로 하고, 라운드마다 4명이 쉬어요.</p>
+<h2>몇 명이 코트 몇 개면 얼마나 걸리나요?</h2><p>한 사람이 4경기씩 치고 한 경기에 15분 걸릴 때예요. 경기 시간은 점수와 쉬는 시간에 따라 달라요.</p><div class="kdk-table"><table><thead><tr><th scope="col">사람</th><th scope="col">코트</th><th scope="col">모든 경기</th><th scope="col">라운드</th><th scope="col">걸리는 시간</th></tr></thead><tbody>${rows}</tbody></table></div>
+<h2>남복, 여복, 혼복을 나눠서 짤 수 있나요?</h2><p>네. ‘성별 맞춰서’를 고르면 남자 4명, 여자 4명, 남녀 한 명씩 짝인 경기만 나와요. ‘혼복만’을 고르면 모든 경기가 남녀 짝이에요. 남자 8명, 여자 4명이 혼복만 치면 여자가 두 배로 많이 쳐요. 이럴 때는 ‘성별 맞춰서’가 고르게 돌아가요.</p>
+<h2>급수는 어떻게 맞추나요?</h2><p>A는 1, B는 2, C는 3, D는 4, 초심은 5로 보고 두 편의 합이 비슷하게 짜요. A와 D가 한 편이면 5라서, B와 C가 짝인 편과 맞아요. 급수를 적지 않은 사람은 C로 봐요.</p>
+<h2>늦게 온 사람이나 먼저 간 사람이 있으면 어떻게 하나요?</h2><p>‘늦게 온 사람·간 사람’을 눌러 고치고 몇 라운드부터 다시 짤지 골라요. 그 앞 경기와 결과는 그대로 남아요. 늦게 온 사람은 그때까지 가장 적게 친 사람만큼 친 것으로 보고, 몰아서 치지 않고 다른 사람과 번갈아 들어가요.</p>
+<h2>KDK 대진표와 무엇이 다른가요?</h2><p><a href="/kdk">KDK 대진표</a>는 5명부터 16명까지 처음부터 정해진 번호표대로 쳐요. 이 대진표는 40명까지 할 수 있고, 성별과 급수를 보고, 중간에 사람이 바뀌어도 이어서 짤 수 있어요. 대신 짤 때마다 대진이 달라져요.</p>
+${RESEND}
+${PRIVATE}`)}</div>`, `const run=()=>{};Badminton.start();`, MATCH + '<script src="/badminton.js"></script>'); }
   // KDK 대진표. 대진 계산과 화면은 kdk.js
   { const K = require('./site/kdk.js'), no = t => t.map(x => x + 1).join('·'), pad = k => `<div class="kdk-pad"><p><b id="pad-n${k}"></b><em id="pad-w${k}" hidden>이김</em></p><div class="kdk-keys" id="pad-k${k}" role="group" aria-labelledby="pad-n${k}"></div></div>`;
   const rows = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map(n => `<tr><td>${n}명</td><td>${K.plan(n, 1).map(g => `<span>${no(g.a)} : ${no(g.b)}</span>`).join(' ')}</td></tr>`).join('');
@@ -835,7 +858,7 @@ say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('n
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 // 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
-const CHANGED = { '/': '2026-12-27', '/annual-leave': '2026-12-27', '/tournament': '2026-12-27', '/double-elimination': '2026-12-27', '/league': '2026-12-27', '/group-stage': '2026-12-27', '/kdk': '2026-12-27', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-25' };
+const CHANGED = { '/': '2026-12-27', '/annual-leave': '2026-12-27', '/tournament': '2026-12-27', '/double-elimination': '2026-12-27', '/league': '2026-12-27', '/group-stage': '2026-12-28', '/badminton': '2026-12-28', '/kdk': '2026-12-27', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-25' };
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || '2026-12-23'}</lastmod></url>`).join('\n')}

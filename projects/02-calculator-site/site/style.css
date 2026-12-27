@@ -1873,6 +1873,20 @@ button.cup-game:hover{background:var(--ds-palette-gray-50)}
 .pool-tie .hint{margin:0}
 .pool-tie .ds-button{max-width:100%;white-space:normal}
 .pool-wild{margin:var(--ds-space-8) 0 var(--ds-space-16)}
+/* 배드민턴: 명단에서 성별과 급수 고르기, 사람 바꾸기 창 */
+.kdk-who.is-crew{grid-template-columns:minmax(0,1fr)}
+.kdk-who.is-crew li{align-items:center}
+.kdk-who.is-crew b{flex:1}
+.crew-set{display:flex;flex:none;align-items:center;gap:var(--ds-space-8)}
+.crew-set [aria-pressed=true],.crew .chips [aria-pressed=true]{border-color:var(--ds-picked-line);background:var(--ds-picked-surface);box-shadow:var(--ds-picked-ring)}
+.crew-set .ds-select-wrap{width:92px}
+.crew-set select{min-height:44px;height:44px;padding-inline:var(--ds-space-12) var(--ds-space-32)}
+.crew{margin-top:var(--ds-space-16)}
+.crew .chips [aria-pressed=false]{color:var(--ds-text-sub);text-decoration:line-through}
+#crew{max-height:calc(100dvh - 32px);overflow-y:auto}
+#crew-title:focus{outline:none}
+.crew-open{grid-column:1/-1;display:grid}
+.crew-open~#edit{grid-column:auto}
 @media (max-width:1023px){
   .cups{gap:var(--ds-space-16)}
 }
