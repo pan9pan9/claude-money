@@ -42,8 +42,11 @@ const FILES = {
   salary: [['월급', `document.querySelector('[data-seg=by] [data-v=month]').click();T.type('month','12,345,678')`]],
   'allergy-label': [['결과', `T.type('ig','밀가루, 설탕, 버터, 달걀, 아몬드가루, 땅콩, 새우, 호두, 소금')`]],
   'ad-disclosure': [['문구 확인', `T.type('mine','체험단으로 선물 받았고 수수료를 받을 수 있음 AD')`]],
+  kdk: [['명단', `T.type('names','김민수\\n박지훈\\n이수진\\n최영호\\n정미경\\n한동석\\n오세라\\n황보윤태식');await T.until(()=>!document.getElementById('make').disabled)`], ['대진표', `T.click('make');await T.until(()=>T.see('play'));T.type('me','2')`], ['점수 창', `document.querySelector('.kdk-game').click();await T.until(()=>document.getElementById('pad').open)`], ['순위', `document.querySelectorAll('#pad-k0 button')[6].click();document.querySelectorAll('#pad-k1 button')[3].click();T.click('pad-save');await T.until(()=>T.see('rank-box'))`]],
   'character-count': [['글 넣음', `T.type('t','도구팡에서 글자수를 세어 보아요. '.repeat(80));T.type('m','1000')`]],
 };
+// 9MB 엔진을 받는 것은 --only hwp-edit로 부를 때만 본다
+if (ONLY.includes('hwp-edit')) FILES['hwp-edit'] = [['새 문서', `await T.until(()=>!document.body.innerText.includes('준비하는 중'),40000);T.click('blank');await T.until(()=>!T.see('invite')&&!document.querySelector('[data-do=sign]').disabled,20000)`], ['서명 창', `document.querySelector('[data-do=sign]').click();await T.until(()=>document.getElementById('signer').open)`]];
 const STATES = { ...FILES, '*': [['접은 설명 펼침', `document.querySelectorAll('details').forEach(d=>d.open=true)`]] };
 
 /** 쪽 안에서 도는 검사. 깨진 것을 [종류, 어디, 얼마] 목록으로 돌려준다 */
@@ -55,7 +58,7 @@ function inspect() {
   };
   const seen = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return e.checkVisibility() && r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.opacity !== '0' && !e.closest('[hidden],dialog:not([open])'); };
   const scrolls = e => { for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)) return true; return false; };
-  const all = [...document.body.querySelectorAll('*')].filter(e => !e.closest('svg') || e.tagName === 'svg').filter(seen);
+  const all = [...(document.querySelector('dialog[open]') || document.body).querySelectorAll('*')].filter(e => !e.closest('svg') || e.tagName === 'svg').filter(seen);
 
   if (document.documentElement.scrollWidth > W) out.push(['가로로 넘침', 'html', `${document.documentElement.scrollWidth - W}px`]);
   for (const e of all) {

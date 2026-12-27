@@ -112,6 +112,10 @@
 #sign-bad{margin-bottom:var(--ds-space-16);color:var(--ds-palette-red-600)}
 #sign-where{margin-bottom:var(--ds-space-16)}
 .signer-acts{display:flex;justify-content:flex-end;gap:var(--ds-space-8)}
+/* 좁은 창에서는 도구를 두 줄로 놓아 숨는 것이 없게 한다. 휴대폰은 옆으로 민다 */
+@media (min-width:768px) and (max-width:1023px){
+  .tool-row{flex-wrap:wrap}
+}
 @media (max-width:767px){
   .editor{margin-inline:calc(var(--ds-space-16)*-1)}
   .bar-top,.view{border-radius:0;border-inline:0}

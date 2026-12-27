@@ -21,6 +21,7 @@ const TOOLS = [
   ['/pdf-to-jpg', 'PDF JPG 변환', 'PDF와 한글 파일을 그림으로', '서류를 제출할 때', 'image', 'pdf 이미지 png 사진 그림 변환 고화질 캡처 hwp hwpx 한글'],
   ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '서류를 제출할 때', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
   ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞춘 JPG', '서류를 제출할 때', 'photo', '증명사진 여권사진 크기 조절 자르기 압축 원서접수 heic jpg png webp 변환 픽셀 200kb 100kb 50kb'],
+  ['/kdk', 'KDK 대진표', '명단을 넣으면 복식 대진과 순위까지', '모여서 정할 때', 'court', 'kdk 대진표 만들기 테니스 대진표 복식 대진표 배드민턴 탁구 피클볼 3게임 4게임 월례대회 동호회 클럽 정모 순위 점수 매니저 프로그램 어플'],
   ['/ladder', '사다리타기', '이름을 넣고 당첨, 순서, 팀을 뽑기', '모여서 정할 때', 'ladder', '사다리게임 사다리 게임 만들기 온라인 사이트 링크 공유 랜덤 뽑기 제비뽑기 추첨기 당첨 순서 정하기 팀 나누기 조 짜기 당번 자리 뽑기 복불복 이름 뽑기'],
   ['/pinball', '핀볼 뽑기', '이름을 넣고 구슬을 굴려 1등, 꼴찌, 순서 정하기', '모여서 정할 때', 'pinball', '핀볼 룰렛 핀볼뽑기 핀볼 추첨기 제비뽑기 구슬 뽑기 구슬 굴리기 레이스 마블 내기 순서 정하기 랜덤 뽑기 경품 추첨 이름 뽑기 녹화 온라인 링크'],
   ['/wheel', '돌림판 돌리기', '항목을 넣고 돌려서 하나 뽑기', '모여서 정할 때', 'wheel', '룰렛 돌리기 만들기 돌림판 만들기 랜덤 뽑기 추첨기 경품 추첨 이름 뽑기 점심 메뉴 추천 제비뽑기 발표자 벌칙 온라인 링크'],
@@ -62,6 +63,7 @@ const ICONS = {
 const icon = (n, size = 'medium', cls = '') => `<span class="ds-system-icon ds-system-icon--${size} ${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${ICONS[n]}</svg></span>`;
 // 도구 그림. 직접 그린 32칸 그림: d 남색, l 연한 색, o 주황, w 흰색, b 배지, *s·wt 선
 const ART = {
+  court: '<rect class="l" x="4" y="2.500" width="24" height="27" rx="4"/><path class="ds" d="M9 7h14v18H9zM9 16h14M16 11v10"/><circle class="o" cx="24" cy="24" r="5"/>',
   pinball: '<rect class="l" x="4" y="2.500" width="24" height="27" rx="5"/><circle class="d" cx="10.500" cy="15" r="2.300"/><circle class="d" cx="21.500" cy="15" r="2.300"/><circle class="d" cx="21.500" cy="8" r="2.300"/><circle class="o" cx="14" cy="8.500" r="4"/><path class="ds" d="m8.500 21.500 5 3.500M23.500 21.500l-5 3.500"/>',
   ladder: '<rect class="l" x="3" y="3" width="26" height="26" rx="5"/><path class="ds" d="M9.500 7.500v17M16 7.500v17M22.500 7.500v17M16 11h6.500M9.500 20h6.500"/><path class="os" d="M9.500 7.500V14.500H16V20"/><circle class="o" cx="16" cy="24.500" r="3"/>',
   wheel: '<circle class="d" cx="16" cy="17.500" r="12"/><path class="l" d="M16 17.500V5.500a12 12 0 0 1 10.400 6z"/><path class="o" d="M16 17.500l10.400-6a12 12 0 0 1 0 12z"/><path class="l" d="M16 17.500v12a12 12 0 0 1-10.400-6z"/><circle class="w" cx="16" cy="17.500" r="3.200"/><path class="o" d="M12.800 1.500h6.400L16 7.500z"/>',
@@ -128,7 +130,7 @@ const css = [...['palette', 'typography', 'spacing', 'shape', 'layout', 'elevati
 fs.writeFileSync(path.join(__dirname, 'site', 'style.css'), css);
 const esc = o => JSON.stringify(o).replace(/</g, '\\u003c');
 // 링크로 받은 이름은 광고·통계 코드가 주소를 읽기 전에 주소창에서 지운다. 새로 고쳐도 남게 history에 둔다
-const GIVEN = `<script>if(location.hash.startsWith('#s='))history.replaceState({made:location.hash.slice(3)},'',location.pathname)</script>`, SHARED = ['/ladder', '/wheel', '/pinball'];
+const GIVEN = `<script>if(location.hash.startsWith('#s='))history.replaceState({made:location.hash.slice(3)},'',location.pathname)</script>`, SHARED = ['/kdk', '/ladder', '/wheel', '/pinball'];
 const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js"></script>') => {
   const url = file === 'index.html' ? '/' : '/' + file.replace('.html', '');
   const tool = TOOLS.find(t => t[0] === url), home = url === '/';
@@ -308,6 +310,32 @@ ${colorPicker('tone', [['ink', 'QR 색'], ['back', '바탕색']])}
   const full = `<button type="button" class="ds-button ds-button--medium ds-button--ghost" id="full" hidden>${icon('full', 'small')}<span data-t>크게 보기</span></button>`;
   // 가로줄을 아무 데나 그은 사다리에서 맨 왼쪽 사람이 자리마다 도착할 확률. 가로줄 하나를 지날 때마다 옆으로 옮길 확률을 곱해 간다
   const plain = (n, lines) => { let p = Array.from({ length: n }, (_, i) => i ? 0 : 1); while (lines--) p = p.map((v, i) => v * (1 - ((i > 0) + (i < n - 1)) / (n - 1)) + ((p[i - 1] || 0) + (p[i + 1] || 0)) / (n - 1)); return p; };
+  // KDK 대진표. 대진 계산과 화면은 kdk.js
+  { const K = require('./site/kdk.js'), no = t => t.map(x => x + 1).join('·'), pad = k => `<div class="kdk-pad"><p><b id="pad-n${k}"></b><em id="pad-w${k}" hidden>이김</em></p><div class="kdk-keys" id="pad-k${k}" role="group" aria-labelledby="pad-n${k}"></div></div>`;
+  const rows = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map(n => `<tr><td>${n}명</td><td>${K.plan(n, 1).map(g => `<span>${no(g.a)} : ${no(g.b)}</span>`).join(' ')}</td></tr>`).join('');
+  page('kdk.html', 'KDK 대진표 - 테니스 복식 명단 넣고 점수와 순위까지 무료', '참석 명단을 붙여 넣으면 KDK 방식 복식 대진표가 바로 나와요. 4명부터 16명까지, 짝을 바꿔 가며 한 사람이 4경기 또는 3경기를 쳐요. 점수를 넣으면 순위가 나오고, 카톡으로 링크를 보낼 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup"><div class="panel stack">${field('names', '참석 명단', '<textarea class="ds-input ds-input--large" id="names" rows="7" autocomplete="off" spellcheck="false" placeholder="김민수&#10;박지훈&#10;이수진&#10;최영호"></textarea>', '<p class="hint">카톡 명단을 그대로 붙여 넣어도 돼요.</p>')}
+<button type="button" class="ds-button ds-button--large ds-button--secondary" id="sample">예시 명단으로 해 보기</button>
+<div id="found-box" hidden><div class="kdk-found"><p id="found" role="status"></p><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="mix">${icon('mix', 'small')}번호 섞기</button></div><ol class="kdk-who" id="who"></ol></div></div>
+<div class="panel stack">${select('courts', '코트', '<option value="1">1면</option><option value="2">2면</option><option value="3">3면</option><option value="4">4면</option>').replace('--n:2', '--n:4')}
+${select('game', '한 경기', '<option value="6">6게임</option><option value="4">4게임</option>')}
+<div id="box-per" hidden>${select('per', '한 사람이 치는 경기', '<option value="4">4경기</option><option value="3">3경기</option>')}</div>
+<div class="kdk-make"><p id="sum"></p><p class="hint" id="few"></p><button type="button" class="ds-button ds-button--large ds-button--primary" id="make" disabled>대진표 만들기</button></div></div></form>
+<div class="kdk is-draw" id="play" hidden>
+<section class="panel kdk-me" aria-label="내 경기">${field('me', '내 경기 보기', `<span class="ds-select-wrap"><select class="ds-input ds-input--large ds-select ds-select--large" id="me"></select>${icon('down', 'small', 'ds-select-icon')}</span>`)}
+<div class="kdk-mine" id="mine" aria-live="polite" hidden><p id="mine-when"></p><p class="kdk-where" id="mine-where"></p><p id="mine-sum" hidden></p><dl id="mine-team"><div><dt>내 짝</dt><dd id="mine-mate"></dd></div><div><dt>상대</dt><dd id="mine-foes"></dd></div></dl></div></section>
+<section class="panel kdk-list" aria-label="대진"><div class="kdk-head"><h2 class="panel-title" id="left"></h2><button type="button" class="ds-button ds-button--large ds-button--primary" id="link">${icon('send', 'small')}<span data-t>링크 보내기</span></button></div><p class="hint" id="say" role="status"></p><div id="games"></div></section>
+<section class="panel kdk-rank" id="rank-box" aria-labelledby="rank-title" hidden><h2 class="panel-title" id="rank-title"></h2><table><thead><tr><th scope="col">순위</th><th scope="col">이름</th><th scope="col">승</th><th scope="col" id="draw-col">무</th><th scope="col">패</th><th scope="col">게임차</th></tr></thead><tbody id="rank"></tbody></table></section>
+<div class="draw-acts kdk-acts">${act('image', '이미지 저장', 'save')}${act('copy', '글로 복사', 'copy')}${act('edit', '명단 고치기', 'pen')}</div></div>
+<dialog class="signer" id="pad" aria-labelledby="pad-title"><p class="panel-title" id="pad-title" tabindex="-1"></p>${pad(0)}${pad(1)}<div class="kdk-save"><button type="button" class="ds-button ds-button--large ds-button--primary" id="pad-save"></button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="pad-clear">점수 지우기</button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="pad-close">닫기</button></div></dialog>
+<div class="prose">${fold(`<h2>KDK 방식이 뭔가요?</h2><p>팀을 정하지 않고, 경기마다 짝을 바꿔 가며 치는 복식 방식이에요. 한 사람이 똑같이 4경기를 치고, 이긴 횟수로 개인 순위를 매겨요. 9명이나 11명처럼 홀수로 모여도 할 수 있어서 테니스 동호회 월례대회에서 많이 써요.</p>
+<h2>경기는 모두 몇 번 하나요?</h2><p>한 사람이 4경기를 치면 경기 수는 사람 수와 같아요. 8명이면 8경기, 11명이면 11경기예요. 한 사람 3경기는 4명, 8명, 12명, 16명일 때 고를 수 있고, 8명이면 6경기예요.</p>
+<h2>인원별 대진 순서는 어떻게 되나요?</h2><p>코트 1면일 때의 순서예요. 1·8 : 2·7은 1번과 8번이 한 편, 2번과 7번이 한 편이라는 뜻이에요.</p><div class="kdk-table"><table><thead><tr><th scope="col">인원</th><th scope="col">대진</th></tr></thead><tbody>${rows}</tbody></table></div>
+<h2>다른 KDK 대진표와 순서가 다른데 괜찮나요?</h2><p>네. 도구팡 대진은 같은 짝을 두 번 만나지 않고, 같은 상대는 두 번까지만 만나게 직접 계산한 순서예요. 클럽에서 쓰던 표와 경기 순서는 다를 수 있지만, 한 사람이 치는 경기 수는 같아요.</p>
+<h2>번호는 어떻게 정하나요?</h2><p>보통 추첨으로 정해요. '번호 섞기'를 누르면 새로 뽑아요. 실력 차이가 크면 잘 치는 사람부터 1번으로 명단을 적으세요. 두 편의 번호 합이 되도록 비슷하게 짜 두었어요.</p>
+<h2>순위는 어떻게 매기나요?</h2><p>이긴 횟수가 많은 사람이 위예요. 같으면 게임차(얻은 게임에서 내준 게임을 뺀 수)로 정해요. 6 대 3으로 이기면 +3, 지면 −3이에요. 둘 다 같으면 같은 순위로 보여 드리니, 클럽 규칙에 따라 정하세요.</p>
+<h2>링크를 받은 사람도 점수가 바로 보이나요?</h2><p>링크에는 보낸 때까지의 점수가 들어 있어요. 그 뒤에 넣은 점수는 저절로 바뀌지 않으니, 링크를 다시 보내 주세요. 받은 사람은 자기 이름을 골라 다음 경기를 볼 수 있어요.</p>
+<h2>배드민턴이나 탁구에도 쓸 수 있나요?</h2><p>대진은 어떤 복식 경기에도 쓸 수 있어요. 점수는 7까지 넣을 수 있어서, 21점 경기는 이긴 세트 수를 넣으세요.</p>
+<h2>넣은 이름이 서버에 저장되나요?</h2><p>아니요. 명단과 점수는 지금 쓰는 브라우저에만 남아요. 링크에는 이름과 점수가 들어 있으니 함께하는 사람에게만 보내세요.</p>`)}</div>`, `const run=()=>{};Kdk.start();`, '<script src="/draw.js"></script><script src="/kdk.js"></script>'); }
   page('ladder.html', '사다리타기 - 이름 넣고 바로 시작, 링크 공유 무료', '이름을 붙여 넣으면 사다리가 바로 나와요. 당첨 뽑기, 순서 정하기, 팀 나누기를 30명까지 할 수 있어요. 어느 자리에 서도 확률이 같고, 같은 사다리를 링크로 친구에게 보낼 수 있어요. 설치와 가입 없이 무료예요.', `<form class="cal is-draw"><section class="panel board" id="board" aria-label="사다리">
 <div class="cal-top">${count('people', '인원', 30, 4, 2)}${full}</div>
 <div class="ladder-box"><div class="ladder" id="ladder" style="--n:4"><div class="ladder-row" id="tops"></div><svg class="ladder-lines" id="lines" aria-hidden="true"></svg><div class="ladder-row" id="ends"></div></div>
@@ -659,7 +687,7 @@ say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('n
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 // 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
-const CHANGED = { '/': '2026-12-27', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-25' };
+const CHANGED = { '/': '2026-12-27', '/kdk': '2026-12-27', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-25' };
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || '2026-12-23'}</lastmod></url>`).join('\n')}
