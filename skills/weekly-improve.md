@@ -36,7 +36,7 @@
 
 ## 5. 공개
 1. `git status`로 남의 작업이 섞이지 않았는지 보고, 고친 뒤 `node build.js && node og.js && node test.js`. 이어서 `node skills/ui-check.mjs`로 모든 쪽이 폭 7개에서 깨지지 않는지 본다. 새 도구는 이 파일의 `FILES`에 눌러 볼 것을 한 줄 넣고, `--shots 폴더`로 찍은 그림을 375·768·1440에서 직접 본다.
-2. `records/deploy.md`의 명령으로 배포한다.
+2. 저장하고 GitHub에 먼저 올린다(4번). 거절되면 다른 세션이 먼저 공개한 것이니 `git fetch` 뒤 합치고 다시 검사한다. 그다음 `records/deploy.md`의 명령으로 배포한다. 순서를 바꾸면 다른 세션이 만든 쪽이 사라진다.
 3. 20초쯤 뒤 `node skills/site-check.mjs`가 "문제 없음"인지 본다. 다르면 조금 뒤 다시 본다. 이어서 `node skills/indexnow.mjs`로 네이버·빙에 바뀐 쪽을 알린다.
 4. 내가 고친 파일만 골라 git에 저장하고 `git push`한다. `git add -A`는 쓰지 않는다(여러 세션이 함께 쓴다).
    GitHub 레포는 누구나 본다. `records/`, `CLAUDE.md`, `projects/01`, `projects/03`은 `.gitignore`로 뺐으니 억지로 넣지 않는다. 개인 정보, 서버 이름, 의뢰처 이름을 공개 파일에 쓰지 않는다.
