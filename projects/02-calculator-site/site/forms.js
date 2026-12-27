@@ -1,0 +1,82 @@
+// 대진표를 표 한 장으로 짜서 엑셀과 한글파일로 저장한다. 짜는 셈은 브라우저 없이도 검사할 수 있다
+(root => {
+  const INK = '1C2742', SOFT = '737373', LINE = 'A9B4CB';
+  // 장(A4): { name, title, wide, cols: [mm], rows: [mm], cells: [{ r, c, t, size, bold, soft, h, edge: 'lrtb', fill }] }. r과 c는 0부터
+
+  // 지면 떨어지는 대진: 이름을 밑줄 위에 적고, 두 줄을 세로줄로 묶어 다음 줄로 잇는다. parts와 v, no는 match-ui.js의 것과 같다. seat(m, k, 선으로 이어졌는지)는 자리의 글자
+  // 첫 줄이 32팀을 넘으면 위쪽, 아래쪽, 결승으로 나눈다
+  const split = parts => parts.flatMap(p => { const n = p.columns[0].ids.length; if (n <= 16) return [p]; const half = k => ({ title: p.title, name: k ? '아래쪽' : '위쪽', win: '결승 진출', columns: p.columns.slice(0, -1).map(c => ({ title: c.title, ids: c.ids.slice(k * c.ids.length / 2, (k + 1) * c.ids.length / 2) })) }); return [half(0), half(1), { title: p.title, name: '결승', win: p.win, columns: p.columns.slice(-1) }]; });
+  function cup({ v, no, parts, title, seat, win = '우승' }) {
+    return split(parts).map(p => {
+      const spot = new Map(), cells = new Map(), put = (r, c, o) => { const k = r + ',' + c, was = cells.get(k) || { r, c, edge: '' }; cells.set(k, { ...was, ...o, edge: was.edge + (o.edge || '') }); }, here = new Set(p.columns.flatMap(c => c.ids)), gone = m => m.off || m.a === null && m.b === null; let leaf = 0;
+      // 다른 조에서 내려온 팀의 줄은 앞 경기의 세로줄에 닿지 않게 그 경기보다 바깥에 둔다
+      const over = id => { const s = spot.get(id), half = s.mid - s.a; return half + (half % 2 ? 1 : 2); };
+      p.columns.forEach((col, i) => col.ids.forEach(id => {
+        const m = v[id], from = m.from.map(s => s && 'win' in s && here.has(s.win) ? spot.get(s.win).mid : null); let [a, b] = from;
+        if (a === null && b === null) { a = leaf; b = leaf + 2; leaf += 4; } else if (a === null) a = b - over(m.from[1].win); else if (b === null) b = a + over(m.from[0].win); spot.set(id, { i, a, b, mid: (a + b) / 2 });
+      }));
+      const low = Math.min(...[...spot.values()].map(s => s.a)), end = Math.max(...[...spot.values()].map(s => s.b)) - low + 1, top = 1;
+      for (const [id, s] of spot) {
+        const m = v[id], c = s.i * 2, A = s.a - low + top, B = s.b - low + top; if (gone(m) || m.bye) continue;
+        [A, B].forEach((r, k) => { const x = seat(m, k, !!m.from[k] && 'win' in m.from[k] && here.has(m.from[k].win) && !v[m.from[k].win].bye), won = m.result && m.result[0] === k; put(r, c, { t: x.text, soft: x.soft, bold: !x.soft && (!m.result || won), edge: 'b' }); put(r, c + 1, { t: m.result ? m.result.length > 1 ? m.result[k + 1] : won ? '승' : '' : '', bold: won, h: 'center', edge: 'b' }); });
+        for (let r = A + 1; r <= B; r++) put(r, c + 1, { edge: 'r' }); put(s.mid - low + top, c, { t: no[id] + '경기', soft: true, h: 'right', small: true });
+      }
+      const final = p.columns.at(-1).ids[0], f = spot.get(final), n = p.columns.length; if (p.columns.at(-1).ids.length === 1 && !gone(v[final]) && !v[final].bye) { const r = f.mid - low + top; if (p.win !== false) { put(r - 1, n * 2, { t: p.win || win, soft: true, small: true }); put(r, n * 2, { t: v[final].winner === undefined ? '' : seat({ a: v[final].winner, from: [] }, 0).text, bold: true, edge: 'b' }); } }
+      p.columns.forEach((k, i) => put(0, i * 2, { t: k.title, soft: true, small: true }));
+      const total = end + top, h = Math.min(11, 252 / total), wide = 190 / (n + (p.win === false ? 0 : 1)), sw = Math.min(9, wide * .26), pt = Math.min(11, h * 2.05);
+      const cols = p.columns.flatMap(() => [wide - sw, sw]); if (p.win !== false) cols.push(wide);
+      const sub = [p.title, p.name].filter(Boolean).join(' '); return { name: sub || title, title: sub ? `${title} - ${sub}` : title, cols, rows: Array(total).fill(h), cells: [...cells.values()].map(({ small, ...o }) => ({ ...o, size: small ? pt * .82 : pt })) };
+    });
+  }
+
+  const letter = n => (n > 25 ? letter(Math.floor(n / 26) - 1) : '') + String.fromCharCode(65 + n % 26), ref = (r, c) => letter(c) + (r + 1);
+  const safe = s => s.replace(/[\\/?*[\]:]/g, ' ').slice(0, 28).trim() || '대진표';
+  // 표 한 장을 엑셀 시트로. 첫 줄은 제목
+  function sheet(p, i) {
+    const cells = new Map([['A1', { v: p.title, s: { size: 16, bold: 1, color: INK } }]]), tall = { 1: 30 };
+    p.rows.forEach((h, r) => { tall[r + 2] = Math.round(Math.max(15, h * 2.835) * 10) / 10; });
+    for (const o of p.cells) { const f = fit(String(o.t ?? ''), o.size || 11, p.cols[o.c], p.rows[o.r]); cells.set(ref(o.r + 1, o.c), { v: o.t === undefined || o.t === '' ? null : o.t, s: { size: Math.round(f.size), wrap: f.wrap ? 1 : undefined, bold: o.bold ? 1 : 0, color: o.soft ? SOFT : '171717', line: o.edge ? INK : undefined, edge: o.edge || undefined, h: o.h, fill: o.fill } }); }
+    return { name: safe(p.name) + (i ? ` ${i + 1}` : ''), cells, cols: p.cols.map(w => Math.round(w / 1.95 * 10) / 10), tall, wide: p.wide, active: i ? undefined : 'A1' };
+  }
+  const xlsx = (pages, more = []) => (root.Book || require('./xlsx.js')).book([...more, ...pages.map((p, i) => sheet(p, more.length ? 0 : i))]);
+
+  // 칸(mm)에 들어가는 글씨 크기. 한 줄로 작아지면 두 줄로 넣는다. 한글은 글씨 크기만큼, 영어와 숫자는 그 0.6배로 본다
+  function fit(s, size, width, height) { const room = (width - 3.6) * 2.835, long = [...s].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e7f ? 1 : .6), .2), one = room / long, two = Math.min(height * 2.835 / 2.25, room / (long / 2 + 1)); return { size: Math.max(5, Math.min(size, Math.max(one, two))), wrap: one < size && two > one }; }
+  // 맞닿은 두 칸은 선이 같아야 한다. 한쪽에만 그으면 옆 칸의 '선 없음'이 덮는다
+  function edges(q) {
+    const w = q.cols.length, on = Array.from({ length: q.rows.length * w }, () => new Set()), put = (r, c, s) => { if (r >= 0 && c >= 0 && r < q.rows.length && c < w) on[r * w + c].add(s); };
+    for (const o of q.cells) for (const s of o.edge || '') { put(o.r, o.c, s); put(o.r + (s === 'b') - (s === 't'), o.c + (s === 'r') - (s === 'l'), { l: 'r', r: 'l', t: 'b', b: 't' }[s]); }
+    return on;
+  }
+  // 표 한 장씩 한글파일로. e는 rhwp의 빈 문서
+  function hwp(e, pages) {
+    e.createBlankDocument(); const J = JSON.stringify, page = JSON.parse(e.getPageDef(0)), mm = n => Math.round(n * 283.465), pt = n => Math.round(n * 100), M = mm(10), wide = pages.every(p => p.wide);
+    e.setPageDef(0, J({ ...page, width: mm(210), height: mm(297), landscape: wide, marginLeft: M, marginRight: M, marginTop: M, marginBottom: M, marginHeader: 0, marginFooter: 0 }));
+    const sans = { fontId: e.findOrCreateFontId('함초롬돋움') }, on = { type: 1, width: 2, color: '#' + INK }, off = { type: 0, width: 0, color: '#ffffff' }; e.beginBatch();
+    pages.forEach((q, n) => {
+      const p = n * 2; if (n) { e.splitParagraph(0, p - 1, e.getLogicalLength(0, p - 1)); e.applyParaFormat(0, p, J({ pageBreakBefore: true })); }
+      e.insertTextLogical(0, p, 0, q.title); e.splitParagraph(0, p, e.getLogicalLength(0, p)); if (n) e.applyParaFormat(0, p + 1, J({ pageBreakBefore: false })); e.applyParaFormat(0, p, J({ alignment: 'left', lineSpacing: 130 })); e.applyCharFormat(0, p, 0, q.title.length, J({ ...sans, fontSize: pt(16), bold: true, textColor: '#' + INK }));
+      const t = JSON.parse(e.createTableEx(J({ sectionIdx: 0, paraIdx: p + 1, charOffset: 0, rowCount: q.rows.length, colCount: q.cols.length, treatAsChar: true, colWidths: q.cols.map(mm), rowHeights: q.rows.map(mm) }))), a = [0, t.paraIdx, t.controlIdx], at = new Map(q.cells.map(o => [o.r * q.cols.length + o.c, o])), line = edges(q);
+      e.setTableProperties(...a, J({ pageBreak: 0, paddingTop: 0, paddingBottom: 0 }));
+      for (let i = 0; i < q.rows.length * q.cols.length; i++) {
+        const o = at.get(i) || {}, s = String(o.t ?? '') || ' ', has = k => line[i].has(k) ? on : off, size = pt(Math.round(fit(s, o.size || 6, q.cols[i % q.cols.length], q.rows[Math.floor(i / q.cols.length)]).size * 10) / 10);
+        e.setCellProperties(...a, i, J({ borderLeft: has('l'), borderRight: has('r'), borderTop: has('t'), borderBottom: has('b'), verticalAlign: q.middle ? 1 : 2, paddingLeft: mm(1.2), paddingRight: mm(1.2), paddingTop: 0, paddingBottom: 0, ...o.fill ? { fillType: 'solid', fillColor: '#' + o.fill } : {} })); e.applyParaFormatInCell(...a, i, 0, J({ alignment: o.h || 'left', lineSpacing: 100 }));
+        e.insertTextInCell(...a, i, 0, 0, s); e.applyCharFormatInCell(...a, i, 0, 0, s.length, J({ ...sans, fontSize: size, bold: !!o.bold, textColor: o.soft ? '#' + SOFT : '#171717' }));
+      }
+      // 표를 만들 때 글씨 10pt에 맞춰 높아진 칸을 정한 높이로 되돌린다
+      for (let i = 0; i < q.rows.length * q.cols.length; i++) e.setCellProperties(...a, i, J({ height: mm(q.rows[Math.floor(i / q.cols.length)]) }));
+    });
+    e.endBatch(); return e;
+  }
+
+  const api = { cup, fit, edges, sheet, xlsx, hwp, ref, letter, safe, INK, SOFT, LINE };
+  if (typeof module !== 'undefined') { module.exports = api; return; }
+  // 단추를 누르면 만들어 저장한다. 한글은 만드는 부품(30MB쯤)을 처음 한 번 받는다
+  const word = (b, s) => { const t = b.querySelector('[data-t]'); t.dataset.was ||= t.textContent; t.textContent = s || t.dataset.was; };
+  async function job(b, make) { if (b.disabled) return; b.disabled = true; try { await make(s => word(b, s)); word(b, '저장했어요'); } catch (e) { console.error(e); word(b, '다시 눌러 주세요'); } b.disabled = false; setTimeout(() => word(b), 2200); }
+  // 엑셀 부품은 저장할 때만 받는다
+  const need = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => { e.remove(); no(Error(src)); }; document.head.append(e); });
+  api.saveXlsx = (b, name, files) => job(b, async () => { if (!root.Papers) await need('/papers.js'); if (!root.Book) await need('/xlsx.js'); const f = files(); await root.Draw.file({ querySelector: () => ({ dataset: {}, textContent: '' }) }, new Blob(root.Papers.zip(f), { type: root.Book.TYPE }), name + '.xlsx'); });
+  api.saveHwp = (b, name, pages) => job(b, async tell => { const mod = await import('/hwp.js'), Doc = await mod.load(p => tell(`받는 중 ${p}%`)); tell('만드는 중'); const e = Doc.createEmpty(); try { await root.Draw.file({ querySelector: () => ({ dataset: {}, textContent: '' }) }, new Blob([hwp(e, pages()).exportHwp()], { type: 'application/x-hwp' }), name + '.hwp'); } finally { e.free(); } });
+  root.Forms = api;
+})(globalThis);

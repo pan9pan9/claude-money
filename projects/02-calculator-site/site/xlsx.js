@@ -16,7 +16,7 @@
     return Object.entries(files).map(([name, s]) => ({ name, bytes: new TextEncoder().encode(HEAD + s) }));
   }
 
-  // 칸 모양을 모아 번호를 준다. { size, bold, color, fill, line, fmt, h, v, wrap, indent }
+  // 칸 모양을 모아 번호를 준다. { size, bold, color, fill, line(선 색: 아래만), box(네 쪽), edge('lrtb' 중 그을 쪽), fmt, h, v, wrap, indent }
   function looks() {
     const base = '<font><sz val="11"/><color rgb="FF1F2937"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font>', none = '<border><left/><right/><top/><bottom/><diagonal/></border>';
     const fonts = [base], fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'], borders = [none], fmts = [], xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];
@@ -24,7 +24,7 @@
     const id = s => {
       const font = at(fonts, `<font>${s.bold ? '<b/>' : ''}<sz val="${s.size || 11}"/><color rgb="FF${s.color || '1F2937'}"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font>`);
       const fill = s.fill ? at(fills, `<fill><patternFill patternType="solid"><fgColor rgb="FF${s.fill}"/><bgColor indexed="64"/></patternFill></fill>`) : 0;
-      const side = (t, on) => on ? `<${t} style="thin"><color rgb="FF${s.line}"/></${t}>` : `<${t}/>`, border = s.line ? at(borders, `<border>${side('left', s.box)}${side('right', s.box)}${side('top', s.box)}${side('bottom', 1)}<diagonal/></border>`) : 0;
+      const side = (t, on) => on ? `<${t} style="thin"><color rgb="FF${s.line}"/></${t}>` : `<${t}/>`, border = s.line ? at(borders, `<border>${side('left', s.box || s.edge?.includes('l'))}${side('right', s.box || s.edge?.includes('r'))}${side('top', s.box || s.edge?.includes('t'))}${side('bottom', !s.edge || s.edge.includes('b'))}<diagonal/></border>`) : 0;
       return at(xfs, `<xf numFmtId="${s.fmt ? 164 + at(fmts, s.fmt) : 0}" fontId="${font}" fillId="${fill}" borderId="${border}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment${s.h ? ` horizontal="${s.h}"` : ''} vertical="${s.v || 'center'}"${s.wrap ? ' wrapText="1"' : ''}${s.indent ? ` indent="${s.indent}"` : ''}/></xf>`);
     };
     const xml = () => `<styleSheet ${MAIN}>${fmts.length ? `<numFmts count="${fmts.length}">${fmts.map((f, i) => `<numFmt numFmtId="${164 + i}" formatCode="${esc(f)}"/>`).join('')}</numFmts>` : ''}<fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="표준" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;

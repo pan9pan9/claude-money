@@ -22,7 +22,9 @@ const TOOLS = [
   ['/pdf-to-jpg', 'PDF JPG 변환', 'PDF와 한글 파일을 그림으로', '서류를 제출할 때', 'image', 'pdf 이미지 png 사진 그림 변환 고화질 캡처 hwp hwpx 한글'],
   ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '서류를 제출할 때', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
   ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞춘 JPG', '서류를 제출할 때', 'photo', '증명사진 여권사진 크기 조절 자르기 압축 원서접수 heic jpg png webp 변환 픽셀 200kb 100kb 50kb'],
-  ['/kdk', 'KDK 대진표', '명단을 넣으면 복식 대진과 순위까지', '모여서 정할 때', 'court', 'kdk 대진표 만들기 테니스 대진표 복식 대진표 배드민턴 탁구 피클볼 3게임 4게임 월례대회 동호회 클럽 정모 순위 점수 매니저 프로그램 어플'],
+  ['/tournament', '토너먼트 대진표 만들기', '부전승 자동, 한글·엑셀 양식까지', '대진표를 짤 때', 'cup', '토너먼트 대진표 양식 생성기 프로그램 엑셀 한글 hwp 4강 8강 16강 32강 부전승 시드 랜덤 뽑기 대진표 짜기 사이트 체육대회 대회 결승 준결승 풋살 탁구 배드민턴 게임'],
+  ['/double-elimination', '더블 엘리미네이션 대진표', '두 번 지면 탈락, 패자조 자동 연결', '대진표를 짤 때', 'twocup', '더블 엘리미네이션 대진표 만들기 더블엘리 패자조 승자조 4팀 8팀 16팀 패자부활전 브래킷 게임 대회 스타 롤 철권 당구 팔씨름 이중 토너먼트 엑셀 양식'],
+  ['/kdk', 'KDK 대진표', '명단을 넣으면 복식 대진과 순위까지', '대진표를 짤 때', 'court', 'kdk 대진표 만들기 테니스 대진표 복식 대진표 배드민턴 탁구 피클볼 3게임 4게임 월례대회 동호회 클럽 정모 순위 점수 매니저 프로그램 어플'],
   ['/ladder', '사다리타기', '이름을 넣고 당첨, 순서, 팀을 뽑기', '모여서 정할 때', 'ladder', '사다리게임 사다리 게임 만들기 온라인 사이트 링크 공유 랜덤 뽑기 제비뽑기 추첨기 당첨 순서 정하기 팀 나누기 조 짜기 당번 자리 뽑기 복불복 이름 뽑기'],
   ['/pinball', '핀볼 뽑기', '이름을 넣고 구슬을 굴려 1등, 꼴찌, 순서 정하기', '모여서 정할 때', 'pinball', '핀볼 룰렛 핀볼뽑기 핀볼 추첨기 제비뽑기 구슬 뽑기 구슬 굴리기 레이스 마블 내기 순서 정하기 랜덤 뽑기 경품 추첨 이름 뽑기 녹화 온라인 링크'],
   ['/wheel', '돌림판 돌리기', '항목을 넣고 돌려서 하나 뽑기', '모여서 정할 때', 'wheel', '룰렛 돌리기 만들기 돌림판 만들기 랜덤 뽑기 추첨기 경품 추첨 이름 뽑기 점심 메뉴 추천 제비뽑기 발표자 벌칙 온라인 링크'],
@@ -65,6 +67,8 @@ const icon = (n, size = 'medium', cls = '') => `<span class="ds-system-icon ds-s
 // 도구 그림. 직접 그린 32칸 그림: d 남색, l 연한 색, o 주황, w 흰색, b 배지, *s·wt 선
 const ART = {
   leave: '<path class="l" d="M10 2.500a1.500 1.500 0 0 1 1.500 1.500v4h-3V4A1.500 1.500 0 0 1 10 2.500zM22 2.500A1.500 1.500 0 0 1 23.500 4v4h-3V4A1.500 1.500 0 0 1 22 2.500z"/><rect class="d" x="3.500" y="5.500" width="25" height="23" rx="4"/><path class="ws" d="M8.500 12h15"/><path class="ls" d="M9.500 17.500h7M9.500 22.500h4"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="m20.800 24.200 2.300 2.300 4.200-4.600"/>',
+  cup: '<path class="ds" d="M4 6h8v8H4M4 18h8v8H4M12 10h7v12h-7M19 16h9"/><circle class="o" cx="25" cy="16" r="5"/>',
+  twocup: '<path class="ds" d="M4 5h8v6H4M12 8h8"/><path class="l" d="M4 19h7v8H4zM14 21h7v4h-7z"/><path class="ds" d="M4 19h7v8H4M11 23h9V8h2"/><circle class="o" cx="25" cy="15" r="4.500"/>',
   court: '<rect class="l" x="4" y="2.500" width="24" height="27" rx="4"/><path class="ds" d="M9 7h14v18H9zM9 16h14M16 11v10"/><circle class="o" cx="24" cy="24" r="5"/>',
   pinball: '<rect class="l" x="4" y="2.500" width="24" height="27" rx="5"/><circle class="d" cx="10.500" cy="15" r="2.300"/><circle class="d" cx="21.500" cy="15" r="2.300"/><circle class="d" cx="21.500" cy="8" r="2.300"/><circle class="o" cx="14" cy="8.500" r="4"/><path class="ds" d="m8.500 21.500 5 3.500M23.500 21.500l-5 3.500"/>',
   ladder: '<rect class="l" x="3" y="3" width="26" height="26" rx="5"/><path class="ds" d="M9.500 7.500v17M16 7.500v17M22.500 7.500v17M16 11h6.500M9.500 20h6.500"/><path class="os" d="M9.500 7.500V14.500H16V20"/><circle class="o" cx="16" cy="24.500" r="3"/>',
@@ -132,7 +136,7 @@ const css = [...['palette', 'typography', 'spacing', 'shape', 'layout', 'elevati
 fs.writeFileSync(path.join(__dirname, 'site', 'style.css'), css);
 const esc = o => JSON.stringify(o).replace(/</g, '\\u003c');
 // 링크로 받은 이름은 광고·통계 코드가 주소를 읽기 전에 주소창에서 지운다. 새로 고쳐도 남게 history에 둔다
-const GIVEN = `<script>if(location.hash.startsWith('#s='))history.replaceState({made:location.hash.slice(3)},'',location.pathname)</script>`, SHARED = ['/kdk', '/ladder', '/wheel', '/pinball'];
+const GIVEN = `<script>if(location.hash.startsWith('#s='))history.replaceState({made:location.hash.slice(3)},'',location.pathname)</script>`, SHARED = ['/kdk', '/tournament', '/double-elimination', '/ladder', '/wheel', '/pinball'];
 const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js"></script>') => {
   const url = file === 'index.html' ? '/' : '/' + file.replace('.html', '');
   const tool = TOOLS.find(t => t[0] === url), home = url === '/';
@@ -312,6 +316,49 @@ ${colorPicker('tone', [['ink', 'QR 색'], ['back', '바탕색']])}
   const full = `<button type="button" class="ds-button ds-button--medium ds-button--ghost" id="full" hidden>${icon('full', 'small')}<span data-t>크게 보기</span></button>`;
   // 가로줄을 아무 데나 그은 사다리에서 맨 왼쪽 사람이 자리마다 도착할 확률. 가로줄 하나를 지날 때마다 옆으로 옮길 확률을 곱해 간다
   const plain = (n, lines) => { let p = Array.from({ length: n }, (_, i) => i ? 0 : 1); while (lines--) p = p.map((v, i) => v * (1 - ((i > 0) + (i < n - 1)) / (n - 1)) + ((p[i - 1] || 0) + (p[i + 1] || 0)) / (n - 1)); return p; };
+  // 대진표 쪽들. 짜는 셈은 match.js, 화면 공통은 match-ui.js, 엑셀·한글 저장은 forms.js, 쪽마다 다른 것은 cup.js·league.js
+  const teams = (label, hint, holder, fills, unit = '팀') => `<div class="panel stack">${field('names', label, `<textarea class="ds-input ds-input--large" id="names" rows="8" autocomplete="off" spellcheck="false" placeholder="${holder.join('&#10;')}"></textarea>`, `<p class="hint">${hint}</p><div class="chips">${fills.map(n => `<button type="button" class="ds-button ds-button--small ds-button--secondary" data-fill="${n}">이름 없이 ${n}${unit}</button>`).join('')}</div>`)}
+<div id="found-box" hidden><div class="kdk-found"><p id="found" role="status"></p></div><ol class="kdk-who" id="who"></ol></div></div>`;
+  const make = '<div class="kdk-make"><p id="sum"></p><button type="button" class="ds-button ds-button--large ds-button--primary" id="make" disabled>대진표 만들기</button></div>';
+  const side = k => `<div class="vs-side"><button type="button" class="vs-win" id="pad-w${k}" aria-pressed="false"><b id="pad-n${k}"></b><span>이겼어요</span></button><input class="ds-input ds-input--large" id="pad-s${k}" inputmode="numeric" autocomplete="off" placeholder="점수"></div>`;
+  const vsPad = `<dialog class="signer" id="pad" aria-labelledby="pad-title"><p class="panel-title" id="pad-title" tabindex="-1"></p><div class="vs">${side(0)}${side(1)}</div><button type="button" class="vs-win vs-draw" id="pad-draw" aria-pressed="false" hidden>비겼어요</button><p class="hint">점수는 적지 않아도 돼요.</p><div class="kdk-save"><button type="button" class="ds-button ds-button--large ds-button--primary" id="pad-save"></button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="pad-clear">결과 지우기</button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="pad-close">닫기</button></div></dialog>`;
+  const linker = act('link', '링크 보내기', 'send', 'primary'), wholeSelect = (label) => field('me', label, `<span class="ds-select-wrap"><select class="ds-input ds-input--large ds-select ds-select--large" id="me"></select>${icon('down', 'small', 'ds-select-icon')}</span>`);
+  const mineCard = '<div class="kdk-mine" aria-live="polite"><p id="mine-when"></p><p class="kdk-where" id="mine-where"></p><p class="cups-vs" id="mine-team"><b id="mine-a"></b><span id="mine-v"></span><b id="mine-b"></b></p><button type="button" class="ds-button ds-button--large ds-button--secondary" id="mine-go">결과 넣기</button></div>';
+  const files = `${act('image', '이미지 저장', 'save')}${act('excel', '엑셀 저장', 'table')}${act('hwp', '한글 저장', 'page')}${act('copy', '글로 복사', 'copy')}`;
+  const cupPlay = `<div class="cups is-draw" id="play" hidden><section class="panel cups-top" aria-label="진행"><div class="cups-now"><div class="kdk-head"><h2 class="panel-title" id="left"></h2>${linker}</div><p class="hint" id="say" role="status"></p><p class="champ" id="champ" hidden></p>${wholeSelect('우리 팀 보기')}</div>${mineCard}</section>
+<section class="panel" aria-label="대진표"><div id="cup"></div></section>
+<div class="draw-acts cups-acts">${files}${act('again-draw', '다시 뽑기', 'mix')}${act('edit', '명단 고치기', 'pen')}</div></div>${vsPad}`;
+  const MATCH = '<script src="/draw.js"></script><script src="/match.js"></script><script src="/match-ui.js"></script><script src="/forms.js"></script>', seg4 = s => s.replace('--n:2', '--n:4');
+  const M = require('./site/match.js'), PRIVATE = '<h2>넣은 이름이 서버에 저장되나요?</h2><p>아니요. 명단과 결과는 지금 쓰는 브라우저에만 남아요. 링크에는 이름과 결과가 들어 있으니 함께하는 사람에게만 보내세요.</p>', RESEND = '<h2>링크를 보낸 뒤에 결과를 넣으면 어떻게 되나요?</h2><p>이미 보낸 링크는 그대로예요. 링크 안에 그때까지의 결과가 들어 있어서, 바뀐 대진표를 보여 주려면 링크를 다시 보내야 해요.</p>';
+  { const rows = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 24, 32].map(n => `<tr><td>${n}팀</td><td>${M.full(n) === 4 ? '4강' : M.full(n) + '강'}</td><td>${M.full(n) - n ? M.full(n) - n + '팀' : '없음'}</td><td>${n - 1}경기</td></tr>`).join('');
+  page('tournament.html', '토너먼트 대진표 만들기 - 8강·16강·32강 한글·엑셀 양식 무료', '팀 이름을 붙여 넣으면 부전승까지 맞춘 토너먼트 대진표가 바로 나와요. 2팀부터 64팀까지 무작위 뽑기나 시드로 짜고, 이긴 팀을 누르면 다음 경기로 올라가요. 한글, 엑셀, 이미지로 저장하고 빈 양식도 받을 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('참가 팀', '한 줄에 한 팀씩 적어요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.', ['한강 FC', '남산 FC', '북악 FC', '관악 FC'], [8, 16, 32])}
+<div class="panel stack"><div>${select('mode', '자리 정하기', '<option value="mix">무작위</option><option value="order">적은 순서</option><option value="seed">시드 순서</option>')}<p class="hint" id="mode-hint"></p></div>
+${select('third', '3·4위전', '<option value="0">안 해요</option><option value="1">해요</option>')}${make}</div>
+<section class="panel cups-blank" aria-labelledby="blank-title"><h2 class="panel-title" id="blank-title">손으로 적을 빈 대진표 양식</h2>${seg4(select('blank', '크기', '<option value="4">4강</option><option value="8" selected>8강</option><option value="16">16강</option><option value="32">32강</option>'))}
+<div class="draw-acts cups-acts">${act('blank-hwp', '한글 저장', 'page')}${act('blank-excel', '엑셀 저장', 'table')}${act('blank-image', '이미지 저장', 'save')}</div></section></form>
+${cupPlay}
+<div class="prose">${fold(`<h2>팀 수가 8이나 16이 아니면 어떻게 하나요?</h2><p>빈자리만큼 부전승을 줘요. 6팀이면 8강 대진표에 두 자리가 비어서, 2팀은 첫 경기 없이 준결승으로 올라가요. 부전승은 한쪽에 몰리지 않게 위아래로 나눠 놓고, 시드 순서로 짜면 앞 번호 팀이 부전승을 받아요.</p><div class="kdk-table"><table><thead><tr><th scope="col">참가</th><th scope="col">대진표</th><th scope="col">부전승</th><th scope="col">경기 수</th></tr></thead><tbody>${rows}</tbody></table></div><p>한 경기에 한 팀씩 떨어지니까 경기 수는 언제나 참가 팀보다 하나 적어요. 3·4위전을 하면 한 경기가 늘어요.</p>
+<h2>시드 순서로 짜면 무엇이 다른가요?</h2><p>잘하는 팀끼리 일찍 만나지 않게 자리를 정해요. 8팀이면 첫 경기가 1번 대 8번, 4번 대 5번, 2번 대 7번, 3번 대 6번이에요. 앞 번호 팀이 계속 이기면 1번과 2번은 결승에서 만나요.</p>
+<h2>한글이나 엑셀로 저장한 대진표를 고칠 수 있나요?</h2><p>네. 그림이 아니라 표로 저장해서 이름과 글씨 크기를 바꿀 수 있어요. 한글 저장은 처음 한 번 한글 파일을 만드는 프로그램(약 30MB)을 받아서 조금 걸려요. 33팀이 넘으면 위쪽, 아래쪽, 결승 세 장으로 나눠요.</p>
+<h2>이긴 팀을 잘못 눌렀어요. 고칠 수 있나요?</h2><p>그 경기를 다시 누르면 고칠 수 있어요. 이긴 팀이 바뀌면 그 뒤 경기의 결과는 맞지 않게 되니까, 몇 경기가 지워지는지 먼저 물어봐요.</p>
+<h2>8팀 토너먼트 대진표는 경우의 수가 몇 가지인가요?</h2><p>315가지예요. 8팀을 줄 세우는 방법 40,320가지를, 자리를 맞바꿔도 같은 대진이 되는 128가지로 나눈 값이에요. 같은 방법으로 4팀은 3가지, 16팀은 638,512,875가지예요.</p>
+${RESEND}
+${PRIVATE}`)}</div>`, `const run=()=>{};Cup.start('single');`, MATCH + '<script src="/cup.js"></script>'); }
+  { const rows = [4, 5, 6, 7, 8, 10, 12, 16, 24, 32].map(n => `<tr><td>${n}팀</td><td>${n - 1}경기</td><td>${n * 2 - 2}경기 또는 ${n * 2 - 1}경기</td></tr>`).join('');
+  page('double-elimination.html', '더블 엘리미네이션 대진표 만들기 - 4팀·8팀·16팀 패자조 자동', '팀 이름을 넣으면 승자조와 패자조가 이어진 더블 엘리미네이션 대진표가 나와요. 3팀부터 32팀까지, 진 팀은 패자조로 알아서 내려가고 결승 2차전도 정할 수 있어요. 한글, 엑셀, 이미지로 저장하고 링크로 보내세요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('참가 팀', '한 줄에 한 팀씩 적어요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.', ['블루', '레드', '그린', '옐로'], [4, 8, 16])}
+<div class="panel stack"><div>${select('mode', '자리 정하기', '<option value="mix">무작위</option><option value="order">적은 순서</option><option value="seed">시드 순서</option>')}<p class="hint" id="mode-hint"></p></div>
+<div>${select('again', '패자조 팀이 결승을 이기면', '<option value="1">한 번 더 해요</option><option value="0">바로 우승</option>')}</div>${make}</div>
+<section class="panel cups-blank" aria-labelledby="blank-title"><h2 class="panel-title" id="blank-title">손으로 적을 빈 대진표 양식</h2>${select('blank', '크기', '<option value="4">4팀</option><option value="8" selected>8팀</option><option value="16">16팀</option>')}
+<div class="draw-acts cups-acts">${act('blank-hwp', '한글 저장', 'page')}${act('blank-excel', '엑셀 저장', 'table')}${act('blank-image', '이미지 저장', 'save')}</div></section></form>
+${cupPlay}
+<div class="prose">${fold(`<h2>더블 엘리미네이션은 어떤 방식인가요?</h2><p>두 번 져야 떨어지는 토너먼트예요. 모두 승자조에서 시작하고, 한 번 지면 패자조로 내려가요. 패자조에서 또 지면 탈락이에요. 마지막에 승자조에서 끝까지 이긴 팀과 패자조에서 살아남은 팀이 결승을 해요. 첫 경기에서 강한 팀을 만나 져도 우승할 기회가 남아서 게임 대회와 당구, 팔씨름 대회에서 많이 써요.</p>
+<h2>8팀 더블 엘리미네이션은 어떤 순서로 하나요?</h2><p>모두 14경기예요. 승자조 1라운드 4경기를 하고, 진 4팀이 패자조 1라운드 2경기를 해요. 승자조 2라운드에서 진 2팀은 패자조 2라운드로 내려가서 먼저 이긴 팀과 만나요. 승자조 결승에서 진 팀은 패자조 결승으로 가요. 마지막이 결승이고, 패자조 팀이 이기면 한 경기를 더 할 수 있어요.</p>
+<h2>결승 2차전은 왜 하나요?</h2><p>승자조에서 올라온 팀은 결승 전까지 한 번도 지지 않았어요. 결승에서 처음 졌는데 바로 준우승이 되면 혼자만 한 번 지고 떨어지는 셈이라, 똑같이 두 번 져야 떨어지게 한 경기를 더 해요. 시간이 없으면 ‘바로 우승’을 골라 결승 한 번으로 끝내세요.</p>
+<h2>일반 토너먼트보다 경기가 얼마나 많은가요?</h2><p>두 배쯤이에요. 8팀이면 토너먼트는 7경기, 더블 엘리미네이션은 14경기예요. 한 경기에 20분이고 한 곳에서 한다면 2시간 20분과 4시간 40분이에요.</p><div class="kdk-table"><table><thead><tr><th scope="col">참가</th><th scope="col">토너먼트</th><th scope="col">더블 엘리미네이션</th></tr></thead><tbody>${rows}</tbody></table></div>
+<h2>팀 수가 8이나 16이 아니면 어떻게 하나요?</h2><p>모자라는 자리는 부전승으로 채워요. 승자조에서 부전승이 있으면 내려올 팀도 없으니, 패자조에서 만날 상대가 없는 팀은 다음 라운드로 바로 올라가게 이어 놓았어요.</p>
+<h2>첫 경기에서 만난 팀을 패자조에서 바로 또 만나나요?</h2><p>아니요. 승자조에서 내려오는 팀을 반대쪽 자리로 보내서, 이미 만난 상대와 늦게 다시 붙게 했어요. 8팀이면 패자조 2라운드까지, 16팀이면 패자조 3라운드까지는 같은 상대를 다시 만나지 않아요.</p>
+${RESEND}
+${PRIVATE}`)}</div>`, `const run=()=>{};Cup.start('double');`, MATCH + '<script src="/cup.js"></script>'); }
   // KDK 대진표. 대진 계산과 화면은 kdk.js
   { const K = require('./site/kdk.js'), no = t => t.map(x => x + 1).join('·'), pad = k => `<div class="kdk-pad"><p><b id="pad-n${k}"></b><em id="pad-w${k}" hidden>이김</em></p><div class="kdk-keys" id="pad-k${k}" role="group" aria-labelledby="pad-n${k}"></div></div>`;
   const rows = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map(n => `<tr><td>${n}명</td><td>${K.plan(n, 1).map(g => `<span>${no(g.a)} : ${no(g.b)}</span>`).join(' ')}</td></tr>`).join('');
@@ -739,7 +786,7 @@ say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('n
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 // 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
-const CHANGED = { '/': '2026-12-27', '/annual-leave': '2026-12-27', '/kdk': '2026-12-27', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-25' };
+const CHANGED = { '/': '2026-12-27', '/annual-leave': '2026-12-27', '/tournament': '2026-12-27', '/double-elimination': '2026-12-27', '/kdk': '2026-12-27', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-25' };
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || '2026-12-23'}</lastmod></url>`).join('\n')}

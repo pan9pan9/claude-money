@@ -1711,7 +1711,8 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 .kdk-who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--ds-space-24);margin:0;padding:0;list-style:none}
 .kdk-who li{display:flex;gap:var(--ds-space-12);min-width:0;padding-block:var(--ds-space-8);border-bottom:var(--ds-border-width) solid var(--ds-line)}
 .kdk-who span{flex:none;width:24px;color:var(--ds-text-sub);font-variant-numeric:tabular-nums}
-.kdk-who b,.kdk-team b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kdk-who b{min-width:0;overflow-wrap:anywhere}
+.kdk-team b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kdk-make{display:grid;gap:var(--ds-space-12)}
 .kdk-make p:empty{display:none}
 .kdk-make .hint{margin:0}
@@ -1788,6 +1789,73 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
   .leave-list :is(th,td){padding-inline:var(--ds-space-8)}
   .leave-list :is(th,td):nth-child(2){display:none}
   .leave-list tbody th{max-width:132px}
+}
+
+/* 대진표 쪽 공통(토너먼트·더블 엘리미네이션·리그전·조별리그·배드민턴). 명단과 결과 창의 나머지는 kdk.css: 이어지는 대진 그림, 진행 칸, 이긴 쪽 고르는 창 */
+.cups{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-24)}
+.cups[hidden],.cups [hidden],.vs-draw[hidden]{display:none}
+.cups-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:var(--ds-space-24);align-items:start}
+.cups-now{display:grid;gap:var(--ds-space-12)}
+.cups-now .hint{margin:0}
+.cups-vs{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--ds-space-4) var(--ds-space-12);margin-top:var(--ds-space-8);font-size:var(--ds-text-lead-size)}
+.cups-vs b{overflow-wrap:anywhere}
+.cups-vs span{color:var(--ds-palette-brand-200)}
+.cups-vs.is-foe span{order:-1}
+.kdk-mine .ds-button{width:100%;margin-top:var(--ds-space-16)}
+.cups .kdk-where{font-size:var(--ds-text-number-size)}
+.cups-acts{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));display:grid}
+.cups-blank{grid-column:1/-1;display:grid;gap:var(--ds-space-16)}
+.champ{display:flex;flex-wrap:wrap;gap:var(--ds-space-8) var(--ds-space-24)}
+.champ span{display:flex;align-items:baseline;gap:var(--ds-space-8)}
+.champ i{font-style:normal;color:var(--ds-text-sub)}
+.champ .is-first b{font-size:var(--ds-text-lead-size);color:var(--ds-palette-accent-700)}
+.cups>*,.cup{min-width:0}
+#cup{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-32)}
+.cup-title{margin:0 0 var(--ds-space-8);font-size:var(--ds-text-title-md-size)}
+.cup-roll{overflow-x:auto;margin-inline:calc(var(--ds-space-4)*-1);padding:var(--ds-space-4) var(--ds-space-4) var(--ds-space-12);-webkit-overflow-scrolling:touch}
+.cup-roll:focus-visible{outline:none;box-shadow:var(--ds-focus-ring);border-radius:var(--ds-radius-6)}
+.cup-cols{position:relative;display:flex;gap:40px;width:max-content;min-width:100%}
+.cup-lines{position:absolute;left:0;top:0;pointer-events:none}
+.cup-lines path{fill:none;stroke:var(--ds-line);stroke-width:2}
+.cup-lines .is-on{stroke:var(--ds-palette-brand-600)}
+.cup-col{display:flex;flex-direction:column;flex:1 0 176px;min-width:0;max-width:260px}
+.cup-col h4{margin:0;font-size:var(--ds-text-body-size);font-weight:var(--ds-font-weight-regular);color:var(--ds-text-sub)}
+.cup-list{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:var(--ds-space-8)}
+.cup-game{position:relative;display:block;width:100%;margin-top:22px;padding:0;border:var(--ds-border-width) solid var(--ds-line-control);border-radius:var(--ds-radius-6);background:var(--ds-surface);color:var(--ds-palette-gray-900);font:inherit;text-align:left}
+button.cup-game{cursor:pointer}
+button.cup-game:hover{background:var(--ds-palette-gray-50)}
+.cup-game:focus-visible{outline:none;box-shadow:var(--ds-focus-ring)}
+.cup-game.is-now{border-color:var(--ds-palette-brand-600);background:var(--ds-palette-brand-50)}
+.cup-game.is-bye{border-style:dashed;border-color:var(--ds-palette-gray-300)}
+.cup-game.is-gone{visibility:hidden;min-height:80px}
+.cup-no{position:absolute;left:0;bottom:100%;font-size:var(--ds-text-body-size);line-height:20px;color:var(--ds-text-sub)}
+.cup-row{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-8);height:40px;padding-inline:var(--ds-space-12)}
+.cup-row+.cup-row{border-top:var(--ds-border-width) solid var(--ds-line)}
+.cup-row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cup-row i{flex:none;font-style:normal;font-weight:var(--ds-font-weight-bold);font-variant-numeric:tabular-nums}
+.cup-row.is-soft b,.cup-row.is-lost :is(b,i){font-weight:var(--ds-font-weight-regular);color:var(--ds-text-sub)}
+.cup-row.is-soft{font-size:var(--ds-text-body-size)}
+.cup-row.is-won{color:var(--ds-palette-brand-600)}
+.cup-row.is-me{background:var(--ds-palette-accent-100)}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-12);margin-top:var(--ds-space-16)}
+.vs-side{display:grid;gap:var(--ds-space-8);min-width:0}
+.vs-side .ds-input{text-align:center;font-size:var(--ds-text-lead-size);font-variant-numeric:tabular-nums}
+.vs-win{display:grid;align-content:center;gap:var(--ds-space-4);width:100%;min-height:88px;padding:var(--ds-space-8);border:var(--ds-border-width) solid var(--ds-line-control);border-radius:var(--ds-radius-6);background:var(--ds-surface);color:var(--ds-palette-gray-900);font:inherit;text-align:center;cursor:pointer}
+.vs-win b{font-size:var(--ds-text-title-md-size);overflow-wrap:anywhere}
+.vs-win span{font-size:var(--ds-text-body-size);color:var(--ds-text-sub)}
+.vs-win:hover{background:var(--ds-palette-gray-50)}
+.vs-win[aria-pressed=true]{border-color:var(--ds-picked-line);background:var(--ds-picked-surface);box-shadow:var(--ds-picked-ring)}
+.vs-win:focus-visible{outline:none;box-shadow:var(--ds-focus-ring)}
+.vs-draw{min-height:48px;margin-top:var(--ds-space-12)}
+.signer .vs~.hint{margin-top:var(--ds-space-12)}
+@media (max-width:1023px){
+  .cups{gap:var(--ds-space-16)}
+}
+@media (max-width:767px){
+  .cups-top{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16)}
+  .cup-cols{gap:28px}
+  .cup-col{flex-basis:160px}
+  .cups-acts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* 서류 도구: 넣은 파일 목록, 쪽 목록, 사진 자르기 */
