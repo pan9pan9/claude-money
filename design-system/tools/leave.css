@@ -1,0 +1,14 @@
+/* 연차 계산기: 직원 여러 명의 결과 표 */
+.leave-box{max-height:440px;margin-top:var(--ds-space-16);border:var(--ds-border-width) solid var(--ds-line-tint);border-radius:var(--ds-radius-6);background:var(--ds-surface);overflow:auto}
+.leave-list{width:100%;border-collapse:collapse;font-size:var(--ds-text-body-size);line-height:1.5;font-variant-numeric:tabular-nums}
+.leave-list :is(th,td){padding:var(--ds-space-8) var(--ds-space-12);border-bottom:var(--ds-border-width) solid var(--ds-line);text-align:right;white-space:nowrap}
+.leave-list :is(th,td):first-child{text-align:left}
+.leave-list tbody th{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.leave-list thead th{position:sticky;top:0;background:var(--ds-palette-gray-50);color:var(--ds-text-sub)}
+.leave-list tr:last-child>*{border-bottom:0}
+.leave-list strong{font-size:var(--ds-text-reading-size);color:var(--ds-text-brand)}
+@media (max-width:767px){
+  .leave-list :is(th,td){padding-inline:var(--ds-space-8)}
+  .leave-list :is(th,td):nth-child(2){display:none}
+  .leave-list tbody th{max-width:132px}
+}

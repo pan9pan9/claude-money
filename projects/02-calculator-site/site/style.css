@@ -1776,6 +1776,21 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
   .kdk-game{grid-template-columns:40px minmax(0,1fr) 72px minmax(0,1fr);gap:var(--ds-space-8);padding-inline:var(--ds-space-8)}
 }
 
+/* 연차 계산기: 직원 여러 명의 결과 표 */
+.leave-box{max-height:440px;margin-top:var(--ds-space-16);border:var(--ds-border-width) solid var(--ds-line-tint);border-radius:var(--ds-radius-6);background:var(--ds-surface);overflow:auto}
+.leave-list{width:100%;border-collapse:collapse;font-size:var(--ds-text-body-size);line-height:1.5;font-variant-numeric:tabular-nums}
+.leave-list :is(th,td){padding:var(--ds-space-8) var(--ds-space-12);border-bottom:var(--ds-border-width) solid var(--ds-line);text-align:right;white-space:nowrap}
+.leave-list :is(th,td):first-child{text-align:left}
+.leave-list tbody th{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.leave-list thead th{position:sticky;top:0;background:var(--ds-palette-gray-50);color:var(--ds-text-sub)}
+.leave-list tr:last-child>*{border-bottom:0}
+.leave-list strong{font-size:var(--ds-text-reading-size);color:var(--ds-text-brand)}
+@media (max-width:767px){
+  .leave-list :is(th,td){padding-inline:var(--ds-space-8)}
+  .leave-list :is(th,td):nth-child(2){display:none}
+  .leave-list tbody th{max-width:132px}
+}
+
 /* 대진표 쪽 공통(토너먼트·더블 엘리미네이션·리그전·조별리그·배드민턴). 명단과 결과 창의 나머지는 kdk.css: 이어지는 대진 그림, 진행 칸, 이긴 쪽 고르는 창 */
 .cups{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-24)}
 .cups[hidden],.cups [hidden],.vs-draw[hidden]{display:none}

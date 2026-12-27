@@ -10,6 +10,7 @@ if (ADSENSE && !/^ca-pub-\d{16}$/.test(ADSENSE)) throw new Error('애드센스 �
 const TOOLS = [
   ['/salary', '2027 연봉 실수령액 계산기', '연봉이나 월급을 넣으면 통장에 들어오는 돈', '새해를 준비할 때', 'pay', '실수령액 계산기 연봉 월급 세후 세전 실수령 급여 4대보험 국민연금 건강보험 장기요양 고용보험 소득세 간이세액표 공제 연봉표 최저임금'],
   ['/year-end-tax', '연말정산 계산기 2026년 귀속', '카드·월세·의료비를 넣으면 돌려받을 돈', '새해를 준비할 때', 'back', '2027 연말정산 환급금 미리보기 모의계산 홈택스 국세청 간소화 13월의 월급 소득공제 세액공제 신용카드 체크카드 의료비 교육비 월세 연금저축 irp 부양가족 인적공제 기부금 고향사랑 결정세액 총급여 엑셀 양식 자동계산'],
+  ['/annual-leave', '연차 계산기', '입사일을 넣으면 남은 연차와 다음 연차', '새해를 준비할 때', 'leave', '연차 발생 기준 연차 개수 회계연도 입사일 기준 월차 1년 미만 연차수당 퇴사 연차 정산 휴가 관리대장 엑셀 양식 직원 근태 annual leave 2027'],
   ['/calendar', '2027 달력 만들기', '공휴일이 든 달력을 PDF·엑셀·한글파일로', '새해를 준비할 때', 'cal', '2027년 달력 무료 다운로드 공휴일 대체공휴일 음력 절기 인쇄 출력 a4 a3 pdf 엑셀 한글파일 hwp 이미지 사진 달력 제작 탁상 벽걸이 월별 연간 일정표 플래너'],
   ['/hwp-to-pdf', '한글파일 PDF 변환', 'hwp와 hwpx를 PDF로', '서류를 제출할 때', 'hwp', 'hwp hwpx pdf 한글문서 한컴 변환 뷰어 열기 보기 아래아한글'],
   ['/hwpx-to-hwp', 'HWPX HWP 변환', 'hwpx와 hwp를 서로 바꾸기', '서류를 제출할 때', 'swap', 'hwpx to hwp 한글 파일 확장자 변경 바꾸기 변환기 호환 안 열림 구버전 한컴 아래아한글'],
@@ -66,6 +67,7 @@ const ICONS = {
 const icon = (n, size = 'medium', cls = '') => `<span class="ds-system-icon ds-system-icon--${size} ${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${ICONS[n]}</svg></span>`;
 // 도구 그림. 직접 그린 32칸 그림: d 남색, l 연한 색, o 주황, w 흰색, b 배지, *s·wt 선
 const ART = {
+  leave: '<path class="l" d="M10 2.500a1.500 1.500 0 0 1 1.500 1.500v4h-3V4A1.500 1.500 0 0 1 10 2.500zM22 2.500A1.500 1.500 0 0 1 23.500 4v4h-3V4A1.500 1.500 0 0 1 22 2.500z"/><rect class="d" x="3.500" y="5.500" width="25" height="23" rx="4"/><path class="ws" d="M8.500 12h15"/><path class="ls" d="M9.500 17.500h7M9.500 22.500h4"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="m20.800 24.200 2.300 2.300 4.200-4.600"/>',
   cup: '<path class="ds" d="M4 6h8v8H4M4 18h8v8H4M12 10h7v12h-7M19 16h9"/><circle class="o" cx="25" cy="16" r="5"/>',
   twocup: '<path class="ds" d="M4 5h8v6H4M12 8h8"/><path class="l" d="M4 19h7v8H4zM14 21h7v4h-7z"/><path class="ds" d="M4 19h7v8H4M11 23h9V8h2"/><circle class="o" cx="25" cy="15" r="4.500"/>',
   grid: '<rect class="l" x="3" y="4" width="26" height="24" rx="4"/><path class="ds" d="M3 11h26M11 4v24"/><path class="o" d="M14 14h6v5h-6zM23 21h4v5h-4z"/>',
@@ -103,7 +105,7 @@ const GROUPS = [...new Set(TOOLS.map(t => t[3]))];
 const field = (id, label, control, hint = '') => `<div class="ds-field ds-field--full"><div class="ds-field-label-row"><label class="ds-field-label" for="${id}">${label}</label></div>${control}${hint}</div>`;
 // 이름 끝의 (원), (KB) 같은 단위는 칸 안 오른쪽에 보인다. 원은 1,000처럼 쉼표를 찍는다
 const number = (id, label, attrs, chips = [], after = '') => {
-  const [, name, unit] = /^(.*?)(?: \((원|%|KB|MB|시간)\))?$/.exec(label), won = unit === '원';
+  const [, name, unit] = /^(.*?)(?: \((원|%|KB|MB|시간|일)\))?$/.exec(label), won = unit === '원';
   const box = won ? `<input class="ds-input ds-input--large" id="${id}" type="text" autocomplete="off" data-money ${attrs.replace(/\b(min|max)=/g, 'data-$1=').replace(/value="(\d+)"/, (_, v) => `value="${Number(v).toLocaleString('ko-KR')}"`)}>` : `<input class="ds-input ds-input--large" id="${id}" type="number" ${attrs}>`;
   return field(id, name, unit ? `<span class="unit">${box}<span>${unit}</span></span>` : box, (chips.length ? `<div class="chips">${chips.map(c => `<button type="button" class="ds-button ds-button--small ds-button--secondary" data-for="${id}" data-value="${c[0]}">${c[1]}</button>`).join('')}</div>` : '') + after);
 };
@@ -619,6 +621,56 @@ const got={},load=src=>got[src]||=new Promise((ok,no)=>{const e=document.createE
 $('excel').addEventListener('click',async()=>{const b=$('excel'),say=t=>{$('made').textContent=t},name='2026년 귀속 연말정산.xlsx';b.disabled=true;say('엑셀 파일 만드는 중');
 try{for(const f of ['/papers.js','/xlsx.js','/settle-xlsx.js'])await load(f);Papers.inside.save(new Blob(Papers.zip(SettleBook.files(now)),{type:Book.TYPE}),name);say("'"+name+"' 파일을 저장했어요. 노란 칸의 숫자를 바꾸면 다시 계산돼요.")}catch(e){console.error(e);say('만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}b.disabled=false});`, '<script src="/salary.js"></script><script src="/settle.js"></script>');
 }
+{ const L = require('./site/leave.js'), d = (y, m, x) => L.day(y, m, x), when = (id, label, attrs = '', chips = [], after = '') => field(id, label, `<input class="ds-input ds-input--large" id="${id}" type="date" min="1970-01-01" max="2099-12-31" ${attrs}>`, (chips.length ? `<div class="chips">${chips.map(c => `<button type="button" class="ds-button ds-button--small ds-button--secondary" data-for="${id}" data-value="${c[0]}">${c[1]}</button>`).join('')}</div>` : '') + after);
+  const from = Array.from({ length: 12 }, (_, i) => [i + 1, i ? 1 : 2]).map(([m, x]) => { const h = d(2026, m, x), on = d(2027, 1, 1); return `<tr><td>${m}월 ${x}일</td><td>${L.now(h, on).total}일</td><td>${L.now(h, on, { by: 'year' }).small}일</td><td>${L.fiscal(h, 1)}일</td></tr>`; }).join('');
+  page('annual-leave.html', '연차 계산기 2027 - 입사일·회계연도 기준, 엑셀 관리대장', '입사일을 넣으면 쓸 수 있는 연차와 다음 연차가 생기는 날이 바로 나와요. 직원 명단을 붙여 넣으면 여러 명을 한 번에 계산하고, 수식이 든 연차 관리대장 엑셀로 저장해요. 입사일 기준과 회계연도 기준, 퇴사할 때 정산까지 무료예요.', `<form class="calc"><div class="panel stack">${select('who', '누구 연차를 볼까요?', '<option value="one">나 한 명</option><option value="many">직원 여러 명</option>')}
+<div class="stack" data-who="one">${when('hire', '입사일', 'value="2024-03-04"')}${number('used', '이번 연차에서 쓴 날 (일)', 'inputmode="decimal" min="0" max="60" step="0.5" placeholder="0"')}</div>
+<div data-who="many" hidden>${field('list', '이름과 입사일', '<textarea class="ds-input ds-input--large" id="list" rows="8" autocomplete="off" spellcheck="false" placeholder="김도구 2024-03-04&#10;이연차 2025.7.1&#10;박휴가 20260915"></textarea>', '<p class="hint">한 줄에 한 명씩이에요. 엑셀에서 두 칸을 복사해 붙여 넣어도 돼요.</p>')}</div>
+${select('by', '회사 기준', '<option value="hire">입사일</option><option value="year">회계연도</option>')}
+${when('on', '언제 기준으로 볼까요?', '', [['', '오늘'], ['2027-01-01', '2027년 1월 1일']])}
+<details class="faq"><summary>더 고르기${icon('down', 'small')}</summary><div class="stack"><div class="stack" data-who="one">${when('quit', '퇴사일 (마지막으로 일한 날)')}${number('pay', '한 달 통상임금 (원)', 'inputmode="numeric" min="1" max="1000000000" placeholder="0"', [], '<p class="hint">넣으면 남은 연차를 돈으로 바꿔 보여 줘요. 주 40시간(한 달 209시간) 기준이에요.</p>')}${count('miss', '입사 첫해에 결근한 달', 11)}</div>
+<div class="stack" data-year hidden>${select('month', '회계연도 시작', Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}월 1일</option>`).join(''))}${select('unit', '첫해 비례 연차의 소수점', '<option value="0.1">0.1일까지</option><option value="0.5">반일로 올림</option><option value="1">하루로 올림</option>')}</div></div></details>
+<p class="peek" id="peek" aria-hidden="true"></p></div>
+<section class="panel result" aria-label="계산 결과"><div id="r" aria-live="polite"></div><div id="more"><button type="button" class="ds-button ds-button--large ds-button--primary keep" id="excel">${icon('save')}엑셀 관리대장으로 저장</button><p class="hint" id="made" role="status"></p></div></section></form>
+<div class="prose is-table is-num"><h2>근속별 연차 일수</h2><table><thead><tr><th scope="col">채운 근속</th><th scope="col">생기는 연차</th></tr></thead><tbody><tr><td>1년 미만</td><td>한 달에 1일(11일까지)</td></tr>${[[1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12], [13, 14], [15, 16], [17, 18], [19, 20]].map(([a, b]) => `<tr><td>${a}~${b}년</td><td>${L.yearly(a)}일</td></tr>`).join('')}<tr><td>21년부터</td><td>${L.yearly(21)}일</td></tr></tbody></table>
+<h2>2026년에 입사했다면 2027년 1월 1일 연차</h2><table><thead><tr><th scope="col">입사일</th><th scope="col">입사일 기준</th><th scope="col">회계연도: 월 연차</th><th scope="col">회계연도: 비례</th></tr></thead><tbody>${from}</tbody></table><p class="hint">회계연도 기준은 두 칸을 더한 만큼 쓸 수 있어요. 비례 연차는 15일 × 작년에 일한 날 ÷ 365이고, 0.1일까지 올림했어요. 회사에 따라 끝자리가 조금 다를 수 있어요.</p></div>
+<div class="prose">${fold(`<h2>연차는 언제 생기나요?</h2><p>1년 동안 80% 이상 출근하면 1년을 채운 다음 날 15일이 생겨요. 3년을 채운 때부터 2년마다 하루씩 늘고, 25일이 가장 많아요. 생긴 날부터 1년 안에 써야 해요.</p>
+<h2>1년 미만 신입사원의 연차는 며칠인가요?</h2><p>한 달을 개근할 때마다 하루씩, 모두 11일까지 생겨요. 이 연차는 입사 1년이 되기 전날까지 써야 해요. 1년을 채우고 계속 다니면 15일이 따로 생겨요.</p>
+<h2>입사일 기준과 회계연도 기준은 무엇이 다른가요?</h2><p>법은 사람마다 입사일로 세요. 직원이 많은 회사는 관리하기 쉽게 모두 1월 1일에 연차를 주기도 해요. 이때 입사한 다음 해 1월 1일에는 일한 날만큼 비례한 연차를 줘요. 회사가 어느 쪽인지는 취업규칙이나 인사팀에서 확인하세요.</p>
+<h2>퇴사할 때 연차를 더 받을 수 있나요?</h2><p>회계연도 기준으로 받은 연차가 입사일 기준보다 적으면, 모자란 날만큼 수당으로 받아요. '더 고르기'에 퇴사일을 넣으면 두 기준을 모두 더해 비교해 드려요.</p>
+<h2>딱 1년만 일하고 그만두면 며칠인가요?</h2><p>11일이에요. 15일은 1년을 채운 다음 날에도 근무하고 있어야 생겨요. 2025년 1월 1일에 입사해 12월 31일에 그만두면 11일, 하루 더 다니면 26일이에요. 2021년 대법원 판결(2021다227100)에 따른 거예요.</p>
+<h2>작은 가게나 아르바이트도 연차가 있나요?</h2><p>직원이 늘 5명 이상인 곳에서 일하고, 일주일에 15시간 이상 일하기로 했다면 있어요. 주 40시간보다 적게 일하면 일하는 시간에 비례해서 줄어요. 이 계산기는 주 40시간 기준이에요.</p>
+<h2>연차를 시간 단위로 쓸 수 있나요?</h2><p>2027년 6월 10일부터는 법에 따라 시간 단위로 나눠 달라고 할 수 있어요. 몇 시간씩, 며칠까지 나눌 수 있는지는 대통령령으로 정해요. 2026년 12월 27일에 확인한 시행령에는 아직 그 내용이 없어요. 그 전에는 회사 규칙에 따라요.</p>
+<h2>육아휴직이나 산재로 쉰 기간은 어떻게 되나요?</h2><p>출근한 것으로 봐요. 육아휴직, 출산휴가, 일하다 다쳐서 쉰 기간, 육아기 근로시간 단축으로 줄인 시간이 모두 들어가요.</p>
+<h2>남은 연차는 돈으로 얼마인가요?</h2><p>하루치 통상임금에 남은 날을 곱해요. 한 달 통상임금이 209만 원이면 하루 80,000원이에요(209만 원 ÷ 209시간 × 8시간). 회사가 법에 정한 대로 연차를 쓰라고 알렸는데 쓰지 않았다면 받지 못할 수 있어요.</p>
+<h2>엑셀 관리대장에는 무엇이 들어 있나요?</h2><p>직원별 근속, 생긴 연차, 쓴 연차, 남은 연차, 다음 연차 날짜가 수식으로 들어 있어요. '사용기록' 시트에 쓴 날을 적으면 저절로 빠지고, 기준일은 파일을 여는 날로 바뀌어요. 직원은 빈 줄에 이름과 입사일만 쓰면 늘어나요.</p>
+<h2>넣은 이름과 날짜가 저장되나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 계산하고, 창을 닫으면 사라져요. 엑셀 파일도 이 기기에서 만들어요.</p>
+<p class="note">근로기준법 제11조, 제18조, 제60조(2027년 6월 10일 시행 내용까지)를 2026년 12월 27일에 확인했어요. 지난 1년 동안 80% 이상 출근했다고 보고 계산해요. 취업규칙이 더 유리하면 그 규칙을 따라요.</p>`)}</div>`, `
+const TODAY=(()=>{const t=new Date();return Leave.day(t.getFullYear(),t.getMonth()+1,t.getDate())})(),at=id=>Leave.date($(id).value)?.at??null,n1=v=>String(Math.round(v*100)/100)+'일';
+document.querySelector('[data-for=on]').dataset.value=Leave.iso(TODAY);if(!$('on').value)$('on').value=Leave.iso(TODAY);
+const set=()=>({by:$('by').value,month:Number($('month').value),unit:Number($('unit').value)}),safe=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const span=m=>(m>=12?Math.floor(m/12)+'년 ':'')+(m%12||m<12?m%12+'개월':'');let book=null;
+function run(){const many=$('who').value==='many',o=set(),on=at('on');book=null;$('more').hidden=true;$('made').textContent='';$('peek').textContent='';
+document.querySelectorAll('[data-who]').forEach(e=>{e.hidden=e.dataset.who!==$('who').value});document.querySelector('[data-year]').hidden=o.by!=='year';
+if(on===null)return bad('언제 기준으로 볼지 날짜를 넣어 주세요.');
+if(many){const p=Leave.people($('list').value),l=p.list.slice(0,300);if(!l.length)return bad(p.bad.length?'입사일을 찾지 못했어요. 2024-03-04처럼 써 주세요.':'직원 이름과 입사일을 붙여 넣으면 모두의 연차가 여기에 나와요.');
+const late=l.filter(x=>x.hire>on).length;book={people:l};$('more').hidden=false;$('peek').innerHTML='직원 <strong>'+l.length+'명</strong>';
+$('r').innerHTML=main('직원 연차','<span>'+l.length+'명</span>')+'<div class="leave-box"><table class="leave-list"><thead><tr><th scope="col">이름</th><th scope="col">입사일</th><th scope="col">연차</th><th scope="col">다음 연차</th></tr></thead><tbody>'+l.map(x=>{const a=x.hire>on?null:Leave.now(x.hire,on,o),c=Leave.coming(x.hire,Math.max(on,x.hire-1),1,o)[0];return '<tr><th scope="row">'+safe(x.name)+'</th><td>'+Leave.iso(x.hire)+'</td><td><strong>'+(a?n1(a.total):'입사 전')+'</strong></td><td>'+Leave.iso(c.at)+'</td></tr>'}).join('')+'</tbody></table></div>'
++(p.bad.length?warn(p.bad.slice(0,5).join(', ')+'번째 줄'+(p.bad.length>5?' 외 '+(p.bad.length-5)+'줄':'')+'은 입사일을 찾지 못해서 뺐어요.'):'')+(p.list.length>300?warn('300명까지만 계산했어요.'):'');return}
+const hire=at('hire');if(hire===null)return bad('입사일을 넣어 주세요.');if(hire>on)return bad('입사일이 기준일보다 뒤예요. 날짜를 확인해 주세요.');
+o.miss=Number($('miss').value);const used=num('used')||0,a=Leave.now(hire,on,o),left=Math.round((a.total-used)*100)/100,next=Leave.coming(hire,on,6,o),other=o.by==='hire'?'year':'hire',b=Leave.now(hire,on,{...o,by:other}),pay=num('pay'),quit=at('quit');
+book={people:[{name:'나',hire,miss:o.miss}],used:used?[{at:on,name:'나',days:used,memo:'지금까지 쓴 연차'}]:[]};$('more').hidden=false;
+const label=used?'남은 연차':'쓸 수 있는 연차';$('peek').innerHTML=label+' <strong>'+n1(left)+'</strong>';
+const till=a.small&&a.big?n1(a.small)+'은 '+Leave.say(a.smallUntil)+'까지, '+n1(a.big)+'은 '+Leave.say(a.until)+'까지 쓸 수 있어요':a.total?Leave.say(a.until)+'까지 쓸 수 있어요':'한 달을 개근하면 하루가 생겨요';
+let h=main(label,n1(left))+'<p class="diff">'+till+'</p>'+rows(row('근속',span(a.months))+(used?row('생긴 연차',n1(a.total))+row('쓴 연차',n1(used)):'')+row('다음 연차',Leave.say(next[0].at)+' (+'+n1(next.filter(g=>g.at===next[0].at).reduce((s,g)=>s+g.days,0))+')')+row((other==='hire'?'입사일':'회계연도')+' 기준이면',n1(b.total))+(pay&&left>0?row('남은 연차를 돈으로',won(Leave.pay(pay,left))):''));
+if(left<0)h+=warn('생긴 연차보다 '+n1(-left)+' 더 썼어요. 미리 당겨 쓴 연차라면 다음 연차에서 빠질 수 있어요.');
+if(quit!==null&&quit>=hire){const x=Leave.whole(hire,quit,{...o,by:'hire'}),y=Leave.whole(hire,quit,{...o,by:'year'}),soon=Leave.coming(hire,quit,2,{by:'hire'}).find(g=>g.kind==='year'&&g.at===quit+1);
+h+='<p class="result-label why">'+Leave.say(quit)+'에 퇴사하면</p>'+rows(row('입사일 기준으로 모두',n1(x))+(o.by==='year'?row('회계연도 기준으로 모두',n1(y))+row('더 정산받을 날',x>y?n1(x-y):'없음'):''))+(soon?warn('하루만 더 다니면 연차가 '+soon.days+'일 더 생겨요.'):'')}
+$('r').innerHTML=h+'<details class="faq"><summary>앞으로 생기는 연차${icon('down', 'small')}</summary>'+rows(next.map(g=>row(Leave.say(g.at),'+'+n1(g.days))).join(''))+'</details>'}
+const got={},load=src=>got[src]||=new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{delete got[src];e.remove();no(Error(src))};document.head.append(e)});
+$('excel').addEventListener('click',async()=>{const b=$('excel'),say=t=>{$('made').textContent=t};if(!book)return;const on=at('on'),o={...book,...set(),on:on===TODAY?null:on};b.disabled=true;say('만드는 중');
+try{for(const f of ['/papers.js','/xlsx.js','/leave-xlsx.js'])await load(f);Papers.inside.save(new Blob(Papers.zip(LeaveBook.files(o)),{type:Book.TYPE}),'연차 관리대장.xlsx');say("'연차 관리대장.xlsx' 파일을 저장했어요. '사용기록' 시트에 쓴 날을 적으면 남은 연차가 저절로 바뀌어요.")}catch(e){console.error(e);say('만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}b.disabled=false});`, '<script src="/leave.js"></script>');
+}
 page('weekly-holiday-pay.html', '주휴수당 계산기 2027 - 알바 월급 계산, 최저시급 10,700원', '시급과 일주일 근무시간을 넣으면 주휴수당과 알바 월급(세전)이 나와요. 2027년 최저시급 10,700원 기준으로 계산해요.', calc(select('y', '적용 연도', '<option value="2027">2027년 (최저시급 10,700원)</option><option value="2026">2026년 (최저시급 10,320원)</option>')
   + number('w', '시급 (원)', 'inputmode="numeric" min="1" max="1000000" value="10700"')
   + number('h', '일주일에 일하기로 한 시간 (시간)', 'inputmode="decimal" min="1" max="40" step="0.5" value="20"', [[15, '15시간'], [20, '20시간'], [30, '30시간'], [40, '40시간']]), `<h2>주휴수당은 언제 받나요?</h2><p>일주일에 일하기로 정한 시간이 15시간 이상이고, 정해진 근무일에 모두 출근했을 때 받아요. 딱 15시간이어도 포함돼요.</p>
@@ -733,7 +785,7 @@ $('dl').addEventListener('click',()=>$('cv').toBlob(f=>{const a=document.createE
 $('mine').addEventListener('input',()=>{const o=Disclosure.check($('mine').value);$('mr').innerHTML=o===null?'':o.length?o.map(warn).join(''):'<p>문제가 될 만한 표현을 찾지 못했어요. 넣는 위치와 글자 크기도 함께 확인하세요.</p>'});`, '<script src="/color.js"></script><script src="/disclosure.js"></script>');
 
 page('about.html', '도구팡 소개', '서류 정리부터 세금 계산까지, 자주 필요한 일을 바로 끝내는 무료 도구 모음이에요.', `<h2>어떻게 만드나요?</h2><p>AI를 활용해 만들고, 결과가 공개된 기준과 맞는지 검사해요.</p>
-<h2>어떤 기준을 쓰나요?</h2><ul><li>최저임금: 2027년 10,700원, 2026년 10,320원</li><li>연봉 실수령액: 2027년 4대보험 요율과 소득세법 시행령 별표 2 근로소득 간이세액표</li><li>연말정산: 2026년 귀속 소득세법과 조세특례제한법</li><li>영양표시: 식품 등의 표시·광고에 관한 법률 시행규칙 별표 4</li><li>프리랜서 원천징수: 2026년 3.3%, 2027년 1월 1일 지급분부터 2.2% (국회 통과 기준)</li><li>통신판매업 신고: 공정거래위원회고시 제2022-4호</li><li>알레르기 표시: 식품표시광고법 시행규칙 별표 2</li><li>협찬·광고 표시: <a href="https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000280130">추천·보증 등에 관한 표시·광고 심사지침</a> (2026년 6월 1일 시행)</li><li>크몽 수수료: <a href="https://kmong.com/support/expert-center/posts/751">크몽 판매 수수료 정책</a></li></ul>
+<h2>어떤 기준을 쓰나요?</h2><ul><li>최저임금: 2027년 10,700원, 2026년 10,320원</li><li>연봉 실수령액: 2027년 4대보험 요율과 소득세법 시행령 별표 2 근로소득 간이세액표</li><li>연말정산: 2026년 귀속 소득세법과 조세특례제한법</li><li>연차: 근로기준법 제60조</li><li>영양표시: 식품 등의 표시·광고에 관한 법률 시행규칙 별표 4</li><li>프리랜서 원천징수: 2026년 3.3%, 2027년 1월 1일 지급분부터 2.2% (국회 통과 기준)</li><li>통신판매업 신고: 공정거래위원회고시 제2022-4호</li><li>알레르기 표시: 식품표시광고법 시행규칙 별표 2</li><li>협찬·광고 표시: <a href="https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000280130">추천·보증 등에 관한 표시·광고 심사지침</a> (2026년 6월 1일 시행)</li><li>크몽 수수료: <a href="https://kmong.com/support/expert-center/posts/751">크몽 판매 수수료 정책</a></li></ul>
 <p>기준이 바뀌면 실제와 다를 수 있어요.</p>
 <h2>꼭 알아두세요</h2><p>여기서 보여드리는 결과는 일반적인 참고 정보이며, 세무·노무·법률 자문이 아니에요. 신고, 계약, 제품 표시처럼 중요한 결정을 하기 전에는 관할 기관이나 전문가에게 확인하세요.</p>
 <p>도구팡은 크몽, 공정거래위원회, 식품의약품안전처, 고용노동부를 비롯한 기관·회사와 관련이 없는 개인 운영 사이트예요. 상표와 서비스 이름은 각 소유자의 것이에요.</p>`);
@@ -756,7 +808,7 @@ say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('n
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 // 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
-const CHANGED = { '/': '2026-12-27', '/tournament': '2026-12-27', '/double-elimination': '2026-12-27', '/league': '2026-12-27', '/kdk': '2026-12-27', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-25' };
+const CHANGED = { '/': '2026-12-27', '/annual-leave': '2026-12-27', '/tournament': '2026-12-27', '/double-elimination': '2026-12-27', '/league': '2026-12-27', '/kdk': '2026-12-27', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-25' };
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || '2026-12-23'}</lastmod></url>`).join('\n')}
