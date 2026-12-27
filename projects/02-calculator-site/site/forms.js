@@ -29,6 +29,32 @@
     });
   }
 
+  // 리그전 표: 리그표 한 장과 경기 순서. rounds: [{ games: [[팀, 팀]], rest }], list: standings의 결과(없으면 빈칸)
+  function league({ title, names, rounds, res, list, rule, blank, wide = names.length > 6 }) {
+    const n = names.length, W = wide ? 277 : 190, last = rule === 'point' ? ['승', '무', '패', '득실', '승점', '순위'] : ['승', '패', '득실', '순위'], tail = wide ? 11 : 10, first = wide ? 40 : 34, short = !blank && names.length > 10, each = (W - first - tail * last.length) / n, h = Math.min(14, (wide ? 165 : 240) / (n + 1)), box = 'lrtb', cells = [], at = new Map(list?.map(r => [r.who, r]) || []), on = !!list?.some(r => r.play);
+    const got = new Map(); let g = 0; rounds.forEach(r => r.games.forEach(([a, b]) => { const s = res && res[g]; g++; if (!s) return; [[a, b, 0], [b, a, 1]].forEach(([x, y, k]) => { const key = x + ',' + y; got.set(key, [got.get(key), s.length > 1 ? `${s[1 + k]}:${s[2 - k]}` : s[0] === 2 ? '무' : s[0] === k ? '승' : '패'].filter(Boolean).join(' ')); }); }));
+    cells.push({ r: 0, c: 0, t: '팀', size: 10, bold: true, h: 'center', edge: box, fill: 'E8ECF4' }, ...names.map((s, i) => ({ r: 0, c: i + 1, t: short ? i + 1 : s, size: 10, bold: true, h: 'center', edge: box, fill: 'E8ECF4' })), ...last.map((s, i) => ({ r: 0, c: n + 1 + i, t: s, size: 10, bold: true, h: 'center', edge: box, fill: 'E8ECF4' })));
+    names.forEach((s, i) => { const r = at.get(i), v = !on ? last.map(() => '') : rule === 'point' ? [r.win, r.draw, r.lose, r.diff, r.point, r.rank] : [r.win, r.lose, r.diff, r.rank]; cells.push({ r: i + 1, c: 0, t: short ? `${i + 1}. ${s}` : s, size: 11, bold: !blank, soft: blank, h: blank ? 'left' : 'center', edge: box }, ...names.map((_, j) => ({ r: i + 1, c: j + 1, t: i === j ? '' : got.get(i + ',' + j) || '', size: 11, h: 'center', edge: box, fill: i === j ? 'D5DAE4' : undefined })), ...v.map((t, k) => ({ r: i + 1, c: n + 1 + k, t, size: 11, h: 'center', edge: box }))); });
+    const main = { name: '리그표', title: `${title} - 리그표`, wide, middle: true, cols: [first, ...names.map(() => each), ...last.map(() => tail)], rows: Array(n + 1).fill(h), cells };
+    // 경기 순서: 한 장에 두 단, 넘치면 다음 장
+    const all = []; g = 0; rounds.forEach((r, i) => { all.push([`${i + 1}라운드`, r.rest === null || r.rest === undefined ? '' : `쉬는 팀: ${names[r.rest]}`]); r.games.forEach(([a, b]) => { const s = res && res[g]; g++; all.push([g, names[a], s ? s.length > 1 ? `${s[1]} : ${s[2]}` : s[0] === 2 ? '무승부' : s[0] ? '패 : 승' : '승 : 패' : ':', names[b]]); }); });
+    const lines = wide ? 21 : 32, per = lines * 2, pages = []; for (let p = 0; p * per < all.length; p++) { const part = all.slice(p * per, (p + 1) * per), rows = Math.min(lines, part.length), two = part.length > lines, half = two ? W / 2 - 3 : Math.min(W, 130), cs = []; const col = [10, (half - 10 - 22) / 2, 22, (half - 10 - 22) / 2];
+      part.forEach((x, i) => { const r = i % lines, c = i >= lines ? 5 : 0; if (x.length === 2) { cs.push({ r, c, t: '', edge: 'b' }, { r, c: c + 1, t: x[0], size: 10, bold: true, edge: 'b' }, { r, c: c + 2, t: '', edge: 'b' }, { r, c: c + 3, t: x[1], size: 9, soft: true, h: 'right', edge: 'b' }); } else x.forEach((t, k) => cs.push({ r, c: c + k, t, size: k ? 11 : 9, soft: !k, bold: k === 1 || k === 3, h: k === 1 ? 'right' : k === 3 ? 'left' : 'center', edge: 'b' })); });
+      pages.push({ name: '경기 순서', title: `${title} - 경기 순서`, wide, middle: true, cols: two ? [...col, 6, ...col] : col, rows: Array(rows).fill(Math.min(9, (wide ? 165 : 248) / lines)), cells: cs }); }
+    return [main, ...pages];
+  }
+  // 엑셀은 점수를 넣으면 승점과 순위가 나오게 수식으로 만든다
+  function leagueBook({ title, names, rounds, res, rule }) {
+    const n = names.length, F1 = 5, list = rounds.flatMap((r, i) => r.games.map(g => [i + 1, ...g])), L = F1 + list.length - 1, C = (r, c, x) => [ref(r - 1, c), x], cell = (v, s = {}) => ({ v, s: { size: 11, color: '171717', line: 'C6CDDA', box: 1, h: 'center', ...s } }), f = (x, s = {}) => ({ f: x, s: { size: 11, color: '171717', line: 'C6CDDA', box: 1, h: 'center', ...s } }), head = v => cell(v, { bold: 1, fill: 'E8ECF4' }), note = v => ({ v, s: { size: 10, color: SOFT } }), G = c => `경기!$${c}$${F1}:$${c}$${L}`;
+    // 경기: A 번호, B 라운드, C 팀, D 점수, E 점수, F 팀, G 결과(1 앞이 이김, 2 뒤가 이김, 0 비김)
+    const game = new Map([C(1, 0, { v: title, s: { size: 16, bold: 1, color: INK } }), C(2, 0, note('노란 칸에 점수를 넣으면 순위 시트가 저절로 바뀝니다.' + (res?.some(r => r?.length === 1) ? ' 점수 없이 이긴 쪽만 넣은 경기는 1 대 0으로 적었습니다.' : ''))), ...['경기', '라운드', '팀', '점수', '점수', '팀', '결과'].map((v, i) => C(F1 - 1, i, head(v)))]);
+    list.forEach(([r, a, b], i) => { const y = F1 + i, s = res?.[i], sc = s?.length > 1 ? s.slice(1) : s ? s[0] === 2 ? [0, 0] : s[0] ? [0, 1] : [1, 0] : [null, null]; [cell(i + 1), cell(r), cell(names[a], { bold: 1, h: 'right' }), cell(sc[0], { fill: 'FFF7D6' }), cell(sc[1], { fill: 'FFF7D6' }), cell(names[b], { bold: 1, h: 'left' }), f(`IF(OR(D${y}="",E${y}=""),"",IF(D${y}>E${y},1,IF(D${y}<E${y},2,0)))`, { color: SOFT })].forEach((x, c) => game.set(...C(y, c, x))); });
+    const H = ['순위', '팀', '경기', '승', '무', '패', '득점', '실점', '득실', rule === 'point' ? '승점' : '승수', '비교값'], T0 = 5, T1 = T0 + n - 1, rank = new Map([C(1, 0, { v: title + ' 순위', s: { size: 16, bold: 1, color: INK } }), C(2, 0, note(rule === 'point' ? '이기면 3점, 비기면 1점. 승점, 득실차, 다득점 순서로 정합니다. 모두 같으면 같은 순위입니다.' : '이긴 경기, 득실차, 다득점 순서로 정합니다. 맞대결 결과는 반영하지 않으니 이긴 경기가 같으면 직접 확인하세요.')), ...H.map((v, i) => C(T0 - 1, i, head(v)))]);
+    names.forEach((s, i) => { const y = T0 + i, two = (x, z) => `COUNTIFS(${G('C')},B${y},${G('G')},${x})+COUNTIFS(${G('F')},B${y},${G('G')},${z})`; [f(`RANK(K${y},K$${T0}:K$${T1})`, { bold: 1, color: INK }), cell(s, { bold: 1, h: 'left' }), f(`D${y}+E${y}+F${y}`), f(two(1, 2)), f(two(0, 0)), f(two(2, 1)), f(`SUMIF(${G('C')},B${y},${G('D')})+SUMIF(${G('F')},B${y},${G('E')})`), f(`SUMIF(${G('C')},B${y},${G('E')})+SUMIF(${G('F')},B${y},${G('D')})`), f(`G${y}-H${y}`), f(rule === 'point' ? `D${y}*3+E${y}` : `D${y}`, { bold: 1 }), f(`J${y}*1000000+I${y}*1000+G${y}`, { color: SOFT })].forEach((x, c) => rank.set(...C(y, c, x))); });
+    const tall = (a, b) => Object.fromEntries([[1, 30], ...Array.from({ length: b - a + 1 }, (_, i) => [a + i, 24])]);
+    return [{ name: '경기', cells: game, cols: [7, 8, 22, 8, 8, 22, 7], tall: tall(F1 - 1, L), freeze: F1 - 1, active: 'D' + F1, lists: [{ at: `D${F1}:E${L}`, whole: 999, say: '0부터 999까지 넣어 주세요.' }] }, { name: '순위', cells: rank, cols: [7, 22, 7, 7, 7, 7, 8, 8, 8, 8, 12], tall: tall(T0 - 1, T1) }];
+  }
+
   const letter = n => (n > 25 ? letter(Math.floor(n / 26) - 1) : '') + String.fromCharCode(65 + n % 26), ref = (r, c) => letter(c) + (r + 1);
   const safe = s => s.replace(/[\\/?*[\]:]/g, ' ').slice(0, 28).trim() || '대진표';
   // 표 한 장을 엑셀 시트로. 첫 줄은 제목
@@ -41,7 +67,7 @@
   const xlsx = (pages, more = []) => (root.Book || require('./xlsx.js')).book([...more, ...pages.map((p, i) => sheet(p, more.length ? 0 : i))]);
 
   // 칸(mm)에 들어가는 글씨 크기. 한 줄로 작아지면 두 줄로 넣는다. 한글은 글씨 크기만큼, 영어와 숫자는 그 0.6배로 본다
-  function fit(s, size, width, height) { const room = (width - 3.6) * 2.835, long = [...s].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e7f ? 1 : .6), .2), one = room / long, two = Math.min(height * 2.835 / 2.25, room / (long / 2 + 1)); return { size: Math.max(5, Math.min(size, Math.max(one, two))), wrap: one < size && two > one }; }
+  function fit(s, size, width, height) { const room = (width - 3.6) * 2.835, long = [...s].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e7f ? 1 : .6), .2), one = room / long, more = Math.max(...[2, 3].map(k => Math.min(height * 2.835 / (k * 1.13), room / (long / k + 1)))); return { size: Math.max(5, Math.min(size, Math.max(one, more))), wrap: one < size && more > one }; }
   // 맞닿은 두 칸은 선이 같아야 한다. 한쪽에만 그으면 옆 칸의 '선 없음'이 덮는다
   function edges(q) {
     const w = q.cols.length, on = Array.from({ length: q.rows.length * w }, () => new Set()), put = (r, c, s) => { if (r >= 0 && c >= 0 && r < q.rows.length && c < w) on[r * w + c].add(s); };
@@ -69,7 +95,7 @@
     e.endBatch(); return e;
   }
 
-  const api = { cup, fit, edges, sheet, xlsx, hwp, ref, letter, safe, INK, SOFT, LINE };
+  const api = { cup, league, leagueBook, fit, edges, sheet, xlsx, hwp, ref, letter, safe, INK, SOFT, LINE };
   if (typeof module !== 'undefined') { module.exports = api; return; }
   // 단추를 누르면 만들어 저장한다. 한글은 만드는 부품(30MB쯤)을 처음 한 번 받는다
   const word = (b, s) => { const t = b.querySelector('[data-t]'); t.dataset.was ||= t.textContent; t.textContent = s || t.dataset.was; };

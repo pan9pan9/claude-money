@@ -22,6 +22,7 @@ const TOOLS = [
   ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '서류를 제출할 때', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
   ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞춘 JPG', '서류를 제출할 때', 'photo', '증명사진 여권사진 크기 조절 자르기 압축 원서접수 heic jpg png webp 변환 픽셀 200kb 100kb 50kb'],
   ['/tournament', '토너먼트 대진표 만들기', '부전승 자동, 한글·엑셀 양식까지', '대진표를 짤 때', 'cup', '토너먼트 대진표 양식 생성기 프로그램 엑셀 한글 hwp 4강 8강 16강 32강 부전승 시드 랜덤 뽑기 대진표 짜기 사이트 체육대회 대회 결승 준결승 풋살 탁구 배드민턴 게임'],
+  ['/league', '리그전 대진표 만들기', '라운드 순서와 순위표, 엑셀 자동 계산', '대진표를 짤 때', 'grid', '리그전 대진표 양식 풀리그 대진표 만들기 엑셀 한글 hwp 4팀 5팀 6팀 7팀 8팀 10팀 짜기 작성법 프로그램 탁구 축구 풋살 족구 승점 득실 순위표 계산'],
   ['/double-elimination', '더블 엘리미네이션 대진표', '두 번 지면 탈락, 패자조 자동 연결', '대진표를 짤 때', 'twocup', '더블 엘리미네이션 대진표 만들기 더블엘리 패자조 승자조 4팀 8팀 16팀 패자부활전 브래킷 게임 대회 스타 롤 철권 당구 팔씨름 이중 토너먼트 엑셀 양식'],
   ['/kdk', 'KDK 대진표', '명단을 넣으면 복식 대진과 순위까지', '대진표를 짤 때', 'court', 'kdk 대진표 만들기 테니스 대진표 복식 대진표 배드민턴 탁구 피클볼 3게임 4게임 월례대회 동호회 클럽 정모 순위 점수 매니저 프로그램 어플'],
   ['/ladder', '사다리타기', '이름을 넣고 당첨, 순서, 팀을 뽑기', '모여서 정할 때', 'ladder', '사다리게임 사다리 게임 만들기 온라인 사이트 링크 공유 랜덤 뽑기 제비뽑기 추첨기 당첨 순서 정하기 팀 나누기 조 짜기 당번 자리 뽑기 복불복 이름 뽑기'],
@@ -67,6 +68,7 @@ const icon = (n, size = 'medium', cls = '') => `<span class="ds-system-icon ds-s
 const ART = {
   cup: '<path class="ds" d="M4 6h8v8H4M4 18h8v8H4M12 10h7v12h-7M19 16h9"/><circle class="o" cx="25" cy="16" r="5"/>',
   twocup: '<path class="ds" d="M4 5h8v6H4M12 8h8"/><path class="l" d="M4 19h7v8H4zM14 21h7v4h-7z"/><path class="ds" d="M4 19h7v8H4M11 23h9V8h2"/><circle class="o" cx="25" cy="15" r="4.500"/>',
+  grid: '<rect class="l" x="3" y="4" width="26" height="24" rx="4"/><path class="ds" d="M3 11h26M11 4v24"/><path class="o" d="M14 14h6v5h-6zM23 21h4v5h-4z"/>',
   court: '<rect class="l" x="4" y="2.500" width="24" height="27" rx="4"/><path class="ds" d="M9 7h14v18H9zM9 16h14M16 11v10"/><circle class="o" cx="24" cy="24" r="5"/>',
   pinball: '<rect class="l" x="4" y="2.500" width="24" height="27" rx="5"/><circle class="d" cx="10.500" cy="15" r="2.300"/><circle class="d" cx="21.500" cy="15" r="2.300"/><circle class="d" cx="21.500" cy="8" r="2.300"/><circle class="o" cx="14" cy="8.500" r="4"/><path class="ds" d="m8.500 21.500 5 3.500M23.500 21.500l-5 3.500"/>',
   ladder: '<rect class="l" x="3" y="3" width="26" height="26" rx="5"/><path class="ds" d="M9.500 7.500v17M16 7.500v17M22.500 7.500v17M16 11h6.500M9.500 20h6.500"/><path class="os" d="M9.500 7.500V14.500H16V20"/><circle class="o" cx="16" cy="24.500" r="3"/>',
@@ -134,7 +136,7 @@ const css = [...['palette', 'typography', 'spacing', 'shape', 'layout', 'elevati
 fs.writeFileSync(path.join(__dirname, 'site', 'style.css'), css);
 const esc = o => JSON.stringify(o).replace(/</g, '\\u003c');
 // 링크로 받은 이름은 광고·통계 코드가 주소를 읽기 전에 주소창에서 지운다. 새로 고쳐도 남게 history에 둔다
-const GIVEN = `<script>if(location.hash.startsWith('#s='))history.replaceState({made:location.hash.slice(3)},'',location.pathname)</script>`, SHARED = ['/kdk', '/tournament', '/double-elimination', '/ladder', '/wheel', '/pinball'];
+const GIVEN = `<script>if(location.hash.startsWith('#s='))history.replaceState({made:location.hash.slice(3)},'',location.pathname)</script>`, SHARED = ['/kdk', '/tournament', '/league', '/double-elimination', '/ladder', '/wheel', '/pinball'];
 const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js"></script>') => {
   const url = file === 'index.html' ? '/' : '/' + file.replace('.html', '');
   const tool = TOOLS.find(t => t[0] === url), home = url === '/';
@@ -357,6 +359,26 @@ ${cupPlay}
 <h2>첫 경기에서 만난 팀을 패자조에서 바로 또 만나나요?</h2><p>아니요. 승자조에서 내려오는 팀을 반대쪽 자리로 보내서, 이미 만난 상대와 늦게 다시 붙게 했어요. 8팀이면 패자조 2라운드까지, 16팀이면 패자조 3라운드까지는 같은 상대를 다시 만나지 않아요.</p>
 ${RESEND}
 ${PRIVATE}`)}</div>`, `const run=()=>{};Cup.start('double');`, MATCH + '<script src="/cup.js"></script>'); }
+  // 리그전. 경기 목록과 순위표는 KDK와 같은 모양을 쓴다
+  const leaguePlay = (more = '') => `<div class="cups is-draw" id="play" hidden><div class="kdk"><section class="panel kdk-me" aria-label="다음 경기">${wholeSelect('우리 팀 보기')}${mineCard}</section>
+<section class="panel kdk-list" aria-label="경기"><div class="kdk-head"><h2 class="panel-title" id="left"></h2>${linker}</div><p class="hint" id="say" role="status"></p><div class="match-games" id="games"></div></section>
+<section class="panel kdk-rank" aria-labelledby="rank-title"><h2 class="panel-title" id="rank-title"></h2><table id="rank"></table></section>
+<div class="draw-acts kdk-acts">${files}${act('edit', '명단 고치기', 'pen')}</div></div>
+<section class="panel" aria-labelledby="cross-title"><h2 class="panel-title" id="cross-title">리그표</h2><div class="cross" tabindex="0" role="group" aria-label="리그표, 옆으로 밀어서 보기"><table id="cross"></table></div></section>${more}</div>${vsPad}`;
+  { const order = [4, 5, 6, 7, 8, 10].map(n => `<tr><td>${n}팀</td><td>${M.league(n).map((r, i) => `<span>${i + 1}라운드 ${r.games.map(([a, b]) => `${a + 1}-${b + 1}`).join(', ')}${r.rest === null ? '' : ` (${r.rest + 1} 쉼)`}</span>`).join(' ')}</td></tr>`).join(''), count = [3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 20].map(n => `<tr><td>${n}팀</td><td>${n - 1 + n % 2}라운드</td><td>${n * (n - 1) / 2}경기</td><td>${n - 1}경기</td></tr>`).join('');
+  page('league.html', '리그전 대진표 만들기 - 순위 자동 계산, 한글·엑셀 양식 무료', '팀 이름을 넣으면 모든 팀이 한 번씩 만나는 리그전 대진표가 라운드별로 나와요. 3팀부터 20팀까지, 점수를 넣으면 승점과 득실로 순위가 바로 바뀌어요. 점수만 넣으면 순위가 나오는 엑셀과 한글 양식도 받을 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('참가 팀', '한 줄에 한 팀씩 적어요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.', ['한강 FC', '남산 FC', '북악 FC', '관악 FC', '인왕 FC'], [4, 5, 6, 8])}
+<div class="panel stack">${select('twice', '같은 팀과', '<option value="0">한 번씩</option><option value="1">두 번씩</option>')}
+<div>${select('rule', '순위 정하기', '<option value="point">승점</option><option value="wins">이긴 경기 수</option>')}<p class="hint" id="rule-hint"></p></div>${make}</div>
+<section class="panel cups-blank" aria-labelledby="blank-title"><h2 class="panel-title" id="blank-title">손으로 적을 빈 대진표 양식</h2>${select('blank', '팀 수', '<option value="4">4팀</option><option value="5">5팀</option><option value="6" selected>6팀</option><option value="7">7팀</option><option value="8">8팀</option><option value="10">10팀</option>')}
+<div class="draw-acts cups-acts">${act('blank-hwp', '한글 저장', 'page')}${act('blank-excel', '엑셀 저장', 'table')}</div></section></form>
+${leaguePlay()}
+<div class="prose">${fold(`<h2>5팀, 6팀 리그전 대진 순서는 어떻게 되나요?</h2><p>모든 팀이 한 번씩 만나는 풀리그 순서예요. 1-4는 1번 팀과 4번 팀의 경기라는 뜻이에요. 홀수 팀이면 라운드마다 한 팀씩 돌아가며 쉬어요.</p><div class="kdk-table"><table><thead><tr><th scope="col">참가</th><th scope="col">대진</th></tr></thead><tbody>${order}</tbody></table></div>
+<h2>팀 수에 따라 몇 경기를 하나요?</h2><p>팀 수에 하나 적은 수를 곱하고 2로 나눠요. 6팀이면 6 × 5 ÷ 2 = 15경기예요. 두 번씩 만나면 두 배인 30경기예요.</p><div class="kdk-table"><table><thead><tr><th scope="col">참가</th><th scope="col">라운드</th><th scope="col">모든 경기</th><th scope="col">한 팀이 하는 경기</th></tr></thead><tbody>${count}</tbody></table></div>
+<h2>승점이 같으면 순위를 어떻게 정하나요?</h2><p>승점으로 정할 때는 득실차, 넣은 점수, 맞대결 순서로 봐요. 이긴 경기 수로 정할 때는 맞대결을 먼저 보고 그다음이 득실차예요. 끝까지 같으면 같은 순위로 보여요. 대회마다 정하는 순서가 다르니 시작하기 전에 참가 팀과 맞춰 두세요.</p>
+<h2>축구 말고 탁구나 배드민턴 리그전에도 쓸 수 있나요?</h2><p>네. ‘이긴 경기 수’를 고르면 무승부 없이 이긴 횟수로 순위를 매겨요. 탁구라면 점수 칸에 3 대 1처럼 이긴 세트 수를 넣으세요.</p>
+<h2>엑셀 양식은 어떻게 쓰나요?</h2><p>경기 시트의 노란 칸에 점수를 넣으면 순위 시트의 승, 무, 패, 득실, 승점, 순위가 저절로 바뀌어요. 팀 이름을 넣고 저장하면 이름이 들어간 채로 나와요. 이긴 경기 수로 정한 엑셀은 맞대결을 계산하지 않아서, 이긴 경기가 같은 팀은 직접 확인해야 해요.</p>
+${RESEND}
+${PRIVATE}`)}</div>`, `const run=()=>{};League.start();`, MATCH + '<script src="/league.js"></script>'); }
   // KDK 대진표. 대진 계산과 화면은 kdk.js
   { const K = require('./site/kdk.js'), no = t => t.map(x => x + 1).join('·'), pad = k => `<div class="kdk-pad"><p><b id="pad-n${k}"></b><em id="pad-w${k}" hidden>이김</em></p><div class="kdk-keys" id="pad-k${k}" role="group" aria-labelledby="pad-n${k}"></div></div>`;
   const rows = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map(n => `<tr><td>${n}명</td><td>${K.plan(n, 1).map(g => `<span>${no(g.a)} : ${no(g.b)}</span>`).join(' ')}</td></tr>`).join('');
@@ -734,7 +756,7 @@ say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('n
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 // 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
-const CHANGED = { '/': '2026-12-27', '/tournament': '2026-12-27', '/double-elimination': '2026-12-27', '/kdk': '2026-12-27', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-25' };
+const CHANGED = { '/': '2026-12-27', '/tournament': '2026-12-27', '/double-elimination': '2026-12-27', '/league': '2026-12-27', '/kdk': '2026-12-27', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-25' };
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || '2026-12-23'}</lastmod></url>`).join('\n')}

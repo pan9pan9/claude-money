@@ -84,6 +84,42 @@
     say('도구팡 tool.pangpang.me', c.width - X, c.height - 38, 22, '#737373', 'right', 400); return c;
   }
 
+  // ---- 리그: 경기 목록, 순위, 리그표 ----
+  // 라운드마다 제목과 경기 단추. rounds: [{ title, note, ids }], games[id]: [팀, 팀], res[id], now: 지금 할 경기
+  function games(box, { rounds, games, names, res, no, me = -1, now = -1, open }) {
+    const held = box.querySelector('.is-open')?.dataset.id;
+    box.replaceChildren(...rounds.flatMap(r => {
+      const h = el('h3', '', r.title); if (r.note) h.append(el('span', '', r.note));
+      return [h, ...r.ids.map(id => { const [a, b] = games[id], s = res[id], e = el('button', 'kdk-game' + (id === now ? ' is-now' : '')), side = (who, k) => { const t = el('span', 'kdk-team' + (s && s[0] === 1 - k ? ' is-lost' : '')); t.append(el('b', who === me ? 'is-me' : '', names[who])); return t; }, mid = el('span', 'kdk-score'); e.type = 'button'; e.dataset.id = id;
+        if (s && s.length > 1) mid.append(el('b', '', score(s))); else mid.append(el('i', '', !s ? '결과' : s[0] === 2 ? '무승부' : s[0] ? '패 : 승' : '승 : 패')); e.append(el('span', 'kdk-no', String(no ? no[id] : id + 1)), side(a, 0), mid, side(b, 1));
+        e.setAttribute('aria-label', `${no ? no[id] : id + 1}경기, ${names[a]} 대 ${names[b]}, ${s ? (score(s) || (s[0] === 2 ? '무승부' : names[s[0] ? b : a] + ' 승리')) + ', 결과 고치기' : '결과 넣기'}`); e.addEventListener('click', () => { box.querySelector('.is-open')?.classList.remove('is-open'); e.classList.add('is-open'); open(id); }); return e; })];
+    }));
+    if (held) box.querySelector(`button[data-id="${held}"]`)?.focus({ preventScroll: true });
+  }
+  // 순위표의 칸. rule: point(승점) | wins(이긴 경기)
+  const HEAD = { point: ['순위', '팀', '승', '무', '패', '득실', '승점'], wins: ['순위', '팀', '승', '패', '득실'] };
+  const line = (r, names, rule) => rule === 'point' ? [r.rank, names[r.who], r.win, r.draw, r.lose, M.signed(r.diff), r.point] : [r.rank, names[r.who], r.win, r.lose, M.signed(r.diff)];
+  function table(box, list, names, rule, me = -1, up = 0) {
+    const tr = (cells, tag, cls) => { const e = el('tr', cls); e.append(...cells.map(c => { const x = el(tag, '', c); if (tag === 'th') x.scope = 'col'; return x; })); return e; }, head = el('thead'), body = el('tbody'), done = list.some(r => r.play);
+    head.append(tr(HEAD[rule], 'th')); body.append(...list.map((r, i) => tr(line(r, names, rule).map((c, k) => k || done ? c : '-'), 'td', [r.who === me ? 'is-me' : '', i < up ? 'is-up' : ''].filter(Boolean).join(' ')))); box.replaceChildren(head, body);
+  }
+  // 가로와 세로에 팀을 놓은 리그표. 왼쪽 팀이 본 결과를 적는다. 두 번씩 만나면 두 결과를 함께
+  function cross(box, teams, games, res, names, me = -1) {
+    const at = new Map(); games.forEach(([a, b], i) => { if (!res[i]) return; const s = res[i], put = (x, y, k) => { const key = x + ',' + y; if (!at.has(key)) at.set(key, []); at.get(key).push([s.length > 1 ? `${s[1 + k]}:${s[2 - k]}` : s[0] === 2 ? '무' : s[0] === k ? '승' : '패', s[0] === k]); }; put(a, b, 0); put(b, a, 1); });
+    const head = el('tr'), body = teams.map(a => { const e = el('tr', a === me ? 'is-me' : ''), h = el('th', '', names[a]); h.scope = 'row'; e.append(h, ...teams.map(b => { const c = el('td', a === b ? 'is-self' : ''); (at.get(a + ',' + b) || []).forEach(([t, win]) => c.append(el('span', win ? 'is-won' : '', t))); return c; })); return e; }); head.append(el('th', ''), ...teams.map(b => { const h = el('th', '', names[b]); h.scope = 'col'; return h; })); const t = el('thead'), b = el('tbody'); t.append(head); b.append(...body); box.replaceChildren(t, b);
+  }
+  // 표 여럿을 그림 한 장으로. blocks: [{ title, head, rows: [[칸]], cols: [너비], align: 'lrc' }]. 길면 옆 단으로 넘긴다
+  async function paper({ title, lead = '', blocks }) {
+    const c = document.createElement('canvas'), x = c.getContext('2d'), W = 640, X = 56, R = 50, tall = b => 62 + (b.head ? 40 : 0) + b.rows.length * R + 34, sum = blocks.reduce((n, b) => n + tall(b), 0), many = Math.min(blocks.length, Math.max(1, Math.round(sum / 1500))), goal = Math.max(sum / many, ...blocks.map(tall));
+    await D.ready(title + lead + JSON.stringify(blocks) + '도구팡tool.pangpang.me'); const top = 118 + (lead ? 52 : 0), cols = [[]]; let h = 0; for (const b of blocks) { if (h && h + tall(b) / 2 > goal && cols.length < many) { cols.push([]); h = 0; } cols.at(-1).push(b); h += tall(b); }
+    c.width = X * 2 + cols.length * W + (cols.length - 1) * X; c.height = top + Math.max(...cols.map(l => l.reduce((n, b) => n + tall(b), 0))) + 60; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.textBaseline = 'middle';
+    const say = (s, px, py, size, fill, align, weight, wide) => { x.font = D.font(size, weight); x.fillStyle = fill; x.textAlign = align; x.fillText(wide ? D.fit(x, String(s), wide) : s, px, py); }, rule = (px, py, fill) => { x.fillStyle = fill; x.fillRect(px, py, W, 2); };
+    say(title, X, 70, 44, '#1c2742', 'left', 600, c.width - X * 2); if (lead) say(lead, X, 128, 30, '#a9430d', 'left', 600, c.width - X * 2);
+    cols.forEach((list, k) => { const px = X + k * (W + X); let y = top; for (const b of list) { say(b.title, px, y + 26, 28, '#1c2742', 'left', 600, W); y += 54; const free = W - b.cols.reduce((n, w) => n + (w || 0), 0), wide = b.cols.map(w => w || free / b.cols.filter(v => !v).length), row = (cells, mid, size, fill, bold) => { let l = px; cells.forEach((s, i) => { const a = b.align[i]; say(s, a === 'l' ? l + 6 : a === 'r' ? l + wide[i] - 6 : l + wide[i] / 2, mid, size, fill, { l: 'left', r: 'right', c: 'center' }[a], bold ? 600 : 400, wide[i] - 10); l += wide[i]; }); };
+      if (b.head) { row(b.head, y + 20, 20, '#5b6478', false); y += 40; } rule(px, y, '#a9b4cb'); for (const r of b.rows) { row(r, y + R / 2 + 1, 26, '#171717', true); y += R; rule(px, y, '#e3e7ef'); } y += 42; } });
+    say('도구팡 tool.pangpang.me', c.width - X, c.height - 34, 22, '#5b6478', 'right', 400); return c;
+  }
+
   // ---- 쪽의 뼈대: 명단 → 만들기 → 보기. 마지막 것은 브라우저에, 받은 것은 주소 기록에 남는다 ----
   // o: { key, min, max, team, unit, opts: [select id], sum(n, 고른 값), build(이름, 고른 값) → live, free: 바꿔도 결과가 남는 고르기, read(링크 값) → live | null, pack(live), show(live, 앱), settle(n) }
   function app(o) {
@@ -118,5 +154,5 @@
     return ui;
   }
 
-  root.MatchUI = { $, el, seg, score, pad, order, seat, bracket, lines, picture, app };
+  root.MatchUI = { $, el, seg, score, pad, order, seat, bracket, lines, picture, games, table, cross, paper, HEAD, line, app };
 })(globalThis);

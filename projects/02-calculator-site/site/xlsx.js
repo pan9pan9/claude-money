@@ -42,6 +42,8 @@
     N: f => { const v = f(); return typeof v === 'number' ? v : 0; }, INT: f => Math.floor(num(f())), ABS: f => Math.abs(num(f())), ROUND: (f, d) => { const k = 10 ** d(), n = num(f()); return Math.sign(n) * Math.round(Math.abs(n) * k) / k; }, ROUNDDOWN: (f, d) => { const k = 10 ** -d(); return Math.trunc(num(f()) / k) * k; },
     INDEX: (r, i, j) => { const l = r(), n = l.wide * (i() - 1) + (j ? j() : 1) - 1; if (!(n in l)) throw Error('표 밖'); return l[n]; },
     MATCH: (v, r, how) => { const l = r(), x = v(); if (how()) return near(num(x), l) + 1; const i = l.findIndex(y => same(x, y)); if (i < 0) throw Error('찾는 값 없음 ' + x); return i + 1; },
+    COUNTIFS: (...l) => { const r = l.map(f => f()), n = r[0].length; let k = 0; for (let i = 0; i < n; i++) if (r.every((x, j) => j % 2 || (x[i] !== null && x[i] === r[j + 1]))) k++; return k; },
+    SUMIF: (r, v, s) => { const a = r(), x = v(), b = s(); return a.reduce((n, y, i) => n + (y === x && typeof b[i] === 'number' ? b[i] : 0), 0); }, RANK: (v, r) => { const x = num(v()); return 1 + nums([r()]).filter(y => y > x).length; },
     LOOKUP: (v, a, b) => (b || a)()[near(num(v()), a())], TEXT: (v, f) => { if (f() !== '#,##0') throw Error('모르는 모양'); return Math.round(num(v())).toLocaleString('en-US'); }, HYPERLINK: (u, t) => t()
   };
   function parse(text, sheet, read) {
