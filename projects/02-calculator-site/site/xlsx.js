@@ -36,12 +36,19 @@
   const num = v => { if (v === null) return 0; if (typeof v !== 'number') throw Error('숫자가 아님: ' + JSON.stringify(v)); return v; }, nums = l => l.flat().filter(v => typeof v === 'number');
   const same = (a, b) => a === null ? b === '' || b === 0 || b === null : b === null ? same(b, a) : a === b, letter = s => [...s].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0), name = n => (n > 26 ? name(Math.floor((n - 1) / 26)) : '') + String.fromCharCode(65 + (n - 1) % 26);
   const near = (v, list) => { let i = -1; list.forEach((x, k) => { if (x !== null && x <= v) i = k; }); if (i < 0) throw Error('찾는 값 없음 ' + v); return i; };
+  const when = v => new Date((num(v) - 25569) * 864e5);
+  // SUMIFS의 조건. '>=45000'처럼 앞에 부호가 있으면 숫자로 견주고, 없으면 같은 글자인지 본다
+  const fits = (x, c) => { const m = /^(>=|<=|<>|>|<)(.*)$/.exec(c); if (!m) return String(x ?? '') === c; const n = Number(m[2]); return typeof x === 'number' && { '>=': x >= n, '<=': x <= n, '<>': x !== n, '>': x > n, '<': x < n }[m[1]]; };
   const FN = {
     IF: (c, a, b) => c() ? a() : b(), AND: (...l) => l.every(f => f()), OR: (...l) => l.some(f => f()),
     MIN: (...l) => Math.min(...nums(l.map(f => f()))), MAX: (...l) => Math.max(...nums(l.map(f => f()))), SUM: (...l) => nums(l.map(f => f())).reduce((a, b) => a + b, 0),
     N: f => { const v = f(); return typeof v === 'number' ? v : 0; }, INT: f => Math.floor(num(f())), ABS: f => Math.abs(num(f())), ROUND: (f, d) => { const k = 10 ** d(), n = num(f()); return Math.sign(n) * Math.round(Math.abs(n) * k) / k; }, ROUNDDOWN: (f, d) => { const k = 10 ** -d(); return Math.trunc(num(f()) / k) * k; },
     INDEX: (r, i, j) => { const l = r(), n = l.wide * (i() - 1) + (j ? j() : 1) - 1; if (!(n in l)) throw Error('표 밖'); return l[n]; },
     MATCH: (v, r, how) => { const l = r(), x = v(); if (how()) return near(num(x), l) + 1; const i = l.findIndex(y => same(x, y)); if (i < 0) throw Error('찾는 값 없음 ' + x); return i + 1; },
+    ROUNDUP: (f, d) => { const k = 10 ** d(), n = num(f()) * k; return Math.sign(n) * Math.ceil(Math.abs(n) - 1e-9) / k; },
+    // 날짜는 엑셀처럼 1899-12-30부터 센 날 수
+    DATE: (y, m, d) => Date.UTC(num(y()), num(m()) - 1, num(d())) / 864e5 + 25569, YEAR: f => when(f()).getUTCFullYear(), MONTH: f => when(f()).getUTCMonth() + 1, DAY: f => when(f()).getUTCDate(), TODAY: () => { const t = new Date(); return Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5 + 25569; },
+    SUMIFS: (sum, ...l) => { const v = sum(), tests = []; for (let i = 0; i < l.length; i += 2) tests.push([l[i](), String(l[i + 1]() ?? '')]); return v.reduce((t, x, i) => t + (typeof x === 'number' && tests.every(([r, c]) => fits(r[i], c)) ? x : 0), 0); },
     LOOKUP: (v, a, b) => (b || a)()[near(num(v()), a())], TEXT: (v, f) => { if (f() !== '#,##0') throw Error('모르는 모양'); return Math.round(num(v())).toLocaleString('en-US'); }, HYPERLINK: (u, t) => t()
   };
   function parse(text, sheet, read) {

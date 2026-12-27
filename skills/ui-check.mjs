@@ -43,6 +43,7 @@ const FILES = {
   'allergy-label': [['결과', `T.type('ig','밀가루, 설탕, 버터, 달걀, 아몬드가루, 땅콩, 새우, 호두, 소금')`]],
   'ad-disclosure': [['문구 확인', `T.type('mine','체험단으로 선물 받았고 수수료를 받을 수 있음 AD')`]],
   kdk: [['명단', `T.type('names','김민수\\n박지훈\\n이수진\\n최영호\\n정미경\\n한동석\\n오세라\\n황보윤태식');await T.until(()=>!document.getElementById('make').disabled)`], ['대진표', `T.click('make');await T.until(()=>T.see('play'));T.type('me','2')`], ['점수 창', `document.querySelector('.kdk-game').click();await T.until(()=>document.getElementById('pad').open)`], ['순위', `document.querySelectorAll('#pad-k0 button')[6].click();document.querySelectorAll('#pad-k1 button')[3].click();T.click('pad-save');await T.until(()=>T.see('rank-box'))`]],
+  'annual-leave': [['더 고르기', `document.querySelector('[data-seg=by] [data-v=year]').click();document.querySelector('details').open=true;T.type('hire','2026-05-31');T.type('used','2.5');T.type('quit','2027-05-30');T.type('pay','2,090,000')`], ['여러 명', `document.querySelector('[data-seg=who] [data-v=many]').click();T.type('list','김도구 2024-03-04\\n이연차 2025.7.1\\n황보휴가나무 20260915\\n박민수\\nChristopher Kim 1999-12-31\\n'+Array.from({length:20},(_,i)=>'직원'+i+' 2020-0'+(i%9+1)+'-11').join('\\n'))`], ['엑셀 저장', `T.click('excel');await T.until(()=>document.getElementById('made').textContent.includes('저장했어요'))`]],
   'character-count': [['글 넣음', `T.type('t','도구팡에서 글자수를 세어 보아요. '.repeat(80));T.type('m','1000')`]],
 };
 // 9MB 엔진을 받는 것은 --only hwp-edit로 부를 때만 본다
@@ -93,7 +94,9 @@ function inspect() {
   // 글자끼리 겹침: 글자를 바로 품은 것들의 실제 글자 상자를 견준다
   const texts = all.filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && !e.closest('.sheet,.view,canvas')).slice(0, 700).map(e => {
     const boxes = [...e.childNodes].filter(n => n.nodeType === 3 && n.data.trim()).flatMap(n => { const q = document.createRange(); q.selectNode(n); return [...q.getClientRects()]; });
-    return { e, boxes };
+    // 스크롤 상자 안에 가려진 글자는 보이는 만큼만 본다
+    let cut = boxes.map(b => ({ left: b.left, right: b.right, top: b.top, bottom: b.bottom })); for (let p = e; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflowX === 'visible' && s.overflowY === 'visible') continue; const q = p.getBoundingClientRect(); cut = cut.map(b => ({ left: Math.max(b.left, q.left), right: Math.min(b.right, q.right), top: Math.max(b.top, q.top), bottom: Math.min(b.bottom, q.bottom) })).filter(b => b.right > b.left && b.bottom > b.top); }
+    return { e, boxes: cut };
   });
   for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < Math.min(texts.length, i + 40); j++) {
     const a = texts[i], b = texts[j];
