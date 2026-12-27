@@ -1111,6 +1111,13 @@ textarea.ds-input {
   resize: vertical;
 }
 
+input[type="range"] {
+  width: 100%;
+  height: var(--ds-control-small);
+  margin: 0;
+  accent-color: var(--ds-picked-line);
+}
+
 /* 틀: 머리말, 첫 화면, 쪽 제목, 도구와 결과, 설명글과 옆 목록, 꼬리말.
    폭 기준은 셋뿐이다. 휴대폰 767 이하, 태블릿과 좁은 창 768~1023, 컴퓨터 1024 이상. */
 *,*::before,*::after{box-sizing:border-box}
@@ -1147,7 +1154,7 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 .search .ds-input{padding-left:48px}
 #todo{padding:var(--ds-space-16);border:var(--ds-border-width) solid var(--ds-line-tint);border-radius:var(--ds-radius-10);background:var(--ds-surface)}
 #todo-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.todo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-8);margin-block:var(--ds-space-12)}
+.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--ds-space-8);margin-block:var(--ds-space-12)}
 .todo:empty{display:none}
 .job{display:flex;align-items:center;gap:var(--ds-space-12);padding:var(--ds-space-8);border:var(--ds-border-width) solid var(--ds-line-control);border-radius:var(--ds-radius-6);background:var(--ds-surface);color:inherit;font:inherit;font-weight:var(--ds-font-weight-bold);line-height:1.4;text-align:left;cursor:pointer}
 .job:hover{border-color:var(--ds-picked-line);background:var(--ds-surface-tint)}
@@ -1208,7 +1215,6 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
   .home{padding-top:var(--ds-space-16)}
   .hello{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16);padding:var(--ds-space-16)}
   .hello .drop{padding:var(--ds-space-16)}
-  .todo{grid-template-columns:minmax(0,1fr)}
   .group{margin-top:var(--ds-space-24)}
   .page-head{padding-block:var(--ds-space-24) var(--ds-space-16)}
   .page-head.is-app{padding-block:var(--ds-space-12)}

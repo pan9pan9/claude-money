@@ -750,3 +750,10 @@ textarea.ds-input {
   line-height: 1.5;
   resize: vertical;
 }
+
+input[type="range"] {
+  width: 100%;
+  height: var(--ds-control-small);
+  margin: 0;
+  accent-color: var(--ds-picked-line);
+}

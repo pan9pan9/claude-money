@@ -48,9 +48,18 @@ assert.equal(now('설탕, 정제소금, 고춧가루, 마늘'), '');
 assert.equal(now('참게장, 간장게장'), '대두,게');
 assert.equal(now('멸치, 무게, 버터넛스쿼시, 밀크시슬'), '');
 for (const [name] of al.NOW) assert.ok(al.scan(name).now.length, name);
-// 휴대폰에서 한 줄로 나오는 배치가 지워지지 않게 한다
-const css = require('fs').readFileSync(__dirname + '/site/style.css', 'utf8'), mobile = css.slice(css.indexOf('@media (max-width:767px)'));
-assert.ok(mobile.includes('.calc,.tools,.cal{grid-template-columns:minmax(0,1fr)}'));
+// 디자인 시스템 규칙(design-system/DESIGN_SYSTEM.md). 어기면 어느 파일 몇째 줄인지 알려 준다. 화면이 실제로 깨졌는지는 skills/ui-check.mjs가 본다
+const css = require('fs').readFileSync(__dirname + '/site/style.css', 'utf8');
+{ const fs = require('fs'), DS = __dirname + '/../../design-system/', files = ['components.css', 'layout.css', 'parts.css', ...fs.readdirSync(DS + 'tools').filter(f => f.endsWith('.css')).map(f => 'tools/' + f)], bad = [];
+  const WIDE = ['(max-width:767px)', '(max-width:1023px)', '(min-width:768px) and (max-width:1023px)'];
+  for (const f of files) fs.readFileSync(DS + f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).split('\n').forEach((line, i) => { const say = t => bad.push(`${f}:${i + 1} ${t}`);
+    for (const m of line.matchAll(/@media ([^{]*)/g)) if (/width/.test(m[1]) && !WIDE.includes(m[1].trim())) say(`폭 기준은 767·768·1023만 쓴다: ${m[1].trim()}`);
+    for (const m of line.matchAll(/font-size:\s*([^;}]+)/g)) if (!/^(var\(|inherit)/.test(m[1]) && !line.includes('.ink{') && !line.includes('#typer')) say(`글씨 크기는 토큰만 쓴다: ${m[1]}`);
+    if (/#[0-9a-f]{3,8}\b(?=[^{}]*[;}])/i.test(line.replace(/^[^{]*\{/, '')) && !/#000\b/.test(line)) say('색 번호 대신 토큰을 쓴다');
+    for (const m of line.matchAll(/border-radius:\s*([^;}]+)/g)) if (!/var\(|^(50%|0|2px|16px)$/.test(m[1].trim())) say(`모서리는 토큰만 쓴다: ${m[1]}`); });
+  assert.deepEqual(bad, []);
+  // 도구 쪽은 '도구 → 설명글과 옆 목록' 틀을 지킨다
+  for (const f of fs.readdirSync(__dirname + '/site').filter(f => f.endsWith('.html') && !/^(index|about|privacy|404)\./.test(f))) { const h = fs.readFileSync(__dirname + '/site/' + f, 'utf8'); assert.equal(h.split('class="below"').length, 2, f); assert.equal(h.split('class="side"').length, 2, f); assert.equal(h.split('<div').length, h.split('</div>').length, f + ': div 짝이 안 맞음'); } }
 // 정의되지 않은 디자인 값을 쓰면 여백이 사라지므로 막는다
 const defined = new Set(css.match(/--ds-[\w-]+(?=\s*:)/g));
 assert.deepEqual([...new Set([...css.matchAll(/var\((--ds-[\w-]+)\)/g)].map(m => m[1]))].filter(v => !defined.has(v)), []);

@@ -16,12 +16,35 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', png: 'image/png', ico: 'image/x-icon', webmanifest: 'application/manifest+json', xml: 'text/xml', txt: 'text/plain' };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/** 쪽을 연 뒤 한 번 더 눌러 볼 것. 결과가 나온 화면까지 본다 */
-const STATES = {
-  salary: [['계산', `const i=document.querySelector('form input:not([type=checkbox])');i.value='50,000,000';i.dispatchEvent(new Event('input',{bubbles:true}))`]],
-  ladder: [['결과', `document.querySelector('.ladder-cover .ds-button')?.click()`]],
-  '*': [['접은 설명 펼침', `document.querySelectorAll('details').forEach(d=>d.open=true)`]],
+/** 쪽을 연 뒤 눌러 볼 것: [이름, 쪽 안에서 돌릴 코드]. 파일을 넣거나 결과가 나온 화면까지 본다. 폭은 SOME만 */
+const SOME = [375, 768, 1440];
+const KIT = String.raw`window.T={until:async(f,ms=6000)=>{for(let t=0;t<ms;t+=80){try{if(f())return}catch(e){}await new Promise(r=>setTimeout(r,80))}throw Error('기다려도 안 나옴: '+f)},
+put:(files,id='file')=>{const d=new DataTransfer();files.forEach(f=>d.items.add(f));const e=document.getElementById(id);e.files=d.files;e.dispatchEvent(new Event('change',{bubbles:true}))},
+photo:async n=>new File([await(await fetch('/img/2027-calendar.png')).blob()],n,{type:'image/png'}),
+pdf:(n,k)=>{const o=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids['+Array.from({length:k},(_,i)=>(i+3)+' 0 R').join(' ')+']/Count '+k+'>>',...Array.from({length:k},()=>'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]>>')];let s='%PDF-1.4\n';const at=o.map((x,i)=>{const p=s.length;s+=(i+1)+' 0 obj'+x+'endobj\n';return p});const x=s.length;s+='xref\n0 '+(o.length+1)+'\n0000000000 65535 f \n'+at.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')+'trailer<</Size '+(o.length+1)+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF';return new File([s],n,{type:'application/pdf'})},
+type:(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))},
+see:id=>{const e=document.getElementById(id);return e&&e.checkVisibility()},click:id=>document.getElementById(id).click()};`;
+const LONG = '2027년 상반기 사업계획서 최종본 진짜최종 (수정3).pdf';
+const FILES = {
+  'pdf-merge': [['파일 넣음', `T.put([T.pdf('${LONG}',3),await T.photo('신분증 사진.png'),T.pdf('b.pdf',1)]);await T.until(()=>document.querySelectorAll('#list .file canvas,#list .file img').length>=3||document.querySelectorAll('#list .file').length===3)`], ['만든 뒤', `await T.until(()=>!document.getElementById('go').disabled);T.click('go');await T.until(()=>T.see('done'),20000)`]],
+  'pdf-split': [['파일 넣음', `T.put([T.pdf('${LONG}',5)]);await T.until(()=>document.querySelectorAll('.page').length===5)`]],
+  'pdf-to-jpg': [['파일 넣음', `T.put([T.pdf('${LONG}',2)]);await T.until(()=>document.body.innerText.includes('2027년 상반기')||document.querySelector('.is-on'))`]],
+  'pdf-compress': [['파일 넣음', `T.put([T.pdf('${LONG}',2)]);await T.until(()=>document.querySelector('.is-on'))`]],
+  'photo-resize': [['파일 넣음', `T.put([await T.photo('증명사진 원본 파일 이름이 아주 길어요.png')]);await T.until(()=>document.querySelector('.is-on'))`]],
+  'pdf-edit': [['파일 넣음', `T.put([T.pdf('${LONG}',2)]);await T.until(()=>document.querySelectorAll('.sheet:not(.is-first)').length===2)`], ['서명 창', `document.querySelector('[data-tool=sign]').click();await T.until(()=>document.getElementById('signer').open)`]],
+  index: [['파일 넣음', `T.put([T.pdf('${LONG}',2)]);await T.until(()=>T.see('todo'))`], ['없는 말 찾기', `T.type('find','없는도구');`]],
+  'qr-code': [['명함', `T.type('type','card');document.querySelector('[data-seg=type] [data-v=card]').click();T.type('name','김도구');T.type('phone','010-0000-0000');await T.until(()=>T.see('made'))`]],
+  calendar: [['생일 넣음', `T.type('name','아주아주 긴 이름의 기념일이에요');T.click('add');T.type('name','생일');T.click('add')`], ['1년', `document.querySelector('[data-seg=span] [data-v=year]').click()`]],
+  ladder: [['결과', `T.click('start');await T.until(()=>T.see('acts'));T.click('all');await T.until(()=>T.see('image'),9000)`]],
+  wheel: [['결과', `T.click('spin');await T.until(()=>T.see('acts'),14000)`]],
+  pinball: [['결과', `T.click('roll');await T.until(()=>T.see('acts'))`]],
+  'year-end-tax': [['자녀 넣음', `document.querySelectorAll('.fold').forEach(d=>d.open=true);document.querySelector('[data-kid=school]').click();T.type('credit','30,000,000');T.type('hometown','200,000')`]],
+  salary: [['월급', `document.querySelector('[data-seg=by] [data-v=month]').click();T.type('month','12,345,678')`]],
+  'allergy-label': [['결과', `T.type('ig','밀가루, 설탕, 버터, 달걀, 아몬드가루, 땅콩, 새우, 호두, 소금')`]],
+  'ad-disclosure': [['문구 확인', `T.type('mine','체험단으로 선물 받았고 수수료를 받을 수 있음 AD')`]],
+  'character-count': [['글 넣음', `T.type('t','도구팡에서 글자수를 세어 보아요. '.repeat(80));T.type('m','1000')`]],
 };
+const STATES = { ...FILES, '*': [['접은 설명 펼침', `document.querySelectorAll('details').forEach(d=>d.open=true)`]] };
 
 /** 쪽 안에서 도는 검사. 깨진 것을 [종류, 어디, 얼마] 목록으로 돌려준다 */
 function inspect() {
@@ -40,12 +63,12 @@ function inspect() {
     if ((r.right > W + 1 || r.left < -1) && !scrolls(e) && s.position !== 'fixed') out.push(['화면 밖으로 나감', name(e), `${Math.round(Math.max(r.right - W, -r.left))}px`]);
     const text = [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim());
     if (/^(BUTTON|A|LABEL|SPAN|STRONG|EM|H1|H2|H3|TH|TD|DT|DD|P|SELECT|OUTPUT)$/.test(e.tagName) && text) {
-      if (/hidden|clip/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 1) out.push(['글자가 잘림', name(e), `${e.scrollWidth - e.clientWidth}px`]);
+      if (/hidden|clip/.test(s.overflowX) && s.textOverflow !== 'ellipsis' && e.scrollWidth > e.clientWidth + 1) out.push(['글자가 잘림', name(e), `${e.scrollWidth - e.clientWidth}px`]);
       if (s.overflowX === 'visible' && s.display !== 'inline' && e.scrollWidth > e.clientWidth + 1 && e.clientWidth) out.push(['글자가 칸 밖으로 나감', name(e), `${e.scrollWidth - e.clientWidth}px`]);
     }
     const lines = () => { const tops = [], walk = document.createTreeWalker(e, 4); for (let n; n = walk.nextNode();) if (n.data.trim()) { const q = document.createRange(); q.selectNode(n); for (const b of q.getClientRects()) if (b.width > 1 && !tops.some(t => Math.abs(t - b.top) < 9)) tops.push(b.top); } return tops.length; };
     if (e.matches('.ds-button:not(.tool-btn),.step-set button') && lines() > 1) out.push(['단추 글자가 두 줄', name(e), '']);
-    if (e.matches('.tool strong') && lines() > 2) out.push(['도구 이름이 세 줄 이상', name(e), '']);
+    if (e.matches('.tool strong,.job') && lines() > 2) out.push(['이름이 세 줄 이상', name(e), '']);
     // 상자 밖으로: 가장 가까운 상자의 안쪽보다 튀어나온 것
     const box = e.parentElement?.closest('.panel,.tool,.hello,.drop,.unit,.signer,.toast,.bar-top,.faq,.fold,td,th');
     if (box && s.position !== 'absolute' && s.position !== 'fixed' && !box.matches('.is-app')) {
@@ -87,7 +110,7 @@ await new Promise(r => server.listen(0, '127.0.0.1', r));
 const HOST = `http://127.0.0.1:${server.address().port}`;
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ui-check-'));
-const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--hide-scrollbars', '--host-resolver-rules=MAP *.googlesyndication.com 127.0.0.1:9, MAP *.cloudflareinsights.com 127.0.0.1:9, MAP *.doubleclick.net 127.0.0.1:9', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--hide-scrollbars', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--host-resolver-rules=MAP *.googlesyndication.com 127.0.0.1:9, MAP *.cloudflareinsights.com 127.0.0.1:9, MAP *.doubleclick.net 127.0.0.1:9', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 const ws = await new Promise((ok, no) => {
   let log = ''; chrome.stderr.on('data', d => { log += d; const m = log.match(/ws:\/\/\S+/); if (m) ok(m[0]); });
   chrome.on('exit', () => no(new Error('크롬이 뜨지 않음: ' + log.slice(0, 300)))); setTimeout(() => no(new Error('크롬이 15초 안에 뜨지 않음')), 15000);
@@ -102,18 +125,18 @@ const bad = [], queue = pages.flatMap(p => WIDTHS.map(w => [p, w]));
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 
 async function worker() {
-  const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank', newWindow: true });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   const cmd = (m, p) => send(m, p, sessionId), run = async (code) => { const r = await cmd('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
-  await cmd('Page.enable');
+  await cmd('Page.enable'); await cmd('Emulation.setFocusEmulationEnabled', { enabled: true }); await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   while (queue.length) {
     const [p, w] = queue.shift();
     await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: w < 768 ? 780 : 900, deviceScaleFactor: 1, mobile: w < 768 });
     await cmd('Page.navigate', { url: `${HOST}/${p === 'index' ? '' : p}` });
     for (let i = 0; i < 100; i++) { await sleep(40); if (await run(`location.href!=='about:blank'&&document.readyState==='complete'`).catch(() => false)) break; }
     await run(`Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,4000))]).then(()=>1)`); await sleep(150);
-    for (const [say, code] of [['', ''], ...(STATES[p] || []), ...STATES['*']]) {
-      if (code) { await run(`{${code}};1`).catch(e => bad.push([p, w, say, '누르다 오류', e.message.slice(0, 80), ''])); await sleep(200); }
+    for (const [say, code] of [['', ''], ...(SOME.includes(w) ? STATES[p] || [] : []), ...STATES['*']]) {
+      if (code) { await run(`(async()=>{${KIT}${code}})()`).catch(e => bad.push([p, w, say, '누르다 오류', e.message.slice(0, 140).replace(/\s+/g, ' '), ''])); await sleep(200); }
       for (const o of await run(`(${inspect})()`)) bad.push([p, w, say, ...o]);
       if (SHOTS && say !== '접은 설명 펼침') {
         const h = Math.min(4000, await run('document.documentElement.scrollHeight'));
