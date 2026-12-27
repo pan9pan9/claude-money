@@ -4,7 +4,8 @@
 .kdk-who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--ds-space-24);margin:0;padding:0;list-style:none}
 .kdk-who li{display:flex;gap:var(--ds-space-12);min-width:0;padding-block:var(--ds-space-8);border-bottom:var(--ds-border-width) solid var(--ds-line)}
 .kdk-who span{flex:none;width:24px;color:var(--ds-text-sub);font-variant-numeric:tabular-nums}
-.kdk-who b,.kdk-team b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kdk-who b{min-width:0;overflow-wrap:anywhere}
+.kdk-team b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kdk-make{display:grid;gap:var(--ds-space-12)}
 .kdk-make p:empty{display:none}
 .kdk-make .hint{margin:0}

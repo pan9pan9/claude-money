@@ -42,6 +42,8 @@ const FILES = {
   salary: [['월급', `document.querySelector('[data-seg=by] [data-v=month]').click();T.type('month','12,345,678')`]],
   'allergy-label': [['결과', `T.type('ig','밀가루, 설탕, 버터, 달걀, 아몬드가루, 땅콩, 새우, 호두, 소금')`]],
   'ad-disclosure': [['문구 확인', `T.type('mine','체험단으로 선물 받았고 수수료를 받을 수 있음 AD')`]],
+  'tournament': [['명단', `T.type('names','한강 FC\\n남산 FC\\n북악 FC\\n관악 FC\\n서초 유나이티드 축구 동호회\\n마포구청\\n송파')`], ['대진표', `T.click('make');await T.until(()=>T.see('play'));T.type('me','4')`], ['결과 창', `T.type('me','');T.click('mine-go');await T.until(()=>document.getElementById('pad').open)`], ['끝', `T.click('pad-w0');T.click('pad-save');for(let i=0;i<20&&document.getElementById('mine-go').hidden===false;i++){T.click('mine-go');T.click('pad-w'+i%2);T.click('pad-save')}`]],
+  'double-elimination': [['명단', `T.type('names','한강 FC\\n남산 FC\\n북악 FC\\n관악 FC\\n서초 유나이티드 축구 동호회\\n마포구청\\n송파')`], ['대진표', `T.click('make');await T.until(()=>T.see('play'));T.type('me','4')`], ['결과 창', `T.type('me','');T.click('mine-go');await T.until(()=>document.getElementById('pad').open)`], ['끝', `T.click('pad-w0');T.click('pad-save');for(let i=0;i<20&&document.getElementById('mine-go').hidden===false;i++){T.click('mine-go');T.click('pad-w'+i%2);T.click('pad-save')}`]],
   kdk: [['명단', `T.type('names','김민수\\n박지훈\\n이수진\\n최영호\\n정미경\\n한동석\\n오세라\\n황보윤태식');await T.until(()=>!document.getElementById('make').disabled)`], ['대진표', `T.click('make');await T.until(()=>T.see('play'));T.type('me','2')`], ['점수 창', `document.querySelector('.kdk-game').click();await T.until(()=>document.getElementById('pad').open)`], ['순위', `document.querySelectorAll('#pad-k0 button')[6].click();document.querySelectorAll('#pad-k1 button')[3].click();T.click('pad-save');await T.until(()=>T.see('rank-box'))`]],
   'character-count': [['글 넣음', `T.type('t','도구팡에서 글자수를 세어 보아요. '.repeat(80));T.type('m','1000')`]],
 };
@@ -90,9 +92,9 @@ function inspect() {
     }
     if (W < 768 && e.matches('button,a.ds-button,select,summary,input:not([type=checkbox],[type=file],[type=radio],[type=color])') && (r.height < 32 || r.width < 32)) out.push(['누르기 작음', name(e), `${Math.round(r.width)}×${Math.round(r.height)}`]);
   }
-  // 글자끼리 겹침: 글자를 바로 품은 것들의 실제 글자 상자를 견준다
+  // 글자끼리 겹침: 글자를 바로 품은 것들의 실제 글자 상자를 견준다. …으로 줄인 글자는 보이는 데까지만 본다
   const texts = all.filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && !e.closest('.sheet,.view,canvas')).slice(0, 700).map(e => {
-    const boxes = [...e.childNodes].filter(n => n.nodeType === 3 && n.data.trim()).flatMap(n => { const q = document.createRange(); q.selectNode(n); return [...q.getClientRects()]; });
+    const boxes = [...e.childNodes].filter(n => n.nodeType === 3 && n.data.trim()).flatMap(n => { const q = document.createRange(); q.selectNode(n); const c = e.getBoundingClientRect(), cut = getComputedStyle(e).textOverflow === 'ellipsis'; return [...q.getClientRects()].map(b => cut ? { left: b.left, top: b.top, bottom: b.bottom, right: Math.min(b.right, c.right) } : b); });
     return { e, boxes };
   });
   for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < Math.min(texts.length, i + 40); j++) {
