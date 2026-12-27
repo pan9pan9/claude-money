@@ -21,8 +21,9 @@
     const size = full(n), at = spread(size); if (seed) return at.map(s => s < n ? s : null);
     let next = 0; return at.map(s => s < n).map(on => on ? next++ : null);
   }
-  function single(n, { seed = false, third = false } = {}) {
-    const at = seats(n, seed), out = [], put = (side, round, a, b) => { out.push({ id: out.length, side, round, a, b }); return out.length - 1; }, sit = s => s === null ? null : { seed: s };
+  // at을 주면 그 자리 순서대로 앉는다
+  function single(n, { seed = false, third = false, at = seats(n, seed) } = {}) {
+    const out = [], put = (side, round, a, b) => { out.push({ id: out.length, side, round, a, b }); return out.length - 1; }, sit = s => s === null ? null : { seed: s };
     let now = range(at.length / 2).map(i => put('W', 0, sit(at[i * 2]), sit(at[i * 2 + 1]))), round = 1, semi = null;
     while (now.length > 1) { if (now.length === 2) semi = now; now = range(now.length / 2).map(i => put('W', round, { win: now[i * 2] }, { win: now[i * 2 + 1] })); round++; }
     if (third && semi && n > 3) put('T', round - 1, { lose: semi[0] }, { lose: semi[1] });

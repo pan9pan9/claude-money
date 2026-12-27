@@ -37,7 +37,7 @@
   function seat(m, k, names, no, v) {
     const x = k ? m.b : m.a; if (x === null) return { text: '부전승', soft: true }; if (x !== undefined) return { text: names[x], who: x };
     let s = m.from[k]; for (let i = 0; i < 99 && s && !('seed' in s); i++) { const id = 'win' in s ? s.win : s.lose; if (!v[id].bye) return { text: `${no[id]}경기 ${'win' in s ? '승자' : '패자'}`, soft: true }; s = v[id].a === null ? v[id].from[1] : v[id].from[0]; }
-    return { text: '', soft: true };
+    return { text: s?.label || '', soft: true };
   }
   // 대진 그림. parts: [{ title, columns: [{ title, ids }] }]
   function bracket(box, { v, names, no, parts, me = -1, open }) {
@@ -109,7 +109,7 @@
     const head = el('tr'), body = teams.map(a => { const e = el('tr', a === me ? 'is-me' : ''), h = el('th', '', names[a]); h.scope = 'row'; e.append(h, ...teams.map(b => { const c = el('td', a === b ? 'is-self' : ''); (at.get(a + ',' + b) || []).forEach(([t, win]) => c.append(el('span', win ? 'is-won' : '', t))); return c; })); return e; }); head.append(el('th', ''), ...teams.map(b => { const h = el('th', '', names[b]); h.scope = 'col'; return h; })); const t = el('thead'), b = el('tbody'); t.append(head); b.append(...body); box.replaceChildren(t, b);
   }
   // 표 여럿을 그림 한 장으로. blocks: [{ title, head, rows: [[칸]], cols: [너비], align: 'lrc' }]. 길면 옆 단으로 넘긴다
-  async function paper({ title, lead = '', blocks }) {
+  async function paper({ title, lead = '', blocks, foot = true }) {
     const c = document.createElement('canvas'), x = c.getContext('2d'), W = 640, X = 56, R = 50, tall = b => 62 + (b.head ? 40 : 0) + b.rows.length * R + 34, sum = blocks.reduce((n, b) => n + tall(b), 0), many = Math.min(blocks.length, Math.max(1, Math.round(sum / 1500))), goal = Math.max(sum / many, ...blocks.map(tall));
     await D.ready(title + lead + JSON.stringify(blocks) + '도구팡tool.pangpang.me'); const top = 118 + (lead ? 52 : 0), cols = [[]]; let h = 0; for (const b of blocks) { if (h && h + tall(b) / 2 > goal && cols.length < many) { cols.push([]); h = 0; } cols.at(-1).push(b); h += tall(b); }
     c.width = X * 2 + cols.length * W + (cols.length - 1) * X; c.height = top + Math.max(...cols.map(l => l.reduce((n, b) => n + tall(b), 0))) + 60; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.textBaseline = 'middle';
@@ -117,7 +117,7 @@
     say(title, X, 70, 44, '#1c2742', 'left', 600, c.width - X * 2); if (lead) say(lead, X, 128, 30, '#a9430d', 'left', 600, c.width - X * 2);
     cols.forEach((list, k) => { const px = X + k * (W + X); let y = top; for (const b of list) { say(b.title, px, y + 26, 28, '#1c2742', 'left', 600, W); y += 54; const free = W - b.cols.reduce((n, w) => n + (w || 0), 0), wide = b.cols.map(w => w || free / b.cols.filter(v => !v).length), row = (cells, mid, size, fill, bold) => { let l = px; cells.forEach((s, i) => { const a = b.align[i]; say(s, a === 'l' ? l + 6 : a === 'r' ? l + wide[i] - 6 : l + wide[i] / 2, mid, size, fill, { l: 'left', r: 'right', c: 'center' }[a], bold ? 600 : 400, wide[i] - 10); l += wide[i]; }); };
       if (b.head) { row(b.head, y + 20, 20, '#5b6478', false); y += 40; } rule(px, y, '#a9b4cb'); for (const r of b.rows) { row(r, y + R / 2 + 1, 26, '#171717', true); y += R; rule(px, y, '#e3e7ef'); } y += 42; } });
-    say('도구팡 tool.pangpang.me', c.width - X, c.height - 34, 22, '#5b6478', 'right', 400); return c;
+    if (foot) say('도구팡 tool.pangpang.me', c.width - X, c.height - 34, 22, '#5b6478', 'right', 400); return c;
   }
 
   // ---- 쪽의 뼈대: 명단 → 만들기 → 보기. 마지막 것은 브라우저에, 받은 것은 주소 기록에 남는다 ----
@@ -127,7 +127,7 @@
     const store = () => given ? history.replaceState({ made: D.pack(o.pack(live)), me }, '') : D.keep(o.key, { text: $('names').value, names, picks: picks(), made, live: live && o.pack(live), me });
     function roster() {
       const n = names.length, ok = n >= o.min && n <= o.max; $('found').textContent = !n ? '' : ok ? `${n}${o.unit}을 찾았어요` : n > o.max ? `${n}${o.unit}이에요. ${o.max}${o.unit}까지 할 수 있어요` : `${n}${o.unit}이에요. ${o.min}${o.unit}부터 할 수 있어요`;
-      $('found-box').hidden = !n; $('make').disabled = !ok; $('sum').textContent = ok ? o.sum(n, picks()) : ''; $('who').replaceChildren(...names.map((s, i) => { const e = el('li'); e.append(el('span', '', i + 1), el('b', '', s)); return e; })); o.settle?.(n, picks());
+      $('found-box').hidden = !n; $('make').disabled = !ok; o.settle?.(n, picks()); $('sum').textContent = ok ? o.sum(n, picks()) : ''; $('who').replaceChildren(...names.map((s, i) => { const e = el('li'); e.append(el('span', '', i + 1), el('b', '', s)); return e; }));
     }
     const ui = { get live() { return live; }, get me() { return me; }, get given() { return given; }, get made() { return made; }, set(next) { live = next; store(); ui.show(); }, show() { fill(); o.show(live, ui); }, start: fresh => start(fresh) };
     function fill() { const e = $('me'); if (!e) return; e.replaceChildren(new Option(o.all, ''), ...live.names.map((s, i) => new Option(s, i))); e.value = me < 0 ? '' : me; }
