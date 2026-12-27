@@ -21,16 +21,16 @@ const TOOLS = [
   ['/pdf-to-jpg', 'PDF JPG 변환', 'PDF와 한글 파일을 그림으로', '서류를 제출할 때', 'image', 'pdf 이미지 png 사진 그림 변환 고화질 캡처 hwp hwpx 한글'],
   ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '서류를 제출할 때', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
   ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞춘 JPG', '서류를 제출할 때', 'photo', '증명사진 여권사진 크기 조절 자르기 압축 원서접수 heic jpg png webp 변환 픽셀 200kb 100kb 50kb'],
-  ['/ladder', '사다리타기', '이름을 넣고 당첨, 순서, 팀을 뽑기', '뽑고 정할 때', 'ladder', '사다리게임 사다리 게임 만들기 온라인 사이트 링크 공유 랜덤 뽑기 제비뽑기 추첨기 당첨 순서 정하기 팀 나누기 조 짜기 당번 자리 뽑기 복불복 이름 뽑기'],
-  ['/pinball', '핀볼 뽑기', '이름을 넣고 구슬을 굴려 1등, 꼴찌, 순서 정하기', '뽑고 정할 때', 'pinball', '핀볼 룰렛 핀볼뽑기 핀볼 추첨기 제비뽑기 구슬 뽑기 구슬 굴리기 레이스 마블 내기 순서 정하기 랜덤 뽑기 경품 추첨 이름 뽑기 녹화 온라인 링크'],
-  ['/wheel', '돌림판 돌리기', '항목을 넣고 돌려서 하나 뽑기', '뽑고 정할 때', 'wheel', '룰렛 돌리기 만들기 돌림판 만들기 랜덤 뽑기 추첨기 경품 추첨 이름 뽑기 점심 메뉴 추천 제비뽑기 발표자 벌칙 온라인 링크'],
-  ['/ad-disclosure', '공정위 문구 생성기', '협찬·제휴 글에 넣을 문구와 이미지 만들기', 'SNS로 부업할 때', 'mega', '협찬 광고 표시 제휴 쿠팡파트너스 인스타 블로그 유튜브 대가성 체험단'],
-  ['/qr-code', 'QR코드 만들기', '링크·와이파이·명함 QR, 유효기간 없음', '가게를 운영할 때', 'qr', 'qr 큐알코드 생성기 링크 url 와이파이 wifi 명함 연락처 로고 메뉴판 인쇄 svg'],
-  ['/nutrition-label-check', '영양성분표시 의무대상 확인', '내 식품이 대상인지, 언제부터인지 확인', '식품을 만들어 팔 때', 'nutrition', '영양표시 식품 표시사항 칼로리 떡 소스 김치'],
-  ['/allergy-label', '알레르기 표시 문구 만들기', '원재료에서 알레르기 표시 대상 찾기', '식품을 만들어 팔 때', 'alert', '알러지 알레르겐 식품 표시사항 원재료 함유'],
-  ['/price-margin', '판매가·마진율 계산기', '원하는 마진이 남는 판매가', '부업으로 팔 때', 'tag', '마진 원가 이익 수수료 가격 스마트스토어 쿠팡'],
-  ['/online-sales-report', '통신판매업 신고 면제 확인', '온라인 판매 신고 대상인지 확인', '부업으로 팔 때', 'shield', '통신판매 사업자 간이과세자 스마트스토어 쇼핑몰 온라인'],
-  ['/kmong-fee', '크몽 수수료 계산기', '판매 금액에서 남는 돈', '부업으로 팔 때', 'store', '수익금 재능 외주'],
+  ['/ladder', '사다리타기', '이름을 넣고 당첨, 순서, 팀을 뽑기', '모여서 정할 때', 'ladder', '사다리게임 사다리 게임 만들기 온라인 사이트 링크 공유 랜덤 뽑기 제비뽑기 추첨기 당첨 순서 정하기 팀 나누기 조 짜기 당번 자리 뽑기 복불복 이름 뽑기'],
+  ['/pinball', '핀볼 뽑기', '이름을 넣고 구슬을 굴려 1등, 꼴찌, 순서 정하기', '모여서 정할 때', 'pinball', '핀볼 룰렛 핀볼뽑기 핀볼 추첨기 제비뽑기 구슬 뽑기 구슬 굴리기 레이스 마블 내기 순서 정하기 랜덤 뽑기 경품 추첨 이름 뽑기 녹화 온라인 링크'],
+  ['/wheel', '돌림판 돌리기', '항목을 넣고 돌려서 하나 뽑기', '모여서 정할 때', 'wheel', '룰렛 돌리기 만들기 돌림판 만들기 랜덤 뽑기 추첨기 경품 추첨 이름 뽑기 점심 메뉴 추천 제비뽑기 발표자 벌칙 온라인 링크'],
+  ['/ad-disclosure', '공정위 문구 생성기', '협찬·제휴 글에 넣을 문구와 이미지 만들기', '가게와 부업을 할 때', 'mega', '협찬 광고 표시 제휴 쿠팡파트너스 인스타 블로그 유튜브 대가성 체험단'],
+  ['/qr-code', 'QR코드 만들기', '링크·와이파이·명함 QR, 유효기간 없음', '가게와 부업을 할 때', 'qr', 'qr 큐알코드 생성기 링크 url 와이파이 wifi 명함 연락처 로고 메뉴판 인쇄 svg'],
+  ['/nutrition-label-check', '영양성분표시 의무대상 확인', '내 식품이 대상인지, 언제부터인지 확인', '가게와 부업을 할 때', 'nutrition', '영양표시 식품 표시사항 칼로리 떡 소스 김치'],
+  ['/allergy-label', '알레르기 표시 문구 만들기', '원재료에서 알레르기 표시 대상 찾기', '가게와 부업을 할 때', 'alert', '알러지 알레르겐 식품 표시사항 원재료 함유'],
+  ['/price-margin', '판매가·마진율 계산기', '원하는 마진이 남는 판매가', '가게와 부업을 할 때', 'tag', '마진 원가 이익 수수료 가격 스마트스토어 쿠팡'],
+  ['/online-sales-report', '통신판매업 신고 면제 확인', '온라인 판매 신고 대상인지 확인', '가게와 부업을 할 때', 'shield', '통신판매 사업자 간이과세자 스마트스토어 쇼핑몰 온라인'],
+  ['/kmong-fee', '크몽 수수료 계산기', '판매 금액에서 남는 돈', '가게와 부업을 할 때', 'store', '수익금 재능 외주'],
   ['/freelancer-tax', '프리랜서 3.3% 계산기', '세금을 떼고 입금되는 금액', '일하고 받을 때', 'wallet', '2.2 세금 원천징수 사업소득 종합소득세 외주'],
   ['/other-income-tax', '기타소득 8.8% 계산기', '원고료와 강연료에서 떼는 세금', '일하고 받을 때', 'receipt', '세금 원고료 강연료 인세 자문료 원천징수'],
   ['/weekly-holiday-pay', '주휴수당 계산기 2027', '알바 주휴수당과 예상 월급', '일하고 받을 때', 'clock', '알바 월급 시급 최저임금 급여']
@@ -89,7 +89,9 @@ const ART = {
   cal: '<path class="l" d="M10 2.500a1.500 1.500 0 0 1 1.500 1.500v4h-3V4A1.500 1.500 0 0 1 10 2.500zM22 2.500A1.500 1.500 0 0 1 23.500 4v4h-3V4A1.500 1.500 0 0 1 22 2.500z"/><rect class="d" x="3.500" y="5.500" width="25" height="23" rx="4"/><path class="ws" d="M8.500 12h15"/><path class="ls" d="M9.500 17.500v.01M14 17.500v.01M18.500 17.500v.01M9.500 23v.01M14 23v.01"/><rect class="o" x="17.500" y="20" width="7" height="6" rx="1.500"/>',
   clock: '<path class="l" d="M9.5 2.5h0a1.5 1.5 0 0 1 1.5 1.5v4H8V4a1.5 1.5 0 0 1 1.5-1.5zM19.5 2.5h0A1.5 1.5 0 0 1 21 4v4h-3V4a1.5 1.5 0 0 1 1.5-1.5z"/><rect class="d" x="3.5" y="5.5" width="22" height="22" rx="4"/><path class="ws" d="M8.5 12h12"/><path class="ls" d="M9 17.5v.01M14 17.5v.01M9 22.5v.01"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M24 20.5V24l2.3 1.5"/>'
 };
-const link = (t, i, all, badge = true) => `<li${badge ? '' : ` data-s="${[t[1], t[2], t[3], t[5]].join(' ').replace(/\s/g, '').toLowerCase()}"`}><a class="tool" href="${t[0]}"><span class="tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true">${ART[t[4]]}</svg></span><span class="tool-body">${badge ? `<em class="ds-badge ds-badge--category-accent">${t[3]}</em>` : ''}<strong>${t[1]}</strong></span>${icon('right', 'small')}</a></li>`;
+// 도구 한 칸. find는 첫 화면에서 찾을 때 쓰는 말을 붙인다
+const link = (t, find = false) => `<li${find ? ` data-s="${[t[1], t[2], t[3], t[5]].join(' ').replace(/\s/g, '').toLowerCase()}"` : ''}><a class="tool" href="${t[0]}"><span class="tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true">${ART[t[4]]}</svg></span><span class="tool-body"><strong>${t[1].replaceAll('·', '\u2060·<wbr>')}</strong></span>${icon('right', 'small')}</a></li>`;
+const GROUPS = [...new Set(TOOLS.map(t => t[3]))];
 const field = (id, label, control, hint = '') => `<div class="ds-field ds-field--full"><div class="ds-field-label-row"><label class="ds-field-label" for="${id}">${label}</label></div>${control}${hint}</div>`;
 // 이름 끝의 (원), (KB) 같은 단위는 칸 안 오른쪽에 보인다. 원은 1,000처럼 쉼표를 찍는다
 const number = (id, label, attrs, chips = [], after = '') => {
@@ -122,7 +124,7 @@ fs.writeFileSync(path.join(__dirname, 'site', 'app.webmanifest'), JSON.stringify
 }));
 const FONT = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
 const DS = path.join(__dirname, '../../design-system');
-const css = [...['palette', 'typography', 'spacing', 'shape', 'layout', 'elevation', 'icon', 'component'].map(n => `tokens/${n}.css`), 'components.css', 'site.css'].map(f => fs.readFileSync(path.join(DS, f), 'utf8')).join('\n').replace('"Pretendard",', '"Pretendard Variable", "Pretendard",');
+const css = [...['palette', 'typography', 'spacing', 'shape', 'layout', 'elevation', 'icon', 'component', 'role'].map(n => `tokens/${n}.css`), 'components.css', 'layout.css', 'parts.css', ...fs.readdirSync(path.join(DS, 'tools')).filter(f => f.endsWith('.css')).sort().map(f => `tools/${f}`)].map(f => fs.readFileSync(path.join(DS, f), 'utf8')).join('\n').replace('"Pretendard",', '"Pretendard Variable", "Pretendard",');
 fs.writeFileSync(path.join(__dirname, 'site', 'style.css'), css);
 const esc = o => JSON.stringify(o).replace(/</g, '\\u003c');
 // 링크로 받은 이름은 광고·통계 코드가 주소를 읽기 전에 주소창에서 지운다. 새로 고쳐도 남게 history에 둔다
@@ -134,14 +136,18 @@ const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js
 <meta property="og:type" content="website"><meta property="og:site_name" content="${NAME}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${BASE}${url}"><meta property="og:image" content="${BASE}/og/${tool ? url.slice(1) : 'home'}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` + (tool ? `
 <script type="application/ld+json">${esc({ '@context': 'https://schema.org', '@type': 'WebApplication', name: title, description: desc, url: BASE + url, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: 'ko', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' } })}</script>` : '') + (home ? `
 <script type="application/ld+json">${esc({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: ['도구팡 무료 도구', 'tool.pangpang.me'], url: BASE + '/', inLanguage: 'ko' })}</script>` : '');
-  const related = tool ? `<section class="related"><h2>다른 도구</h2><ul class="tools">${TOOLS.filter(t => t !== tool).sort((a, b) => (b[3] === tool[3]) - (a[3] === tool[3])).slice(0, 4).map(link).join('')}</ul></section>` : '';
-  const main = home ? body : `<div class="wrap"><div class="page-head${/-edit$/.test(url) || SHARED.includes(url) ? ' is-app' : ''}"><a class="back" href="/">${icon('left', 'small')}전체 도구</a><h1>${tool ? tool[1] : title}</h1></div>${tool ? body : `<div class="prose" style="padding-top:0">${body}</div>`}${related}</div>`;
+  // 도구는 위, 설명글은 아래 왼쪽, 다른 도구는 아래 오른쪽. 설명글은 첫 .prose부터다
+  const at = tool ? body.indexOf('<div class="prose') : -1; if (tool && at < 0) throw new Error(file + ': 설명글(.prose)이 없어요');
+  const side = () => `<aside class="side"><h2>다른 도구</h2><ul class="tools is-list">${TOOLS.filter(t => t !== tool).sort((a, b) => (b[3] === tool[3]) - (a[3] === tool[3])).slice(0, 6).map(t => link(t)).join('')}</ul></aside>`;
+  const head = `<a class="back" href="/">${icon('left', 'small')}전체 도구</a><h1>${tool ? tool[1] : title}</h1>`;
+  const main = home ? body : tool ? `<div class="wrap"><div class="page-head${/-edit$/.test(url) || SHARED.includes(url) ? ' is-app' : ''}">${head}</div>${body.slice(0, at)}<div class="below"><div>${body.slice(at)}</div>${side()}</div></div>`
+    : `<div class="wrap"><div class="page-head is-read-head">${head}</div><div class="prose is-read">${body}</div></div>`;
   fs.writeFileSync(path.join(__dirname, 'site', file), `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">${MOVED}${SHARED.includes(url) ? GIVEN : ''}<meta name="viewport" content="width=device-width,initial-scale=1">${home ? '\n<meta name="google-site-verification" content="a7QVqE_ehbyUNJhFDichtT2tL5zk9As3MV9b3iSi0ps">\n<meta name="google-site-verification" content="_gDxZUg4k4iXl9OYR-gLVED8PVmUqQBIxtKONZ79Osc">\n<meta name="naver-site-verification" content="e8317d4afae44a7d8b4a10418da02138140e1a2c" />' : ''}
 <title>${title} | ${NAME}</title><meta name="description" content="${desc}">${seo}${ICON_LINKS}<link rel="stylesheet" href="${FONT}"><link rel="stylesheet" href="/style.css">${ADSENSE && file !== '404.html' ? `<meta name="google-adsense-account" content="${ADSENSE}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>` : ''}</head>
 <body><header class="site-header"><div class="wrap"><a class="logo" href="/">${LOGO}${NAME}</a><nav class="site-nav" aria-label="주 메뉴"><a class="ds-button ds-button--medium ds-button--ghost" href="/">전체 도구</a><a class="ds-button ds-button--medium ds-button--ghost" href="/about">소개</a></nav></div></header>
 <main>${main}</main>
-<footer class="site-footer"><div class="wrap">참고용이며 세무·노무·법률 자문이 아닙니다. 기준 확인일 2026년 12월 22일<nav aria-label="사이트 정보"><a href="/about">소개</a><a href="/privacy">개인정보처리방침</a></nav></div></footer>
+<footer class="site-footer"><div class="wrap">${home ? '' : `<nav class="site-map" aria-label="모든 도구">${GROUPS.map(g => `<section><h2>${g}</h2><ul>${TOOLS.filter(t => t[3] === g).map(t => `<li><a href="${t[0]}">${t[1]}</a></li>`).join('')}</ul></section>`).join('')}</nav>`}<div class="site-end"><p>참고용이며 세무·노무·법률 자문이 아닙니다. 기준 확인일 2026년 12월 22일</p><nav aria-label="사이트 정보"><a href="/about">소개</a><a href="/privacy">개인정보처리방침</a></nav></div></div></footer>
 ${script ? `${lib}<script>
 const $=id=>document.getElementById(id),won=n=>n.toLocaleString('ko-KR')+'원';
 const row=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>',rows=h=>'<dl class="rows">'+h+'</dl>';
@@ -174,7 +180,7 @@ const dropzone = (what, accept, many, n) => `<label class="drop" id="drop"><inpu
 page('index.html', '한글파일 열기·편집·변환, PDF 합치기·편집, 글자수 세기 무료', '한글파일을 열어 고치고 서명하고 PDF로 바꿔요. PDF를 합치고 나누고 용량을 줄여요. 설치와 가입 없이 무료이고 파일은 기기 밖으로 나가지 않아요. 프리랜서 세금과 수수료도 계산해요.',
   `<div class="wrap home"><section class="hello"><div class="hello-say"><h1>무엇을 도와드릴까요?</h1><form role="search"><span class="search">${icon('find')}<input class="ds-input ds-input--large" id="find" type="search" aria-label="도구 검색" placeholder="예: 합치기, 3.3, 알레르기" autocomplete="off"></span></form></div>
 <div class="hello-file">${dropzone('한글 파일, PDF, 사진을', '.hwp,.hwpx,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,image/*', true, 'files')}<div id="todo" hidden><p class="panel-title" id="todo-name"></p><div class="todo" id="todo-list"></div><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="todo-x">다른 파일 고르기</button></div></div></section>
-<p id="none" role="status"></p>${[...new Set(TOOLS.map(t => t[3]))].map(g => `<section class="group"><h2>${g}</h2><ul class="tools">${TOOLS.filter(t => t[3] === g).map(t => link(t, 0, 0, false)).join('')}</ul></section>`).join('')}</div>`, `
+<p id="none" role="status"></p>${GROUPS.map(g => `<section class="group"><h2>${g}</h2><ul class="tools">${TOOLS.filter(t => t[3] === g).map(t => link(t, true)).join('')}</ul></section>`).join('')}</div>`, `
 function run(){const w=$('find').value.toLowerCase().replace(/[ㄱ-ㅎㅏ-ㅣ]+$/,'').split(' ').filter(Boolean);let n=0;
 document.querySelectorAll('.group').forEach(g=>{let k=0;g.querySelectorAll('li').forEach(li=>{li.hidden=!w.every(x=>li.dataset.s.includes(x));if(!li.hidden)k++});g.hidden=!k;n+=k});
 $('none').textContent=n?'':'맞는 도구가 없어요. 다른 말로 찾아보세요.'}
@@ -201,7 +207,7 @@ const zoomer = `<span class="zoomer">${small('zoom-out', '작게 보기', 'minus
 const paper = (what, n, more = '') => `<div class="sheet is-first" id="first"></div><div class="invite" id="invite">${lead(what, n)}<button type="button" class="ds-button ds-button--large ds-button--primary" id="pick">${icon('folder')}파일 찾기</button>${more}${safe}</div>`;
 const toast = `<div class="toast" id="done" role="status" hidden>${icon('yes')}<div><strong id="out"></strong><p id="detail"></p><div class="ds-banner" id="note" hidden><p class="ds-banner__message"></p></div><div class="acts"><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="get">다시 저장하기</button><button type="button" class="ds-button ds-button--medium ds-button--primary" id="install" hidden>앱으로 설치</button></div></div><button type="button" class="ds-button ds-button--ghost file-act" id="done-x" aria-label="닫기">${icon('close', 'small')}</button></div>`;
 // 색 고르기 공통 부품. sides: [자리, 이름]. compact는 도구 줄에 넣는 한 줄 모양. 움직임은 site/color.js의 Color.mount
-const colorPicker = (id, sides, compact = false) => `<div class="colors${compact ? ' is-compact' : ''}" id="${id}" role="group" aria-label="색 고르기">${sides.length > 1 ? `<div class="sides">${sides.map(([k, t]) => `<button type="button" data-side="${k}"><i></i>${t}</button>`).join('')}</div>` : ''}<div class="dots"><div class="dots" data-dots></div><label class="dot wheel" title="직접 고르기"><input type="color" data-wheel aria-label="색 직접 고르기"></label></div>
+const colorPicker = (id, sides, compact = false) => `<div class="colors${compact ? ' is-compact' : ''}" id="${id}" role="group" aria-label="색 고르기">${sides.length > 1 ? `<div class="sides">${sides.map(([k, t]) => `<button type="button" data-side="${k}"><i></i>${t}</button>`).join('')}</div>` : ''}<div class="dots"><div class="dots" data-dots></div><label class="dot dot-any" title="직접 고르기"><input type="color" data-wheel aria-label="색 직접 고르기"></label></div>
 <div class="rgb">${compact ? '' : ['R', 'G', 'B'].map(c => `<label>${c}<input class="ds-input" data-rgb type="number" inputmode="numeric" min="0" max="255"></label>`).join('')}<label>${compact ? '' : 'HEX'}<input class="ds-input" data-hex autocomplete="off" spellcheck="false" maxlength="22"${compact ? ' aria-label="색 값 (HEX나 RGB)"' : ''}></label><button type="button" class="ds-button ds-button--medium ds-button--secondary" data-drop>${icon('drop', 'small')}스포이드</button></div></div>`;
 // 서명 넣기 창. 그리기와 바탕 지우기는 site/sign.js의 Sign.mount
 const signer = (extra = '') => `<dialog class="signer" id="signer" aria-label="서명 넣기"><p class="panel-title">서명 넣기</p><div class="seg" role="group" aria-label="서명 방법" style="--n:2"><button type="button" data-sign="draw" aria-pressed="true">직접 그리기</button><button type="button" data-sign="photo" aria-pressed="false">사진·도장</button></div>
@@ -259,7 +265,7 @@ page('qr-code.html', 'QR코드 만들기 무료 - 유효기간 없이, 로고·�
 <div class="stack" data-kind="wifi" hidden>${input('ssid', '와이파이 이름')}${input('pass', '비밀번호 (없으면 비워 두기)')}</div>
 <div class="stack" data-kind="card" hidden>${input('name', '이름')}${input('phone', '휴대폰', 'inputmode="tel"')}${input('mail', '이메일 (선택)', 'inputmode="email"')}${input('org', '회사 (선택)')}${input('job', '직책 (선택)')}</div>
 <div data-kind="tel" hidden>${input('tel', '전화번호', 'inputmode="tel"')}</div>
-<div data-kind="text" hidden>${field('text', '글', '<textarea class="ds-input ds-textarea" id="text" rows="4"></textarea>')}</div>
+<div data-kind="text" hidden>${field('text', '글', '<textarea class="ds-input ds-input--large" id="text" rows="4"></textarea>')}</div>
 ${colorPicker('tone', [['ink', 'QR 색'], ['back', '바탕색']])}
 <div><div class="ds-field"><div class="ds-field-label-row"><span class="ds-field-label">가운데 로고</span></div><div class="logo-acts"><label class="ds-button ds-button--medium ds-button--secondary logo-pick">사진 찾기<input id="logo" type="file" accept="image/*"></label><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="logo-off" hidden>빼기</button></div></div></div></div>
 <section class="panel result stack" aria-label="QR코드"><div id="empty">${art('qr', ' is-big')}<p>내용을 쓰면 QR코드가 여기에 바로 나와요</p></div><div class="stack" id="made" hidden><canvas id="qr" role="img" aria-label="만든 QR코드"></canvas>${select('px', 'PNG 크기', '<option value="600">화면용</option><option value="1200" selected>인쇄용</option><option value="2400">크게 인쇄</option>')}<div class="two"><button type="button" class="ds-button ds-button--large ds-button--primary" id="png">PNG 저장</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="svg">SVG 저장</button></div></div><p id="status" role="status"></p></section></form>
@@ -278,12 +284,12 @@ ${colorPicker('tone', [['ink', 'QR 색'], ['back', '바탕색']])}
 <div class="cal-view"><canvas id="view" width="842" height="595" role="img" aria-label="${Y}년 1월"></canvas><p id="drag" hidden>사진을 끌면 보이는 곳을 바꿀 수 있어요</p></div>
 <div class="saves"><button type="button" class="ds-button ds-button--large ds-button--primary" id="pdf">${icon('save')}PDF 저장</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="image">이미지</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="excel">엑셀</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="hwp">한글파일</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="print">인쇄</button></div>
 <div class="cal-say"><p id="status" role="status"></p><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="rest" hidden>12달 모두 받기 (ZIP)</button></div></section>
-<div class="panel stack">${select('span', '한 장에', '<option value="month">한 달</option><option value="year">1년</option>')}${select('way', '방향', '<option value="wide">가로</option><option value="tall">세로</option>')}${select('look', '디자인', '<option value="line">깔끔한</option><option value="band">색 띠</option><option value="huge">큰 글씨</option>')}
-${colorPicker('tone', [['ink', '색']], true)}
+<div class="panel stack"><div class="two">${select('span', '한 장에', '<option value="month">한 달</option><option value="year">1년</option>')}${select('way', '방향', '<option value="wide">가로</option><option value="tall">세로</option>')}</div>${select('look', '디자인', '<option value="line">깔끔한</option><option value="band">색 띠</option><option value="huge">큰 글씨</option>')}
+<div>${label('색')}${colorPicker('tone', [['ink', '색']], true)}</div>
 <div>${label('사진')}<div class="pics"><label class="ds-button ds-button--medium ds-button--secondary logo-pick">${icon('picture', 'small')}사진 넣기<input id="photo" type="file" accept="image/*,.heic" multiple></label><span id="pics"></span></div><p class="hint" id="pic-say" hidden></p></div>
 <div>${label('생일·기념일')}<div class="mine-add">${pick('kind', '양력이나 음력', '<option value="sun">양력</option><option value="moon">음력</option>')}${pick('mm', '월', nums(12, 1, '월'))}${pick('dd', '일', nums(31, 1, '일'))}<input class="ds-input ds-input--large" id="name" maxlength="20" autocomplete="off" placeholder="예: 엄마 생신" aria-label="이름"><button type="button" class="ds-button ds-button--large ds-button--secondary" id="add">넣기</button></div><p class="hint" id="mine-say" role="status"></p><div class="chips" id="mine"></div></div>
 <div class="checks">${check('moon', '음력').replace('type="checkbox"', 'type="checkbox" checked')}${check('days', '절기·기념일').replace('type="checkbox"', 'type="checkbox" checked')}</div>
-${select('start', '한 주의 시작', '<option value="0">일요일</option><option value="1">월요일</option>')}${select('paper', '종이', '<option value="a4">A4</option><option value="a3">A3</option>')}</div></form>
+<div class="two">${select('start', '한 주의 시작', '<option value="0">일요일</option><option value="1">월요일</option>')}${select('paper', '종이', '<option value="a4">A4</option><option value="a3">A3</option>')}</div></div></form>
 <div class="prose is-table"><h2>${Y}년 공휴일과 대체공휴일</h2><table><thead><tr><th scope="col">날짜</th><th scope="col">이름</th></tr></thead><tbody>${C.holidays(Y).map(h => `<tr><td>${span(h.from, h.to)}</td><td>${h.name}</td></tr>`).join('')}</tbody></table>
 <h2>${Y}년에 3일 넘게 쉬는 연휴</h2><table><thead><tr><th scope="col">날짜</th><th scope="col">며칠</th></tr></thead><tbody>${C.breaks(Y).map(r => `<tr><td>${span(r[0], r.at(-1))}</td><td>${r.length}일</td></tr>`).join('')}</tbody></table>
 <h2>${Y}년 달력 한 장</h2><a href="/img/2027-calendar.png" download="2027년 달력.png"><img src="/img/2027-calendar.png" width="1786" height="2526" loading="lazy" alt="${Y}년 달력, 공휴일과 대체공휴일이 표시된 A4 한 장"></a></div>
@@ -605,10 +611,10 @@ const Disclosure = require('./site/disclosure.js'), kinds = o => Object.entries(
 page('ad-disclosure.html', '공정위 문구 예시와 이미지 만들기 - 블로그·인스타 협찬', '블로그, 인스타, 유튜브 협찬에 맞는 공정위 문구를 고르고 이미지로 저장해요. 무엇을 받았는지에 따라 문구와 넣을 위치를 알려드려요.', calc(
   select('k', '무엇을 받았나요?', kinds(Disclosure.KINDS)) + select('pl', '어디에 올리나요?', kinds(Disclosure.PLACES))
   + field('b', '브랜드 이름 (선택)', '<input class="ds-input ds-input--large" id="b" type="text" maxlength="20" autocomplete="off" placeholder="예: 도구팡">')
-  + '<div class="checks">' + check('ai', 'AI로 만든 가상인물이 나와요') + '</div>', `<h2>이미지로 저장하기</h2><div class="panel stack" style="margin-top:16px"><canvas id="cv" style="width:100%;height:auto;display:block" role="img" aria-label="광고 표시 문구 이미지"></canvas>
+  + '<div class="checks">' + check('ai', 'AI로 만든 가상인물이 나와요') + '</div>', `<h2>이미지로 저장하기</h2><div class="panel stack" style="margin-top:var(--ds-space-12)"><canvas id="cv" style="width:100%;height:auto;display:block" role="img" aria-label="광고 표시 문구 이미지"></canvas>
 ${colorPicker('tone', [['back', '바탕색'], ['ink', '글자색']])}<p id="low" role="status"></p>
 <div><button type="button" id="dl" class="ds-button ds-button--large ds-button--primary">PNG로 저장</button></div></div>
-<h2>내가 쓴 문구 확인하기</h2><div class="panel stack" style="margin-top:16px">${field('mine', '내 문구', '<textarea class="ds-input ds-input--large" id="mine" rows="2" maxlength="300" placeholder="예: 소정의 수수료를 받을 수 있음"></textarea>')}<div id="mr" aria-live="polite"></div></div>
+<h2>내가 쓴 문구 확인하기</h2><div class="panel stack" style="margin-top:var(--ds-space-12)">${field('mine', '내 문구', '<textarea class="ds-input ds-input--large" id="mine" rows="2" maxlength="300" placeholder="예: 소정의 수수료를 받을 수 있음"></textarea>')}<div id="mr" aria-live="polite"></div></div>
 <h2>공정위 문구는 어디에 넣어야 하나요?</h2><p>블로그는 제목이나 글의 첫 부분이에요. 예전처럼 글 끝에만 넣으면 안 돼요. 인스타그램은 사진 안이나 글의 첫 부분, 유튜브는 제목이나 영상 안에 넣어요.</p>
 <h2>이런 문구는 왜 안 되나요?</h2><ul><li>"수수료를 받을 수 있음": 광고가 아닐 수도 있다는 뜻으로 읽혀요.</li><li>"체험단", "선물", "보내주셨어요": 무엇을 대가로 받았는지 분명하지 않아요.</li><li>"AD", "Sponsored", "Collabo": 한국 소비자에게는 한국어로 알려야 해요.</li></ul>
 <h2>이미지로만 넣어도 되나요?</h2><p>이미지만으로 충분한지는 지침에 따로 적혀 있지 않아요. 블로그라면 같은 문구를 글자로도 첫 부분에 함께 넣으세요.</p>
@@ -624,7 +630,7 @@ const c=$('cv'),x=c.getContext('2d'),W=860,{back:bg,ink:fg}=tone.value;x.font=F;
 const lines=[];let l='';for(const w of text.split(' ')){const n=l?l+' '+w:w;if(l&&x.measureText(n).width>W-96){lines.push(l);l=w}else l=n}lines.push(l);
 c.width=W;c.height=72+lines.length*50;x.fillStyle=bg;x.fillRect(0,0,W,c.height);x.strokeStyle=fg;x.lineWidth=2;x.strokeRect(1,1,W-2,c.height-2);x.fillStyle=fg;x.font=F;x.textAlign='center';x.textBaseline='middle';lines.forEach((t,i)=>x.fillText(t,W/2,36+25+i*50));c.setAttribute('aria-label',text)}
 function run(){const d=Disclosure.make({kind:$('k').value,place:$('pl').value,brand:$('b').value,ai:$('ai').checked});cur=d.list[0][1];
-$('r').innerHTML=d.list.map((x,i)=>'<div class="phrase"><div><p class="result-label">'+x[0]+'</p><p>'+safe(x[1])+'</p></div><button type="button" class="ds-button ds-button--medium ds-button--primary" data-copy="'+i+'">복사</button></div>').join('')+'<p class="result-label" style="margin-top:16px">넣는 곳</p><ul class="where">'+d.where.map(w=>'<li>'+w+'</li>').join('')+'</ul>';
+$('r').innerHTML=d.list.map((x,i)=>'<div class="phrase"><div><p class="result-label">'+x[0]+'</p><p>'+safe(x[1])+'</p></div><button type="button" class="ds-button ds-button--medium ds-button--secondary" data-copy="'+i+'">복사</button></div>').join('')+'<p class="result-label" style="margin-top:16px">넣는 곳</p><ul class="where">'+d.where.map(w=>'<li>'+w+'</li>').join('')+'</ul>';
 $('r').querySelectorAll('[data-copy]').forEach(b=>copyBtn(b,d.list[b.dataset.copy][1]));draw()}
 $('dl').addEventListener('click',()=>$('cv').toBlob(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='광고표시문구.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}));
 $('mine').addEventListener('input',()=>{const o=Disclosure.check($('mine').value);$('mr').innerHTML=o===null?'':o.length?o.map(warn).join(''):'<p>문제가 될 만한 표현을 찾지 못했어요. 넣는 위치와 글자 크기도 함께 확인하세요.</p>'});`, '<script src="/color.js"></script><script src="/disclosure.js"></script>');

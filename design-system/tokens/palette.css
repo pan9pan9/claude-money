@@ -25,7 +25,8 @@
   --ds-palette-accent-900: #572610;
   --ds-palette-accent-950: #31140a;
 
-  /* 빨강은 오류, 회색은 바탕·글씨·선. */
+  /* 빨강은 오류, 회색은 바탕·글씨·선. 브랜드 남색과 어울리게 살짝 차갑다.
+     400은 흰 바탕에서 대비 3 이상(칸 테두리), 500은 4.5 이상(글씨). */
   --ds-palette-red-50: #fdf4f4;
   --ds-palette-red-100: #fbe8e8;
   --ds-palette-red-200: #f6cccc;
@@ -38,15 +39,15 @@
   --ds-palette-red-900: #692727;
   --ds-palette-red-950: #391212;
   --ds-palette-gray-0: #ffffff;
-  --ds-palette-gray-50: #fafafa;
-  --ds-palette-gray-100: #f5f5f5;
-  --ds-palette-gray-200: #e5e5e5;
-  --ds-palette-gray-300: #d4d4d4;
-  --ds-palette-gray-400: #a3a3a3;
-  --ds-palette-gray-500: #737373;
-  --ds-palette-gray-600: #525252;
-  --ds-palette-gray-700: #404040;
-  --ds-palette-gray-800: #262626;
-  --ds-palette-gray-900: #171717;
-  --ds-palette-gray-950: #0a0a0a;
+  --ds-palette-gray-50: #f8f9fb;
+  --ds-palette-gray-100: #f1f3f6;
+  --ds-palette-gray-200: #e2e6ec;
+  --ds-palette-gray-300: #cdd3dc;
+  --ds-palette-gray-400: #8b93a1;
+  --ds-palette-gray-500: #6a7280;
+  --ds-palette-gray-600: #4d5563;
+  --ds-palette-gray-700: #373e4b;
+  --ds-palette-gray-800: #232936;
+  --ds-palette-gray-900: #151a23;
+  --ds-palette-gray-950: #0b0e14;
 }

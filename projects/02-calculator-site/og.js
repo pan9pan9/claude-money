@@ -3,7 +3,7 @@
 const fs = require('fs'), os = require('os'), path = require('path'), { execFile } = require('child_process'), S = __dirname + '/site/', OUT = S + 'og/';
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', only = process.argv.slice(2);
 const home = fs.readFileSync(S + 'index.html', 'utf8'), css = fs.readFileSync(S + 'style.css', 'utf8'), logo = /<a class="logo" href="\/">([\s\S]*?)<\/a>/.exec(home)[1];
-const cards = [...home.matchAll(/<a class="tool" href="\/([a-z0-9-]+)"><span class="tool-icon">([\s\S]*?)<\/span><span class="tool-body"><strong>(.*?)<\/strong>/g)].map(m => ({ id: m[1], art: m[2], name: m[3] }));
+const cards = [...home.matchAll(/<a class="tool" href="\/([a-z0-9-]+)"><span class="tool-icon">([\s\S]*?)<\/span><span class="tool-body"><strong>(.*?)<\/strong>/g)].map(m => ({ id: m[1], art: m[2], name: m[3].replace(/\u2060|<wbr>/g, '') }));
 cards.push({ id: 'home', name: '한글·PDF·사진<br>무료 도구 모음', art: cards.find(c => c.id === 'pdf-merge').art });
 const FILES = /^(hwp|pdf|photo)/, html = c => `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>${css}
 html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f4f6fa}.og{box-sizing:border-box;width:1200px;height:630px;padding:72px 80px;display:grid;grid-template-columns:1fr 300px;align-items:center;column-gap:56px;grid-template-rows:1fr auto;color:#1c2742;font-family:'Pretendard Variable',sans-serif}

@@ -1,4 +1,4 @@
-/* 공통 부품. 색·글씨·간격은 tokens/ 값만 쓴다. */
+/* 바탕 부품: 단추, 체크, 뱃지, 입력칸, 선택칸, 알림 띠. 색·글씨·간격은 tokens/ 값만 쓴다. */
 .ds-button,
 .ds-input {
   font-family: var(--ds-font-family);
@@ -68,8 +68,8 @@
 }
 
 .ds-button--small {
-  height: var(--ds-height-24);
-  padding: 0 var(--ds-space-8);
+  height: var(--ds-control-small);
+  padding: 0 var(--ds-space-12);
   gap: var(--ds-space-4);
   border-radius: var(--ds-radius-6);
   font-size: var(--ds-button-font-size-small);
@@ -78,7 +78,7 @@
 }
 
 .ds-button--medium {
-  height: var(--ds-height-32);
+  height: var(--ds-control-medium);
   padding: 0 var(--ds-space-12);
   gap: var(--ds-space-4);
   border-radius: var(--ds-radius-6);
@@ -86,8 +86,8 @@
 }
 
 .ds-button--large {
-  height: var(--ds-height-40);
-  padding: 0 var(--ds-space-16);
+  height: var(--ds-control-large);
+  padding: 0 var(--ds-space-24);
   gap: var(--ds-space-8);
   border-radius: var(--ds-radius-6);
   font-size: var(--ds-button-font-size-large);
@@ -121,9 +121,11 @@
   background: var(--ds-palette-brand-800);
 }
 
+/* 흰 바탕에 테두리. 흰 상자와 연한 결과 상자 어디에 놓아도 단추로 보인다. */
 .ds-button--secondary {
   color: var(--ds-button-sub-color);
   background: var(--ds-button-sub-background);
+  border-color: var(--ds-button-sub-line);
 }
 
 .ds-button--secondary:hover:not(:disabled) {
@@ -174,13 +176,22 @@
   opacity: 1;
 }
 
-.ds-button:disabled {
+.ds-button--primary:disabled,
+.ds-button--ghost:disabled {
   border-color: transparent;
+}
+
+.ds-button--ghost:disabled {
+  background: none;
 }
 
 .ds-input:disabled {
   background: var(--ds-palette-gray-100);
   border-color: transparent;
+}
+
+.ds-checkbox {
+  position: relative;
 }
 
 .ds-checkbox,
@@ -206,8 +217,8 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--ds-space-4);
-  color: var(--ds-palette-gray-900);
+  gap: var(--ds-space-8);
+  color: var(--ds-text);
   font-weight: var(--ds-text-body-weight);
   line-height: var(--ds-text-body-line-height);
   cursor: pointer;
@@ -221,8 +232,8 @@
   justify-content: center;
   color: transparent;
   background: var(--ds-palette-gray-0);
-  border: var(--ds-border-width) solid var(--ds-palette-gray-300);
-  transition: 0.4s cubic-bezier(0.4, 0, 0.23, 1);
+  border: var(--ds-border-width) solid var(--ds-line-control);
+  transition: 0.2s cubic-bezier(0.4, 0, 0.23, 1);
 }
 
 .ds-checkbox--medium .ds-checkbox__label {
@@ -259,8 +270,8 @@
 
 .ds-checkbox__input:checked + .ds-checkbox__label .ds-checkbox__control {
   color: var(--ds-palette-gray-0);
-  background: var(--ds-palette-brand-500);
-  border-color: var(--ds-palette-brand-500);
+  background: var(--ds-picked-line);
+  border-color: var(--ds-picked-line);
 }
 
 .ds-checkbox__input:focus-visible + .ds-checkbox__label,
@@ -475,7 +486,7 @@
 }
 
 .ds-field-label {
-  color: var(--ds-palette-gray-700);
+  color: var(--ds-text);
   font-family: var(--ds-font-family);
   font-size: var(--ds-field-label-size);
   font-weight: var(--ds-text-body-strong-weight);
@@ -580,13 +591,13 @@
 
 .ds-input {
   width: 100%;
-  border: var(--ds-border-width) solid var(--ds-palette-gray-200);
-  background: var(--ds-palette-gray-0);
-  color: var(--ds-palette-gray-700);
+  border: var(--ds-border-width) solid var(--ds-line-control);
+  background: var(--ds-surface);
+  color: var(--ds-text);
   font-weight: var(--ds-text-body-weight);
   line-height: var(--ds-text-body-line-height);
   letter-spacing: 0;
-  transition: var(--ds-transition-base);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
 .ds-input {
@@ -610,7 +621,7 @@
 }
 
 .ds-input--large {
-  height: var(--ds-height-40);
+  height: var(--ds-control-large);
   padding-inline: var(--ds-space-16);
   border-radius: var(--ds-radius-6);
   font-size: var(--ds-input-font-size-large);
@@ -629,8 +640,8 @@
 .ds-input:focus {
   border-color: var(--ds-palette-brand-600);
   outline: none;
-  box-shadow: none;
-  color: var(--ds-palette-gray-900);
+  box-shadow: 0 0 0 1px var(--ds-picked-line);
+  color: var(--ds-text);
 }
 
 .ds-select-wrap {
@@ -662,7 +673,7 @@
 }
 
 .ds-select--large {
-  height: var(--ds-height-40);
+  height: var(--ds-control-large);
   padding-left: var(--ds-space-16);
   padding-right: var(--ds-select-padding-right-large);
   border-radius: var(--ds-radius-6);
@@ -692,7 +703,7 @@
   border: var(--ds-border-width) solid var(--ds-palette-accent-300);
   border-radius: var(--ds-radius-6);
   color: var(--ds-palette-gray-900);
-  background: var(--ds-palette-accent-100);
+  background: var(--ds-palette-accent-50);
   font-family: var(--ds-font-family);
   font-size: var(--ds-text-body-size);
   font-weight: var(--ds-text-body-weight);
@@ -731,4 +742,11 @@
 
 .ds-banner--end {
   margin-top: var(--ds-space-16);
+}
+
+textarea.ds-input {
+  height: auto;
+  padding-block: var(--ds-space-12);
+  line-height: 1.5;
+  resize: vertical;
 }
