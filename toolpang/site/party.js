@@ -27,6 +27,9 @@
     tick: () => spaced(.028, () => { tap(2600, { loud: .5, long: .024 }); note(1150, { long: .03, loud: .05, kind: 'triangle', to: 700 }); }),
     // 구슬이나 말이 부딪히는 소리. power는 0~1
     hit: (power = .5, hz = 1500) => spaced(.02, () => { tap(hz, { loud: .08 + .4 * power, long: .03 + .02 * power, q: 3 }); }),
+    // 핀볼 범퍼가 튕겨 내는 소리와 충격파
+    pong: (k = 0) => spaced(.04, () => { note(520 + k * 70, { long: .12, loud: .16, kind: 'square', to: 1040 + k * 90 }); tap(1800, { loud: .3, long: .03 }); }),
+    boom: () => { note(170, { long: .26, loud: .3, to: 52 }); tap(420, { loud: .28, long: .14, q: .8 }); },
     // 판에 돌이나 말을 놓는 소리
     place: () => { tap(900, { loud: .7, long: .05, q: 1.4 }); note(210, { long: .07, loud: .22, to: 120 }); },
     // 한 걸음 옮길 때. 갈수록 높아지게 k를 올린다

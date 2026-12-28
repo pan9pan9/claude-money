@@ -659,23 +659,27 @@ ${entries('항목', '김치찌개&#10;돈가스&#10;초밥', '칸 크기를 다�
 <h2>만든 돌림판을 친구에게 보낼 수 있나요?</h2><p>네. '링크 보내기'를 누르면 제목과 항목, 색이 담긴 주소가 나와요. 받은 사람도 같은 돌림판을 돌릴 수 있지만 결과는 돌릴 때마다 새로 나와요. 나온 결과를 보내려면 '이미지 저장'을 쓰세요.</p>
 <h2>수업이나 방송에서 크게 띄울 수 있나요?</h2><p>네. 컴퓨터에서 '크게 보기'를 누르면 돌림판이 화면에 가득 차요. 소리는 스피커 그림을 눌러 끌 수 있어요.</p>
 <h2>넣은 항목이 서버에 저장되나요?</h2><p>아니요. 항목과 저장한 돌림판은 이 브라우저에만 남아요. 링크에는 항목이 들어 있으니 이름을 넣었다면 함께하는 사람에게만 보내세요.</p>`)}</div>`, `const run=()=>{};Wheel.start();`, '<script src="/party.js"></script><script src="/draw.js"></script><script src="/wheel.js"></script>');
-  page('pinball.html', '핀볼 뽑기 - 이름 넣고 구슬 굴리기, 핀볼 룰렛 추첨 무료', '이름을 넣고 굴리면 구슬이 핀볼 코스를 내려가요. 1등 뽑기, 꼴찌 뽑기, 순서 정하기를 구슬 300개까지 할 수 있어요. 출발 자리를 고르게 섞어 확률이 같고, 같은 경기를 링크나 영상으로 남길 수 있어요. 설치와 가입 없이 무료예요.', `<form class="cal is-draw"><section class="panel board" id="board" aria-label="핀볼">
+  page('pinball.html', '핀볼 뽑기 - 이름 넣고 구슬 굴리기, 핀볼 룰렛 추첨 무료', '이름을 넣고 굴리면 구슬이 핀볼 코스를 내려가요. 1등 뽑기, 꼴찌 뽑기, 순서 정하기를 구슬 300개까지 할 수 있어요. 코스를 고를 수 있고 확률은 모두 같아요. 같은 경기를 링크나 영상으로 남길 수 있어요. 설치와 가입 없이 무료예요.', `<form class="cal is-draw"><section class="panel board" id="board" aria-label="핀볼">
 <div class="cal-top"><p class="draw-say" id="say" role="status"></p>${soundBtn}${full}</div>
 <div class="pin-box"><canvas id="view" aria-hidden="true"></canvas><button type="button" class="ds-button ds-button--large ds-button--primary" id="roll">굴리기</button></div>
 <ol class="seen" id="list" hidden></ol>
 <div class="draw-acts" id="run" hidden>${act('fast', '빨리 감기', 'fast', 'secondary', 'aria-pressed="false"')}${act('skip', '결과 바로 보기', 'skip')}</div>
-<div class="draw-acts" id="acts" hidden>${act('again', '다시 굴리기', 'roll', 'primary')}${act('minus', '당첨자 빼고 굴리기', 'minus')}${act('film', '영상 만들기', 'film')}${act('image', '이미지 저장', 'save')}${act('copy', '결과 복사', 'copy')}${act('link', '링크 보내기', 'send')}${act('edit', '새로 뽑기', 'pen', 'secondary', 'hidden')}</div></section>
+<div class="draw-acts" id="acts" hidden>${act('again', '다시 굴리기', 'roll', 'primary')}${act('edit', '이름 고치기', 'pen')}${act('minus', '당첨자 빼고 굴리기', 'minus')}${act('film', '영상 만들기', 'film')}${act('image', '이미지 저장', 'save')}${act('copy', '결과 복사', 'copy')}${act('link', '링크 보내기', 'send')}</div></section>
 <div class="panel stack" id="settings">${entries('이름', '지민&#10;서준&#10;하은', '구슬 수를 다르게')}
 ${select('mode', '무엇을 뽑을까요?', '<option value="win">1등 뽑기</option><option value="last">꼴찌 뽑기</option><option value="order">순서 정하기</option><option value="nth">등수 고르기</option>')}
 <div id="box-count">${count('count', '당첨 인원', 7, 1, 1)}</div>
+${select('map', '코스', '<option value="any">아무 코스</option><option value="neon">네온 골목</option><option value="lava">용암 동굴</option><option value="space">우주 기지</option>')}
+${check('push', '충격파 켜기')}
 <div id="box-seen" hidden><div class="ds-field-label-row"><span class="ds-field-label">뽑힌 순서</span></div><ol class="seen" id="seen"></ol><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="reset">${icon('undo', 'small')}<span data-t>기록 지우기</span></button></div></div></form>
 <div class="prose">${fold(`<h2>핀볼 뽑기 확률은 모두 같나요?</h2><p>네. 구슬은 크기와 무게가 모두 같고, 출발 자리는 이름을 넣은 차례와 상관없이 매번 새로 섞어요. 8명이 구슬을 하나씩 가지면 1등이 될 확률은 모두 12.5%예요.</p>
 <h2>결과를 조작할 수 있나요?</h2><p>누가 이길지 미리 정하는 기능은 없어요. 자리와 코스를 브라우저의 암호용 난수로 정하고, 그 뒤로는 구슬이 부딪히는 대로 굴러가요. 다만 링크나 영상만 보고는 몇 번 굴렸는지 알 수 없어요. 중요한 추첨은 함께 보면서 굴리세요.</p>
+<h2>충격파가 무엇인가요?</h2><p>구슬이 가끔 둘레의 구슬을 밀어내는 힘이에요. 모든 구슬이 같은 만큼 쓰니 확률은 그대로예요. 끄면 부딪히는 힘으로만 굴러가요.</p>
+<h2>한 사람만 따라가며 볼 수 있나요?</h2><p>네. 굴러가는 동안 순위표에서 이름을 누르면 그 구슬을 따라가요. 지도를 누르면 그곳을 3초 동안 보여 줘요.</p>
 <h2>영상으로 녹화할 수 있나요?</h2><p>네. 다 굴러간 뒤 '영상 만들기'를 누르면 같은 경기가 한 번 더 굴러가면서 세로 영상으로 녹화돼요. 끝나면 '영상 저장'을 누르세요. 녹화는 지금 쓰는 기기 안에서만 해요.</p>
 <h2>친구도 같은 경기를 볼 수 있나요?</h2><p>네. '링크 보내기'로 받은 주소를 열고 굴리면 구슬이 똑같이 움직이고 결과도 같아요. 아이폰과 갤럭시처럼 기기가 달라도 같아요.</p>
 <h2>경품 추첨에서 여러 명을 뽑으려면 어떻게 하나요?</h2><p>한꺼번에 뽑으려면 '당첨 인원'을 늘리세요. 한 명씩 뽑으려면 '당첨자 빼고 굴리기'를 누르세요. 뽑힌 사람은 빠지고 '뽑힌 순서'에 차례로 적혀요.</p>
 <h2>한 사람에게 구슬을 여러 개 줄 수 있나요?</h2><p>네. '구슬 수를 다르게'를 켜고 숫자를 올리세요. 지민을 3으로 올리면 구슬이 3개가 돼서 1등이 될 확률이 3배예요. 구슬이 여러 개여도 등수는 사람마다 하나예요. 1등 뽑기는 가장 먼저 들어온 구슬, 꼴찌 뽑기는 가장 늦게 들어온 구슬로 정해요.</p>
-<h2>넣은 이름이 서버에 저장되나요?</h2><p>아니요. 마지막에 쓴 이름은 이 브라우저에만 남아요. 링크와 영상에는 이름이 들어 있으니 함께하는 사람에게만 보내세요.</p>`)}</div>`, `const run=()=>{};Pinball.start();`, '<script src="/party.js"></script><script src="/draw.js"></script><script src="/pinball.js"></script>');
+<h2>넣은 이름이 서버에 저장되나요?</h2><p>아니요. 마지막에 쓴 이름은 이 브라우저에만 남아요. 링크와 영상에는 이름이 들어 있으니 함께하는 사람에게만 보내세요.</p>`)}</div>`, `const run=()=>{};Pinball.start();`, '<script src="/party.js"></script><script src="/draw.js"></script><script src="/pinball.js"></script><script src="/pinball-ui.js"></script>');
 }
 const range = after => field('pages', '쪽 번호' + after, '<input class="ds-input ds-input--large" id="pages" type="text" inputmode="text" autocomplete="off" placeholder="예: 1-3, 5">');
 page('pdf-split.html', 'PDF 나누기 무료 - 분할, 페이지 삭제, 순서 바꾸기, 회전', 'PDF에서 필요한 쪽만 빼내고 필요 없는 쪽은 지워요. 순서 바꾸기, 회전, 한 쪽씩 나누기도 횟수 제한 없이 무료예요. 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF나 한글 파일을', '.pdf,.hwp,.hwpx,application/pdf', false, 'split')}<div id="errs"></div><div><p class="crop-info" id="name"></p><div id="tools" hidden>${pageTools([['all', '모두 고르기', 'all'], ['up', '앞으로', 'left'], ['down', '뒤로', 'forward'], ['turn', '돌리기', 'turn'], ['undo', '되돌리기', 'undo']])}</div><ul class="pages" id="grid"></ul></div></div>

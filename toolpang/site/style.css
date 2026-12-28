@@ -1131,9 +1131,15 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 .wheel-open:hover{color:var(--ds-text-brand);text-decoration:underline}
 .wheel-open small{flex:none;font-size:var(--ds-type-small);font-weight:var(--ds-weight-body);color:var(--ds-text-mute)}
 .pin-box{position:relative;height:clamp(420px,64vh,680px);border-radius:var(--ds-radius-control);overflow:hidden}
-.board:fullscreen .pin-box{height:max(420px,calc(100vh - 210px))}
-.pin-box canvas{display:block;width:100%;height:100%}
-.pin-box .ds-button{position:absolute;left:50%;top:50%;width:auto;height:56px;padding-inline:var(--ds-space-32);transform:translate(-50%,-50%);font-size:var(--ds-type-large);box-shadow:var(--ds-shadow-press)}
+.board:fullscreen .pin-box{height:max(420px,calc(100vh - 150px))}
+/* 굴러가는 동안과 결과는 판을 넓게 본다 */
+.is-draw.is-rolling{grid-template-columns:minmax(0,1fr)}
+.is-rolling .pin-box{height:clamp(440px,calc(100svh - 170px),860px)}
+@media(min-width:768px){.is-rolling #acts{max-width:620px;margin-inline:auto}} /* 일곱 단추를 두 줄로 고르게 */
+.is-rolling .board{scroll-margin-top:var(--ds-space-8)}
+.pin-box canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+.pin-box #roll{background:var(--ds-surface);color:var(--ds-text)} /* 어두운 판 위라 흰 단추 */
+.pin-box .ds-button{position:absolute;left:50%;top:72%;width:auto;height:56px;padding-inline:var(--ds-space-32);transform:translate(-50%,-50%);font-size:var(--ds-type-large);box-shadow:var(--ds-shadow-press)}
 .pin-box .ds-button[hidden]{display:none}
 .draw-acts .ds-button[aria-pressed=true]{background:var(--ds-picked);color:var(--ds-picked-text)}
 .seen{margin:0 0 var(--ds-space-12);padding-left:var(--ds-space-24);max-height:240px;overflow:auto;line-height:1.8}
