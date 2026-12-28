@@ -42,7 +42,7 @@
     pick('spouse', '배우자', o.spouse ? '있음' : '없음', '"없음,있음"');
     heads('older', '자녀 (2006~2016년생)', '세금에서 1명이면 25만 원, 2명이면 55만 원, 3명부터는 1명마다 40만 원을 더 빼요.', '{kidsCredit}', '세금'); heads('younger', '자녀 (2017년 이후생)');
     heads('sixty', '부모님 (1957~1966년생)'); heads('seventy', '부모님 (1956년 이전생)', '1명마다 100만 원을 더 빼요.'); heads('disabled', '장애인 (나 포함)', '1명마다 200만 원을 더 빼요.');
-    pick('lone', '한부모·부녀자 공제', { parent: '한부모', woman: '부녀자' }[o.lone] || '해당 없음', '"해당 없음,한부모,부녀자"', '한부모 100만 원, 부녀자 50만 원(소득금액 3,000만 원 이하).');
+    pick('lone', '한부모·부녀자 공제', { parent: '한부모', woman: '부녀자' }[o.lone] || '해당 없음', '"해당 없음,한부모,부녀자"', '한부모는 배우자 없이 자녀가 있으면 100만 원. 부녀자는 소득금액 3,000만 원까지 50만 원이고, 남편이 있거나 부양가족이 있는 세대주여야 해요.');
     pick('born', '2026년에 태어났거나 입양한 자녀', (BORN.find(b => b[1] * M === Number(o.born)) || BORN[0])[0], '{bornNames}', '첫째 30만 원, 둘째 50만 원, 셋째부터 70만 원. 위의 자녀 수에도 넣으세요.', '{bornCredit}', '세금');
     pick('wed', '2026년에 혼인신고를 했나요?', o.wed ? '예' : '아니요', '"아니요,예"', '혼인신고한 해에 50만 원', '{wedCredit}', '세금');
     part('연금저축·IRP', '{pensionCredit}', '세금', '넣은 돈의 15%, 총급여가 5,500만 원을 넘으면 12%.');
@@ -115,7 +115,7 @@
     one('back', '돌려받을 돈', '{backTax}+{backLocal}', '0보다 작으면 더 낼 돈이에요', S.total);
     block('사람 수와 감면율');
     one('kids', '자녀 수', '{older}+{younger}'); one('heads', '공제받는 사람 수', '1+IF({spouse}="있음",1,0)+{kids}+{sixty}+{seventy}', '나, 배우자, 자녀, 부모님');
-    one('lone1', '한부모·부녀자 공제', 'IF(AND({lone}="한부모",{kids}>0),{p.single},IF(AND({lone}="부녀자",{income.full}<={p.womanMax}),{p.woman},0))', '한부모는 자녀가 있어야 받아요');
+    one('lone1', '한부모·부녀자 공제', 'IF(AND({lone}="한부모",{kids}>0,{spouse}<>"있음"),{p.single},IF(AND({lone}="부녀자",{income.full}<={p.womanMax}),{p.woman},0))', '한부모는 배우자 없이 자녀가 있어야 받아요');
     one('smallRate', '중소기업 감면율', 'IF({small}="청년 90%",{p.small90},IF({small}="그 밖 70%",{p.small70},0))', '', { ...S.sum, fmt: '0%' });
     one('ecMax', '근로소득 세액공제 한도', 'MAX(LOOKUP({wage},{ec.from},{ec.least}),LOOKUP({wage},{ec.from},{ec.base})-({wage}-LOOKUP({wage},{ec.from}))*LOOKUP({wage},{ec.from},{ec.rate}))', "'공제기준'의 한도 표");
     block('카드 공제', '덜 돌려주는 신용카드부터 25% 기준을 채운 것으로 봐요');

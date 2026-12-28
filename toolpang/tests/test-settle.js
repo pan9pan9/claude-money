@@ -14,4 +14,13 @@ for (let i = 0; i < 600; i++) {
 }
 assert.equal(inBook({ wage: 24e6 }, { months: 6 })('back'), 1064780); assert.equal(inBook({ wage: 24e6, months: 6 }, { months: null })('back'), 29110);
 { const h = require('fs').readFileSync(__dirname + '/../site/year-end-tax.html', 'utf8'); assert.equal((h.match(/<select[^>]* id="months"[^>]*>([\s\S]*?)<\/select>/)[1].match(/<option/g) || []).length, 12); assert.ok(h.indexOf('id="g-paid"') < h.indexOf('id="months"')); }
+// 한부모와 부녀자: 받을 수 없으면 0원이고 까닭이 나온다
+{ const tax = o => { const r = T.settle(o); return r.due + r.local; }, why = o => T.alone({ ...T.ZERO, ...o }, T.settle(o).income).why;
+  assert.equal(tax({ wage: 4e7 }), 1716584); assert.equal(tax({ wage: 4e7, lone: 'woman' }), 1634084); assert.match(why({ wage: 4e7, lone: 'woman' }), /남편이 있거나.*세대주/);
+  assert.equal(tax({ wage: 5e7, lone: 'woman' }), tax({ wage: 5e7 })); assert.match(why({ wage: 5e7, lone: 'woman' }), /3,000만 원.*0원/);
+  assert.equal(tax({ wage: 4e7, lone: 'parent' }), tax({ wage: 4e7 })); assert.match(why({ wage: 4e7, lone: 'parent' }), /자녀를 넣어야.*0원/);
+  assert.ok(tax({ wage: 4e7, older: 1, lone: 'parent' }) < tax({ wage: 4e7, older: 1 })); assert.equal(tax({ wage: 4e7, older: 1, spouse: 1, lone: 'parent' }), tax({ wage: 4e7, older: 1, spouse: 1 })); assert.match(why({ wage: 4e7, older: 1, spouse: 1, lone: 'parent' }), /배우자가 있으면.*0원/);
+  assert.equal(T.settle({ wage: 41470588, lone: 'woman' }).people, 2e6); assert.equal(T.settle({ wage: 41470600, lone: 'woman' }).people, 15e5); assert.equal(why({ wage: 4e7 }), ''); }
+{ const read = f => require('fs').readFileSync(__dirname + '/../site/' + f, 'utf8'), pay = read('salary.html'), tax = read('year-end-tax.html'); // 가족의 소득 기준: 연봉은 2027년, 연말정산은 2026년 귀속
+  assert.ok(pay.includes('연 소득 300만 원 이하') && pay.includes('총급여 750만 원까지')); assert.ok(tax.includes('한 해 소득이 100만 원 이하인 가족만') && tax.includes('2027년 소득부터는 300만 원')); assert.ok(tax.includes('id="say-lone"')); }
 console.log('연말정산 조건 검사 통과');

@@ -58,10 +58,16 @@
   }
   const ZERO = { wage: 0, spouse: 0, older: 0, younger: 0, sixty: 0, seventy: 0, disabled: 0, lone: '', born: 0, wed: 0, credit: 0, debit: 0, culture: 0, market: 0, transit: 0, rent: 0, saving: 0, lease: 0, mortgage: 0, limit: 2000 * M, annuity: 0, irp: 0, insurance: 0, own: 0, family: 0, baby: 0, me: 0, school: [], church: 0, other: 0, hometown: 0, small: 0, pension: null, health: null, paid: null, months: 12 };
   // older = 2006~2016년생 자녀, younger = 2017년 뒤에 태어난 자녀, small = 중소기업 감면율(90·70)
+  // 한부모(제51조 제1항 제6호)와 부녀자(제3호). 부녀자는 남편 소득과 상관없이 받을 수 있어서 가족 칸만 보고 빼지 않고 조건을 알린다
+  function alone(o, income) {
+    if (o.lone === 'parent') return o.spouse ? { won: 0, why: '배우자가 있으면 한부모 공제를 받을 수 없어서 0원이에요.' } : o.older + o.younger ? { won: 100 * M, why: '배우자 없이 자녀를 키우면 소득에서 100만 원을 빼요.' } : { won: 0, why: '위에서 자녀를 넣어야 공제돼요. 지금은 0원이에요.' };
+    if (o.lone === 'woman') return income > 3000 * M ? { won: 0, why: '소득금액이 3,000만 원(월급만 받으면 총급여 약 4,147만 원)을 넘어서 0원이에요.' } : { won: 50 * M, why: '소득에서 50만 원을 빼요. 남편이 있거나, 남편이 없으면 부양가족이 있는 세대주일 때만 고르세요.' };
+    return { won: 0, why: '' };
+  }
   function settle(input) {
     const o = { ...ZERO, ...input }, w = o.wage, n = span(o.months), auto = insured(w, n), pension = o.pension ?? auto.pension, health = o.health ?? auto.health;
     const minus = earned(w), income = w - minus, kids = o.older + o.younger, heads = 1 + o.spouse + kids + o.sixty + o.seventy;
-    const lone = o.lone === 'parent' && kids ? 100 * M : o.lone === 'woman' && income <= 3000 * M ? 50 * M : 0;
+    const lone = alone(o, income).won;
     const people = heads * 150 * M + o.seventy * 100 * M + o.disabled * 200 * M + lone;
     const used = card(w, o, kids), saving = w <= 7000 * M ? pct(Math.min(o.saving, 300 * M), 40) : 0;
     const jobTax = tax => Math.min(200 * M, whole(pct(tax, o.small)));
@@ -86,6 +92,6 @@
   }
   // 묶음을 넣어서 줄어든 세금(지방소득세 포함)
   function saved(input, keys) { const all = settle(input), none = settle({ ...input, ...Object.fromEntries(keys.map(k => [k, ZERO[k]])) }); return none.due + none.local - all.due - all.local; }
-  const api = { settle, saved, earned, levy, earnedCredit, card, medical, teach, gift, home, kidsCredit, pensionCredit, rentCredit, insured, ZERO };
+  const api = { settle, saved, alone, earned, levy, earnedCredit, card, medical, teach, gift, home, kidsCredit, pensionCredit, rentCredit, insured, ZERO };
   if (typeof module === 'object') module.exports = api; else root.Settle = api;
 })(globalThis);
