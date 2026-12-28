@@ -60,7 +60,8 @@
   const api = { ext, label, ro, probe, recipe, bmp, ico, first, SOUND, FILM, MIME };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
-  const CDN = 'https://cdn.jsdelivr.net/npm/', $ = id => document.getElementById(id), I = root.Papers.inside, { size, zip, kind } = root.Papers, Say = I.Say, { queue, open, convert, part, bunny, mp3, clock, span } = root.Media.kit;
+  const CDN = 'https://cdn.jsdelivr.net/npm/', $ = id => document.getElementById(id), I = root.Papers.inside, { size, zip, kind } = root.Papers, Say = I.Say, { queue, open, convert, carry, part, bunny, mp3, clock, span, away } = root.Media.kit;
+  const WANT = new URLSearchParams(location.search).get('to'); // 다른 쪽에서 바꿀 형식까지 정해 보냈을 때. 파일을 꺼내면서 주소가 짧아지니 먼저 읽어 둔다
   const once = f => { let p; return () => p ||= f().catch(e => { p = null; throw e; }); };
 
   // ---- ffmpeg. 처음 쓸 때 한 번 받는다(받는 크기 약 11MB) ----
@@ -94,6 +95,12 @@
     if (r.code || !r.bytes?.length) { console.warn(r.log); throw new Say('이 파일은 바꾸지 못했어요. 파일이 깨졌거나 잠긴(DRM) 파일일 수 있어요.'); } return { bytes: r.bytes, sec };
   }
 
+  // 파일 하나를 다른 형식으로. 자르거나 고르는 화면이 없는 곳(소리 자르기)에서 쓴다
+  api.turn = async (file, to, rate, tell, stop) => {
+    const src = alias(file, ext(file.name)), at = '/in/' + src.name, info = probe((await ffmpeg([src], ['-i', at], '', { tell, stop })).log); if (!info.audio) throw new Say(info.video ? '소리가 없는 파일이에요.' : '읽을 수 없는 파일이에요. 파일이 깨졌거나 이름만 다른 형식일 수 있어요.');
+    const out = '/out.' + to, r = await ffmpeg([src], recipe(to, at, out, { rate, info }), out, { tell, stop, sec: info.sec }); if (r.code || !r.bytes?.length) { console.warn(r.log); throw new Say('이 파일은 읽지 못했어요. 파일이 깨졌거나 잠긴(DRM) 파일일 수 있어요.'); } return r.bytes;
+  };
+
   // ---- 고르는 줄: [WAV]에서 [MP3]로 ----
   function picker(kind, after) {
     const src = $('src'), dst = $('dst'); let mine = false;
@@ -104,7 +111,7 @@
     const set = (from, to) => { if (from !== undefined) { if (!has(src, from)) src.add(new Option(from === 'mix' ? '여러 형식' : label(from), from)); src.value = from; } if (to && has(dst, to)) dst.value = to; show(); after(); };
     src.addEventListener('change', () => { if (!mine || dst.value === src.value) dst.value = first(kind, src.value); show(); after(); }); dst.addEventListener('change', () => { mine = true; show(); after(); });
     document.querySelectorAll('[data-pair]').forEach(b => b.addEventListener('click', () => { const [f, t] = b.dataset.pair.split('-'); mine = true; set(f, t); }));
-    const h = /^#([a-z0-9]+)-([a-z0-9]+)$/.exec(location.hash); if (h && has(src, h[1]) && has(dst, h[2])) { mine = true; src.value = h[1]; dst.value = h[2]; } show();
+    const h = /^#([a-z0-9]+)-([a-z0-9]+)$/.exec(location.hash); if (h && has(src, h[1]) && has(dst, h[2])) { mine = true; src.value = h[1]; dst.value = h[2]; } else if (WANT && has(dst, WANT)) { mine = true; dst.value = WANT; } show();
     // 넣은 파일에 맞춘다. 고른 것과 같은 형식이면 가장 많이 찾는 짝으로 바꾼다
     let last = ''; const suit = items => { const all = [...new Set(items.map(i => i.ext))], from = all.length > 1 ? 'mix' : all[0]; if (!from || from === last) return; last = from; if (from === src.value) return; const to = mine && dst.value !== from ? undefined : first(kind, from); set(from, to); };
     return { ready(items, busy) { src.disabled = dst.disabled = busy; document.querySelectorAll('[data-pair]').forEach(b => { b.disabled = busy; }); if (!busy) suit(items); }, get to() { return dst.value; } };
@@ -120,7 +127,8 @@
   async function quickSound(it, to, rate, tell, stop) {
     const M = await bunny(), s = part(it), sec = s.b - s.a, copy = to === 'm4a' && it.codec === 'aac', codec = { mp3: 'mp3', wav: 'pcm-s16', m4a: 'aac' }[to], ch = Math.min(2, await it.a.getNumberOfChannels());
     if (!copy && !await it.a.canDecode()) throw Error('decode'); if (to === 'mp3') await mp3(); else if (to === 'm4a' && !copy && !await M.canEncodeAudio('aac', { numberOfChannels: ch, sampleRate: await it.a.getSampleRate() })) throw Error('aac');
-    const buf = await convert(M, { input: it.input, format: to === 'mp3' ? new M.Mp3OutputFormat() : to === 'wav' ? new M.WavOutputFormat() : new M.Mp4OutputFormat({ fastStart: 'in-memory' }), span: s, keep: it.a, video: { discard: true }, audio: copy ? {} : { codec, numberOfChannels: ch, forceTranscode: true, ...(to === 'wav' ? {} : { quality: new M.Quality({ bitrate: rate * 1000 }) }) } }, tell, stop); return { bytes: buf, sec };
+    if (copy) return { bytes: await carry(M, it.a, 'aac', new M.Mp4OutputFormat({ fastStart: 'in-memory' }), s, 0, tell, stop), sec };
+    const buf = await convert(M, { input: it.input, format: to === 'mp3' ? new M.Mp3OutputFormat() : to === 'wav' ? new M.WavOutputFormat() : new M.Mp4OutputFormat({ fastStart: 'in-memory' }), span: s, keep: it.a, video: { discard: true }, audio: { codec, numberOfChannels: ch, forceTranscode: true, ...(to === 'wav' ? {} : { quality: new M.Quality({ bitrate: rate * 1000 }) }) } }, tell, stop); return { bytes: buf, sec };
   }
   // 소리만 있는 파일을 동영상으로 만들 때 띄울 화면. 사진을 고르지 않으면 까만 화면
   async function screen(file) {
@@ -176,12 +184,12 @@
     const { PDFDocument } = await I.pdfLib(), doc = await PDFDocument.create(); for (const c of list) { const f = flat(c), im = await doc.embedJpg(new Uint8Array(await (await I.jpeg(f, q)).arrayBuffer())), k = Math.min(.75, 14400 / Math.max(c.width, c.height)); doc.addPage([c.width * k, c.height * k]).drawImage(im, { x: 0, y: 0, width: c.width * k, height: c.height * k }); I.free(f); } return doc.save();
   }
   api.photo = () => {
-    let P; const q = queue({ open: async f => { if (!f.size) throw new Say('빈 파일이에요.'); return { file: f, name: f.name, ext: ext(f.name) }; }, limit: 100, tail: () => '', look: it => size(it.file.size), ready: (items, busy) => P?.ready(items, busy), run: async (it, tell, stop) => {
-      const to = P.to, quality = Number($('q').value), list = await pages(it.file, it.ext, tell, stop); if (!list.length) throw new Say('그림이 없는 파일이에요.'); const px = `${list[0].width} × ${list[0].height}`; let blob, e = '.' + to; tell(.5);
+    let P; const q = queue({ open: async f => { if (!f.size) throw new Say('빈 파일이에요.'); const e = ext(f.name); if (f.type.startsWith('video/') || FILM.includes(e) && !['gif', 'webp'].includes(e)) throw away('사진이 아니라 동영상이에요. 동영상 변환기에서 GIF나 MP4로 바꿀 수 있어요.', '/video-converter?to=gif', '동영상 변환기로 열기'); return { file: f, name: f.name, ext: e }; }, limit: 100, tail: () => '', look: it => size(it.file.size), ready: (items, busy) => P?.ready(items, busy), run: async (it, tell, stop) => {
+      const to = P.to, quality = Number($('q').value), long = Number($('long').value), list = (await pages(it.file, it.ext, tell, stop)).map(c => { const k = long / Math.max(c.width, c.height); if (!long || k >= 1) return c; const s = paint(c, Math.max(1, Math.round(c.width * k)), Math.max(1, Math.round(c.height * k))); I.free(c); return s; }); if (!list.length) throw new Say('그림이 없는 파일이에요.'); const px = `${list[0].width} × ${list[0].height}`; let blob, e = '.' + to; tell(.5);
       if (to === 'pdf') blob = new Blob([await toPdf(list, quality)], { type: MIME.pdf });
       else { const made = []; for (const c of list) { const b = await shape(c, to, quality, tell, stop); made.push(b instanceof Blob ? b : new Blob([b], { type: MIME[to] })); } if (made.length === 1) blob = made[0]; else { e = '.zip'; blob = new Blob(zip(await Promise.all(made.map(async (b, i) => ({ name: `${String(i + 1).padStart(2, '0')}.${to}`, bytes: new Uint8Array(await b.arrayBuffer()) })))), { type: 'application/zip' }); } }
       list.forEach(I.free); return { blob, ext: e, say: [label(to), size(blob.size), to === 'ico' ? '16~256' : px, list.length > 1 ? `${list.length}쪽` : ''].filter(Boolean).join(' · ') };
-    } }); P = picker('photo', q.stale); wire(['q'], q);
+    } }); P = picker('photo', q.stale); wire(['q', 'long'], q);
   };
 
   // ---- 문서: 짝에 맞는 도구로 파일을 들고 간다 ----
@@ -190,7 +198,7 @@
     src.addEventListener('change', fill); dst.addEventListener('change', show); document.querySelectorAll('[data-pair]').forEach(b => b.addEventListener('click', () => { const [f, t] = b.dataset.pair.split('-'); src.value = f; fill(); dst.value = t; show(); }));
     const h = /^#([a-z0-9]+)-([a-z0-9]+)$/.exec(location.hash); if (h && ways[h[1]]?.[h[2]]) { src.value = h[1]; fill(); dst.value = h[2]; show(); } else fill();
     I.drop(async files => {
-      $('errs').replaceChildren(); const e = ext(files[0].name); if (!ways[e]) { $('errs').append(I.banner(['docx', 'doc', 'xlsx', 'xls', 'pptx', 'ppt'].includes(e) ? '워드·엑셀·파워포인트 파일은 아직 못 바꿔요. 그 프로그램에서 PDF로 저장할 수 있어요.' : `${files[0].name}: 여기서 바꿀 수 없는 파일이에요.`)); document.querySelector('.calc').classList.remove('is-on'); return; }
+      $('errs').replaceChildren(); const e = ext(files[0].name); if (!ways[e]) { $('errs').append(I.banner(['docx', 'doc', 'pptx', 'ppt'].includes(e) ? '워드·파워포인트 파일은 아직 못 바꿔요. 그 프로그램에서 PDF로 저장할 수 있어요.' : `${files[0].name}: 여기서 바꿀 수 없는 파일이에요.`)); document.querySelector('.calc').classList.remove('is-on'); return; }
       if (e !== src.value) { src.value = e; fill(); } $('status').textContent = '파일 여는 중'; try { const key = await I.give(files.filter(f => ext(f.name) === e)); location.href = ways[e][dst.value] + key; } catch (x) { console.warn(x); $('status').textContent = ''; $('errs').append(I.banner('파일을 넘기지 못했어요. 아래 도구에서 바로 넣어 주세요.')); }
     });
   };

@@ -26,6 +26,7 @@ type:(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new 
 see:id=>{const e=document.getElementById(id);return e&&e.checkVisibility()},
 paper:()=>{for(const s of document.querySelectorAll('.sheet:not(.is-first)')){const c=s.querySelector('canvas');if(!c)continue;const a=s.getBoundingClientRect(),b=c.getBoundingClientRect(),r=b.width/b.height/(c.width/c.height);if(Math.abs(a.top-b.top)>1||Math.abs(a.left-b.left)>1||Math.abs(r-1)>.01)throw Error('종이와 그림이 어긋남: 비율 '+r.toFixed(2)+', 위 '+Math.round(b.top-a.top)+'px')}},
 click:id=>document.getElementById(id).click(),
+wav:(n,sec)=>{const r=16000,N=sec*r,b=new ArrayBuffer(44+N*2),v=new DataView(b),t=(at,s)=>[...s].forEach((c,i)=>v.setUint8(at+i,c.charCodeAt(0)));t(0,'RIFF');v.setUint32(4,36+N*2,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,'data');v.setUint32(40,N*2,true);for(let i=0;i<N;i++)v.setInt16(44+i*2,Math.sin(i/6)*(.15+.85*Math.abs(Math.sin(i/r*1.7)*Math.sin(i/r*.31)))*2e4,true);return new File([b],n,{type:'audio/wav'})},
 clip:async(n,w=640,h=360)=>{const M=await import('mediabunny'),c=new OffscreenCanvas(w,h),g=c.getContext('2d'),t=new M.BufferTarget(),o=new M.Output({format:new M.Mp4OutputFormat(),target:t}),s=new M.CanvasSource(c,{codec:'avc',quality:new M.Quality({bitrate:5e5}),keyFrameInterval:1});o.addVideoTrack(s);await o.start();for(let i=0;i<60;i++){g.fillStyle='hsl('+i*6+' 60% 60%)';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(i*8,h/3,h/3,h/3);await s.add(i/15,1/15)}await o.finalize();return new File([t.buffer],n,{type:'video/mp4'})}};`;
 // 한글 편집기에 써 보고 깜빡이는 자리가 글자 끝에 있는지 잰다. 한컴 글꼴의 칸 너비로 놓고 비슷한 글꼴로 그려서, 글자 높이의 5분의 1까지는 칸 안의 빈틈이다
 const CARET = `const ta=document.getElementById('typer');for(const [f,z,t] of [['함초롬바탕',10,'커서가 글자 끝에 있나 Ab 1가'],['맑은 고딕',16,'큰 글자도 맞나 Ab가']]){for(const [id,v] of [['font',f],['size',z]])T.type(id,String(v));ta.focus();document.execCommand('insertText',false,t);await new Promise(r=>setTimeout(r,500));const q=document.getElementById('caret').getBoundingClientRect(),c=[...document.querySelectorAll('.sheet canvas')][0],r=c.getBoundingClientRect(),k=c.width/r.width,top=Math.round((q.top-r.top)*k),h=Math.round(q.height*k),d=c.getContext('2d').getImageData(0,top,c.width,h).data;let end=-1;for(let i=0;i<d.length;i+=4)if(d[i+3]>60&&d[i]<140)end=Math.max(end,i/4%c.width);const off=q.left-r.left-(end+1)/k;if(end<0||off<-3||off>Math.max(3,q.height*.2))throw Error(f+' '+z+': 커서가 글자 끝에서 '+(end<0?'위아래로 벗어남':off.toFixed(1)+'px 떨어짐'))}`;
@@ -182,10 +183,18 @@ function inspect() {
   return out.filter(o => { const k = o.join('|'); return !once.has(k) && once.add(k); });
 }
 
-const server = http.createServer((q, r) => {
-  const p = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = path.join(SITE, p === '/' ? 'index.html' : path.extname(p) ? p : p + '.html');
+// 처음 여는 사람의 나쁜 경우를 늘 만든다: style.css는 늦게 오고, 광고 코드가 먼저 와서 그 자리에 무엇이 있는지 묻는다(elementFromPoint). 크기만 물으면 밀림이 안 잡힌다. 2026-12-28에 이 순서로 화면 전체가 밀렸다(CLS 1.0)
+const AD = `const t=setInterval(()=>document.elementFromPoint(9,9),5);addEventListener('load',()=>clearInterval(t))`;
+// hadRecentInput(방금 만졌음)로 거르지 않는다. 휴대폰 폭을 흉내 내면 만지지 않아도 이 표시가 붙어 밀림을 놓친다. 재는 것은 아무것도 누르기 전이다
+const SHIFT = `window.SHIFT=[];new PerformanceObserver(l=>{for(const e of l.getEntries())SHIFT.push([e.value,...e.sources.map(s=>s.node?s.node.nodeName.toLowerCase()+(s.node.id?'#'+s.node.id:''):'지워진 것')])}).observe({type:'layout-shift',buffered:true})`;
+const server = http.createServer(async (q, r) => {
+  const p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
+  if (p === '/__ad.js') { r.writeHead(200, { 'content-type': TYPES.js }); return r.end(AD); }
+  if (p === '/style.css') await sleep(200);
+  const f = path.join(SITE, p === '/' ? 'index.html' : path.extname(p) ? p : p + '.html');
   if (!f.startsWith(SITE) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
-  r.writeHead(200, { 'content-type': TYPES[path.extname(f).slice(1)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
+  r.writeHead(200, { 'content-type': TYPES[path.extname(f).slice(1)] || 'application/octet-stream' });
+  r.end(f.endsWith('.html') ? fs.readFileSync(f, 'utf8').replace(/https:\/\/pagead2[^"]*adsbygoogle\.js[^"]*/, '/__ad.js') : fs.readFileSync(f));
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const HOST = `http://127.0.0.1:${server.address().port}`;
@@ -211,7 +220,7 @@ async function worker() {
   const { browserContextId } = await send('Target.createBrowserContext'), { targetId } = await send('Target.createTarget', { url: 'about:blank', newWindow: true, browserContextId });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   const cmd = (m, p) => send(m, p, sessionId), run = async (code) => { const r = await cmd('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
-  await cmd('Page.enable'); await cmd('Emulation.setFocusEmulationEnabled', { enabled: true }); await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await cmd('Page.enable'); await cmd('Page.addScriptToEvaluateOnNewDocument', { source: SHIFT }); await cmd('Emulation.setFocusEmulationEnabled', { enabled: true }); await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   while (queue.length) {
     const [p, w] = queue.shift();
     await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: w < 768 ? 780 : 900, deviceScaleFactor: 1, mobile: w < 768 });
@@ -220,6 +229,8 @@ async function worker() {
     await cmd('Storage.clearDataForOrigin', { origin: HOST, storageTypes: 'local_storage,indexeddb' }); await cmd('Page.navigate', { url: `${HOST}/${p === 'index' ? '' : p}` });
     for (let i = 0; i < 100; i++) { await sleep(40); if (await run(`location.href!=='about:blank'&&document.readyState==='complete'`).catch(() => false)) break; }
     await run(`Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,4000))]).then(()=>1)`); await sleep(150);
+    // 구글 기준: 0.1까지 좋음, 0.25 넘으면 나쁨
+    const moved = await run('SHIFT'), cls = moved.reduce((a, m) => a + m[0], 0); if (cls > .1) bad.push([p, w, '', '처음 열 때 화면이 밀림', [...new Set(moved.flatMap(m => m.slice(1)))].slice(0, 4).join(', '), `CLS ${cls.toFixed(2)}`]);
     for (const [say, code] of [['', ''], ...(SOME.includes(w) ? STATES[p] || [] : []), ...STATES['*']]) {
       if (code) { await run(`(async()=>{${KIT}${code}})()`).catch(e => bad.push([p, w, say, '누르다 오류', e.message.slice(0, 140).replace(/\s+/g, ' '), ''])); await sleep(200); }
       for (const o of await run(`(${inspect})()`)) bad.push([p, w, say, ...o]);

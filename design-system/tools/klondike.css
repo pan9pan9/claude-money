@@ -35,7 +35,8 @@
 @media (max-width:767px){
   :is(.is-klondike,.is-cards) .game-main{max-width:520px;margin-inline:auto}
   :is(.is-klondike,.is-cards) .kd-board{padding:var(--ds-space-8)}
+  .is-klondike .kd-table{height:calc(var(--c)*var(--h,9.08))} /* 카드를 나누기 전에도 나눈 뒤의 높이로. 다르면 아래 단추가 밀린다 */
   .kd-head p{min-width:52px;font-size:var(--ds-type-label)}
-  .kd-head .draw-say{font-size:var(--ds-type-label)}
+  .kd-head .draw-say{font-size:var(--ds-type-label);line-height:var(--ds-line-tight)} /* 두 줄이 되어도 윗줄 높이(40px)가 늘지 않아 카드가 밀리지 않는다 */
 }
 @media (prefers-reduced-motion:reduce){.kd-card{transition:none}}

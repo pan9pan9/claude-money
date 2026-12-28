@@ -9,4 +9,6 @@
 @media (max-width:767px){
   .is-spider .kd-rank{transform:translate(-2px,-1px) scale(1.22)}
   .is-spider .kd-board{padding:var(--ds-space-4)}
+  .is-freecell .kd-table{height:calc(var(--c)*var(--h,8.28))} /* 나누기 전 높이. klondike.css와 같은 까닭 */
+  .is-spider .kd-table{height:calc(var(--c)*var(--h,10.22))}
 }

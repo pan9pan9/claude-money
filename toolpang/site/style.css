@@ -577,6 +577,8 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 #addr{resize:none;field-sizing:content;min-height:var(--ds-control-large)}
 .addr-list,.addr-rows,.addr-many{padding:0;list-style:none}
 .addr-word{white-space:nowrap}
+/* 주소 자료를 받는 동안 답 높이만큼 자리를 잡아 아래 글이 밀리지 않게 한다 */
+.addr-tool>.result:empty{min-height:565px}
 .addr-tool .is-many>:is(.ds-field:first-child,.ds-field:nth-child(2)){display:none}
 #addr-hint:empty,.addr-list:empty,#addr-saved:empty{display:none}
 .addr-list button{display:flex;flex-wrap:wrap;gap:var(--ds-space-2) var(--ds-space-8);align-items:baseline;width:100%;min-height:var(--ds-control-medium);padding:var(--ds-space-12) 0;border:0;border-bottom:var(--ds-hair) solid var(--ds-line);background:none;color:var(--ds-text);font:inherit;line-height:var(--ds-line-ui);text-align:left;cursor:pointer}
@@ -605,6 +607,7 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 .addr-many :is(li>span,small){display:block;font-size:var(--ds-type-small);color:var(--ds-text-sub)}
 .addr-many strong{display:block;margin-top:var(--ds-space-4);font-weight:var(--ds-weight-strong);overflow-wrap:break-word}
 @media (max-width:1023px){
+  .addr-tool>.result:empty{min-height:680px}
   .addr-rows button{grid-template-columns:minmax(0,1fr) auto}
   .addr-key{grid-column:1/-1}
   .addr-rows small{grid-column:1;grid-row:auto}
@@ -758,6 +761,8 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 @media (max-width:767px){
   .is-spider .kd-rank{transform:translate(-2px,-1px) scale(1.22)}
   .is-spider .kd-board{padding:var(--ds-space-4)}
+  .is-freecell .kd-table{height:calc(var(--c)*var(--h,8.28))} /* 나누기 전 높이. klondike.css와 같은 까닭 */
+  .is-spider .kd-table{height:calc(var(--c)*var(--h,10.22))}
 }
 
 /* 체스. 자리 잡기와 돌아가는 단추는 game.css와 함께 쓴다 */
@@ -1037,6 +1042,20 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
   .cv-main .cl-copy{height:40px}
   .cv-main .cl-item:focus-within>.cv-acts{display:flex}
 }
+
+/* MP3 자르기·합치기: 소리 모양 줄과 곡 목록. 손잡이와 시간 칸은 clip.css를 함께 쓴다 */
+.cs-track{height:112px;border-radius:0}
+.cs-track canvas{color:var(--ds-picked)}
+.cs-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* papers.css가 뒤에 묶여서 .file을 함께 적어야 이긴다 */
+.file.cs-song{grid-template-columns:minmax(0,1fr) auto;cursor:default}
+.cs-pick{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:var(--ds-space-12);padding:0;border:0;border-radius:var(--ds-radius-inner);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cs-pick:focus-visible{outline:none;box-shadow:var(--ds-focus-in)}
+.cs-no{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--ds-radius-full);background:var(--ds-fill-hover);font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums}
+.cs-song.is-now{background:var(--ds-fill)}
+.cs-song.is-now .cs-no{background:var(--ds-picked);color:var(--ds-surface)}
+#hear{margin-top:var(--ds-gap-near)}
+@media (max-width:767px){.cs-track{height:96px}.file.cs-song{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-4)}}
 
 /* 사진 배경 지우기와 사진 합치기: 지운 곳이 바둑판으로 보이는 사진 자리, 여러 장 고르는 줄, 붓 */
 .cut-strip{display:flex;gap:var(--ds-space-8);overflow-x:auto;padding:var(--ds-space-4)}
@@ -1397,6 +1416,33 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
   .bar-now,.props{gap:var(--ds-space-12)}
   #zoom-n{display:none}
   #p-one{order:-1;margin-left:0;flex-direction:row-reverse}
+}
+
+/* 엑셀 CSV 변환: 표마다 한 줄인 목록과 저장할 표 미리보기 */
+.xc-list .file{grid-template-columns:minmax(0,1fr) auto;cursor:default}
+.xc-list .file:has([aria-pressed=true]):not(:only-child){background:var(--ds-fill)}
+.xc-list:has(li:nth-child(6)){max-height:480px;overflow-y:auto;overscroll-behavior:contain;padding-inline:var(--ds-space-12);margin-inline:calc(-1*var(--ds-space-12))}
+.xc-pick{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:var(--ds-space-16);padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.xc-pick:focus-visible{outline:none;border-radius:var(--ds-radius-control);box-shadow:var(--ds-focus)}
+.xc-pick .file-info{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xc-ext{font-size:var(--ds-type-small);font-weight:var(--ds-weight-strong);color:var(--ds-text-sub)}
+.file:hover .xc-ext,.file:has([aria-pressed=true]):not(:only-child) .xc-ext{background:var(--ds-surface)}
+#seen-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xc-view{max-height:420px;margin-top:var(--ds-gap-near);overflow:auto;overscroll-behavior-x:contain}
+.xc-view:focus-visible{outline:none;border-radius:var(--ds-radius-inner);box-shadow:var(--ds-focus)}
+.xc-view table{border-collapse:separate;border-spacing:0;font-size:var(--ds-type-small);line-height:var(--ds-line-ui);font-variant-numeric:tabular-nums}
+.xc-view :is(th,td){max-width:220px;height:40px;padding:var(--ds-space-8) var(--ds-space-12);border-bottom:var(--ds-hair) solid var(--ds-line);overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap}
+.xc-view thead th{position:sticky;top:0;background:var(--ds-surface);font-weight:var(--ds-weight-strong)}
+.xc-view .is-n{text-align:right}
+.xc-view tr>:first-child{padding-left:0;color:var(--ds-text-mute);font-weight:var(--ds-weight-body);text-align:right}
+.xc #note .ds-banner__message{white-space:pre-line}
+.xc #join-box{gap:var(--ds-gap-near)}
+@media (max-width:767px){
+  .xc-pick{grid-template-columns:48px minmax(0,1fr);gap:var(--ds-space-12)}
+  .xc-list .file{gap:var(--ds-space-4)}
+  .xc-list .file-acts{grid-column:auto;gap:0}
+  .xc-list .file-acts .file-act{min-width:44px}
+  .xc-view{max-height:320px}
 }
 
 /* 사목. 구멍 뚫린 판. 1은 남색, 2는 주황 */
@@ -1805,8 +1851,9 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 @media (max-width:767px){
   :is(.is-klondike,.is-cards) .game-main{max-width:520px;margin-inline:auto}
   :is(.is-klondike,.is-cards) .kd-board{padding:var(--ds-space-8)}
+  .is-klondike .kd-table{height:calc(var(--c)*var(--h,9.08))} /* 카드를 나누기 전에도 나눈 뒤의 높이로. 다르면 아래 단추가 밀린다 */
   .kd-head p{min-width:52px;font-size:var(--ds-type-label)}
-  .kd-head .draw-say{font-size:var(--ds-type-label)}
+  .kd-head .draw-say{font-size:var(--ds-type-label);line-height:var(--ds-line-tight)} /* 두 줄이 되어도 윗줄 높이(40px)가 늘지 않아 카드가 밀리지 않는다 */
 }
 @media (prefers-reduced-motion:reduce){.kd-card{transition:none}}
 
@@ -2127,6 +2174,8 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
 .media-play.is-sound{height:54px;background:none}
 .media-here{margin-top:var(--ds-space-8)}
 @media (max-width:767px){.file.is-media .file-acts{grid-column:auto}}
+/* 다른 도구로 파일을 들고 가는 단추 */
+#errs .ds-banner .ds-button{margin-top:var(--ds-space-12)}
 
 /* 메트로놈. 막대 높이가 박의 세기, 주황이 지금 치는 박 */
 .mt{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--ds-gap-part);align-items:start}
