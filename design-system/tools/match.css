@@ -194,9 +194,6 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
 .panel-title+#cup,.pool-wild+#cup{margin-top:var(--ds-space-16)}
 .pool-wild{margin:var(--ds-space-8) 0 var(--ds-space-16)}
 /* 배드민턴: 명단에서 성별과 급수 고르기, 사람 바꾸기 창 */
-.kdk-who.is-crew{grid-template-columns:minmax(0,1fr)}
-.kdk-who.is-crew li{align-items:center}
-.kdk-who.is-crew b{flex:1}
 .crew-set{display:flex;flex:none;align-items:center;gap:var(--ds-space-8)}
 .crew-set [aria-pressed=true],.crew .chips [aria-pressed=true]{background:var(--ds-picked);color:var(--ds-picked-text)}
 .crew-set .ds-select-wrap{width:92px}

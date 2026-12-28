@@ -1,10 +1,5 @@
 /* KDK 대진표: 명단, 순위, 점수 넣기 창. 진행 막대와 코트 그림은 match.css */
-#setup[hidden],.kdk[hidden],.kdk [hidden],.kdk-found+[hidden],.kdk-save [hidden]{display:none}
-.kdk-found{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-8);min-height:44px;font-weight:var(--ds-weight-strong)}
-.kdk-who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--ds-space-24);margin:0;padding:0;list-style:none}
-.kdk-who li{display:flex;align-items:center;gap:var(--ds-space-12);min-width:0;min-height:40px}
-.kdk-who span{flex:none;width:24px;color:var(--ds-text-sub);font-variant-numeric:tabular-nums}
-.kdk-who b{min-width:0;overflow-wrap:anywhere}
+#setup[hidden],.kdk[hidden],.kdk [hidden],.kdk-save [hidden]{display:none}
 .kdk-make{display:grid;gap:var(--ds-space-12)}
 .kdk-make p:empty{display:none}
 .kdk-make .hint{margin:0}
