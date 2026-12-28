@@ -1,7 +1,7 @@
 const P = require('../site/percent.js');
 module.exports = {
   tool: ['/percent-calculator', '퍼센트 계산기', '문장에 숫자만 넣으면 바로 답', '계산기', 'percent', '퍼센트 계산기 사용법 공식 엑셀 백분율 비율 증감률 증가율 감소율 할인율 할인가 할인 전 가격 몇 퍼센트 % 계산'],
-  art: 'data_line', changed: '2026-12-28', before: '대진표', order: 3,
+  art: 'data_line', changed: '2026-12-28', before: '대진표', order: 1,
   check: [['긴 숫자', `T.type('of-a','123,456,789,012');T.type('rate-a','7');T.type('rate-b','3');T.type('change-a','98,765,432');T.type('change-b','1,234,567.89');T.type('before-a','999,999,999')`], ['비운 칸', `T.type('of-a','');T.type('off-b','120');T.type('rate-a','0')`]],
   build(k) {
     const { icon, fold, page } = k;

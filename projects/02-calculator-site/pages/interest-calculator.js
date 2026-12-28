@@ -1,7 +1,7 @@
 const I = require('../site/interest.js');
 module.exports = {
   tool: ['/interest-calculator', '복리·적금·예금 이자 계산기', '세금 뺀 이자와 목표 금액까지', '계산기', 'interest', '복리 계산기 적금 이자 계산기 예금 이자 단리 월복리 연복리 이자소득세 비과세 세금우대 목표 금액 투자 수익률 엑셀 정기예금 정기적금'],
-  art: 'data_trending', changed: '2026-12-28', before: '대진표', order: 1,
+  art: 'data_trending', changed: '2026-12-28', before: '대진표', order: 5,
   check: [['예금', `document.querySelector('[data-seg=kind] [data-v=deposit]').click()`], ['복리 투자', `document.querySelector('[data-seg=kind] [data-v=invest]').click();T.type('years','40');document.querySelector('.result details').open=true`], ['목표', `document.querySelector('[data-seg=kind] [data-v=save]').click();document.querySelector('[data-seg=aim] [data-v=need]').click();T.type('goal','3,000,000,000');document.querySelector('.panel .faq').open=true`]],
   build(k) {
     const { icon, select, number, field, fold, page } = k, n = v => v.toLocaleString('ko-KR'), won = 'inputmode="numeric" max="100000000000"', rate = 'inputmode="decimal" min="0" max="100" step="any"';

@@ -1,7 +1,7 @@
 const L = require('../site/loan.js');
 module.exports = {
   tool: ['/loan-calculator', '대출이자 계산기', '한 달에 낼 돈과 갚는 방식 비교', '계산기', 'loan', '대출이자 계산기 엑셀 체증식 거치기간 중도금 중도상환 원리금균등 원금균등 만기일시 주택담보대출 전세대출 신용대출 상환 월 상환액 이자'],
-  art: 'building_home', changed: '2026-12-28', before: '대진표', order: 2,
+  art: 'building_home', changed: '2026-12-28', before: '대진표', order: 6,
   check: [['체증식', `document.querySelector('[data-seg=way] [data-v=rising]').click();T.type('amount','360,000,000');T.type('years','40');document.querySelector('.fold').open=true`], ['중간에 갚기', `document.querySelector('[data-seg=way] [data-v=same]').click();document.querySelector('.panel .faq').open=true;T.type('grace','1');T.type('extra','50,000,000')`], ['큰 금액', `T.type('extra','');T.type('grace','');T.type('amount','98,765,432,100')`]],
   build(k) {
     const { icon, select, number, field, fold, page } = k, n = v => v.toLocaleString('ko-KR');

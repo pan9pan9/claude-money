@@ -2,7 +2,7 @@
 const G = require('../site/gpa.js');
 module.exports = {
   tool: ['/gpa-calculator', '학점 계산기', '학기별 평점과 목표 평점까지', '계산기', 'gpa', '학점 계산기 4.5 4.3 4.0 만점 평점 평균 에타 에브리타임 엑셀 백분율 백분위 환산 마이너스 재수강 전공 평점 gpa 대학교 성적 계산 목표 학점 변환'],
-  art: 'certificate', changed: '2026-12-28', before: '대진표', order: 1,
+  art: 'certificate', changed: '2026-12-28', before: '대진표', order: 7,
   check: [
     ['내 성적 넣기', `document.getElementById('gpa-new').click();await T.until(()=>document.querySelectorAll('#gpa-rows li').length===6);const r=document.querySelectorAll('#gpa-rows li');[['컴퓨터구조와 운영체제 실습','4','B+'],['미적분학 1','3','F'],['채플','0.5','P']].forEach(([n,c,g],i)=>{const[a,b,d]=r[i].querySelectorAll('input,select');a.value=n;b.value=c;d.value=g;[a,b,d].forEach(e=>e.dispatchEvent(new Event('input',{bubbles:true})))});r[0].querySelector('[data-k=m]').click()`],
     ['평점만 넣은 학기', `document.getElementById('gpa-add').click();document.querySelector('[data-mode=sum]').click();[['sum-gpa','3.52'],['sum-credit','60']].forEach(([i,v])=>T.type(i,v));T.type('goal','4.2')`],
