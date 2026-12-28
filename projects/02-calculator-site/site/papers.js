@@ -431,59 +431,6 @@
     mark();
   };
 
-  api.photo = () => {
-    let bmp = null, name = '', cx = .5, cy = .5, result = null, turn = 0, timer;
-    const status = t => { $('status').textContent = t; };
-    const RATIO = { free: 0, id: 3.5 / 4.5, half: 3 / 4, square: 1 };
-    // 원본에서 잘라 쓸 영역
-    function box() {
-      const r = RATIO[$('ratio').value] || bmp.width / bmp.height, z = Number($('zoom').value);
-      let w = bmp.width, h = w / r; if (h > bmp.height) { h = bmp.height; w = h * r; }
-      w /= z; h /= z;
-      cx = Math.min(1 - w / 2 / bmp.width, Math.max(w / 2 / bmp.width, cx)); cy = Math.min(1 - h / 2 / bmp.height, Math.max(h / 2 / bmp.height, cy));
-      return { x: cx * bmp.width - w / 2, y: cy * bmp.height - h / 2, w, h };
-    }
-    function cut(b, w, h) { const c = canvas(w, h), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, b.x, b.y, b.w, b.h, 0, 0, c.width, c.height); return c; }
-    function view() { const b = box(), k = Math.min(1, 720 / Math.max(b.w, b.h)), c = cut(b, b.w * k, b.h * k), v = $('view'); v.width = c.width; v.height = c.height; v.getContext('2d').drawImage(c, 0, 0); free(c); v.style.touchAction = v.style.cursor = ''; if ($('ratio').value === 'free' && Number($('zoom').value) === 1) { v.style.touchAction = 'auto'; v.style.cursor = 'default'; } }
-    async function make() {
-      const me = ++turn, b = box(), kb = $('kb').value === '' ? 0 : Number($('kb').value), px = $('px').value === '' ? 0 : Number($('px').value);
-      if (!(kb >= 5) || !(px === 0 || (px >= 50 && px <= 6000))) { result = null; $('done').hidden = true; status('용량은 5KB 이상, 가로는 50~6000픽셀로 넣어 주세요.'); return; }
-      status('');
-      let w = px || Math.min(b.w, 3000), r, c;
-      const ratio = b.h / b.w;
-      for (;;) {
-        c = cut(b, w, w * ratio);
-        r = await bestQuality(q => jpeg(c, q), kb * 1000, px ? .1 : .6);
-        if (me !== turn) return;
-        if (r.size <= kb * 1000 || px || w < 80) break;
-        free(c); w *= .82;
-      }
-      result = r; $('out').textContent = size(r.size); $('detail').textContent = `${c.width} × ${c.height}픽셀 · JPG`;
-      const over = r.size > kb * 1000, big = px && px > b.w;
-      $('note').hidden = !(over || big);
-      $('note').firstElementChild.textContent = over ? '이 크기로는 용량을 맞출 수 없어요. 가로 픽셀을 줄이거나 비워 주세요.' : '원본보다 크게 늘려서 흐릴 수 있어요.';
-      $('done').hidden = false;
-    }
-    const change = () => { if (!bmp) return; view(); clearTimeout(timer); timer = setTimeout(() => make().catch(() => status('사진을 만들지 못했어요. 다른 사진으로 해 주세요.')), 150); };
-    drop(async files => {
-      const f = files[0]; if (!f) return;
-      status('사진 여는 중');
-      try {
-        const type = kind(await head(f), f.name);
-        if (type !== 'image' && type !== 'heic') throw new Say(type === 'pdf' ? 'PDF는 PDF 합치기에서 줄일 수 있어요.' : '사진 파일만 넣을 수 있어요.');
-        const next = await bitmap(f, type); if (bmp) bmp.close(); bmp = next; name = f.name.replace(/\.[^.]+$/, '');
-        cx = cy = .5; $('zoom').value = 1; $('before').textContent = `${size(f.size)} · ${bmp.width} × ${bmp.height}픽셀`;
-        $('stage').hidden = false; status(''); change();
-      } catch (e) { status(e instanceof Say ? e.message : '사진을 열지 못했어요. 다른 사진으로 해 주세요.'); }
-    });
-    ['ratio', 'zoom', 'kb', 'px'].forEach(id => $(id).addEventListener('input', change));
-    document.querySelectorAll('[data-for]').forEach(b => b.addEventListener('click', change));
-    let from = null; const v = $('view');
-    v.addEventListener('pointerdown', e => { if (!bmp) return; from = { x: e.clientX, y: e.clientY, cx, cy }; v.setPointerCapture(e.pointerId); });
-    v.addEventListener('pointermove', e => { if (!from) return; const b = box(), s = v.getBoundingClientRect(); cx = from.cx - (e.clientX - from.x) / s.width * b.w / bmp.width; cy = from.cy - (e.clientY - from.y) / s.height * b.h / bmp.height; change(); });
-    ['pointerup', 'pointercancel'].forEach(t => v.addEventListener(t, () => { from = null; }));
-    $('get').addEventListener('click', () => { if (result) save(result, safeName(name, '사진') + '_' + Math.round(result.size / 1000) + 'KB.jpg'); });
-  };
   api.inside = { give, toast, sizer, Say, hangul, build, open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free };
   root.Papers = api;
 })(globalThis);
