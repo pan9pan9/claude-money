@@ -29,7 +29,7 @@
     const t = text.trim(), out = [];
     if (!t) return null;
     if (/(받을|될|있을)\s*수\s*(도\s*)?있/.test(t)) out.push('"받을 수 있음" 같은 표현은 광고가 아닐 수도 있다는 뜻으로 읽혀요. "지급받습니다"처럼 확실하게 써 주세요.');
-    if (/(^|[^a-z])(ad|pr|sp|spon|sponsor|sponsored|collabo|collaboration|partnership|ambassador|advertisement)(?![a-z])/i.test(t)) out.push('영어 표현만으로는 부족해요. "광고"나 "협찬"처럼 한국어로 써 주세요.');
+    if (/(^|[^a-z])(ad|pr|sp|spon|sponsor|sponsored|collabo|collaboration|partnership|ambassador|advertisement)(?![a-z])/i.test(t) && !/광고|협찬|(제공|지원|지급)\s*받/.test(t)) out.push('영어 표현만으로는 부족해요. "광고"나 "협찬"처럼 한국어로 써 주세요.');
     if (/(광고|협찬).{0,3}(아님|아닙|아니)/.test(t)) out.push('대가를 받았다면 광고가 아니라고 쓰면 안 돼요.');
     if (!/(광고|협찬|수수료|원고료|대가|무료|할인|포인트|현금|상품권|금전|(제공|지원|지급)\s*받)/.test(t)) out.push('무엇을 받았는지 드러나지 않아요. "체험단", "선물", "보내주셨어요"만으로는 부족하니 "광고", "협찬", "수수료를 지급받음"처럼 써 주세요.');
     return out;

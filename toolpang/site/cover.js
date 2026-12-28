@@ -20,8 +20,8 @@
   const blank = () => ({ v: 1, ...Object.fromEntries(TOP.map(k => [k, ''])), qs: ASK.slice(0, FIRST).map(a => item(a[0])), by: 'all', tone: 0, fit: 0 });
   const any = s => TOP.some(k => s[k].trim()) || s.qs.some(x => x.t.trim() || x.q.trim() && !usual(x.q));
   function read(o) {
-    const s = blank(), str = (x, n) => typeof x === 'string' ? x.slice(0, n) : ''; if (!o || o.v !== 1) return s; for (const k of TOP) s[k] = str(o[k], 200);
-    if (Array.isArray(o.qs) && o.qs.length) s.qs = o.qs.slice(0, 30).map(x => ({ q: str(x?.q, 1000), t: str(x?.t, 30000), goal: tidy(str(x?.goal, 12)) })); if (o.by === 'bare') s.by = 'bare'; if (TONES[o.tone]) s.tone = o.tone; if (FITS[o.fit]) s.fit = o.fit; return s;
+    const s = blank(), str = (x, n) => typeof x === 'string' ? x.slice(0, n) : ''; if (!o || o.v !== 1) return s; for (const k of TOP) s[k] = str(o[k], 1000);
+    if (Array.isArray(o.qs) && o.qs.length) s.qs = o.qs.slice(0, 200).map(x => ({ q: str(x?.q, 5000), t: str(x?.t, T.LONG), goal: tidy(str(x?.goal, 12)) })); if (o.by === 'bare') s.by = 'bare'; if (TONES[o.tone]) s.tone = o.tone; if (FITS[o.fit]) s.fit = o.fit; return s;
   }
   // 저장할 문항. 답을 하나라도 썼으면, 손대지 않은 문항은 뺀다. 직접 붙여 넣은 문항은 답이 없어도 남긴다
   const kept = s => s.qs.some(x => x.t.trim()) ? s.qs.filter(x => x.t.trim() || x.q.trim() && !usual(x.q)) : s.qs.filter(x => x.q.trim());
@@ -46,16 +46,10 @@
   // 문항을 바꾸면 안내 글을 바꾸고, 문항에 적힌 글자 수를 목표로 옮긴다. 사람이 정한 목표는 건드리지 않는다
   function heard(e, x) { const f = [...e.querySelectorAll('.cv-f')], t = f.find(q => q._f.o === x && q._f.k === 't'), g = f.find(q => q._f.o === x && q._f.k === 'goal'), n = asked(x.q), v = n ? comma(n) + '자' : ''; if (t) t.dataset.ph = hint(x.q); if (v !== x.goal && (!x.goal || x.goal === x.auto)) { x.goal = v; if (g) g.textContent = v; } x.auto = v; }
   function tell(e, s) { e.querySelectorAll('.cl-count').forEach(c => { const n = tally(c._x, s.by), l = c.querySelector('.cl-left'); c.querySelector('.cl-n').textContent = n.all ? `공백 포함 ${comma(n.all)}자 · 제외 ${comma(n.bare)}자` : ''; l.textContent = n.left === null ? '' : n.left < 0 ? ` ${comma(-n.left)}자 넘음` : n.left ? ` ${comma(n.left)}자 남음` : ' 딱 맞음'; l.classList.toggle('is-over', n.left < 0); c.querySelector('.cl-copy').hidden = !n.all; }); }
-  // 긴 글이 쪽 끝에서 갈라지게, 놓인 줄마다 한 덩이로 나눈다. 저장할 종이에서만 한다
-  function lines(v) {
-    const p = v.firstChild, out = []; if (!p || v.dataset.cut) return; v.dataset.cut = ''; const r = document.createRange(); let at = 0;
-    for (const row of p.data.split('\n')) { let top = null, line = ''; for (const m of row.matchAll(/\s*\S+/g)) { const a = at + m.index + m[0].search(/\S/); r.setStart(p, a); r.setEnd(p, at + m.index + m[0].length); const y = r.getClientRects()[0]?.top ?? 0; if (top !== null && y - top > 4) { out.push(line); line = m[0].trimStart(); } else line += m[0]; top = r.getClientRects().length > 1 ? [...r.getClientRects()].at(-1).top : y; } out.push(line); at += row.length + 1; }
-    v.replaceChildren(...out.map(t => T.el('span', 'cl-line', t || '\u00a0')));
-  }
-  // 문항은 첫 두 줄과 함께 내려간다. 마지막 한 줄만 다음 쪽으로 넘기지 않는다
+  // 긴 글은 쪽 끝에서 갈라지게 줄마다 나눈다. 문항은 첫 두 줄과 함께 내려간다
   function blocks(e) {
     const top = e.querySelector('.cl-top'), out = [[e.querySelector('.cl-title'), top || e.querySelector('.cl-title')]];
-    e.querySelectorAll('.cl-item').forEach(p => { const v = p.querySelector('.cl-text .cv-v'); if (!v) return out.push([p]); lines(v); const l = [...v.children], n = l.length; out.push([p, l[Math.min(1, n - 1)]]); for (let i = 2; i < n; i++) if (i === n - 2) { out.push([l[i], l[n - 1]]); break; } else out.push([l[i]]); }); return out;
+    e.querySelectorAll('.cl-item').forEach(p => { const v = p.querySelector('.cl-text .cv-v'); out.push(...v ? T.cut(p, v) : [[p]]); }); return out;
   }
   Object.assign(api, { sheet, blocks, tell, heard }); root.Cover = api;
 })(globalThis);

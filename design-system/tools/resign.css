@@ -1,29 +1,32 @@
 /* 사직서. 종이에 바로 쓰는 모양은 paper.css. 편지처럼 가운데가 비고 받는 사람은 맨 아래에 놓인다 */
-.is-resign{--cv-title:calc(var(--pt)*34);--cv-say:calc(var(--pt)*14.5);--cv-cell:calc(var(--pt)*12);--cv-label:calc(var(--pt)*10);--cv-to:calc(var(--pt)*17);--line:var(--ds-palette-gray-900);display:flex;flex-direction:column;padding:calc(var(--u)*26) calc(var(--u)*28) calc(var(--u)*30);letter-spacing:-.01em}
+.is-resign{--cv-title:calc(var(--pt)*34);--cv-say:calc(var(--pt)*14.5);--cv-cell:calc(var(--pt)*12);--cv-label:calc(var(--pt)*10);--cv-to:calc(var(--pt)*17);--line:var(--ds-palette-gray-900);display:flex;flex-direction:column;padding:calc(var(--gap)*26) calc(var(--u)*28) calc(var(--gap)*30);letter-spacing:-.01em}
 .is-resign.is-serif{font-family:"Nanum Myeongjo",serif;letter-spacing:-.02em;word-spacing:var(--gap-word,0)}
-.rs-title{margin-top:calc(var(--u)*18);text-indent:.42em;font-size:var(--cv-title);font-weight:700;line-height:1.2;letter-spacing:.42em;text-align:center}
-.rs-box~.rs-title{margin-top:calc(var(--u)*27)}
-.rs-box~.rs-table{margin-top:calc(var(--u)*13)}
+.rs-title{margin-top:calc(var(--gap)*18);text-indent:.42em;font-size:var(--cv-title);font-weight:700;line-height:1.2;letter-spacing:.42em;text-align:center}
+.rs-box~.rs-title{margin-top:calc(var(--u)*41 - var(--gap)*14)}
+.rs-box~.rs-table{margin-top:calc(var(--gap)*13)}
 .rs-k{font-size:var(--cv-label);color:var(--sub)}
-.rs-table{position:relative;margin-top:calc(var(--u)*17)}
+.rs-table{position:relative;margin-top:calc(var(--gap)*17)}
 .rs-row{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:calc(var(--u)*6)}
 .rs-row>div{display:grid;grid-template-columns:calc(var(--u)*21) minmax(0,1fr);align-items:baseline;min-height:calc(var(--u)*11.6);padding-block:calc(var(--u)*3);font-size:var(--cv-cell);line-height:1.5}
 .rs-table .cv-rule{left:0;width:100%}
 .rs-table .cv-rule:is(.t,.b){height:max(1px,calc(var(--u)*.4));background:var(--line)}
 .rs-table .cv-rule.t{top:0}
 .rs-table .cv-rule:is(.m,.b){bottom:0}
-.rs-say{margin-top:calc(var(--u)*19);font-size:var(--cv-say);line-height:2.15;text-wrap:pretty}
+.rs-say{margin-top:calc(var(--gap)*19);font-size:var(--cv-say);line-height:2.15;text-wrap:pretty}
 .rs-keep,.rs-keep .cv-f{white-space:nowrap}
 .rs-more{margin-top:calc(var(--u)*4);font-size:var(--cv-say);line-height:2.15}
 .rs-more>.cv-f{display:block}
-.rs-date{margin-top:calc(var(--u)*24);font-size:var(--cv-cell);text-align:center;white-space:pre-wrap}
-.rs-by{display:flex;align-items:baseline;justify-content:flex-end;gap:calc(var(--u)*5);margin-top:calc(var(--u)*13);font-size:var(--cv-say)}
+.rs-more .cv-v{white-space:pre-wrap}
+.rs-date{margin-top:calc(var(--gap)*24);font-size:var(--cv-cell);text-align:center;white-space:pre-wrap}
+.rs-by{display:flex;align-items:baseline;justify-content:flex-end;gap:calc(var(--u)*5);margin-top:calc(var(--gap)*13);font-size:var(--cv-say)}
 .rs-name{font-weight:700;letter-spacing:.12em}
 .rs-mark{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:calc(var(--u)*18)}
 .rs-mark.is-on{width:calc(var(--u)*30)}
 .rs-in{font-size:var(--cv-label);color:var(--mute)}
 .rs-mark .cv-img{position:absolute;left:50%;top:50%;width:calc(var(--u)*30);height:calc(var(--u)*15);object-fit:contain;transform:translate(-50%,-50%)}
-.rs-to{margin-top:auto;padding-top:calc(var(--u)*14);font-size:var(--cv-to);font-weight:700;line-height:1.6;text-align:center}
+.rs-to{margin-top:auto;padding-top:calc(var(--gap)*14);font-size:var(--cv-to);font-weight:700;line-height:1.6;text-align:center}
+/* 두 쪽이 되면 받는 회사를 맨 아래로 보내지 않고 서명 바로 아래에 둔다 */
+.is-over>.rs-to{margin-top:0}
 .rs-line{position:relative;display:inline-block;width:calc(var(--u)*var(--w));height:1em}
 .rs-line .cv-rule{left:0;bottom:0;width:100%;background:var(--mute)}
 .rs-box{position:absolute!important;top:calc(var(--u)*16);right:calc(var(--u)*28);display:flex;height:calc(var(--u)*24);font-size:var(--cv-label);line-height:1.5}

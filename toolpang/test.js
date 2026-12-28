@@ -22,7 +22,7 @@ const names = n.ITEMS.flatMap(g => g[1].map(i => i[0])); assert.equal(new Set(na
 const d = require('./site/disclosure.js');
 for (const kind in d.KINDS) for (const place in d.PLACES) for (const brand of ['', '부업셈']) for (const [name, x] of d.make({ kind, place, brand, ai: true }).list)
   if (name !== 'AI 가상인물') assert.deepEqual(d.check(x), [], x); // 만들어 주는 문구는 스스로의 확인도 통과해야 한다
-for (const ok of ['소정의 수수료를 지급받음', '협찬 받았음', '유료 광고', '무료 상품', '디스카운트 받는 대가로 작성', '소정의 원고료를 지급받았지만, 저의 솔직한 후기입니다']) assert.deepEqual(d.check(ok), [], ok);
+for (const ok of ['소정의 수수료를 지급받음', '협찬 받았음', '유료 광고', '무료 상품', '디스카운트 받는 대가로 작성', '소정의 원고료를 지급받았지만, 저의 솔직한 후기입니다', 'Sponsored 협찬', '광고 (AD)']) assert.deepEqual(d.check(ok), [], ok);
 for (const bad of ['소정의 수수료를 지급받을 수 있음', '체험단', '일주일 동안 사용해 보았음', '이 글은 정보/홍보성 글임', '선물', '부업셈에서 보내주셨어요', 'AD', '#Sponsored', 'Collabo', '이 글은 광고가 아닙니다']) assert.ok(d.check(bad).length, bad);
 assert.equal(d.check(' '), null);
 assert.equal(d.make({ kind: 'money', place: 'blog', brand: '부업셈' }).list[0][1], '부업셈에서 원고료를 지급받아 작성한 광고입니다.');

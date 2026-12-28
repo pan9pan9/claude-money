@@ -3,6 +3,7 @@
 .photo-pic{position:relative;border-radius:var(--ds-radius-control);background:var(--ds-surface-sub);overflow:hidden}
 .photo-stage .crop-info{margin:0}
 .crop.is-still{cursor:default;touch-action:auto}
+.crop.is-clear{background:repeating-conic-gradient(var(--ds-palette-gray-200) 0 25%,var(--ds-surface) 0 50%) 0 0/24px 24px}
 .crop:focus-visible{outline:none;box-shadow:var(--ds-focus-in)}
 .photo-tags{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;gap:var(--ds-space-8);padding:var(--ds-space-8);pointer-events:none}
 .photo-tags[hidden]{display:none}

@@ -23,8 +23,8 @@
   const blank = () => ({ v: 1, kind: '', what: '', does: [''], from: '', until: '', date: text(new Date()), a: make(A), b: make(B), to: '', sign: '', face: 'serif', fit: 0, who: 'me', on: [] });
   const any = s => [s.what, ...s.does, s.from, s.until, s.to, ...Object.values(s.a), ...Object.values(s.b)].some(x => x.trim()) || !!s.sign;
   function read(o) {
-    const s = blank(), str = (x, n = 300) => typeof x === 'string' ? x.slice(0, n) : ''; if (!o || o.v !== 1) return s; for (const k of ['what', 'from', 'until', 'to']) s[k] = str(o[k]); if (typeof o.date === 'string') s.date = str(o.date); for (const k of A) s.a[k] = str(o.a?.[k]); for (const k of B) s.b[k] = str(o.b?.[k]);
-    if (KINDS.some(k => k.id === o.kind)) s.kind = o.kind; if (Array.isArray(o.does)) s.does = o.does.filter(x => typeof x === 'string').slice(0, 30).map(x => x.slice(0, 500)); if (!s.does.length) s.does = ['']; if (/^data:image\/png;base64,/.test(o.sign)) s.sign = o.sign; if (o.face === 'sans') s.face = 'sans'; if (FITS[o.fit]) s.fit = o.fit; if (o.who === 'firm') s.who = 'firm'; if (Array.isArray(o.on)) s.on = ON.filter(k => o.on.includes(k)); return s;
+    const s = blank(), str = (x, n = 1000) => typeof x === 'string' ? x.slice(0, n) : ''; if (!o || o.v !== 1) return s; for (const k of ['what', 'from', 'until', 'to']) s[k] = str(o[k]); if (typeof o.date === 'string') s.date = str(o.date); for (const k of A) s.a[k] = str(o.a?.[k]); for (const k of B) s.b[k] = str(o.b?.[k]);
+    if (KINDS.some(k => k.id === o.kind)) s.kind = o.kind; if (Array.isArray(o.does)) s.does = o.does.filter(x => typeof x === 'string').slice(0, 500).map(x => x.slice(0, T.LONG)); if (!s.does.length) s.does = ['']; if (/^data:image\/png;base64,/.test(o.sign)) s.sign = o.sign; if (o.face === 'sans') s.face = 'sans'; if (FITS[o.fit]) s.fit = o.fit; if (o.who === 'firm') s.who = 'firm'; if (Array.isArray(o.on)) s.on = ON.filter(k => o.on.includes(k)); return s;
   }
   function help(s, now = new Date()) {
     const out = [...kindOf(s)?.help || []], p = s.on.includes('term') && parts(s.until), who = s.who === 'firm' ? s.b.co : s.b.name;
@@ -59,7 +59,7 @@
     const firm = s.who === 'firm', by = block(el('div', 'rs-by', el('span', 'rs-k', firm ? '대표자' : '위임하는 사람'), f(s.b, firm ? 'ceo' : 'name', '김하늘', firm ? '대표자 이름' : '위임하는 사람 이름', { cls: 'rs-name', gap: 32 }), mark(s, edit, act))); by.dataset.row = ''; e.append(by);
     if (s.on.includes('to')) { const to = block(el('p', 'rs-to', f(s, 'to', '하늘은행 마포지점 귀중', '내는 곳', { gap: 70 }), demo || !edit && !s.to.trim() ? ' 귀중' : '')); to.dataset.row = ''; e.append(to); } return e;
   }
-  // 쪽 끝에 걸리면 다음 쪽으로 내릴 덩이. 날짜부터 서명, 내는 곳까지는 함께 내려간다
-  const blocks = e => { const l = [...e.querySelectorAll('[data-block]')], i = l.findIndex(x => x.matches('.rs-date')); return [...l.slice(0, i).map(x => [x]), [l[i], l.at(-1)]]; };
+  // 쪽 끝에 걸리면 다음 쪽으로 내릴 덩이. 하는 일은 하나씩 나뉘고, 날짜부터 서명, 내는 곳까지는 함께 내려간다
+  const blocks = e => { const l = [...e.querySelectorAll('[data-block]')], i = l.findIndex(x => x.matches('.rs-date')); return [...l.slice(0, i).flatMap(x => { const d = [...x.querySelectorAll('.md-do')]; return d.length > 1 ? [[x, d[0]], ...d.slice(1).map(y => [y])] : [[x]]; }), [l[i], l.at(-1)]]; };
   Object.assign(api, { sheet, blocks }); root.Mandate = api;
 })(globalThis);

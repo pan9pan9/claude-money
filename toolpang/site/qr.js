@@ -43,23 +43,29 @@
     const [a, b, c] = EYES[eye], eyes = [[0, 0], [n - 7, 0], [0, n - 7]].map(([x, y]) => box(x + EDGE, y + EDGE, 7, a) + box(x + EDGE + 1, y + EDGE + 1, 5, b) + box(x + EDGE + 2, y + EDGE + 2, 3, c)).join('') + small.map(([x, y]) => box(x + EDGE - 2, y + EDGE - 2, 5, 1.2) + box(x + EDGE - 1, y + EDGE - 1, 3, .6) + `M${x + EDGE} ${y + EDGE + .5}a.5 .5 0 1 0 1 0a.5 .5 0 1 0 -1 0z`).join('');
     return { all, dots, eyes };
   }
+  const LIMIT = 200, filled = text => text.split(/\r?\n/).filter(l => l.trim());
   /** 여러 개 한꺼번에: 한 줄에 '이름, 주소' 또는 주소만. 엑셀에서 두 칸을 복사하면 탭으로 나뉜다 */
   function lines(text) {
-    return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).slice(0, 200).map((l, i) => {
-      let name = '', value = l; const cut = l.includes('\t') ? l.indexOf('\t') : l.search(/[,，]/);
-      if (cut > 0 && !/:\/\/|^www\.|^[\w-]+(\.[\w-]+)+\//i.test(l.slice(0, cut))) { name = l.slice(0, cut).trim(); value = l.slice(cut + 1).trim(); }
+    return filled(text).slice(0, LIMIT).map((l, i) => {
+      let name = '', value = l.trim(); const cut = l.includes('\t') ? l.indexOf('\t') : l.search(/[,，]/);
+      if (cut > 0 && !/:\/\/|^www\.|^[\w-]+(\.[\w-]+)+\//i.test(l.slice(0, cut).trim())) { name = l.slice(0, cut).trim(); value = l.slice(cut + 1).trim(); }
       if (value && !/\s/.test(value) && /^[^:/?#]+\.[^.]{2,}/.test(value) && !/@/.test(value)) value = web(value);
       return { name: name || `QR ${i + 1}`, named: !!name, value };
     }).filter(x => x.value);
   }
+  /** 만들지 못하고 빠진 줄을 알리는 글. 없으면 빈 글 */
+  function missed(text) {
+    const all = filled(text).length, more = Math.max(0, all - LIMIT), typing = !more && /[,，]\s*$/.test(text), empty = all - more - lines(text).length - typing; // 이름까지 쓰고 주소를 쓰려는 줄은 세지 않는다
+    return [more && `한 번에 ${LIMIT}개까지 만들어서 뒤의 ${more}줄은 빠졌어요. 저장한 뒤 그 줄만 다시 넣어 주세요.`, empty && `이름만 있고 주소가 없는 ${empty}줄은 빠졌어요.`].filter(Boolean).join(' ');
+  }
   const INKS = { '#000000': '검정', '#1c2742': '남색', '#1d4ed8': '파랑', '#0f766e': '청록', '#166534': '초록', '#b91c1c': '빨강', '#9d174d': '자주', '#6d28d9': '보라', '#7c2d12': '갈색' };
   const BACKS = { '#ffffff': '흰색', '#fff8e7': '아이보리', '#fef3c7': '연노랑', '#ffe4e6': '연분홍', '#e0f2fe': '하늘', '#dcfce7': '연두', '#ede9fe': '연보라', '#f3f4f6': '연회색' };
-  const api = { payload, readable, path, shape, marks, lines, HOLE, INKS, BACKS };
+  const api = { payload, readable, path, shape, marks, lines, missed, LIMIT, HOLE, INKS, BACKS };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   api.start = () => {
     const $ = id => document.getElementById(id), L = root.Label, KEYS = ['link', 'text', 'ssid', 'pass', 'tel', 'name', 'org', 'job', 'phone', 'mail', 'home'], SAMPLE = 'https://tool.pangpang.me';
-    let logo = null, now = [], turn = 0, timer;
+    let logo = null, now = [], turn = 0, timer, lost = '', warned = false;
     const ready = import('https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.mjs').then(m => { const q = m.default || m.qrcode; q.stringToBytes = s => [...new TextEncoder().encode(s)]; return q; });
     // 만든 QR을 그 자리에서 읽어 보는 부품. 처음 만들 때 받는다
     let reader; const read = () => reader ||= new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; e.onload = () => ok(root.jsQR); e.onerror = () => { reader = null; no(Error('jsqr')); }; document.head.append(e); });
@@ -90,13 +96,13 @@
     }
     const short = t => t.length > 60 ? t.slice(0, 57) + '…' : t;
     const opens = (type, f) => type === 'link' ? `비추면 ${short(payload('link', f))} 열려요` : type === 'wifi' ? `비추면 와이파이 ‘${f.ssid.trim()}’에 연결돼요` : type === 'tel' ? `비추면 ${f.tel.trim()} 번호로 전화를 걸 수 있어요` : type === 'card' ? `비추면 ‘${f.name.trim()}’ 연락처를 저장할 수 있어요` : '비추면 쓴 글이 나와요';
-    const tell = t => { $('status').textContent = t; }, ok = t => { $('read').hidden = !t; $('read').lastElementChild.textContent = t; };
+    const tell = t => { $('status').textContent = [lost, t].filter(Boolean).join(' '); }, ok = t => { $('read').hidden = !t; $('read').lastElementChild.textContent = t; };
     /** 그린 그림을 다시 읽어 본다. 못 읽으면 알려 준다 */
     async function test(id, list, good) {
       let r; try { r = await read(); } catch (e) { return; } if (id !== turn) return;
       const bad = []; for (const o of list) { const c = draw(document.createElement('canvas'), o, 500), w = document.createElement('canvas'), x = w.getContext('2d', { willReadFrequently: true }); w.width = c.width; w.height = c.height; x.fillStyle = '#fff'; x.fillRect(0, 0, w.width, w.height); x.drawImage(c, 0, 0); const got = r(x.getImageData(0, 0, w.width, w.height).data, w.width, w.height); if (!got || new TextDecoder().decode(Uint8Array.from(got.binaryData)) !== o.text) bad.push(o); if (list.length > 20) { await new Promise(r => setTimeout(r)); if (id !== turn) return; } }
       if (id !== turn) return;
-      if (bad.length) { ok(''); tell(list.length > 1 ? `읽어 보니 ${bad.length}개가 안 읽혀요: ${bad.slice(0, 3).map(o => o.name).join(', ')}. 색이나 모양을 바꿔 보세요.` : '읽어 보니 안 읽혀요. 색을 더 진하게 하거나 로고, 모양을 바꿔 보세요.'); } else ok($('status').textContent ? '' : good);
+      if (bad.length) { ok(''); tell(list.length > 1 ? `읽어 보니 ${bad.length}개가 안 읽혀요: ${bad.slice(0, 3).map(o => o.name).join(', ')}. 색이나 모양을 바꿔 보세요.` : '읽어 보니 안 읽혀요. 색을 더 진하게 하거나 로고, 모양을 바꿔 보세요.'); } else ok(warned ? '' : good);
     }
     async function run() {
       const id = ++turn, type = $('type').value, many = type === 'bulk'; document.querySelectorAll('[data-kind]').forEach(e => { e.hidden = e.dataset.kind !== type; });
@@ -115,7 +121,7 @@
         else if (type === 'link' && (/\s/.test(text) || !/^[^:]+:\/*[^/]*[.:]/.test(text))) msg = '주소가 맞는지 봐 주세요. 글을 담으려면 위에서 ‘글’을 고르세요.';
         clearTimeout(timer); timer = setTimeout(() => test(id, now, many ? `${now.length}개 모두 읽어서 확인했어요` : `읽어서 확인했어요. ${opens(type, f)}`), 300);
       }
-      tell(msg);
+      lost = many ? missed($('bulk').value) : ''; warned = !!msg; tell(msg);
     }
     document.querySelector('form').addEventListener('input', run);
     const busy = async (b, go) => { b.disabled = true; try { await go(); } catch (e) { console.error(e); tell('저장하지 못했어요. 다시 눌러 주세요.'); } b.disabled = false; }, act = (id, go) => $(id).addEventListener('click', () => now.length && busy($(id), go));

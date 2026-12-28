@@ -19,6 +19,7 @@
 .sg-pick:focus-within{box-shadow:var(--ds-focus)}
 #cut{width:100%}
 #bad{color:var(--ds-palette-red-600)}
+#copy-say{text-align:left}
 .sg-proof{display:grid;place-items:center;height:200px;padding:var(--ds-space-16);border-radius:var(--ds-radius-control);background:repeating-conic-gradient(var(--ds-palette-gray-100) 0 25%,var(--ds-palette-gray-0) 0 50%) 0 0/16px 16px}
 .sg-proof canvas{display:block;max-width:100%;max-height:168px;object-fit:contain}
 @media(max-width:767px){
