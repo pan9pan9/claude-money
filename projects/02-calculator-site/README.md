@@ -101,7 +101,7 @@
 - 배경 지우기: `matte.js`(순수 계산), `cutout-worker.js`(모델 받기와 실행), `cutout.js`(화면). 모델은 `onnx-community/ormbg-ONNX`(Apache-2.0)를 커밋 번호로 못 박아 Hugging Face에서 받고 브라우저의 `toolpang-cutout-1`에 둔다. 컴퓨터의 WebGPU면 88MB로 한 장 0.1초쯤, 아니면 44MB로 6.5초쯤(맥에서 잰 값). 사물과 얼굴이 뚫려서 modnet은 뺐다.
 - 사진 합치기: `collage.js`. `overlap`이 이어진 캡처의 겹친 줄과 위아래 고정된 줄(시계, 입력 칸)을 찾는다.
 - 동영상·MP3: `media.js`. mediabunny(MPL-2.0)와 `@mediabunny/mp3-encoder`(LAME)를 판 번호로 못 박아 jsDelivr에서 받는다. `plan`이 목표 용량에 맞는 화면 크기를 고르고, 만든 것이 넘치면 세 번까지 더 낮춰 다시 만든다.
-- 확인 못 한 것: 진짜 휴대폰, 사파리, 아이폰 HEIC, 1GB가 넘는 영상.
+- 맥 사파리 엔진(WebKit, macOS 26.5)에서 HEIC 사진, MP3, 동영상 줄이기, 배경 지우기(20초쯤)가 되는 것을 확인했다. 확인 못 한 것: 진짜 휴대폰, 예전 사파리, 1GB가 넘는 영상.
 
 ## 내 도구 (2026-12-28)
 - `mine.js`: 즐겨찾기와 최근 쓴 도구. 도구 주소만 `localStorage`의 `mine`에 둔다. 첫 화면의 `#mine`은 남은 것이 있을 때만 보인다.
