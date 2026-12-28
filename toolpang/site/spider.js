@@ -37,6 +37,8 @@
   function find(kinds, { any = Math.random, time = 4000 } = {}) { const end = Date.now() + time, size = kinds > 1 ? { look: 300, keep: 10 } : { look: 200, keep: 6 }; let seed = 0, tries = 0; do { seed = Math.floor(any() * 4294967296); tries++; if (solve(deal(seed, kinds), { time: Math.max(50, end - Date.now()), ...size })) return { seed, fair: true, tries }; } while (Date.now() < end); return { seed, fair: false, tries }; }
   // 길을 못 찾았을 때 당장 좋아 보이는 수
   function best(g) { let top = -Infinity, m = -1; for (const x of moves(g)) { const y = copy(g); play(y, x); const v = worth(y); if (v > top) { top = v; m = x; } } return top > worth(g) - 3 ? m : share(g) ? 0 : m; }
-  const api = { ROWS, rank, suit, code, part, deal, copy, run, lift, fits, share, can, play, won, replay, spots, moves, solve, find, best }; if (typeof module !== 'undefined') module.exports = api; else root.Spider = api;
+  // 네 무늬에서 끝까지 풀리는 것을 미리 확인한 판들. 풀이는 tests/spider-solved.json
+  const SOLVED = [7, 10, 13, 24, 33, 64, 74, 75, 91, 96, 127, 144, 216, 226, 255, 261, 266, 274, 286, 294, 299, 316, 330, 348, 351];
+  const api = { SOLVED, ROWS, rank, suit, code, part, deal, copy, run, lift, fits, share, can, play, won, replay, spots, moves, solve, find, best }; if (typeof module !== 'undefined') module.exports = api; else root.Spider = api;
   if (typeof document === 'undefined' && typeof root.postMessage === 'function' && typeof module === 'undefined') root.onmessage = ({ data: d }) => root.postMessage({ id: d.id, ...(d.g ? { way: solve(d.g, d) } : find(d.kinds, d)) });
 })(typeof self !== 'undefined' ? self : globalThis);

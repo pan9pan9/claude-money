@@ -1,6 +1,6 @@
-// 솔리테어 화면. 규칙과 풀이는 klondike.js, 함께 쓰는 것은 game.js와 party.js, 모양은 tools/klondike.css
+// 솔리테어 화면. 규칙과 풀이는 klondike.js, 카드 얼굴은 cards.js, 함께 쓰는 것은 game.js와 party.js, 모양은 tools/klondike.css
 (root => {
-  const K = typeof module !== 'undefined' ? require('./klondike.js') : root.Klondike, NAME = { one: '한 장', three: '세 장' }, DRAW = { one: 1, three: 3 }, whole = (n, max) => Number.isInteger(n) && n >= 0 && n <= max, SUIT = ['스페이드', '하트', '클로버', '다이아'], RANK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const K = typeof module !== 'undefined' ? require('./klondike.js') : root.Klondike, NAME = { one: '한 장', three: '세 장' }, DRAW = { one: 1, three: 3 }, whole = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
   // 저장해 둔 판은 씨앗과 둔 수로 남긴다. 규칙에 어긋난 수가 섞였으면 새 판으로
   function read(o) {
     const s = { v: 1, level: 'one', fair: 'on', win: {}, best: {}, game: null }; if (!o || o.v !== 1) return s; if (NAME[o.level]) s.level = o.level; if (o.fair === 'off') s.fair = 'off'; for (const k in NAME) { if (whole(o.win?.[k], 1e6) && o.win[k]) s.win[k] = o.win[k]; if (whole(o.best?.[k], 36e6) && o.best[k]) s.best[k] = o.best[k]; }
@@ -8,14 +8,12 @@
   }
   if (typeof module !== 'undefined') { module.exports = { read }; return; }
   function start() {
-    const { $, el, note, clock } = root.Game, sound = root.Party.sound, disk = root.Game.store('toolpang-klondike', read), brain = root.Game.helper('/klondike.js', d => d.g ? { way: K.solve(d.g, d.draw, { time: 500 }) } : K.find(d.draw, { time: 900 })), host = $('board'), table = $('table'), slim = matchMedia('(max-width:767px)'), still = () => matchMedia('(prefers-reduced-motion:reduce)').matches, wait = ms => new Promise(r => setTimeout(r, ms));
+    const { $, note, clock } = root.Game, sound = root.Party.sound, disk = root.Game.store('toolpang-klondike', read), brain = root.Game.helper('/klondike.js', d => d.g ? { way: K.solve(d.g, d.draw, { time: 500 }) } : K.find(d.draw, { time: 900 })), host = $('board'), table = $('table'), slim = matchMedia('(max-width:767px)'), still = () => matchMedia('(prefers-reduced-motion:reduce)').matches, wait = ms => new Promise(r => setTimeout(r, ms));
     let s = disk.load(), g, t = 0, beat = 0, tick = 0, state = 'wait', hint = null, way = null, tell = '', job = 0, cursor = null; const draw = () => DRAW[s.level], keep = () => { if (s.game) s.game.t = Math.round(t); disk.save(s); }, stop = () => { clearInterval(tick); tick = 0; };
     const run = () => { stop(); beat = performance.now(); tick = setInterval(() => { const now = performance.now(); t += Math.min(1000, now - beat); beat = now; $('time').textContent = clock(t); }, 200); };
 
     // ---- 카드와 자리 ----
-    const SHAPE = ['M.5 .04C.61 .25 .95 .43 .95 .66C.95 .82 .83 .89 .72 .89C.63 .89 .57 .85 .54 .79C.55 .89 .59 .94 .65 .97H.35C.41 .94 .45 .89 .46 .79C.43 .85 .37 .89 .28 .89C.17 .89 .05 .82 .05 .66C.05 .43 .39 .25 .5 .04Z', 'M.5 .95C.31 .75 .04 .59 .04 .33C.04 .16 .16 .07 .28 .07C.39 .07 .47 .13 .5 .23C.53 .13 .61 .07 .72 .07C.84 .07 .96 .16 .96 .33C.96 .59 .69 .75 .5 .95Z', 'M.5 .03C.63 .03 .72 .13 .72 .25C.72 .32 .69 .37 .65 .41C.68 .39 .72 .38 .76 .38C.88 .38 .97 .48 .97 .6C.97 .72 .88 .82 .76 .82C.66 .82 .58 .77 .54 .69C.55 .84 .59 .93 .65 .97H.35C.41 .93 .45 .84 .46 .69C.42 .77 .34 .82 .24 .82C.12 .82 .03 .72 .03 .6C.03 .48 .12 .38 .24 .38C.28 .38 .32 .39 .35 .41C.31 .37 .28 .32 .28 .25C.28 .13 .37 .03 .5 .03Z', 'M.5 .02L.9 .5L.5 .98L.1 .5Z'];
-    const pip = (k, cls) => el('svg', { viewBox: '0 0 1 1', class: cls, 'aria-hidden': true }, el('path', { d: SHAPE[k] })), mk = (cls, ...kids) => { const e = document.createElement('div'); e.className = cls; e.append(...kids); return e; }, text = (cls, v) => { const e = document.createElement('b'); e.className = cls; e.textContent = v; return e; };
-    const cards = Array.from({ length: 52 }, (_, c) => { const k = K.suit(c), r = K.rank(c), e = mk('kd-card', mk('kd-face', text('kd-rank', RANK[r]), pip(k, 'kd-pip'), r > 9 ? text('kd-big', RANK[r]) : pip(k, `kd-mid${r ? '' : ' is-ace'}`)), mk('kd-back')); e.dataset.c = c; if (K.red(c)) e.classList.add('is-red'); return e; });
+    const { SUIT, RANK, pip } = root.Cards, mk = (cls, ...kids) => { const e = document.createElement('div'); e.className = cls; e.append(...kids); return e; }, cards = Array.from({ length: 52 }, (_, c) => { const e = root.Cards.face(mk('kd-card'), K.rank(c), K.suit(c)); e.dataset.c = c; return e; });
     const STEP = 1.1, slots = Array.from({ length: 12 }, (_, i) => { const e = mk(`kd-slot${i ? '' : ' is-stock'}`, ...(i > 7 ? [pip(i - 8, 'kd-pip')] : [])); e.dataset.i = i; place(e, i === 0 ? 0 : i > 7 ? (i - 5) * STEP : (i - 1) * STEP, i > 0 && i < 8 ? 1.68 : 0); return e; }), ring = [mk('kd-ring'), mk('kd-ring')]; table.append(...slots, ...cards, ...ring); ring.forEach(e => { e.hidden = true; });
     function place(e, x, y) { e.style.setProperty('--x', x.toFixed(3)); e.style.setProperty('--y', y.toFixed(3)); }
     const area = () => slim.matches ? 7.4 : 5.35, spotOf = c => [Number(cards[c].style.getPropertyValue('--x')), Number(cards[c].style.getPropertyValue('--y'))];

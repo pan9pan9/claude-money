@@ -1,0 +1,12 @@
+/* 카드놀이가 함께 쓰는 것(프리셀, 스파이더). 카드 모양은 klondike.css */
+.is-cards .kd-table{--c:calc(100cqw/var(--w,8.7))}
+.is-spider .game-main{max-width:max(320px,min(860px,calc((100vh - 270px)*1.3)))}
+.is-freecell .game-main{max-width:max(320px,min(820px,calc((100vh - 270px)*1.25)))}
+.kd-card[hidden]{display:none}
+.cd-no{display:flex;gap:var(--ds-space-8)}
+.cd-no input{flex:1;min-width:0}
+.cd-left{position:absolute;inset:0;display:grid;place-items:center;font-weight:var(--ds-weight-title);color:var(--ds-palette-gray-0)}
+@media (max-width:767px){
+  .is-spider .kd-rank{font-size:calc(var(--c)*.44)}
+  .is-spider .kd-board{padding:var(--ds-space-4)}
+}
