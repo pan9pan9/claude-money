@@ -188,6 +188,7 @@ async function worker() {
     const [p, w] = queue.shift();
     await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: w < 768 ? 780 : 900, deviceScaleFactor: 1, mobile: w < 768 });
     await cmd('Page.navigate', { url: 'about:blank' }); // 떠날 때 저장하는 쪽이 있어 먼저 비운 쪽으로 옮긴다
+    await sleep(300); // 떠날 때 하는 저장이 지우기보다 늦게 끝나면 앞 폭에서 쓴 것이 남는다(견적서에서 확인)
     await cmd('Storage.clearDataForOrigin', { origin: HOST, storageTypes: 'local_storage,indexeddb' }); await cmd('Page.navigate', { url: `${HOST}/${p === 'index' ? '' : p}` });
     for (let i = 0; i < 100; i++) { await sleep(40); if (await run(`location.href!=='about:blank'&&document.readyState==='complete'`).catch(() => false)) break; }
     await run(`Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,4000))]).then(()=>1)`); await sleep(150);
