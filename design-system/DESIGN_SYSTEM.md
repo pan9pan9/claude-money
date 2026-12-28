@@ -13,7 +13,7 @@
 `node test.js`가 막는 것: 토큰이 아닌 여백·글씨 크기·모서리·색 번호, 네 면을 두른 테두리, 정하지 않은 폭 기준, 없는 토큰 이름, 세미콜론이나 중괄호가 빠져 붙어 버린 규칙.
 
 ## 파일
-`projects/02-calculator-site/build.js`가 아래 순서로 합쳐 `site/style.css`를 만든다. `style.css`는 직접 고치지 않는다.
+`toolpang/build.js`가 아래 순서로 합쳐 `site/style.css`를 만든다. `style.css`는 직접 고치지 않는다.
 
 | 파일 | 내용 |
 |---|---|
@@ -103,7 +103,7 @@
 | 도구 이름줄 | `link(도구, 찾기)` | 없음 | 첫 화면, 옆 목록(`.is-list`) |
 | 인원과 이름 칸 | `many(이름, 단위, 최소, 최대, 처음)`, `nameBox(단위, 처음, 견본 줄)` | `Draw.roster` (`draw.js`). 인원만큼 칸이 나오고, 안 적은 칸은 1번·1팀. 명단은 '명단 붙여넣기' 창이나 아무 칸에 붙여 넣는다. 성별처럼 옆에 고를 것은 `extra` | 대진표 여섯 |
 | 빈 양식 | `blanks` | 쪽마다 | 대진표 여섯 |
-| 인원별 그림 줄 | `shots(이름, 파일, 수들, 설명)` | 없음. 그림은 `node shots.js`가 만든다 | KDK, 토너먼트 |
+| 인원별 그림 줄 | `shots(이름, 파일, 수들, 설명)` | 없음. 그림은 `node scripts/shots.js`가 만든다 | KDK, 토너먼트 |
 | 색 고르기 | `colorPicker(id, [[자리, 이름]], compact)` | `Color.mount` (`color.js`) | QR코드, PDF 편집, 한글 파일 편집, 공정위 문구, 달력 |
 | 파일 넣기 | `dropzone(할 일, 형식, 여러 개, 그림)` | `Papers.inside.drop` (`papers.js`) | 서류 도구 |
 | 글꼴과 글자 크기 | `fontBox(고를 것)`, `sizer(최소, 최대, 처음)` | `sizer` (`papers.js`). 바꾸면 `#size`에 `change`가 간다 | PDF 편집, 한글파일 편집·서명 |

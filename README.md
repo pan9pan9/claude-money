@@ -27,7 +27,9 @@
 
 | 폴더 | 들어 있는 것 |
 |---|---|
-| [`projects/02-calculator-site`](projects/02-calculator-site) | 도구팡 사이트. `build.js`가 쪽을 만들고 `site/`가 그대로 공개됩니다 |
+| [`toolpang`](toolpang) | 도구팡 사이트. `build.js`가 쪽을 만들고 `site/`가 그대로 공개됩니다 |
+| [`toolpang/tests`](toolpang/tests) | 도구마다 하나씩 있는 계산 검사 |
+| [`toolpang/scripts`](toolpang/scripts) | 대진표 그림, 지하철 노선 같은 자료를 만드는 프로그램 |
 | [`design-system`](design-system) | 색, 글씨, 부품 |
 | [`skills`](skills) | 화면 검사와 공개 확인에 쓰는 프로그램, 작업 순서 |
 
@@ -36,7 +38,7 @@
 프레임워크 없이 정적 HTML로 만듭니다. Node.js만 있으면 됩니다.
 
 ```bash
-cd projects/02-calculator-site
+cd toolpang
 node build.js   # site/ 만들기
 node test.js    # 계산과 화면 규칙 검사
 ```
