@@ -434,8 +434,8 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 
 /* 답: 숫자 하나가 화면에서 가장 크다 */
 .result{padding:var(--ds-space-32);border-radius:var(--ds-radius-surface);background:var(--ds-surface-sub)}
-.result .ds-button--secondary{background:var(--ds-surface)}
-.result .ds-button--secondary:hover:not(:disabled){background:var(--ds-fill-hover)}
+.result .ds-button--secondary:not([aria-pressed=true]){background:var(--ds-surface)}
+.result .ds-button--secondary:hover:not(:disabled,[aria-pressed=true]){background:var(--ds-fill-hover)}
 .result .seg:not(.is-list,.is-wrap),.result .seg.is-wrap button:not([aria-pressed=true]),.result :is(.unit,.ds-input):not(:focus,:focus-within,.unit .ds-input){background:var(--ds-fill-hover)}
 .result-label{font-size:var(--ds-type-label);font-weight:var(--ds-weight-name);line-height:var(--ds-line-ui);color:var(--ds-text-sub)}
 .result-value{margin-top:var(--ds-space-4);font-size:var(--ds-type-answer);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);letter-spacing:-.04em;color:var(--ds-text-brand);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -1065,6 +1065,15 @@ button.cup-game.is-now:hover{background:var(--ds-palette-brand-300)}
   .cup-col{flex-basis:160px}
   .cups-acts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* 동영상과 소리 바꾸기: 미리 보기, 파일 줄, 진행 막대 */
+.media-play{display:block;width:100%;max-height:min(60vh,560px);border-radius:var(--ds-radius-control);background:var(--ds-palette-gray-900)}
+.media-play[hidden]{display:none}
+.file.is-media{grid-template-columns:minmax(0,1fr) auto;cursor:default}
+.file.is-bad .file-info{color:var(--ds-text-warn,var(--ds-text))}
+.media-bar{display:block;height:8px;margin-top:var(--ds-space-8);border-radius:var(--ds-radius-full);background:var(--ds-fill-hover);overflow:hidden}
+.media-bar i{display:block;width:0;height:100%;border-radius:var(--ds-radius-full);background:var(--ds-picked);transition:width .2s linear}
+.media-bar[hidden]{display:none}
 
 /* 종이에 바로 쓰는 서식(이력서, 사직서)이 함께 쓴다. 종이가 곧 화면이다. 길이는 모두 종이의 1mm(--u)와 1pt(--pt)로 적어서, 종이가 작아져도 모양이 그대로다. 화면·미리보기·PDF가 같은 모양을 쓴다.
    PDF는 글자와 .cv-rule(선), .cv-dot(점), .cv-img(그림)만 그린다. 종이에 새 모양을 더하면 이 셋으로 만든다 */

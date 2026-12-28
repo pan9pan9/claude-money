@@ -34,6 +34,8 @@ const TOOLS = [
   ['/ladder', '사다리타기', '이름을 넣고 당첨, 순서, 팀을 뽑기', '뽑기', 'ladder', '사다리게임 사다리 게임 만들기 온라인 사이트 링크 공유 랜덤 뽑기 제비뽑기 추첨기 당첨 순서 정하기 팀 나누기 조 짜기 당번 자리 뽑기 복불복 이름 뽑기'],
   ['/pinball', '핀볼 뽑기', '이름을 넣고 구슬을 굴려 1등, 꼴찌, 순서 정하기', '뽑기', 'pinball', '핀볼 룰렛 핀볼뽑기 핀볼 추첨기 제비뽑기 구슬 뽑기 구슬 굴리기 레이스 마블 내기 순서 정하기 랜덤 뽑기 경품 추첨 이름 뽑기 녹화 온라인 링크'],
   ['/wheel', '돌림판 돌리기', '항목을 넣고 돌려서 하나 뽑기', '뽑기', 'wheel', '룰렛 돌리기 만들기 돌림판 만들기 랜덤 뽑기 추첨기 경품 추첨 이름 뽑기 점심 메뉴 추천 제비뽑기 발표자 벌칙 온라인 링크'],
+  ['/video-compress', '동영상 용량 줄이기', '원하는 MB에 맞춰 mp4로', '사진·동영상', 'video', '동영상 압축 비디오 영상 용량 축소 크기 mp4 mov 아이폰 갤럭시 카톡 메일 첨부 mb 맞추기 자르기 소리 없애기 사이트 무료 대용량 워터마크 없이'],
+  ['/video-to-mp3', '동영상 MP3 변환', '영상에서 소리만 꺼내 MP3로', '사진·동영상', 'mp3', 'mp4 mp3 변환 음원 추출 소리 추출 m4a mp3 변환 녹음 파일 변환 wav 벨소리 자르기 변환기 사이트 무료 대용량 mov webm'],
   ['/calendar', '2027 달력 만들기', '공휴일이 든 달력을 PDF·엑셀·한글파일로', '달력·글·QR', 'cal', '2027년 달력 무료 다운로드 공휴일 대체공휴일 음력 절기 인쇄 출력 a4 a3 pdf 엑셀 한글파일 hwp 이미지 사진 달력 제작 탁상 벽걸이 월별 연간 일정표 플래너'],
   ['/remove-background', '사진 배경 지우기', '원본 크기 그대로, 여러 장도 한꺼번에', '사진·동영상', 'cut', '배경 제거 누끼 따기 배경 없애기 투명 png 흰 배경 증명사진 배경색 바꾸기 상품 사진 사이트 무료 고화질 remove bg'],
   ['/photo-merge', '사진 합치기', '이어 붙이거나 격자로, 캡처는 겹친 곳을 빼고', '사진·동영상', 'join', '사진 이어붙이기 이어 붙이기 여러장 한장으로 콜라주 분할 격자 카톡 캡처 스크린샷 이어붙이기 세로 가로 긴 이미지 사이트 무료 어플'],
@@ -92,6 +94,8 @@ const ART = {
   count: 'text_edit_style',
   photo: 'camera',
   cut: 'scan_person',
+  video: 'video',
+  mp3: 'headphones',
   join: 'board',
   cup: 'trophy',
   grid: 'table',
@@ -614,6 +618,23 @@ ${field('gap', '사진 사이 간격', '<input id="gap" type="range" min="0" max
 <h2>사진 순서는 어떻게 바꾸나요?</h2><p>위쪽 작은 사진을 끌어 옮기거나, 사진을 고르고 '앞으로'와 '뒤로'를 누르세요.</p>
 <h2>PDF 한 파일로 만들고 싶어요. 어떻게 하나요?</h2><p>사진을 쪽마다 한 장씩 넣은 PDF는 <a href="/pdf-merge">PDF 합치기</a>에서 만들 수 있어요.</p>
 <h2>사진이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 합쳐요.</p>`)}</div>`, `const run=()=>{};Collage();`, '<script src="/papers.js"></script><script src="/color.js"></script><script src="/collage.js"></script>');
+
+// 동영상과 소리. 줄마다 진행 막대가 있다. 움직임은 site/media.js
+const media = (what, accept, n, set, name, faq, start) => [`<form class="calc is-wide"><div class="panel stack">${dropzone(what, accept, true, n)}<div id="errs"></div><video id="play" class="media-play" controls playsinline preload="metadata" hidden></video><ul class="files" id="list"></ul></div>
+<section class="panel result stack is-sticky" aria-label="${name}">${set}<details class="faq"><summary>필요한 부분만 자르기${icon('down', 'small')}</summary><div class="two">${field('from', '시작', '<input class="ds-input ds-input--large" id="from" inputmode="numeric" autocomplete="off" placeholder="0:00">')}${field('to', '끝', '<input class="ds-input ds-input--large" id="to" inputmode="numeric" autocomplete="off" placeholder="끝까지">')}</div></details>
+<div class="cut-save"><p id="sum" class="hint"></p><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="get" hidden>${icon('save')}저장하기</button><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="go" disabled>${name}</button><button type="button" class="ds-button ds-button--large ds-button--secondary wide" id="stop" hidden>멈추기</button><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="all" hidden>${icon('save')}<span></span></button><p id="status" role="status"></p></div></section></form>
+<template id="row"><li class="file is-media"><span class="file-body"><strong></strong><span class="file-info"></span><span class="media-bar" hidden><i></i></span></span><span class="file-acts">${act('save', '저장', 'save')}${act('del', '빼기', 'close')}</span></li></template>
+<div class="prose">${fold(faq)}</div>`, `const run=()=>{};Media.${start}();`, '<script type="importmap">{"imports":{"mediabunny":"https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs"}}</script><script src="/papers.js"></script><script src="/media.js"></script>'];
+page('video-compress.html', '동영상 용량 줄이기 무료 - 원하는 MB에 맞추기, 워터마크 없음', '동영상 용량을 10MB, 25MB처럼 원하는 크기에 맞춰 무료로 줄여요. 큰 파일도 올리지 않고 내 기기에서 바로 바꿔요. 워터마크와 가입이 없고 아이폰 mov도 mp4로 저장돼요.', ...media('동영상을', 'video/*,.mp4,.mov,.m4v,.webm,.mkv,.avi', 'video', `${number('mb', '목표 용량 (MB)', 'inputmode="decimal" min="1" max="1500" step="any" value="25"', [[10, '10MB'], [25, '25MB'], [50, '50MB'], [100, '100MB']])}${check('mute', '소리 없애기')}`, '용량 줄이기', `<h2>동영상이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 바꿔요. 그래서 올리고 받는 시간이 없고, 큰 파일도 넣을 수 있어요.</p>
+<h2>화질은 어떻게 되나요?</h2><p>목표 용량 안에서 가장 잘 보이는 크기를 골라요. 1분짜리 풀HD 영상은 25MB면 풀HD 그대로, 10MB면 720p로 줄어요. 용량이 넉넉하면 크기를 바꾸지 않아요.</p>
+<h2>얼마나 걸리나요?</h2><p>기기와 영상 길이에 따라 달라요. 바꾸는 동안 남은 시간이 보여요. 휴대폰에서는 화면을 켠 채로 두세요.</p>
+<h2>어떤 파일을 넣을 수 있나요?</h2><p>mp4, mov, m4v, webm, mkv를 읽어요. 브라우저가 못 읽는 영상이면 바로 알려 드려요. 컴퓨터에서는 크롬이나 엣지가 가장 잘 돼요. 결과는 어디서나 열리는 mp4예요.</p>
+<h2>필요한 부분만 남길 수 있나요?</h2><p>네. '필요한 부분만 자르기'에 시작과 끝을 1:30처럼 적으면 그 부분만 저장해요. 짧을수록 같은 용량에서 더 선명해요.</p>`, 'shrink'));
+page('video-to-mp3.html', '동영상 MP3 변환 무료 - mp4·m4a를 mp3로, 용량 제한 없이', '동영상에서 소리만 꺼내 MP3로 무료로 바꿔요. mp4, mov, webm과 m4a 녹음 파일도 돼요. 큰 파일도 올리지 않고 내 기기에서 바로 바꾸고, 필요한 부분만 잘라 저장해요.', ...media('동영상이나 녹음 파일을', 'video/*,audio/*,.mp4,.mov,.m4v,.webm,.mkv,.m4a,.aac,.wav,.ogg,.flac,.mp3', 'mp3', `${select('kind', '저장할 형식', '<option value="mp3">MP3</option><option value="wav">WAV</option><option value="same">원본 그대로</option>')}<div id="rate-box">${select('rate', '음질', '<option value="128">보통</option><option value="192" selected>좋게</option><option value="320">가장 좋게</option>')}</div>`, '소리 꺼내기', `<h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 바꿔요. 회의나 통화 녹음도 밖으로 나가지 않아요.</p>
+<h2>용량 제한이 있나요?</h2><p>크롬과 엣지에서는 따로 정한 제한이 없어요. 소리를 직접 못 읽는 예전 사파리에서는 500MB까지 돼요.</p>
+<h2>음질은 무엇을 고르면 되나요?</h2><p>말소리는 '보통'(128kbps)으로 충분해요. 음악은 '좋게'(192kbps)나 '가장 좋게'(320kbps)를 고르세요. 원본보다 좋아지지는 않아요.</p>
+<h2>'원본 그대로'는 무엇인가요?</h2><p>소리를 다시 만들지 않고 그대로 꺼내요. 음질이 떨어지지 않고 가장 빨라요. 보통 m4a 파일로 저장돼요.</p>
+<h2>유튜브 영상도 바꿀 수 있나요?</h2><p>아니요. 내 기기에 있는 파일만 바꿔요. 직접 찍었거나 써도 되는 파일을 넣어 주세요.</p>`, 'sound'));
 
 page('photo-resize.html', '사진 용량 줄이기 - 증명사진 50KB·100KB·200KB 맞추기', '이미지 용량을 원하는 KB보다 작게 무료로 줄여요. 증명사진 크기로 자르고 픽셀도 맞춰요. 아이폰 HEIC 사진도 JPG로 바꿔요.', `<form class="calc"><div class="panel stack">${dropzone('사진을', '.jpg,.jpeg,.png,.webp,.heic,.heif,image/*', false, 'photo')}<div id="stage" hidden><canvas id="view" class="crop" role="img" aria-label="자른 사진 미리보기"></canvas><p class="crop-info" id="before"></p>${field('zoom', '확대', '<input id="zoom" type="range" min="1" max="4" step="0.02" value="1">')}</div></div>
 <section class="panel result stack" aria-label="사진 만들기">${number('kb', '용량 제한 (KB)', 'inputmode="numeric" min="5" max="20000" value="200"', [[50, '50KB'], [100, '100KB'], [200, '200KB'], [500, '500KB']])}
