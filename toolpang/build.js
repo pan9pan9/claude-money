@@ -271,6 +271,7 @@ const row=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>',rows=h=>'<dl class="r
 const main=(k,v)=>'<p class="result-label">'+k+'</p><p class="result-value">'+v+'</p>';
 const warn=t=>'<div class="ds-banner"><p class="ds-banner__message">'+t+'</p></div>';
 const DOT=/^([^.]*\\d)(\\.\\d*)(?=\\D*$)/,noDot=s=>s.replace(DOT,'$1'); // 금액의 소수점 아래는 버린다. 치는 동안에는 칸에 보이고, 칸을 나가면 지운다
+const tooMuch=id=>Number(noDot($(id).value).replace(/\\D/g,''))>Number($(id).dataset.max); // 금액이 칸의 한도를 넘었는지
 const num=id=>{const e=$(id);if(e.dataset.money===undefined)return e.value!==''&&e.checkValidity()?Number(e.value):null;const s=noDot(e.value).replace(/[,\\s]/g,''),n=Number(s);return /^\\d+$/.test(s)&&n>=e.dataset.min&&n<=e.dataset.max?n:null};
 const tidy=()=>{document.querySelectorAll('[data-money]').forEach(e=>{const tail=e===document.activeElement?DOT.exec(e.value)?.[2]||'':'',d=noDot(e.value).replace(/\\D/g,'').replace(/^0+(?=\\d)/,''),v=d?Number(d).toLocaleString('ko-KR')+tail:'';if(v===e.value)return;const left=e.value.slice(0,e.selectionStart).replace(tail?/[^\\d.]/g:/\\D/g,'').length;e.value=v;if(e===document.activeElement){let i=0,n=0;while(i<v.length&&n<left)if(v[i++]!==',')n++;e.setSelectionRange(i,i)}});
 document.querySelectorAll('[data-for]').forEach(b=>b.setAttribute('aria-pressed',$(b.dataset.for).value.replace(/,/g,'')===b.dataset.value));
@@ -1097,8 +1098,8 @@ page('photo-resize.html', '사진 용량 줄이기 - 증명사진 50KB·100KB·2
 <div class="prose is-table is-pay"><h2>2027년 연봉 실수령액 표</h2><p class="hint">혼자, 식대 20만 원 기준이에요. 연봉을 누르면 자세히 나와요.</p><table class="is-long"><thead><tr><th scope="col">연봉</th><th scope="col">세전 월급</th><th scope="col">떼는 돈</th><th scope="col">월 실수령액</th><th scope="col">2026년보다</th></tr></thead><tbody>${list.map(tr).join('')}</tbody></table><button type="button" class="ds-button ds-button--medium ds-button--secondary long-more" data-long>${list.length}줄 모두 보기</button></div>
 <div class="prose">${fold(`<h2>연봉은 그대로인데 왜 실수령액이 줄었나요?</h2><p>2027년 1월부터 국민연금을 월급의 4.75%에서 5%로, 장기요양보험을 건강보험료의 13.14%에서 13.90%로 더 떼요. 세전 월급 300만 원에 식대 20만 원이면 한 달에 ${n(S.pay({ month: 3e6, free: 2e5, year: 2026 }).net - S.pay({ month: 3e6, free: 2e5 }).net)}원 줄어요.</p>
 <h2>2027년 4대보험은 몇 %를 떼나요?</h2><p>국민연금 5%, 건강보험 3.595%, 장기요양보험은 건강보험료의 13.90%, 고용보험 0.9%예요. 같은 금액을 회사도 내요. 국민연금은 월급 659만 원까지만 계산해서 한 달 329,500원이 가장 많아요(2027년 6월까지).</p>
-<h2>고용보험은 0.9%인가요, 1.0%인가요?</h2><p>2026년 12월 26일에 확인한 기준은 0.9%예요. 2027년부터 1.0%로 올리는 시행령 개정안이 입법예고됐지만, 확정됐다는 발표는 아직 찾지 못했어요. '더 고르기'에서 바꿔 비교할 수 있어요.</p>
-<h2>2027년 최저임금 실수령액은 얼마인가요?</h2><p>시급 10,700원, 주 40시간이면 세전 월급은 2,236,300원이에요. 혼자이고 비과세가 없으면 실수령액은 약 ${n(S.pay({ month: 2236300 }).net)}원이에요.</p>
+<h2>고용보험은 0.9%인가요, 1.0%인가요?</h2><p>2026년 12월 26일에 확인한 기준은 0.9%예요. 2027년부터 1.0%로 올리는 시행령 개정안이 입법예고됐지만, 확정됐다는 발표는 아직 찾지 못했어요. '비과세·부양가족 바꾸기'에서 바꿔 비교할 수 있어요.</p>
+<h2>2027년 최저임금 실수령액은 얼마인가요?</h2><p>시급 10,700원, 주 40시간이면 세전 월급은 2,236,300원이에요. 혼자이고 비과세가 없으면 실수령액은 약 ${n(S.pay({ month: 2236300 }).net)}원, 그 안에 식대 20만 원이 들어 있으면 약 ${n(S.pay({ month: 2236300, free: 2e5 }).net)}원이에요. 시급이 다르거나 일하는 시간이 짧으면 <a href="/weekly-holiday-pay">주휴수당 계산기</a>에서 월급부터 보세요.</p>
 <h2>세후 300만 원을 받으려면 연봉이 얼마여야 하나요?</h2><p>혼자이고 식대 20만 원이 들어 있으면 세전 월급 ${n(S.grossFor(3e6, { free: 2e5 }))}원, 연봉으로는 ${n(S.grossFor(3e6, { free: 2e5 }) * 12)}원이에요. 위에서 '실수령액'을 고르면 다른 금액도 거꾸로 계산해 드려요.</p>
 <h2>비과세 금액에는 무엇을 넣나요?</h2><p>월급 안에 들어 있는 비과세 금액이에요. 식대는 한 달 20만 원까지예요. 급여명세서의 비과세 칸을 보고 넣으세요.</p>
 <h2>부양가족은 누구를 세나요?</h2><p>나와, 연 소득 300만 원 이하인 배우자와 가족이에요. 월급만 받는 가족은 총급여 750만 원까지예요. 2027년부터 100만 원(총급여 500만 원)에서 올랐어요. 자녀는 '부양가족'에 넣고, 8~20세라면 '그중 8~20세 자녀'에도 넣으세요.</p>
@@ -1108,7 +1109,7 @@ const DOWN=${JSON.stringify(icon('down', 'small'))};
 $('kids').addEventListener('input',()=>{$('family').value=Math.min(11,Math.max($('family').value,Number($('kids').value)+1))});$('family').addEventListener('input',()=>{$('kids').value=Math.min($('kids').value,$('family').value-1)});
 document.querySelectorAll('[data-pay]').forEach(b=>b.addEventListener('click',()=>{$('by').value='year';$('year').value=b.dataset.pay;tidy();run();document.querySelector('.calc').scrollIntoView({behavior:'smooth'})}));
 function run(){$('peek').textContent='';const by=$('by').value;document.querySelectorAll('[data-by]').forEach(e=>{e.hidden=e.dataset.by!==by});
-const v=num(by),free=num('free');if(v===null)return bad(by==='year'?'연봉을 100만 원 이상으로 넣어 주세요.':by==='net'?'실수령액을 10만 원 이상으로 넣어 주세요.':'월급을 10만 원 이상으로 넣어 주세요.');if(free===null)return bad('비과세 금액을 0원 이상으로 넣어 주세요.');
+const v=num(by),free=num('free');if(v===null&&tooMuch(by))return bad(by==='year'?'연봉은 100억 원까지 계산할 수 있어요.':by==='net'?'실수령액은 한 달 5억 원까지 계산할 수 있어요.':'월급은 10억 원까지 계산할 수 있어요.');if(v===null)return bad(by==='year'?'연봉을 100만 원 이상으로 넣어 주세요.':by==='net'?'실수령액을 10만 원 이상으로 넣어 주세요.':'월급을 10만 원 이상으로 넣어 주세요.');if(free===null)return bad('비과세 금액을 0원 이상으로 넣어 주세요.');
 const family=Number($('family').value),kids=Number($('kids').value);
 const o={free,family,kids,share:Number($('share').value),job:Number($('job').value)};o.month=by==='year'?Salary.monthly(v,$('retire').value):by==='net'?Salary.grossFor(v,o):v;const back=by==='net',year=won(o.month*($('retire').value?13:12)),a=Salary.pay(o),b=Salary.pay({...o,year:2026,job:9}),d=b.net-a.net;
 document.querySelectorAll('[data-pay]').forEach(e=>e.closest('tr').classList.toggle('is-on',by==='year'&&Number(e.dataset.pay)===v));
@@ -1150,7 +1151,7 @@ li.innerHTML='<label class="ds-field-label" for="'+id+'">'+name+'</label><span c
 li.querySelector('button').addEventListener('click',()=>{li.remove();run()});$('kids').append(li);$(id).focus();run()}));
 const PARTS={card:['credit','debit','culture','market','transit'],kin:['spouse','older','younger','sixty','seventy','disabled','lone','born','wed'],old:['annuity','irp'],home:['rent','saving','lease','mortgage'],care:['own','family','baby'],study:['me','school'],give:['insurance','hometown','church','other'],small:['small']};
 const LATE=Date.now()>=Date.parse('2027-01-01T00:00:00+09:00');
-function run(){const wage=num('wage');$('more').hidden=wage===null;$('peek').textContent='';if(wage===null)return bad('총급여를 100만 원 이상으로 넣어 주세요.');
+function run(){const wage=num('wage');$('more').hidden=wage===null;$('peek').textContent='';if(wage===null)return bad(tooMuch('wage')?'총급여는 100억 원까지 계산할 수 있어요.':'총급여를 100만 원 이상으로 넣어 주세요.');
 const o={wage,spouse:$('spouse').checked?1:0,lone:$('lone').value,wed:$('wed').checked?1:0,small:Number($('cutrate').value),paid:num('tax'),pension:num('pension'),health:num('health'),school:[...$('kids').children].map(e=>({kind:e.dataset.kind,amount:v(e.querySelector('input').id)}))};
 ['credit','debit','culture','market','transit','rent','saving','lease','mortgage','annuity','irp','insurance','own','family','baby','me','church','other','hometown'].forEach(k=>o[k]=v(k));['older','younger','sixty','seventy','disabled','born','limit','months'].forEach(k=>o[k]=Number($(k).value));
 now=o;$('made').textContent='';const a=Settle.settle(o),u=a.used,rich=wage>7e7;let any=false;
@@ -1189,7 +1190,7 @@ ${select('by', '회사 기준', '<option value="hire">입사일</option><option 
 <div class="prose">${fold(`<h2>연차는 언제 생기나요?</h2><p>1년 동안 80% 이상 출근하면 1년을 채운 다음 날 15일이 생겨요. 3년을 채운 때부터 2년마다 하루씩 늘고, 25일이 가장 많아요. 생긴 날부터 1년 안에 써야 해요.</p>
 <h2>1년 미만 신입사원의 연차는 며칠인가요?</h2><p>한 달을 개근할 때마다 하루씩, 모두 11일까지 생겨요. 이 연차는 입사 1년이 되기 전날까지 써야 해요. 1년을 채우고 계속 다니면 15일이 따로 생겨요.</p>
 <h2>입사일 기준과 회계연도 기준은 무엇이 다른가요?</h2><p>법은 사람마다 입사일로 세요. 직원이 많은 회사는 관리하기 쉽게 모두 1월 1일에 연차를 주기도 해요. 이때 입사한 다음 해 1월 1일에는 일한 날만큼 비례한 연차를 줘요. 회사가 어느 쪽인지는 취업규칙이나 인사팀에서 확인하세요.</p>
-<h2>퇴사할 때 연차를 더 받을 수 있나요?</h2><p>회계연도 기준으로 받은 연차가 입사일 기준보다 적으면, 모자란 날만큼 수당으로 받아요. '더 고르기'에 퇴사일을 넣으면 두 기준을 모두 더해 비교해 드려요.</p>
+<h2>퇴사할 때 연차를 더 받을 수 있나요?</h2><p>회계연도 기준으로 받은 연차가 입사일 기준보다 적으면, 모자란 날만큼 수당으로 받아요. '쓴 날·기준일·퇴사일 넣기'에 퇴사일을 넣으면 두 기준을 모두 더해 비교해 드려요.</p>
 <h2>딱 1년만 일하고 그만두면 며칠인가요?</h2><p>11일이에요. 15일은 1년을 채운 다음 날에도 근무하고 있어야 생겨요. 2025년 1월 1일에 입사해 12월 31일에 그만두면 11일, 하루 더 다니면 26일이에요. 2021년 대법원 판결(2021다227100)에 따른 거예요.</p>
 <h2>작은 가게나 아르바이트도 연차가 있나요?</h2><p>직원이 늘 5명 이상인 곳에서 일하고, 일주일에 15시간 이상 일하기로 했다면 있어요. 주 40시간보다 적게 일하면 일하는 시간에 비례해서 줄어요. 이 계산기는 주 40시간 기준이에요.</p>
 <h2>연차를 시간 단위로 쓸 수 있나요?</h2><p>2027년 6월 10일부터는 법에 따라 시간 단위로 나눠 달라고 할 수 있어요. 몇 시간씩, 며칠까지 나눌 수 있는지는 대통령령으로 정해요. 2026년 12월 27일에 확인한 시행령에는 아직 그 내용이 없어요. 그 전에는 회사 규칙에 따라요.</p>
