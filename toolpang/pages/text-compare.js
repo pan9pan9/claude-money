@@ -27,6 +27,6 @@ ${k.opts('무시할 것 고르기', `<div class="tc-checks">${k.check('space', '
 <h2>글이 아주 길어도 되나요?</h2><p>네. 1만 줄짜리 두 글도 비교해요. 같은 줄이 길게 이어지면 접어 두고 다른 곳 둘레만 보여 주니, '다음 다른 곳'을 눌러 차례로 보세요.</p>
 <h2>비교한 결과를 보낼 수 있나요?</h2><p>'다른 곳 복사'는 메신저나 메일에 붙일 수 있게 달라진 줄만 글로 복사해요. '결과 저장'은 색이 칠해진 웹 문서(html)로 저장해서, 받은 사람이 누르면 바로 열려요. PDF가 필요하면 '인쇄·PDF'를 누르고 프린터 대신 PDF로 저장을 고르세요.</p>
 <h2>넣은 글이 어디로 보내지나요?</h2><p>아니요. 비교는 지금 쓰는 기기 안에서만 하고, 글을 서버로 보내거나 남겨 두지 않아요. 창을 닫으면 사라져요.</p>`)}
-<p class="note">PDF를 읽는 데 오픈소스 pdf.js(Apache-2.0), hwp 파일을 여는 데 rhwp(MIT, 처음 한 번 약 30MB)를 써요. 한글, HWP는 한글과컴퓨터, Word는 Microsoft의 등록 상표이고, 도구팡은 두 회사와 관계가 없어요.</p></div>`, `const run=()=>{};DiffUI.start();`, '<script src="/textdiff.js"></script><script src="/textdiff-file.js"></script><script src="/textdiff-ui.js"></script>');
+<p class="note">PDF를 읽는 데 오픈소스 pdf.js(Apache-2.0), hwp 파일을 여는 데 rhwp(MIT, 처음 한 번 약 9MB)를 써요. 한글, HWP는 한글과컴퓨터, Word는 Microsoft의 등록 상표이고, 도구팡은 두 회사와 관계가 없어요.</p></div>`, `const run=()=>{};DiffUI.start();`, '<script src="/textdiff.js"></script><script src="/textdiff-file.js"></script><script src="/textdiff-ui.js"></script>');
   }
 };
