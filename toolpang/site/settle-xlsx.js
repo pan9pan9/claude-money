@@ -134,7 +134,7 @@
     one('taxGuess', '1년 소득세', '{span}*{monthTax}-MIN({p.smallMax},INT(ROUND({span}*{monthTax}*{smallRate},4)))', '중소기업 감면을 받으면 그만큼 덜 뗀 것으로 봐요');
     const half = (n, a, b) => `${n}*ROUNDDOWN(ROUND(INT(MIN({p.${b}},MAX({p.${a}},{month}))/1000)*1000*{p.penRate},4),-1)`;
     one('pensionGuess', '1년 국민연금', `IF({month}=0,0,${half('MAX({span}-6,0)', 'penMin1', 'penMax1')}+${half('MIN({span},6)', 'penMin2', 'penMax2')})`, '상한과 하한이 7월에 바뀌어서 반년씩 계산해요');
-    one('monthHealth', '한 달 건강보험', 'IF({month}=0,0,MIN({p.healthMax},MAX({p.healthMin},ROUNDDOWN(ROUND({month}*{p.healthRate},4),-1))))'); one('healthGuess', '1년 건강·장기요양·고용보험', '{span}*({monthHealth}+ROUNDDOWN(ROUND({monthHealth}*{p.careIn}/{p.healthAll},4),-1)+ROUNDDOWN(ROUND({month}*{p.jobRate},4),-1))');
+    one('monthHealth', '한 달 건강보험', 'IF({month}=0,0,MIN({p.healthMax},MAX({p.healthMin},ROUNDDOWN(ROUND({month}*{p.healthRate},4),-1))))'); one('healthGuess', '1년 건강·장기요양·고용보험', '{span}*({monthHealth}+ROUNDDOWN(ROUND({monthHealth}*ROUND({p.careIn}/{p.healthAll},4),4),-1)+ROUNDDOWN(ROUND({month}*{p.jobRate},4),-1))');
 
     // ---- 3. 공제 기준 ----
     band(rule, '2026년 귀속 공제 기준', '소득세법(2026년 4월 21일 시행)과 조세특례제한법(2026년 9월 18일 시행). 여기 숫자를 고치면 계산도 바뀌어요.');

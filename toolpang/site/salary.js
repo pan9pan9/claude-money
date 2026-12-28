@@ -33,7 +33,7 @@
     const R = RATES[o.year || 2027], free = Math.min(o.month, o.free || 0), base = o.month - free;
     const pension = base ? cut(Math.floor(Math.min(PENSION_MAX, Math.max(PENSION_MIN, base)) / 1000) * 1000 * R.pension / 10000) : 0;
     const health = base ? Math.min(HEALTH_MAX, Math.max(HEALTH_MIN, cut(base * R.health / 100000))) : 0;
-    const care = cut(health * R.care / 71900), job = cut(base * (o.job || R.job) / 1000);
+    /* 장기요양은 건강보험료에 13.90%처럼 반올림한 비율을 곱한다(노인장기요양보험법 제9조). insurance.js와 같다 */ const care = cut(health * Math.round(R.care * 1000 / (R.health * 2)) / 10000), job = cut(base * (o.job || R.job) / 1000);
     const due = cut(tax(base, o.family, o.kids) * (o.share || 100) / 100), income = due < 1000 ? 0 : due, local = cut(income / 10), total = pension + health + care + job + income + local;
     return { month: o.month, free, base, pension, health, care, job, income, local, total, net: o.month - total };
   }
