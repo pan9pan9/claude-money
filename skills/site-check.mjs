@@ -1,7 +1,7 @@
 // 사용법: node skills/site-check.mjs  (조회만 한다. 문제가 있으면 끝에 "문제 n개", 종료 코드 1)
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-const BASE = 'https://tool.pangpang.me', SITE = fileURLToPath(new URL('../projects/02-calculator-site/site/', import.meta.url));
+const BASE = 'https://tool.pangpang.me', SITE = fileURLToPath(new URL('../toolpang/site/', import.meta.url));
 const bad = [], sleep = ms => new Promise(r => setTimeout(r, ms));
 const get = async (url, tries = 3) => {
   for (let i = 1; ; i++) try {
