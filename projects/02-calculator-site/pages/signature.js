@@ -1,7 +1,7 @@
 // 서명·도장 만들기. 펜과 바탕 지우기는 sign.js, 글씨체·도장·화면은 signature.js
 module.exports = {
   tool: ['/signature', '서명·도장 만들기', '그리거나 이름만 써서 투명 PNG로', '사진·동영상', 'signature', '전자서명 싸인 사인 만들기 이미지 투명 배경 도장 배경 제거 전자도장 인장 온라인 도장 서명 그리기 글씨체 png'],
-  art: 'paint_brush', changed: '2026-12-28', order: 5,
+  art: 'signature', changed: '2026-12-28', order: 5,
   check: [['이름 글씨체', "document.querySelector('[data-seg=mode] [data-v=name]').click();const i=document.getElementById('name');i.value='남궁바다나래';i.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(r=>setTimeout(r,1500))"], ['도장', "document.querySelector('[data-seg=mode] [data-v=seal]').click();await new Promise(r=>setTimeout(r,800));document.querySelector('.opts').open=true"], ['사진', "document.querySelector('[data-seg=mode] [data-v=photo]').click()"]],
   build({ page, field, select, check, fold, icon, opts }) {
     page('signature.html', '서명 만들기 무료 - 전자서명·도장 이미지를 투명 PNG로', '서명을 그리거나 이름만 써서 투명 PNG로 저장해요. 이름으로 도장도 만들고, 종이에 쓴 서명과 도장은 사진에서 배경을 지워 떼어 내요. 가입 없이 무료이고 서버에 올리지 않아요.', `<form class="calc is-wide" onsubmit="return false"><div class="panel stack">${select('mode', '만드는 방법', '<option value="draw">직접 그리기</option><option value="name">이름으로</option><option value="seal">도장</option><option value="photo">사진에서</option>').replace(' is-wrap', '')}
