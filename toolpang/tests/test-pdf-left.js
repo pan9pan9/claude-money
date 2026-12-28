@@ -20,7 +20,7 @@ function has(bytes, word) {
   assert.equal(createHash('sha256').update(Buffer.from(code)).digest('hex'), SHA, 'pdf-lib이 바뀌었다');
   const L = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64')), { PDFDocument, PDFName, PDFString, PDFHexString, PDFDict, PDFStream } = L, N = s => PDFName.of(s), M = mover(L);
   const base = async (n = 3) => { const d = await PDFDocument.create(), f = await d.embedFont('Helvetica'), p = Array.from({ length: n }, (_, i) => { const p = d.addPage([595, 842]); p.drawText(`BODY-${i + 1}-SECRET`, { x: 50, y: 760, size: 16, font: f }); return p; }); return { d, f, p }; };
-  const again = async d => ({ lib: await PDFDocument.load(await d.save(), { updateMetadata: false }) });
+  const again = async d => ({ lib: await PDFDocument.load(await d.save({ updateFieldAppearances: false }), { updateMetadata: false }) });
   const take = async (it, list, o = {}) => { const out = await PDFDocument.create(); (await M.carry(out, it, list, o)).forEach(p => out.addPage(p)); return M.finish(out); };
   const walk = (doc, f) => doc.context.enumerateIndirectObjects().forEach(([, x]) => f(x));
   // 고른 쪽의 글자는 있고 뺀 쪽의 글자는 하나도 없어야 한다. own은 쪽마다 있는 다른 글자
@@ -28,6 +28,8 @@ function has(bytes, word) {
     const all = it.lib.getPages().map((_, i) => i + 1);
     for (const keep of [[1], [2], [3], [3, 1], all]) {
       const r = await take(it, keep, o), doc = await PDFDocument.load(r); assert.equal(doc.getPageCount(), keep.length, name);
+      // 이 검사가 풀 수 있는 압축만 있는지(모르는 압축이 섞이면 찾지 못하고 지나친다)
+      walk(doc, x => { if (x instanceof PDFStream) assert.ok(['undefined', '/FlateDecode', '/DCTDecode'].includes(String(x.dict.get(N('Filter')))), name + ': 풀지 못하는 압축 ' + x.dict.get(N('Filter'))); });
       let pages = 0; walk(doc, x => { if (x instanceof PDFDict && x.get(N('Type')) === N('Page')) pages++; }); assert.equal(pages, keep.length, name + ': 쓰지 않는 쪽이 파일에 남음');
       for (const n of all) for (const w of [`BODY-${n}-SECRET`, ...own[n] || []]) assert.equal(has(r, w), keep.includes(n), `${name}: ${keep}쪽만 옮겼을 때 ${n}쪽의 ${w}`);
     }
@@ -74,6 +76,16 @@ function has(bytes, word) {
     p.forEach((q, i) => { const n = i + 1; q.node.set(N('Contents'), c.register(c.flateStream(`BT /Helv 12 Tf 50 700 Td (BODY-${n}-SECRET) Tj ET q /Im${n} Do Q /${Buffer.from('조각').toString('latin1').replace(/[^!-~]/g, s => '#' + s.charCodeAt(0).toString(16))}${n} Do`))); q.node.set(N('Resources'), res); q.node.set(N('PieceInfo'), c.obj({ App: { Private: PDFString.of(`PRIVATE-${n}`) } })); });
     const it = await again(d); await check('함께 쓰는 자원', it, own); assert.ok(!has(await take(it, [1]), 'PRIVATE-1'));
   }
+  // 문서에 딸린 것: 첨부 파일, 문서 정보와 XMP, 쪽 미리 그림, 태그의 읽어 주는 글, XFA 서식, 레이어 이름, 다른 쪽 칸을 부르는 단추. 첨부 주석은 고른 쪽 것만 남는다
+  {
+    const { d, p } = await base(), c = d.context, own = {}, file = (n, t) => c.register(c.obj({ Type: 'Filespec', F: PDFString.of(n), EF: { F: c.register(c.flateStream(t, { Type: 'EmbeddedFile' })) } })), xml = t => c.register(c.stream(t, { Type: 'Metadata', Subtype: 'XML' }));
+    d.setTitle('TITLE-SECRET'); d.setSubject('SUBJECT-SECRET'); d.catalog.set(N('Metadata'), xml('<x>XMP-SECRET</x>')); d.catalog.set(N('Names'), c.obj({ EmbeddedFiles: { Names: [PDFString.of('a'), file('NAME-SECRET.txt', 'ATTACH-SECRET')] } })); d.catalog.set(N('OCProperties'), c.obj({ OCGs: [c.register(c.obj({ Type: 'OCG', Name: PDFString.of('LAYER-SECRET') }))] }));
+    const form = d.getForm(), secret = form.createTextField('hiddengroup.secret'); secret.setText('VALUE-SECRET'); secret.addToPage(p[1], { x: 50, y: 300, width: 200, height: 24 }); form.acroForm.dict.set(N('XFA'), c.register(c.flateStream('<xfa>XFA-SECRET</xfa>')));
+    d.catalog.set(N('StructTreeRoot'), c.register(c.obj({ Type: 'StructTreeRoot', K: p.map((q, i) => c.register(c.obj({ Type: 'StructElem', S: 'P', Pg: q.ref, ActualText: PDFHexString.fromText(`읽는 글 ${i + 1}`), K: 0 }))) })));
+    p.forEach((q, i) => { const n = i + 1; q.node.set(N('StructParents'), c.obj(i)); q.node.set(N('Metadata'), xml(`<x>PAGE-XMP-${n}</x>`)); q.node.set(N('Thumb'), c.register(c.flateStream(`THUMB-${n}`, { Width: 3, Height: 3, BitsPerComponent: 8, ColorSpace: 'DeviceGray' }))); q.node.set(N('Annots'), c.obj([...q.node.Annots()?.asArray() || [], c.register(c.obj({ Type: 'Annot', Subtype: 'FileAttachment', Rect: [500, 100, 520, 120], FS: file(`file-${n}.txt`, `PINNED-${n}`) })), c.register(c.obj({ Type: 'Annot', Subtype: 'Link', Rect: [500, 50, 520, 70], A: { S: 'SubmitForm', F: PDFString.of('https://example.com/SEND-SECRET'), Fields: [secret.ref] } }))])); own[n] = [`PINNED-${n}`, `file-${n}.txt`]; });
+    const it = await again(d); assert.ok(it.lib.catalog.lookup(N('AcroForm')).has(N('XFA'))); await check('문서에 딸린 것', it, own);
+    for (const keep of [[1], [1, 3]]) { const r = await take(it, keep); for (const w of ['TITLE-SECRET', 'SUBJECT-SECRET', 'XMP-SECRET', 'NAME-SECRET', 'ATTACH-SECRET', 'LAYER-SECRET', 'VALUE-SECRET', 'hiddengroup', 'XFA-SECRET', 'SEND-SECRET', 'PAGE-XMP-1', 'THUMB-1', 'THUMB-2', '읽는 글 1', '읽는 글 2']) assert.ok(!has(r, w), `문서에 딸린 것: ${w}가 남음`); }
+  }
   // 긴 그림 하나를 쪽마다 자리만 옮겨 보여 주는 PDF는 걸러 내고, 모든 쪽에 똑같이 깔린 배경은 그대로 둔다
   {
     const { d, p } = await base(), long = await d.embedPng(PNG); p.forEach((q, i) => q.drawImage(long, { x: 0, y: -842 * (2 - i), width: 595, height: 842 * 3 }));
@@ -95,5 +107,5 @@ function has(bytes, word) {
     const doc = (await again(d)).lib, acro = doc.catalog.lookup(N('AcroForm')); assert.equal(await M.still(doc, doc.getPage(0), { form: acro, pick: (a, r) => r[1] > 550 }), 1);
     const next = await PDFDocument.load(await doc.save()); assert.deepEqual(next.getForm().getFields().map(x => x.getName()), ['me.b']); assert.equal(next.getPage(0).node.Annots().size(), 1); assert.ok(/\/TpW\S* Do/.test(open(await next.save({ useObjectStreams: false })).map(String).join('\n')));
   }
-  console.log('PDF에 남는 것 없음: 묶음 서식, 묶음 아닌 서식, 서식 없는 PDF, 링크, 주석, 함께 쓰는 자원, 긴 그림');
+  console.log('PDF에 남는 것 없음: 묶음 서식, 묶음 아닌 서식, 서식 없는 PDF, 링크, 주석, 함께 쓰는 자원, 문서에 딸린 것(첨부·문서 정보·XFA·태그), 긴 그림');
 })().catch(e => { console.error(e); process.exit(1); });
