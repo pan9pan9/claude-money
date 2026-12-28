@@ -28,7 +28,7 @@ module.exports = {
     const btn = (attrs, label, i, more = '') => `<button type="button" class="pt-btn${more}" ${attrs}>${draw(i)}<span data-t>${label}</span></button>`;
     const pick = (t, label, i) => btn(`data-tool="${t}" aria-pressed="false"`, label, i);
     const small = (id, label, i, attrs = '') => `<button type="button" class="ds-button ds-button--small ds-button--secondary" id="${id}" ${attrs}>${i ? draw(i) : ''}${label}</button>`;
-    const flip = (id, label) => `<button type="button" class="ds-button ds-button--small ds-button--ghost pt-flip" id="${id}" aria-pressed="false">${label}</button>`;
+    const flip = (id, label) => `<button type="button" class="ds-button ds-button--small ds-button--secondary pt-flip" id="${id}" aria-pressed="false">${label}</button>`;
     const shape = (s, label) => `<button type="button" data-shape="${s}" title="${label}" aria-label="${label}" aria-pressed="${s === 'line'}">${draw(s)}</button>`;
     const way = (v, name, say) => `<button type="button" class="pop-item" data-out="${v}">${name}<span>${say}</span></button>`;
     page('paint.html', '그림판 - 온라인 그림판 사이트, 설치 없이 바로 그리기·모자이크', '들어오자마자 바로 그리는 온라인 그림판이에요. 펜과 형광펜, 채우기, 도형, 글자, 모자이크가 있고 사진을 붙여넣어 자르고 크기를 바꿔요. 맥북과 휴대폰에서도 무료이고 그림은 기기 밖으로 나가지 않아요.', `<div class="pt" id="pt" data-tool="pen">
