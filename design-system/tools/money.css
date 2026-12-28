@@ -1,0 +1,27 @@
+/* 돈 계산기(부가세, 퇴직금, 이자, 대출, 퍼센트)가 함께 쓰는 모양 */
+/* 누르면 복사되는 금액 줄 */
+.copy-row{display:flex;align-items:center;gap:var(--ds-space-8);width:calc(100% + 2*var(--ds-space-12));min-height:48px;margin-inline:calc(-1*var(--ds-space-12));padding:var(--ds-space-8) var(--ds-space-12);border:0;border-radius:var(--ds-radius-control);background:none;color:inherit;font:inherit;line-height:var(--ds-line-ui);text-align:left;cursor:pointer}
+.copy-row:hover{background:var(--ds-fill-hover)}
+.copy-row:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.copy-k{flex:1;color:var(--ds-text-sub)}
+.copy-v{font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums}
+.copy-v small{font-size:inherit}
+.copy-row .ds-system-icon{color:var(--ds-text-mute)}
+.copy-say:empty{display:none}
+.copy-say{order:-1;position:absolute;right:var(--ds-space-32);padding:var(--ds-space-4) var(--ds-space-12);border-radius:var(--ds-radius-tag);background:var(--ds-picked);color:var(--ds-picked-text);font-size:var(--ds-type-small);font-weight:var(--ds-weight-name)}
+.copy-row{position:relative}
+.copy-row.is-big{display:grid;grid-template-columns:minmax(0,1fr) auto;margin-block:calc(-1*var(--ds-space-8)) var(--ds-space-16)}
+.copy-row.is-big .copy-k{grid-column:1/-1;font-size:var(--ds-type-label);font-weight:var(--ds-weight-name)}
+.copy-row.is-big .copy-v{font-size:var(--ds-type-answer);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);letter-spacing:-.04em;color:var(--ds-text-brand)}
+.copy-row.is-big .copy-say{top:0}
+/* 긴 금액은 한 줄에 들어가게 단계로 줄인다. 답 칸이 좁은 태블릿 폭에서는 한 단계 더 */
+.result :is(.result-value,.copy-v):is(.is-fit-1,.is-fit-2,.is-fit-3){white-space:nowrap}
+.result :is(.result-value,.copy-v).is-fit-2{font-size:var(--ds-type-title)}
+.result :is(.result-value,.copy-v).is-fit-3{font-size:var(--ds-type-section)}
+@media (min-width:768px) and (max-width:1023px){
+  .result :is(.result-value,.copy-v).is-fit-1{font-size:var(--ds-type-title)}
+  .result :is(.result-value,.copy-v):is(.is-fit-2,.is-fit-3){font-size:var(--ds-type-section)}
+}
+@media (max-width:767px){
+  .result :is(.result-value,.copy-v).is-fit-1{font-size:var(--ds-type-display)}
+}
