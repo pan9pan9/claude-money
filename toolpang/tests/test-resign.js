@@ -18,4 +18,7 @@ assert.equal(R.read({ v: 1, more: '가'.repeat(4000) }).more.length, 4000); asse
 const page = more => ({ querySelector: q => q === '.rs-more' && !more ? null : q }); assert.deepEqual(R.blocks(page(true)), [['.rs-title'], ['.rs-table'], ['.rs-say'], ['.rs-more'], ['.rs-date', '.rs-to']]); assert.deepEqual(R.blocks(page(false)).at(-1), ['.rs-date', '.rs-to']);
 // 엔터로 줄을 바꿀 수 있는 칸은 저장할 종이에서도 줄이 바뀐다
 const css = ['resign', 'iou', 'resume'].map(f => require('fs').readFileSync(`${__dirname}/../../design-system/tools/${f}.css`, 'utf8')).join('\n'); for (const q of ['.rs-more .cv-v', '.is-iou .iu-line .cv-v', '.cv-text', '.cv-lead']) assert.ok(css.split('\n').some(l => l.startsWith(q + '{') && l.includes('white-space:pre-wrap')), q);
+// PDF 글꼴에 없는 글자는 따로 표시한다. 눈에 보이는 한 글자씩이고, 안 보이는 이음 글자는 뺀다
+const has = new Set([...'김하늘()가각'].map(c => c.codePointAt(0))), G = w => T.glyphs(w, has).map(x => [x.t, x.ok, x.index]);
+assert.deepEqual(G('김(金)'), [['김', true, 0], ['(', true, 1], ['金', false, 2], [')', true, 3]]); assert.deepEqual(G('가\u2060☎\ufe0f각').filter(x => x[0]), [['가', true, 0], ['☎', false, 2], ['각', true, 4]]); assert.deepEqual(G('👍🏻늘'), [['👍🏻', false, 0], ['늘', true, 4]]); assert.deepEqual(G('\u1100\u1161\u11a8'), [['각', true, 0]]);
 console.log('사직서 검사 통과');

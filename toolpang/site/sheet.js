@@ -32,8 +32,11 @@
   const bizno = s => { const t = String(s).trim(), d = t.replace(/\D/g, ''); return d.length === 10 && !/[^\d\s-]/.test(t) ? `${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}` : t; };
   // 연도를 넘겨 달을 더한다. 그달에 같은 날이 없으면 말일
   const after = (y, m, d, n) => { const last = new Date(y, m + n, 0).getDate(), t = new Date(y, m - 1 + n, Math.min(d, last)); return [t.getFullYear(), t.getMonth() + 1, t.getDate()]; };
+  // 낱말을 PDF에 놓을 글자들로. [글자, 글꼴에 있나]. 낱글자가 아니라 눈에 보이는 한 글자씩이라 ☎️나 👍🏻도 하나다. 안 보이는 이음 글자는 뺀다
+  const HIDDEN = /[\p{Cf}\ufe0e\ufe0f]/gu, each = Intl.Segmenter ? s => [...new Intl.Segmenter('ko').segment(s)] : s => { let i = 0; return [...s].map(c => ({ segment: c, index: (i += c.length) - c.length })); };
+  const glyphs = (word, has) => each(word).map(({ segment: g, index }) => { const t = g.normalize('NFC').replace(HIDDEN, ''); return { g, index, t, ok: [...t].every(c => has.has(c.codePointAt(0))) }; });
   const LONG = 2e5; // 저장해 둔 긴 글을 다시 읽을 때의 한도. 짧게 두면 새로 고칠 때 뒤가 잘려 사라진다
-  const api = { parts, date, day, soon, phone, ro, png, hangul, comma, after, won, bizno, LONG };
+  const api = { parts, date, day, soon, phone, ro, png, hangul, comma, after, won, bizno, glyphs, LONG };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   // ---- 종이에 놓는 것 ----
@@ -100,7 +103,8 @@
   const face = c => (/^"?Nanum Myeongjo/.test(c.fontFamily) ? 'm' : '') + (+c.fontWeight > 650 ? 700 : +c.fontWeight > 500 ? (/^"?Nanum Myeongjo/.test(c.fontFamily) ? 700 : 600) : 400);
   // 화면에 놓인 글자 자리를 그대로 읽어 PDF에 진짜 글자로 놓는다. 그래서 화면과 똑같고, 글자를 고르거나 찾을 수 있다.
   // 글자 말고는 선(.cv-rule), 점(.cv-dot), 그림(.cv-img)만 그린다. 종이에 새 모양을 더하면 이 셋으로 만든다
-  async function pdf(make, title) {
+  // 글꼴에 없는 글자(한자, ㉠, ☎, 그림 글자)는 화면에 보이는 그대로 작은 그림으로 놓고, 찾고 복사할 수 있게 안 보이는 글자를 얹는다. 기기도 못 그리는 글자는 lost에 그 언저리 글을 알린다
+  async function pdf(make, title, lost = () => {}) {
     const { e, n } = make(), all = []; for (let t, w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); (t = w.nextNode());) if (t.data.trim()) all.push([t, getComputedStyle(t.parentNode)]); const need = [...new Set(all.map(([, c]) => face(c)))];
     await Promise.race([Promise.allSettled(all.map(([t, c]) => document.fonts.load(`${c.fontWeight} 20px ${c.fontFamily.split(',')[0]}`, t.data))), new Promise(r => setTimeout(r, 6000))]);
     const [[lib, fk], ...files] = await Promise.all([tools(), ...need.map(bytes)]), doc = await lib.PDFDocument.create(), PH = 841.89, K = 595.28 / e.clientWidth, H = e.clientWidth / 210 * 297, at = e.getBoundingClientRect(); doc.registerFontkit(padded(fk)); doc.setTitle(title); doc.setCreator('도구팡'); doc.setLanguage('ko');
@@ -108,15 +112,31 @@
     const hue = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return lib.rgb(r / 255, g / 255, b / 255); }, spot = y => { const i = Math.min(n - 1, Math.max(0, Math.floor(y / H))); return [leaf[i], y - i * H]; }, pen = document.createElement('canvas').getContext('2d');
     for (const x of e.querySelectorAll('.cv-rule')) { const b = x.getBoundingClientRect(), [g, y] = spot(b.top - at.top); g.drawRectangle({ x: (b.left - at.left) * K, y: PH - (y + b.height) * K, width: b.width * K, height: b.height * K, color: hue(getComputedStyle(x).backgroundColor) }); }
     for (const x of e.querySelectorAll('.cv-dot')) { const b = x.getBoundingClientRect(), [g, y] = spot(b.top - at.top); g.drawCircle({ x: (b.left - at.left + b.width / 2) * K, y: PH - (y + b.height / 2) * K, size: b.width / 2 * K, color: hue(getComputedStyle(x).backgroundColor) }); }
+    // 글꼴에 없는 글자 하나를 그림으로 놓는다. pen의 글꼴로 그려서 화면과 같다. 기기에도 없으면 false
+    const pics = new Map(), names = new Map(), gone = []; let blank;
+    async function stamp(g, text, wide, { x, base, size, up, tall, color }) {
+      const Z = 4, pad = size * .3, w = Math.ceil((wide + pad * 2) * Z), h = Math.ceil((tall + pad * 2) * Z), key = [text, pen.font, color, w].join('|');
+      const draw = ch => { const k = document.createElement('canvas'); k.width = w; k.height = h; const p = k.getContext('2d'); p.scale(Z, Z); p.font = pen.font; p.fillStyle = color; p.fillText(ch, pad, pad + up); return k.toDataURL('image/png'); };
+      if (!pics.has(key)) { const url = draw(text); pics.set(key, url === draw('') ? null : !/[\p{Co}\p{Cn}]/u.test(text) && url !== draw('\u0378') && await doc.embedPng(url)); } const pic = pics.get(key); if (!pic) return pic === null; // 빈칸처럼 그릴 것이 없는 글자는 그대로 둔다
+      g.drawImage(pic, { x: (x - pad) * K, y: PH - (base - up - pad) * K - h / Z * K, width: w / Z * K, height: h / Z * K });
+      const N = v => lib.PDFNumber.of(Math.round(v * 1e4) / 1e4), op = (name, ...a) => lib.PDFOperator.of(name, a), hex = [...Array(text.length).keys()].map(i => text.charCodeAt(i).toString(16).padStart(4, '0')).join(''); if (/[\ud800-\udfff]/.test(text)) return true; blank ||= import('/hwp.js').then(m => m.blankFont(doc, lib)).catch(() => null);
+      const ref = await blank; if (ref && !names.has(g)) names.set(g, g.node.newFontDictionary('Blank', ref)); if (ref) g.pushOperators(op('q'), op('BT'), op('Tr', N(3)), op('Tf', names.get(g), N(size * K)), op('Tz', N(wide / (text.length * size) * 100)), op('Td', N(x * K), N(PH - base * K)), op('Tj', lib.PDFHexString.of(hex)), op('ET'), op('Q')); return true;
+    }
     const r = document.createRange();
     for (const [t, c] of all) {
       const size = parseFloat(c.fontSize), [f, has] = font[face(c)], gap = parseFloat(c.letterSpacing) || 0, color = hue(c.color); pen.font = `${c.fontWeight} ${size}px ${c.fontFamily}`; const m = pen.measureText('가'), up = m.fontBoundingBoxAscent, tall = up + m.fontBoundingBoxDescent;
       for (const word of t.data.matchAll(/\S+/g)) {
-        // 낱말이 두 줄로 갈라졌으면 줄마다 나눈다
-        const bits = []; r.setStart(t, word.index); r.setEnd(t, word.index + word[0].length); if (r.getClientRects().length < 2) bits.push([word[0], r.getBoundingClientRect()]); else for (let i = 0; i < word[0].length; i++) { r.setStart(t, word.index + i); r.setEnd(t, word.index + i + 1); const b = r.getBoundingClientRect(), last = bits.at(-1); if (last && Math.abs(last[1].top - b.top) < 2) last[0] += word[0][i]; else bits.push([word[0][i], b]); }
-        for (const [text, b] of bits) { const ok = [...text].filter(ch => ch !== '\u2060' && has.has(ch.codePointAt(0))).join(''); if (!ok) continue; const [g, y] = spot(b.top - at.top + b.height / 2), base = y - b.height / 2 + (b.height - tall) / 2 + up; g.pushOperators(lib.setCharacterSpacing(gap * K)); g.drawText(ok, { x: (b.left - at.left) * K, y: PH - base * K, size: size * K, font: f, color }); g.pushOperators(lib.setCharacterSpacing(0)); }
+        // 낱말이 두 줄로 갈라졌거나 글꼴에 없는 글자가 있으면 글자마다 자리를 읽어, 같은 줄에 이어진 글자끼리 묶는다
+        const bits = [], list = glyphs(word[0], has); r.setStart(t, word.index); r.setEnd(t, word.index + word[0].length);
+        if (r.getClientRects().length < 2 && list.every(x => x.ok)) bits.push([list.map(x => x.t).join(''), r.getBoundingClientRect(), true]);
+        else for (const x of list) { if (!x.t) continue; r.setStart(t, word.index + x.index); r.setEnd(t, word.index + x.index + x.g.length); const b = r.getBoundingClientRect(), last = bits.at(-1); if (x.ok && last?.[2] && Math.abs(last[1].top - b.top) < 2) last[0] += x.t; else bits.push([x.ok ? x.t : x.g, b, x.ok]); }
+        for (const [text, b, ok] of bits) {
+          const [g, y] = spot(b.top - at.top + b.height / 2), x = b.left - at.left, base = y - b.height / 2 + (b.height - tall) / 2 + up; if (!ok) { if (!await stamp(g, text, b.width, { x, base, size, up, tall, color: c.color })) gone.push(t.data.slice(Math.max(0, word.index - 6), word.index + word[0].length + 8).trim()); continue; }
+          g.pushOperators(lib.setCharacterSpacing(gap * K)); g.drawText(text, { x: x * K, y: PH - base * K, size: size * K, font: f, color }); g.pushOperators(lib.setCharacterSpacing(0));
+        }
       }
     }
+    if (gone.length) lost([...new Set(gone)]);
     for (const x of e.querySelectorAll('.cv-img')) { const b = x.getBoundingClientRect(), [g, y] = spot(b.top - at.top + b.height / 2), pic = await (x.src.startsWith('data:image/png') ? doc.embedPng(x.src) : doc.embedJpg(x.src)), k = getComputedStyle(x).objectFit === 'contain' && Math.min(b.width / pic.width, b.height / pic.height), w = k ? pic.width * k : b.width, h = k ? pic.height * k : b.height; g.drawImage(pic, { x: (b.left - at.left + (b.width - w) / 2) * K, y: PH - (y + h / 2) * K, width: w * K, height: h * K }); }
     return new Blob([await doc.save()], { type: 'application/pdf' });
   }
@@ -182,7 +202,7 @@
     const title = () => o.title(s, !o.any(s)); let busy = false;
     const job = (b, make) => async () => { if (busy) return; busy = true; const t = b.querySelector('[data-t]'), was = b._was ||= t.textContent; clearTimeout(b._back); document.activeElement?.blur?.(); t.textContent = '만드는 중'; try { const [blob, ext] = await make(x => { t.textContent = x; }); I.save(blob, `${title()}.${ext}`); t.textContent = '저장했어요'; } catch (e) { console.error(e); t.textContent = '다시 눌러 주세요'; } busy = false; b._back = setTimeout(() => { t.textContent = was; }, 1600); }; // 저장이 끝나면 다른 저장 단추를 바로 누를 수 있다
     // PDF는 따로 그린 종이로 만든다. 글꼴을 받는 동안 쪽수를 다시 세면서 $('real')이 바뀌어도 깨지지 않는다
-    ui.pdf = async () => { const box = el('div', 'cv cv-hide'); box.setAttribute('aria-hidden', 'true'); $('real').after(box); try { return await pdf(() => paper(box, 0), title()); } finally { box.remove(); } }; ui.hwp = async (tell = () => {}) => { const mod = await import('/hwp.js'), Doc = await mod.load(p => tell(`받는 중 ${p}%`)); tell('만드는 중'); const e = Doc.createEmpty(); try { o.hwp(e, s, !o.any(s)); return new Blob([e.exportHwp()], { type: 'application/x-hwp' }); } finally { e.free(); } };
+    ui.pdf = async () => { const box = el('div', 'cv cv-hide'); box.setAttribute('aria-hidden', 'true'); $('real').after(box); try { return await pdf(() => paper(box, 0), title(), l => note(`PDF에 넣지 못한 글자가 있어요: ${l.slice(0, 3).map(x => `‘${x}’`).join(', ')}${l.length > 3 ? ` 말고도 ${l.length - 3}곳` : ''}. 네모로 보이는 글자를 바꿔 주세요`)); } finally { box.remove(); } }; ui.hwp = async (tell = () => {}) => { const mod = await import('/hwp.js'), Doc = await mod.load(p => tell(`받는 중 ${p}%`)); tell('만드는 중'); const e = Doc.createEmpty(); try { o.hwp(e, s, !o.any(s)); return new Blob([e.exportHwp()], { type: 'application/x-hwp' }); } finally { e.free(); } };
     // 워드는 받을 것이 없어 바로 만든다. 배치는 한글파일과 같은 것을 쓴다
     ui.docx = async () => new Blob(root.Papers.zip(o.hwp({ title: title() }, s, !o.any(s), root.SheetDocx)), { type: root.SheetDocx.TYPE }); $('docx').addEventListener('click', job($('docx'), async () => [await ui.docx(), 'docx']));
     if (o.xlsx) { ui.xlsx = async () => new Blob(root.Papers.zip(o.xlsx(s, !o.any(s))), { type: root.Book.TYPE }); $('xlsx').addEventListener('click', job($('xlsx'), async () => [await ui.xlsx(), 'xlsx'])); }
