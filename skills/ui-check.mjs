@@ -1,4 +1,4 @@
-// 사용법: node skills/ui-check.mjs [--shots 폴더] [--only salary,wheel] [--widths 360,1280]
+// 사용법: node skills/ui-check.mjs [--shots 폴더] [--only salary,wheel] [--widths 360,1280] [--jobs 3](한꺼번에 여는 쪽 수. 맥이 바쁘면 줄인다)
 // 모든 쪽을 여러 폭으로 열어 깨진 화면을 찾는다. 조회만 한다. 문제가 있으면 종료 코드 1.
 // 맥에 있는 크롬을 새 임시 프로필로 띄운다. 광고와 방문 통계 주소는 막는다.
 import fs from 'node:fs';
@@ -191,7 +191,7 @@ async function worker() {
     }
   }
 }
-try { await Promise.all(Array.from({ length: 8 }, worker)); }
+try { await Promise.all(Array.from({ length: Number(arg('jobs')) || 8 }, worker)); }
 finally { chrome.kill(); server.close(); sock.close(); await sleep(300); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
 
 // 같은 문제는 폭을 묶어 한 줄로
