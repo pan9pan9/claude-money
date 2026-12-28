@@ -89,7 +89,7 @@
     const { PDFDict, PDFArray, PDFRef, PDFStream, PDFNumber, PDFString, PDFHexString, PDFNull } = L, N = s => L.PDFName.of(s), is = (x, ...l) => l.some(t => x instanceof t);
     const get = (d, k) => { const v = d.get(N(k)); return is(v, PDFRef) ? d.context.lookup(v) : v; }, sub = (d, k = 'Subtype') => { const v = get(d, k); return is(v, L.PDFName) ? v.decodeText() : ''; };
     const nums = a => is(a, PDFArray) ? a.asArray().map(x => is(x, PDFRef) ? a.context.lookup(x) : x).map(x => is(x, PDFNumber) ? x.asNumber() : 0) : null, num = (d, k) => { const v = get(d, k); return is(v, PDFNumber) ? v.asNumber() : 0; };
-    const sorted = r => [Math.min(r[0], r[2]), Math.min(r[1], r[3]), Math.max(r[0], r[2]), Math.max(r[1], r[3])], need = doc => { const f = get(doc.catalog, 'AcroForm'), v = is(f, PDFDict) && get(f, 'NeedAppearances'); return !!v && String(v) === 'true'; };
+    const sorted = r => [Math.min(r[0], r[2]), Math.min(r[1], r[3]), Math.max(r[0], r[2]), Math.max(r[1], r[3])], need = doc => { const f = get(doc.catalog, 'AcroForm'), d = is(f, PDFDict) && get(f, 'DA'); return { on: is(f, PDFDict) && String(get(f, 'NeedAppearances')) === 'true', da: is(d, PDFString, PDFHexString) ? d.decodeText() : '' }; };
     const latin = b => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return s; };
     const read = s => latin(s.getUnencodedContents ? s.getUnencodedContents() : L.decodePDFRawStream(s).decode());
     const body = node => { const c = get(node, 'Contents'); return (is(c, PDFArray) ? c.asArray().map(r => node.context.lookup(r)) : [c]).filter(s => is(s, PDFStream)).map(read).join('\n'); };
@@ -113,9 +113,16 @@
       if (is(r, PDFDict)) try { d.set(N('Resources'), prune(r, is(v, PDFStream) ? read(v) : strokes(d).map(read).join('\n'), done)); } catch (e) { /* 풀 수 없는 조각은 그대로 둔다. 뺀 쪽이 있으면 risky가 먼저 걸러 그림으로 바꾼다 */ }
     }
 
-    // ---- 서식 칸과 도장 주석을 보이는 모양 그대로 쪽에 새긴다. o: { pick(주석) 새길지, need, crop(자리) 모양이 없는 값을 그린 PNG, form 원래 서식에서도 뺄 때 } ----
+    // ---- 서식 칸과 도장 주석을 보이는 모양 그대로 쪽에 새긴다. o: { pick(주석) 새길지, need(문서), crop(자리, 글) 모양이 없는 값을 그린 PNG, form 원래 서식에서도 뺄 때 } ----
     const inherit = (d, k) => { for (let i = 0; is(d, PDFDict) && i < 32; i++) { const v = get(d, k); if (v) return v; d = get(d, 'Parent'); } };
     const unhook = (form, ref, a) => { const up = get(a, 'Parent'), l = is(up, PDFDict) ? get(up, 'Kids') : get(form, 'Fields'); if (!is(l, PDFArray)) return; const i = l.asArray().indexOf(ref); if (i >= 0) l.remove(i); if (is(up, PDFDict) && !l.size()) unhook(form, a.get(N('Parent')), up); };
+    // pdf.js는 서식 글꼴에 없는 글자(한글)를 그리지 못한다. 그런 값은 칸의 크기, 색, 맞춤을 읽어 우리가 쓴다
+    const wrote = (a, t, da, mk) => {
+      const d = inherit(a, 'DA'), s = is(d, PDFString, PDFHexString) ? d.decodeText() : da, F = inherit(a, 'Ff'), f = is(F, PDFNumber) ? F.asNumber() : 0, q = inherit(a, 'Q'), max = inherit(a, 'MaxLen'), opt = inherit(a, 'Opt'), tone = v => v.length === 1 ? [v[0], v[0], v[0]] : v.length === 4 ? v.slice(0, 3).map(c => (1 - c) * (1 - v[3])) : v, m = /((?:[\d.]+\s+){1,4})(?:g|rg|k)\b/.exec(s.replace(/[\d.]+\s+Tf/, '')), shade = k => { const v = is(mk, PDFDict) && nums(get(mk, k)); return v && v.length ? tone(v) : null; };
+      // 고르는 칸은 저장된 값과 보이는 글이 다를 수 있다
+      if (is(opt, PDFArray)) for (let i = 0; i < opt.size(); i++) { const x = opt.lookup(i); if (is(x, PDFArray) && x.size() > 1 && x.lookup(0).decodeText?.() === t) { t = x.lookup(1).decodeText(); break; } }
+      return { text: f & 8192 ? '*'.repeat(t.length) : t, size: Number(/([\d.]+)\s+Tf/.exec(s)?.[1]) || 0, color: m ? tone(m[1].trim().split(/\s+/).map(Number)) : [0, 0, 0], align: is(q, PDFNumber) ? q.asNumber() : 0, multi: !!(f & 4096), comb: f & 16777216 && is(max, PDFNumber) ? max.asNumber() : 0, line: shade('BC'), back: shade('BG') };
+    };
     async function still(doc, page, o) {
       const cx = doc.context, node = page.node, list = get(node, 'Annots'), keep = [], ops = [], op = (n, ...a) => L.PDFOperator.of(n, a), real = v => PDFNumber.of(Math.round(v * 1e5) / 1e5); if (!is(list, PDFArray)) return 0; let n = 0;
       for (const ref of list.asArray()) {
@@ -125,8 +132,8 @@
         const ap = get(a, 'AP'), put = (x, m) => ops.push(op('q'), op('cm', ...m.map(real)), op('Do', node.newXObject('TpW', x)), op('Q'));
         let look = is(ap, PDFDict) ? ap.get(N('N')) : null, s = is(look, PDFRef) ? cx.lookup(look) : look; if (is(s, PDFDict)) { look = s.get(N(sub(a, 'AS') || 'Off')); s = is(look, PDFRef) ? cx.lookup(look) : look; } if (!is(s, PDFStream) || !is(look, PDFRef)) s = null;
         // 값은 있는데 모양이 파일에 없는 칸. 이런 칸은 보는 프로그램이 그때그때 그린다
-        if (sub(a) === 'Widget' && o.crop) { const type = inherit(a, 'FT'), kind = type ? type.decodeText() : '', v = inherit(a, 'V'), t = is(v, PDFString, PDFHexString) ? v.decodeText() : is(v, L.PDFName) ? v.decodeText().replace(/^Off$/, '') : is(v, PDFArray, PDFStream) ? '1' : '', mk = get(a, 'MK'), trim = is(mk, PDFDict) && (mk.has(N('BC')) || mk.has(N('BG'))), text = kind === 'Tx' || kind === 'Ch';
-          if (text && t.trim() && (!s || o.need || !s.dict.has(N('Resources'))) || !s && (t.trim() && kind !== 'Btn' && kind !== 'Sig' || trim || kind === 'Btn' && sub(a, 'AS').replace(/^Off$/, ''))) { const png = await o.crop(R); if (png) { put((await doc.embedPng(png)).ref, [W, 0, 0, H, R[0], R[1]]); continue; } } }
+        if (sub(a) === 'Widget' && o.crop) { const type = inherit(a, 'FT'), kind = type ? type.decodeText() : '', v = inherit(a, 'V'), t = is(v, PDFString, PDFHexString) ? v.decodeText() : is(v, L.PDFName) ? v.decodeText().replace(/^Off$/, '') : is(v, PDFArray, PDFStream) ? '1' : '', mk = get(a, 'MK'), trim = is(mk, PDFDict) && (mk.has(N('BC')) || mk.has(N('BG'))), text = kind === 'Tx' || kind === 'Ch', odd = text && /[^\0-\xff]/.test(t);
+          if (text && t.trim() && (!s || o.need?.on && !odd || !s.dict.has(N('Resources'))) || !s && (t.trim() && kind !== 'Btn' && kind !== 'Sig' || trim || kind === 'Btn' && sub(a, 'AS').replace(/^Off$/, ''))) { const png = await o.crop(R, odd ? wrote(a, t, o.need?.da || '', mk) : null); if (png) { put((await doc.embedPng(png)).ref, [W, 0, 0, H, R[0], R[1]]); continue; } } }
         if (!s) continue;
         const b = around(nums(get(s.dict, 'Matrix')) || [1, 0, 0, 1, 0, 0], sorted(nums(get(s.dict, 'BBox')) || [0, 0, W, H])), w = b[2] - b[0], h = b[3] - b[1]; if (!(w > 0 && h > 0)) continue;
         s.dict.set(N('Type'), N('XObject')); s.dict.set(N('Subtype'), N('Form')); put(look, [W / w, 0, 0, H / h, R[0] - b[0] * W / w, R[1] - b[1] * H / h]);
@@ -173,7 +180,7 @@
       const go = (d, at) => { if (is(d, PDFRef)) d = at.lookup(d); if (is(d, L.PDFName, PDFString, PDFHexString)) { d = named(it).get(bytes(d)); at = src.context; } if (is(d, PDFDict)) d = get(d, 'D'); if (!is(d, PDFArray) || !d.size()) return null; const f = d.get(0), to = is(f, PDFNumber) ? seat.get(f.asNumber() + 1) : at === cx ? spots.has(f) && f : seat.get(page.get(f)); return to ? cx.obj([to, ...d.asArray().slice(1).filter(x => !is(x, PDFRef))]) : null; };
       for (const [i, n] of list.entries()) {
         const node = copier.copy(leaves[n - 1].node), p = L.PDFPage.of(node, refs[i], out); cx.assign(refs[i], node); for (const k of node.keys()) if (!PAGE.has(k.decodeText())) node.delete(k);
-        await still(out, p, { pick: a => sub(a) === 'Widget', need: fill, crop: o.crop && (r => o.crop(n, r)) });
+        await still(out, p, { pick: a => sub(a) === 'Widget', need: fill, crop: o.crop && ((r, t) => o.crop(n, r, t)) });
         const notes = get(node, 'Annots'), all = is(notes, PDFArray) ? notes.asArray().filter(r => is(is(r, PDFRef) ? cx.lookup(r) : r, PDFDict)) : [], own = new Set(all);
         node.set(N('Annots'), cx.obj(all.filter(r => {
           const a = is(r, PDFRef) ? cx.lookup(r) : r, kind = sub(a), act = get(a, 'A'), what = is(act, PDFDict) ? sub(act, 'S') : '', inside = a.has(N('Dest')) || what === 'GoTo', to = inside && go(a.has(N('Dest')) ? a.get(N('Dest')) : act.get(N('D')), cx), url = what === 'URI' && get(act, 'URI');
@@ -232,8 +239,18 @@
     page.cleanup();
     return c;
   }
+  // 서식 칸 하나에 값을 쓴다. 크기가 0이면 칸에 맞춘다. say는 mover의 wrote
+  function written(say, W, H) {
+    const k = Math.min(4, Math.sqrt(8e6 / (W * H))), c = canvas(W * k, H * k), x = c.getContext('2d'), rgb = v => `rgb(${v.map(n => Math.round(n * 255)).join()})`; x.scale(k, k);
+    if (say.back) { x.fillStyle = rgb(say.back); x.fillRect(0, 0, W, H); } if (say.line) { x.strokeStyle = rgb(say.line); x.strokeRect(.5, .5, W - 1, H - 1); }
+    const font = s => { x.font = `${s}px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif`; }, room = W - 4, wrap = () => say.text.split(/\r\n?|\n/).flatMap(l => { if (!say.multi) return [l]; const out = ['']; for (const ch of l) { if (out.at(-1) && x.measureText(out.at(-1) + ch).width > room) out.push(''); out[out.length - 1] += ch; } return out; });
+    let s = say.size || (say.multi ? 12 : Math.max(4, H * .68)), lines; for (;;) { font(s); lines = wrap(); if (say.size || s <= 4 || say.comb || (say.multi ? lines.length * s * 1.25 <= H - 2 : x.measureText(lines[0]).width <= room)) break; s -= .5; }
+    x.fillStyle = rgb(say.color); x.textBaseline = 'middle'; if (say.comb) { x.textAlign = 'center'; [...say.text].forEach((ch, i) => x.fillText(ch, W / say.comb * (i + .5), H / 2)); return c; }
+    x.textAlign = ['left', 'center', 'right'][say.align] || 'left'; const at = [2, W / 2, W - 2][say.align] ?? 2; lines.forEach((l, i) => x.fillText(l, at, say.multi ? 2 + s * 1.25 * (i + .5) : H / 2)); return c;
+  }
   // 쪽의 한 자리를 보이는 그대로 그린 PNG. 모양이 파일에 없는 서식 값을 옮길 때 쓴다(mover의 crop)
-  const crop = doc => async (n, [x0, y0, x1, y1]) => {
+  const crop = doc => async (n, [x0, y0, x1, y1], say) => {
+    if (say) { const c = written(say, x1 - x0, y1 - y0), png = new Uint8Array(await (await encode(c, 'image/png')).arrayBuffer()); free(c); return png; }
     const page = await doc.getPage(n), k = Math.min(4, Math.sqrt(8e6 / ((x1 - x0) * (y1 - y0)))), at = page.getViewport({ scale: k, rotation: 0 }), [a, b] = at.convertToViewportPoint(x0, y1), [c, d] = at.convertToViewportPoint(x1, y0), cv = canvas(c - a, d - b);
     await page.render({ canvasContext: cv.getContext('2d'), viewport: page.getViewport({ scale: k, rotation: 0, offsetX: -a, offsetY: -b }), background: '#fff' }).promise; page.cleanup(); const png = new Uint8Array(await (await encode(cv, 'image/png')).arrayBuffer()); free(cv); return png;
   };

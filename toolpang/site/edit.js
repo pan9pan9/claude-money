@@ -326,7 +326,7 @@
       if (doc) for (const [p, list] of byPage) {
         if (hidden(p) || also.has(p)) continue; const page = doc.getPage(p - 1), view = sheets[p - 1].view, form = doc.catalog.lookup(PDFName.of('AcroForm'));
         // 서식 칸과 도장은 쪽 내용보다 위에 그려져서, 그 자리에 쓴 글자를 덮는다. 겹치는 것만 먼저 쪽에 새긴다
-        await move.still(doc, page, { need: move.need(doc), form: form instanceof lib.PDFDict ? form : null, crop: r => crop(it.doc)(p, r), pick: (a, r) => { if (!/^\/(Widget|FreeText|Stamp|Square|Circle|Polygon)$/.test(String(a.lookup(PDFName.of('Subtype'))))) return false; const v = view.convertToViewportRectangle(r), x0 = Math.min(v[0], v[2]), x1 = Math.max(v[0], v[2]), y0 = Math.min(v[1], v[3]), y1 = Math.max(v[1], v[3]); return list.some(o => [o, o.cover].some(b => b && b.x < x1 && b.x + b.w > x0 && b.y < y1 && b.y + b.h > y0)); } });
+        await move.still(doc, page, { need: move.need(doc), form: form instanceof lib.PDFDict ? form : null, crop: (r, t) => crop(it.doc)(p, r, t), pick: (a, r) => { if (!/^\/(Widget|FreeText|Stamp|Square|Circle|Polygon)$/.test(String(a.lookup(PDFName.of('Subtype'))))) return false; const v = view.convertToViewportRectangle(r), x0 = Math.min(v[0], v[2]), x1 = Math.max(v[0], v[2]), y0 = Math.min(v[1], v[3]), y1 = Math.max(v[1], v[3]); return list.some(o => [o, o.cover].some(b => b && b.x < x1 && b.x + b.w > x0 && b.y < y1 && b.y + b.h > y0)); } });
         const ops = [op('q'), cm(inverse(sheets[p - 1].view.transform))];
         const image = async (key, get, x, y, w, h) => { const im = await embed(key, get), name = page.node.newXObject('Tp', im.ref); ops.push(op('q'), cm([w, 0, 0, -h, x, y + h]), op('Do', name), op('Q')); };
         const box = (b, c) => ops.push(op('rg', ...rgb(c)), op('re', b.x, b.y, b.w, b.h), op('f'));

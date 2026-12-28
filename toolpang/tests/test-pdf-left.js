@@ -98,8 +98,14 @@ function has(bytes, word) {
   // 값은 있는데 모양이 파일에 없는 칸은 그려서 새긴다. 빈 칸은 그리지 않는다
   {
     const { d, f, p } = await base(), form = d.getForm(); for (const [n, v, y] of [['a', 'VALUE', 600], ['b', '', 500]]) { const t = form.createTextField(n); t.setText(v); t.addToPage(p[0], { x: 150, y, width: 200, height: 24, font: f, borderWidth: 0 }); t.acroField.getWidgets().forEach(w => { w.dict.delete(N('AP')); w.dict.delete(N('MK')); }); }
-    form.acroForm.dict.set(N('NeedAppearances'), d.context.obj(true)); const it = { lib: await PDFDocument.load(await d.save({ updateFieldAppearances: false }), { updateMetadata: false }) }, asked = []; assert.equal(M.need(it.lib), true);
-    const doc = await PDFDocument.load(await take(it, [1], { crop: async (n, r) => { asked.push([n, ...r.map(Math.round)]); return PNG; } })); assert.deepEqual(asked, [[1, 150, 600, 350, 624]]); let im = 0; walk(doc, x => { if (x instanceof PDFStream && x.dict.get(N('Subtype')) === N('Image')) im++; }); assert.ok(im >= 1);
+    form.acroForm.dict.set(N('NeedAppearances'), d.context.obj(true)); const it = { lib: await PDFDocument.load(await d.save({ updateFieldAppearances: false }), { updateMetadata: false }) }, asked = []; assert.equal(M.need(it.lib).on, true);
+    const doc = await PDFDocument.load(await take(it, [1], { crop: async (n, r, say) => { assert.equal(say, null); asked.push([n, ...r.map(Math.round)]); return PNG; } })); assert.deepEqual(asked, [[1, 150, 600, 350, 624]]); let im = 0; walk(doc, x => { if (x instanceof PDFStream && x.dict.get(N('Subtype')) === N('Image')) im++; }); assert.ok(im >= 1);
+  }
+  // 한글 값은 pdf.js가 못 그려서 글과 크기, 색, 맞춤을 넘겨 우리가 쓴다. 모양이 이미 있으면 그것을 그대로 쓴다
+  {
+    const { d, f, p } = await base(), form = d.getForm(), said = []; for (const [n, y] of [['k', 600], ['pick', 500], ['kept', 400]]) { const t = form.createTextField(n), D = t.acroField.dict; t.setText('look'); t.addToPage(p[0], { x: 150, y, width: 200, height: 24, font: f, borderColor: L.rgb(1, 0, 0) }); D.set(N('V'), PDFHexString.fromText(n === 'pick' ? 'A' : '홍길동')); D.set(N('Q'), d.context.obj(1)); D.set(N('DA'), PDFString.of('/Helv 11 Tf 0 0 1 rg')); if (n !== 'kept') t.acroField.getWidgets().forEach(w => { w.dict.delete(N('AP')); w.dict.delete(N('DA')); }); if (n === 'pick') { D.set(N('FT'), N('Ch')); D.set(N('V'), PDFHexString.fromText('가')); D.set(N('Opt'), d.context.obj([[PDFHexString.fromText('나'), PDFHexString.fromText('둘')], [PDFHexString.fromText('가'), PDFHexString.fromText('하나')]])); } }
+    form.acroForm.dict.set(N('NeedAppearances'), d.context.obj(true)); await take(await again(d), [1], { crop: async (n, r, say) => { said.push(say); return PNG; } });
+    assert.deepEqual(said, ['홍길동', '하나'].map(text => ({ text, size: 11, color: [0, 0, 1], align: 1, multi: false, comb: 0, line: [1, 0, 0], back: [1, 1, 1] })));
   }
   // 편집: 겹치는 칸만 쪽에 새기고 서식에서 뺀다. 남은 칸은 계속 채울 수 있다
   {
