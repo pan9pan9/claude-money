@@ -1,0 +1,26 @@
+/* 엑셀 CSV 변환: 표마다 한 줄인 목록과 저장할 표 미리보기 */
+.xc-list .file{grid-template-columns:minmax(0,1fr) auto;cursor:default}
+.xc-list .file:has([aria-pressed=true]):not(:only-child){background:var(--ds-fill)}
+.xc-list:has(li:nth-child(6)){max-height:480px;overflow-y:auto;overscroll-behavior:contain;padding-inline:var(--ds-space-12);margin-inline:calc(-1*var(--ds-space-12))}
+.xc-pick{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:var(--ds-space-16);padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.xc-pick:focus-visible{outline:none;border-radius:var(--ds-radius-control);box-shadow:var(--ds-focus)}
+.xc-pick .file-info{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xc-ext{font-size:var(--ds-type-small);font-weight:var(--ds-weight-strong);color:var(--ds-text-sub)}
+.file:hover .xc-ext,.file:has([aria-pressed=true]):not(:only-child) .xc-ext{background:var(--ds-surface)}
+#seen-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xc-view{max-height:420px;margin-top:var(--ds-gap-near);overflow:auto;overscroll-behavior-x:contain}
+.xc-view:focus-visible{outline:none;border-radius:var(--ds-radius-inner);box-shadow:var(--ds-focus)}
+.xc-view table{border-collapse:separate;border-spacing:0;font-size:var(--ds-type-small);line-height:var(--ds-line-ui);font-variant-numeric:tabular-nums}
+.xc-view :is(th,td){max-width:220px;height:40px;padding:var(--ds-space-8) var(--ds-space-12);border-bottom:var(--ds-hair) solid var(--ds-line);overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap}
+.xc-view thead th{position:sticky;top:0;background:var(--ds-surface);font-weight:var(--ds-weight-strong)}
+.xc-view .is-n{text-align:right}
+.xc-view tr>:first-child{padding-left:0;color:var(--ds-text-mute);font-weight:var(--ds-weight-body);text-align:right}
+.xc #note .ds-banner__message{white-space:pre-line}
+.xc #join-box{gap:var(--ds-gap-near)}
+@media (max-width:767px){
+  .xc-pick{grid-template-columns:48px minmax(0,1fr);gap:var(--ds-space-12)}
+  .xc-list .file{gap:var(--ds-space-4)}
+  .xc-list .file-acts{grid-column:auto;gap:0}
+  .xc-list .file-acts .file-act{min-width:44px}
+  .xc-view{max-height:320px}
+}
