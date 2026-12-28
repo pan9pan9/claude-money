@@ -16,8 +16,9 @@
 | 급여·세금 | [연봉 실수령액](https://tool.pangpang.me/salary) · [연말정산](https://tool.pangpang.me/year-end-tax) · [연차](https://tool.pangpang.me/annual-leave) · [주휴수당](https://tool.pangpang.me/weekly-holiday-pay) · [프리랜서 3.3%](https://tool.pangpang.me/freelancer-tax) · [기타소득 8.8%](https://tool.pangpang.me/other-income-tax) |
 | 대진표 | [토너먼트](https://tool.pangpang.me/tournament) · [리그전](https://tool.pangpang.me/league) · [조별리그](https://tool.pangpang.me/group-stage) · [더블 엘리미네이션](https://tool.pangpang.me/double-elimination) · [배드민턴](https://tool.pangpang.me/badminton) · [KDK](https://tool.pangpang.me/kdk) |
 | 뽑기·게임 | [핀볼 뽑기](https://tool.pangpang.me/pinball) · [사다리타기](https://tool.pangpang.me/ladder) · [돌림판](https://tool.pangpang.me/wheel) · [오목](https://tool.pangpang.me/omok) · [체스](https://tool.pangpang.me/chess) · [스도쿠](https://tool.pangpang.me/sudoku) · [타자연습](https://tool.pangpang.me/typing) |
-| 달력·글·QR | [2027 달력](https://tool.pangpang.me/calendar) · [글자수 세기](https://tool.pangpang.me/character-count) · [QR코드](https://tool.pangpang.me/qr-code) |
+| 달력·글·QR | [2027 달력](https://tool.pangpang.me/calendar) · [글자수 세기](https://tool.pangpang.me/character-count) · [특수문자 모음](https://tool.pangpang.me/special-characters) · [QR코드](https://tool.pangpang.me/qr-code) |
 | 가게·부업 | [공정위 문구](https://tool.pangpang.me/ad-disclosure) · [판매가·마진율](https://tool.pangpang.me/price-margin) · [크몽 수수료](https://tool.pangpang.me/kmong-fee) · [통신판매업 신고 면제](https://tool.pangpang.me/online-sales-report) · [영양성분표시 대상](https://tool.pangpang.me/nutrition-label-check) · [알레르기 표시](https://tool.pangpang.me/allergy-label) |
+| 기기 테스트 | [키보드 테스트](https://tool.pangpang.me/keyboard-test) |
 
 ## 폴더
 

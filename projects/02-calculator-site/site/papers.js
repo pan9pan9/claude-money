@@ -290,5 +290,6 @@
     return pageCanvas(it.doc, n, k, rot);
   }
 
+  api.inside = { read, toast, sizer, Say, hangul, build, open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free };
   root.Papers = api;
 })(globalThis);
