@@ -1,80 +1,82 @@
 /* 대진표 쪽 공통(토너먼트·더블 엘리미네이션·리그전·조별리그·배드민턴). 명단과 결과 창의 나머지는 kdk.css: 이어지는 대진 그림, 진행 칸, 이긴 쪽 고르는 창 */
-.cups{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-24)}
+.cups{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-gap-part)}
 .cups[hidden],.cups [hidden],.vs-draw[hidden]{display:none}
-.cups-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:var(--ds-space-24);align-items:start}
+.cups-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:var(--ds-gap-part);align-items:start}
 .cups-now{display:grid;gap:var(--ds-space-12)}
 .cups-now .hint{margin:0}
-.cups-vs{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--ds-space-4) var(--ds-space-12);margin-top:var(--ds-space-8);font-size:var(--ds-text-lead-size)}
+.cups-vs{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--ds-space-4) var(--ds-space-12);margin-top:var(--ds-space-8);font-size:var(--ds-type-large)}
 .cups-vs b{overflow-wrap:anywhere}
 .cups-vs span{color:var(--ds-palette-brand-200)}
 .cups-vs.is-foe span{order:-1}
 .kdk-mine .ds-button{width:100%;margin-top:var(--ds-space-16)}
-.cups .kdk-where{font-size:var(--ds-text-number-size)}
+.cups .kdk-where{font-size:var(--ds-type-section)}
 .cups-acts{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));display:grid}
 .cups-blank{grid-column:1/-1;display:grid;gap:var(--ds-space-16)}
 .champ{display:flex;flex-wrap:wrap;gap:var(--ds-space-8) var(--ds-space-24)}
 .champ span{display:flex;align-items:baseline;gap:var(--ds-space-8)}
 .champ i{font-style:normal;color:var(--ds-text-sub)}
-.champ .is-first b{font-size:var(--ds-text-lead-size);color:var(--ds-palette-accent-700)}
+.champ .is-first b{font-size:var(--ds-type-large);color:var(--ds-palette-accent-700)}
 .cups>*,.cup{min-width:0}
 #cup{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-32)}
-.cup-title{margin:0 0 var(--ds-space-8);font-size:var(--ds-text-title-md-size)}
+.cup-title{margin:0 0 var(--ds-space-8);font-size:var(--ds-type-strong)}
 .cup-roll{overflow-x:auto;margin-inline:calc(var(--ds-space-4)*-1);padding:var(--ds-space-4) var(--ds-space-4) var(--ds-space-12);-webkit-overflow-scrolling:touch}
-.cup-roll:focus-visible{outline:none;box-shadow:var(--ds-focus-ring);border-radius:var(--ds-radius-6)}
-.cup-cols{position:relative;display:flex;gap:40px;width:max-content;min-width:100%}
+.cup-roll:focus-visible{outline:none;box-shadow:var(--ds-focus);border-radius:var(--ds-radius-control)}
+.cup-cols{position:relative;display:flex;gap:var(--ds-space-48);width:max-content;min-width:100%}
 .cup-lines{position:absolute;left:0;top:0;pointer-events:none}
-.cup-lines path{fill:none;stroke:var(--ds-line);stroke-width:2}
+.cup-lines path{fill:none;stroke:var(--ds-palette-gray-300);stroke-width:2}
 .cup-lines .is-on{stroke:var(--ds-palette-brand-600)}
 .cup-col{display:flex;flex-direction:column;flex:1 0 176px;min-width:0;max-width:260px}
-.cup-col h4{margin:0;font-size:var(--ds-text-body-size);font-weight:var(--ds-font-weight-regular);color:var(--ds-text-sub)}
+.cup-col h4{margin:0;font-size:var(--ds-type-small);font-weight:var(--ds-weight-body);color:var(--ds-text-sub)}
 .cup-list{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:var(--ds-space-8)}
-.cup-game{position:relative;display:block;width:100%;margin-top:22px;padding:0;border:var(--ds-border-width) solid var(--ds-line-control);border-radius:var(--ds-radius-6);background:var(--ds-surface);color:var(--ds-palette-gray-900);font:inherit;text-align:left}
+.cup-game{position:relative;display:block;width:100%;margin-top:var(--ds-space-24);padding:0;border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill);overflow:visible;color:var(--ds-palette-gray-900);font:inherit;text-align:left}
 button.cup-game{cursor:pointer}
-button.cup-game:hover{background:var(--ds-palette-gray-50)}
-.cup-game:focus-visible{outline:none;box-shadow:var(--ds-focus-ring)}
-.cup-game.is-now{border-color:var(--ds-palette-brand-600);background:var(--ds-palette-brand-50)}
-.cup-game.is-bye{border-style:dashed;border-color:var(--ds-palette-gray-300)}
+button.cup-game:hover{background:var(--ds-fill-hover)}
+.cup-game:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.cup-game.is-now{background:var(--ds-palette-brand-200)}
+button.cup-game.is-now:hover{background:var(--ds-palette-brand-300)}
+.cup-game.is-bye{background:var(--ds-surface-sub)}
 .cup-game.is-gone{visibility:hidden;min-height:80px}
-.cup-no{position:absolute;left:0;bottom:100%;font-size:var(--ds-text-body-size);line-height:20px;color:var(--ds-text-sub)}
+.cup-no{position:absolute;left:0;bottom:100%;font-size:var(--ds-type-small);line-height:20px;color:var(--ds-text-sub)}
 .cup-row{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-8);height:40px;padding-inline:var(--ds-space-12)}
-.cup-row+.cup-row{border-top:var(--ds-border-width) solid var(--ds-line)}
+.cup-row+.cup-row{box-shadow:inset 0 1px 0 var(--ds-surface)}
 .cup-row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cup-row i{flex:none;font-style:normal;font-weight:var(--ds-font-weight-bold);font-variant-numeric:tabular-nums}
-.cup-row.is-soft b,.cup-row.is-lost :is(b,i){font-weight:var(--ds-font-weight-regular);color:var(--ds-text-sub)}
-.cup-row.is-soft{font-size:var(--ds-text-body-size)}
+.cup-row i{flex:none;font-style:normal;font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums}
+.cup-row.is-soft b,.cup-row.is-lost :is(b,i){font-weight:var(--ds-weight-body);color:var(--ds-text-sub)}
+.cup-row.is-soft{font-size:var(--ds-type-small)}
 .cup-row.is-won{color:var(--ds-palette-brand-600)}
-.cup-row.is-me{background:var(--ds-palette-accent-100)}
+.cup-row.is-me{border-radius:var(--ds-radius-control);background:var(--ds-palette-accent-100)}
 .vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-12);margin-top:var(--ds-space-16)}
 .vs-side{display:grid;gap:var(--ds-space-8);min-width:0}
-.vs-side .ds-input{text-align:center;font-size:var(--ds-text-lead-size);font-variant-numeric:tabular-nums}
-.vs-win{display:grid;align-content:center;gap:var(--ds-space-4);width:100%;min-height:88px;padding:var(--ds-space-8);border:var(--ds-border-width) solid var(--ds-line-control);border-radius:var(--ds-radius-6);background:var(--ds-surface);color:var(--ds-palette-gray-900);font:inherit;text-align:center;cursor:pointer}
-.vs-win b{font-size:var(--ds-text-title-md-size);overflow-wrap:anywhere}
-.vs-win span{font-size:var(--ds-text-body-size);color:var(--ds-text-sub)}
-.vs-win:hover{background:var(--ds-palette-gray-50)}
-.vs-win[aria-pressed=true]{border-color:var(--ds-picked-line);background:var(--ds-picked-surface);box-shadow:var(--ds-picked-ring)}
-.vs-win:focus-visible{outline:none;box-shadow:var(--ds-focus-ring)}
+.vs-side .ds-input{text-align:center;font-size:var(--ds-type-large);font-variant-numeric:tabular-nums}
+.vs-win{display:grid;align-content:center;gap:var(--ds-space-4);width:100%;min-height:88px;padding:var(--ds-space-8);border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill);color:var(--ds-palette-gray-900);font:inherit;text-align:center;cursor:pointer}
+.vs-win b{font-size:var(--ds-type-strong);overflow-wrap:anywhere}
+.vs-win span{font-size:var(--ds-type-small);color:var(--ds-text-sub)}
+.vs-win:hover{background:var(--ds-fill-hover)}
+.vs-win[aria-pressed=true]{background:var(--ds-picked);color:var(--ds-picked-text)}
+.vs-win[aria-pressed=true] span{color:inherit}
+.vs-win:focus-visible{outline:none;box-shadow:var(--ds-focus)}
 .vs-draw{min-height:48px;margin-top:var(--ds-space-12)}
 .signer .vs~.hint{margin-top:var(--ds-space-12)}
 /* 리그: 라운드 제목, 순위표의 올라가는 팀, 가로와 세로에 팀을 놓은 표 */
 .match-games{display:grid;margin-top:var(--ds-space-16)}
-.match-games h3{display:flex;justify-content:space-between;gap:var(--ds-space-8);margin-top:var(--ds-space-16);padding-bottom:var(--ds-space-8);font-size:var(--ds-text-body-size);color:var(--ds-text-sub)}
+.match-games h3{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ds-space-8);margin-top:var(--ds-space-32);padding-bottom:var(--ds-space-8);font-size:var(--ds-type-strong);line-height:var(--ds-line-ui)}
 .match-games h3:first-child{margin-top:0}
-.match-games h3 span{min-width:0;font-weight:var(--ds-font-weight-regular);overflow-wrap:anywhere;text-align:right}
+.match-games h3 span{min-width:0;font-size:var(--ds-type-small);font-weight:var(--ds-weight-body);color:var(--ds-text-mute);overflow-wrap:anywhere;text-align:right}
 .cups .kdk-rank :is(th,td):nth-child(n+3){min-width:36px}
 .cups .kdk-rank :is(th,td):last-child{min-width:44px}
-.kdk-rank .is-up td:first-child{font-weight:var(--ds-font-weight-bold);color:var(--ds-palette-accent-700)}
+.kdk-rank .is-up td:first-child{font-weight:var(--ds-weight-strong);color:var(--ds-palette-accent-700)}
 .cross{overflow-x:auto;margin-top:var(--ds-space-8);padding-bottom:var(--ds-space-8)}
-.cross:focus-visible{outline:none;box-shadow:var(--ds-focus-ring);border-radius:var(--ds-radius-6)}
+.cross:focus-visible{outline:none;box-shadow:var(--ds-focus);border-radius:var(--ds-radius-control)}
 .cross table{min-width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.cross :is(th,td){min-width:64px;max-width:120px;height:44px;padding:var(--ds-space-4) var(--ds-space-8);border:var(--ds-border-width) solid var(--ds-line);text-align:center}
-.cross th{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--ds-text-body-size);font-weight:var(--ds-font-weight-bold)}
+.cross :is(th,td){min-width:64px;max-width:120px;height:44px;padding:var(--ds-space-4) var(--ds-space-8);border-bottom:var(--ds-hair) solid var(--ds-line);text-align:center}
+.cross th{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--ds-type-small);font-weight:var(--ds-weight-strong)}
 .cross tbody th{position:sticky;left:0;background:var(--ds-surface);text-align:left}
 .cross td span{display:block;color:var(--ds-text-sub)}
-.cross td .is-won{font-weight:var(--ds-font-weight-bold);color:var(--ds-text-brand)}
+.cross td .is-won{font-weight:var(--ds-weight-strong);color:var(--ds-text-brand)}
 .cross .is-self{background:var(--ds-palette-gray-100)}
 .cross .is-me :is(th,td:not(.is-self)){background:var(--ds-palette-accent-100)}
 /* 조별리그: 조마다 한 칸, 추첨으로 가른 곳, 다음 순위 팀 */
-.pools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:var(--ds-space-24);align-items:start}
+.pools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:var(--ds-gap-part);align-items:start}
 .pool{min-width:0}
 .pool-tie{display:grid;gap:var(--ds-space-12);margin-top:var(--ds-space-12)}
 .pool-tie .hint{margin:0}
@@ -85,7 +87,7 @@ button.cup-game:hover{background:var(--ds-palette-gray-50)}
 .kdk-who.is-crew li{align-items:center}
 .kdk-who.is-crew b{flex:1}
 .crew-set{display:flex;flex:none;align-items:center;gap:var(--ds-space-8)}
-.crew-set [aria-pressed=true],.crew .chips [aria-pressed=true]{border-color:var(--ds-picked-line);background:var(--ds-picked-surface);box-shadow:var(--ds-picked-ring)}
+.crew-set [aria-pressed=true],.crew .chips [aria-pressed=true]{background:var(--ds-picked);color:var(--ds-picked-text)}
 .crew-set .ds-select-wrap{width:92px}
 .crew-set select{min-height:44px;height:44px;padding-inline:var(--ds-space-12) var(--ds-space-32)}
 .crew{margin-top:var(--ds-space-16)}
@@ -95,11 +97,11 @@ button.cup-game:hover{background:var(--ds-palette-gray-50)}
 .crew-open{grid-column:1/-1;display:grid}
 .crew-open~#edit{grid-column:auto}
 @media (max-width:1023px){
-  .cups{gap:var(--ds-space-16)}
+  .cups{gap:var(--ds-space-48)}
 }
 @media (max-width:767px){
   .cups-top{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16)}
-  .cup-cols{gap:28px}
+  .cup-cols{gap:var(--ds-space-32)}
   .cup-col{flex-basis:160px}
   .cups-acts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

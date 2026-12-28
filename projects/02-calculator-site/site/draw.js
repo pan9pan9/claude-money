@@ -16,7 +16,9 @@
   // 여럿을 구분하는 색. 모두 흰 글자가 읽히고, 옆에 놓일 색끼리 다르다
   const COLORS = ['#1d4ed8', '#c2410c', '#15803d', '#be185d', '#0e7490', '#7c3aed', '#a16207', '#1c2742', '#b91c1c', '#0f766e', '#a21caf', '#4d7c0f'];
   const color = (i, n = 0) => COLORS[n > 1 && i === n - 1 && i % COLORS.length === 0 ? 6 : i % COLORS.length];
-  const api = { pick, shuffle, names, item, pack, unpack, COLORS, color };
+  // '3번', '3팀'처럼 이름 대신 넣은 번호
+  const isNumber = s => /^\d{1,2}(번|팀)$/.test(s);
+  const api = { pick, shuffle, names, item, pack, unpack, COLORS, color, isNumber };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   const FONT = '"Pretendard Variable", Pretendard, sans-serif', touch = matchMedia('(pointer: coarse)').matches, apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -43,6 +45,17 @@
   api.forget = () => history.replaceState(null, '');
   api.keep = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} };
   api.kept = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
+  // 인원 고르기(build.js의 many). min~max의 모든 수를 누르거나, 쓰거나, 하나씩 바꾼다. floor는 이름을 적은 사람 수라서 그 아래로는 못 내린다
+  api.crowd = ({ min, max, change }) => {
+    const at = id => document.getElementById(id), box = at('n'), less = at('n-less'), more = at('n-more'), all = [...at('n-all').children]; let n = Number(box.value), floor = min;
+    const paint = (keep = false) => { if (!keep) box.value = n; less.disabled = n <= floor; more.disabled = n >= max; all.forEach(b => { const v = Number(b.textContent); b.setAttribute('aria-pressed', v === n); b.disabled = v < floor; }); };
+    const set = (v, quiet = false, keep = false) => { n = Math.min(max, Math.max(floor, v)); paint(keep); if (!quiet) change(); };
+    less.addEventListener('click', () => set(n - 1)); more.addEventListener('click', () => set(n + 1)); all.forEach(b => b.addEventListener('click', () => set(Number(b.textContent))));
+    box.addEventListener('input', () => { const v = Number(box.value.replace(/\D/g, '')); if (v >= floor && v <= max) set(v, false, true); }); box.addEventListener('blur', () => paint()); box.addEventListener('focus', () => box.select()); paint();
+    return { get n() { return n; }, set, least(v) { floor = Math.min(max, Math.max(min, v)); if (n < floor) n = floor; paint(); } };
+  };
+  // 이름을 적지 않은 자리는 번호로 부른다
+  api.numbered = (names, n, unit) => [...names, ...Array.from({ length: Math.max(0, n - names.length) }, (_, i) => `${names.length + i + 1}${unit === '팀' ? '팀' : '번'}`)];
   // 뽑기 도구 화면에 똑같이 있는 단추
   api.setup = () => {
     const $ = id => document.getElementById(id), full = $('full'), board = $('board');

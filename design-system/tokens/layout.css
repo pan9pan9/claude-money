@@ -1,8 +1,0 @@
-:root {
-  /* 화면 너비 기준: 휴대폰 767 이하, 태블릿과 좁은 창 768~1023, 컴퓨터 1024 이상.
-     CSS 미디어쿼리에는 숫자를 그대로 쓰고 767, 768, 1023 말고는 쓰지 않는다(test.js가 막는다). */
-  --ds-layout-page-max: 1080px;
-  --ds-layout-reading-max: 680px;
-  --ds-layout-side: 304px;
-  --ds-layout-header-height: 64px;
-}

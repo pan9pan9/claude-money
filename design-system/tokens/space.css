@@ -1,0 +1,38 @@
+/* 여백. 값은 이 열 개뿐이고, 되도록 아래의 역할 이름을 쓴다. 상자나 선 대신 여백으로 나눈다:
+   같은 묶음은 가깝게, 다른 묶음은 확실히 멀게. 역할끼리는 두 배 가까이 차이가 난다. */
+:root {
+  --ds-space-2: 2px;
+  --ds-space-4: 4px;
+  --ds-space-8: 8px;
+  --ds-space-12: 12px;
+  --ds-space-16: 16px;
+  --ds-space-24: 24px;
+  --ds-space-32: 32px;
+  --ds-space-48: 48px;
+  --ds-space-64: 64px;
+  --ds-space-96: 96px;
+
+  --ds-gap-label: var(--ds-space-8);    /* 이름표와 칸, 칸과 추천 값 */
+  --ds-gap-near: var(--ds-space-12);    /* 같은 묶음 안에 나란한 것 */
+  --ds-gap-field: var(--ds-space-32);   /* 칸과 다음 칸 */
+  --ds-gap-part: var(--ds-space-64);    /* 넣는 쪽과 답, 작은 구역 */
+  --ds-gap-section: var(--ds-space-96); /* 도구와 설명글, 큰 구역 */
+  --ds-gutter: var(--ds-space-24);      /* 화면 양옆 */
+
+  --ds-page-max: 1080px;
+  --ds-read-max: 680px;
+  --ds-side: 240px;
+}
+/* 화면 폭 기준은 셋이다: 휴대폰 767 이하, 태블릿과 좁은 창 768~1023, 컴퓨터 1024 이상. 다른 숫자는 test.js가 막는다. */
+@media (max-width: 1023px) {
+  :root {
+    --ds-gap-part: var(--ds-space-48);
+    --ds-gap-section: var(--ds-space-64);
+  }
+}
+@media (max-width: 767px) {
+  :root {
+    --ds-gap-field: var(--ds-space-24);
+    --ds-gutter: var(--ds-space-16);
+  }
+}

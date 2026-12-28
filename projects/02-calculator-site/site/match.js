@@ -93,14 +93,16 @@
   }
 
   // 이름을 고치거나 둘까지 바꿔 넣은 명단인지. 자리를 바꾼 것이면 결과가 다른 사람에게 붙으므로 아니다
-  const renamed = (was, now) => was.length === now.length && (l => l.length <= 2 && l.every(s => !was.includes(s)))(now.filter((s, i) => s !== was[i]));
+  // 번호로만 있던 자리에 이름을 적은 것은 몇이든 고친 것으로 본다
+  const blank = s => /^\d{1,2}(번|팀)$/.test(s);
+  const renamed = (was, now) => was.length === now.length && (l => l.length <= 2 && l.every(s => !was.includes(s)))(now.filter((s, i) => s !== was[i] && !blank(was[i])));
 
   // ---- 링크로 받은 값 ----
   const isNames = (a, min, max) => Array.isArray(a) && a.length >= min && a.length <= max && a.every(s => typeof s === 'string' && s && s.length <= 30);
   const isResult = (v, draw) => v === 0 || Array.isArray(v) && (v.length === 1 || v.length === 3 && v.slice(1).every(x => Number.isInteger(x) && x >= 0 && x <= 999)) && (v[0] === 0 || v[0] === 1 || draw && v[0] === 2) && (v.length === 1 || v[1] === v[2] || v[0] === (v[1] > v[2] ? 0 : 1));
   const isResults = (a, n, draw) => Array.isArray(a) && a.length === n && a.every(v => isResult(v, draw));
   const signed = v => v > 0 ? '+' + v : v < 0 ? '−' + -v : '0';
-  const api = { range, people, full, spread, seats, single, double, resolve, change, lost, called, league, standings, renamed, isNames, isResult, isResults, signed };
+  const api = { range, people, full, spread, seats, single, double, resolve, change, lost, called, league, standings, blank, renamed, isNames, isResult, isResults, signed };
   if (typeof module !== 'undefined') { module.exports = api; return; }
   root.Match = api;
 })(globalThis);

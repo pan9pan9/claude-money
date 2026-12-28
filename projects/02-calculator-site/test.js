@@ -56,6 +56,8 @@ const css = require('fs').readFileSync(__dirname + '/site/style.css', 'utf8');
     for (const m of line.matchAll(/@media ([^{]*)/g)) if (/width/.test(m[1]) && !WIDE.includes(m[1].trim())) say(`폭 기준은 767·768·1023만 쓴다: ${m[1].trim()}`);
     for (const m of line.matchAll(/font-size:\s*([^;}]+)/g)) if (!/^(var\(|inherit)/.test(m[1]) && !line.includes('.ink{') && !line.includes('#typer')) say(`글씨 크기는 토큰만 쓴다: ${m[1]}`);
     if (/#[0-9a-f]{3,8}\b(?=[^{}]*[;}])/i.test(line.replace(/^[^{]*\{/, '')) && !/#000\b/.test(line)) say('색 번호 대신 토큰을 쓴다');
+    for (const m of line.matchAll(/(?:^|[^\w-])((?:margin|padding|(?:row-|column-)?gap)(?:-[a-z-]+)?):\s*([^;}]+)/g)) if (/\d(px|r?em)\b/.test(m[2].replace(/var\([^)]*\)/g, '').replace(/calc\(50vw - \d+px\)/, ''))) say(`여백은 토큰만 쓴다: ${m[1]}:${m[2]}`);
+    for (const m of line.matchAll(/(?:^|[^\w-])border(?:-(?:top|right|left))?:\s*([^;}]+)/g)) if (!/^(0|none|inherit)/.test(m[1].trim()) && !/dashed/.test(m[1]) && !line.includes('.grip{') && !line.includes('.t-grid i{')) say(`테두리를 두르지 않는다(줄 사이 border-bottom만 된다). 여백이나 바탕색으로 나눈다: border:${m[1]}`);
     for (const m of line.matchAll(/border-radius:\s*([^;}]+)/g)) if (!/var\(|^(50%|0|2px|16px)$/.test(m[1].trim())) say(`모서리는 토큰만 쓴다: ${m[1]}`); });
   assert.deepEqual(bad, []);
   // 도구 쪽은 '도구 → 설명글과 옆 목록' 틀을 지킨다

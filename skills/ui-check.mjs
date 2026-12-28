@@ -13,7 +13,7 @@ const arg = name => { const i = process.argv.indexOf('--' + name); return i < 0 
 const SHOTS = arg('shots'), ONLY = arg('only').split(',').filter(Boolean);
 const WIDTHS = (arg('widths') || '320,375,600,768,900,1024,1440').split(',').map(Number);
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', png: 'image/png', ico: 'image/x-icon', webmanifest: 'application/manifest+json', xml: 'text/xml', txt: 'text/plain' };
+const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', png: 'image/png', ico: 'image/x-icon', svg: 'image/svg+xml', webmanifest: 'application/manifest+json', xml: 'text/xml', txt: 'text/plain' };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /** 쪽을 연 뒤 눌러 볼 것: [이름, 쪽 안에서 돌릴 코드]. 파일을 넣거나 결과가 나온 화면까지 본다. 폭은 SOME만 */
@@ -47,7 +47,7 @@ const FILES = {
   league: [['명단', `T.type('names','한강 FC\\n남산 FC\\n북악 FC\\n관악 FC\\n서초 유나이티드 축구 동호회\\n마포구청\\n송파')`], ['대진표', `T.click('make');await T.until(()=>T.see('play'));T.type('me','4')`], ['결과 창', `T.type('me','');T.click('mine-go');await T.until(()=>document.getElementById('pad').open)`], ['끝', `T.type('pad-s0','2');T.type('pad-s1','2');T.click('pad-save');for(let i=0;i<30&&document.getElementById('mine-go').hidden===false;i++){T.click('mine-go');T.type('pad-s0',i%4);T.type('pad-s1',(i*3)%5);T.click('pad-save')}`]],
   'group-stage': [['명단', `T.type('names',Array.from({length:14},(_,i)=>['한강 FC','남산 FC','서초 유나이티드 축구 동호회','마포구청'][i%4]+(i+1)).join('\\n'));T.type('g','3')`], ['대진표', `T.click('make');await T.until(()=>T.see('play'));T.type('me','4')`], ['조별 끝', `T.type('me','');for(let i=0;i<60&&!/^조별 리그 끝/.test(document.getElementById('left').textContent);i++){T.click('mine-go');T.type('pad-s0','1');T.type('pad-s1','1');T.click('pad-save')}`], ['끝', `for(let i=0;i<20&&!document.getElementById('mine-go').hidden;i++){T.click('mine-go');T.type('pad-s0','2');T.type('pad-s1','1');T.click('pad-save')}`]],
   badminton: [['명단', `T.type('names',Array.from({length:14},(_,i)=>['김하늘','남궁바다나','이수','최강산'][i%4]+(i+1)+(i%5<3?' 남 ':' 여 ')+'ABCD'[i%4]).join('\\n'));T.type('kind','set');T.type('level','1')`], ['대진표', `T.click('make');await T.until(()=>T.see('play'));T.type('me','4')`], ['사람 바꾸기', `T.type('me','');T.click('mine-go');T.click('pad-w0');T.click('pad-save');T.click('crew-open');T.type('crew-new','박구름 여 C');document.querySelector('#crew-list button').click()`], ['끝', `T.click('crew-go');for(let i=0;i<60&&!document.getElementById('mine-go').hidden;i++){T.click('mine-go');T.type('pad-s0',21);T.type('pad-s1',i%20);T.click('pad-save')}`]],
-  kdk: [['명단', `T.type('names','김민수\\n박지훈\\n이수진\\n최영호\\n정미경\\n한동석\\n오세라\\n황보윤태식');await T.until(()=>!document.getElementById('make').disabled)`], ['대진표', `T.click('make');await T.until(()=>T.see('play'));T.type('me','2')`], ['점수 창', `document.querySelector('.kdk-game').click();await T.until(()=>document.getElementById('pad').open)`], ['순위', `document.querySelectorAll('#pad-k0 button')[6].click();document.querySelectorAll('#pad-k1 button')[3].click();T.click('pad-save');await T.until(()=>T.see('rank-box'))`]],
+  kdk: [['인원', `document.querySelectorAll('#n-all button')[3].click();await T.until(()=>document.getElementById('sum').textContent.includes('7경기'))`], ['번호로 대진표', `T.click('make');await T.until(()=>T.see('play'));if(!document.getElementById('games').textContent.includes('7번'))throw Error('번호가 없음')`], ['명단', `T.click('edit');document.getElementById('names-box').open=true;T.type('names','김민수\\n박지훈\\n이수진\\n최영호\\n정미경\\n한동석\\n오세라\\n황보윤태식');await T.until(()=>!document.getElementById('make').disabled)`], ['대진표', `T.click('make');await T.until(()=>T.see('play'));T.type('me','2')`], ['점수 창', `document.querySelector('.kdk-game').click();await T.until(()=>document.getElementById('pad').open)`], ['순위', `document.querySelectorAll('#pad-k0 button')[6].click();document.querySelectorAll('#pad-k1 button')[3].click();T.click('pad-save');await T.until(()=>T.see('rank-box'))`]],
   'annual-leave': [['더 고르기', `document.querySelector('[data-seg=by] [data-v=year]').click();document.querySelector('details').open=true;T.type('hire','2026-05-31');T.type('used','2.5');T.type('quit','2027-05-30');T.type('pay','2,090,000')`], ['여러 명', `document.querySelector('[data-seg=who] [data-v=many]').click();T.type('list','김도구 2024-03-04\\n이연차 2025.7.1\\n황보휴가나무 20260915\\n박민수\\nChristopher Kim 1999-12-31\\n'+Array.from({length:20},(_,i)=>'직원'+i+' 2020-0'+(i%9+1)+'-11').join('\\n'))`], ['엑셀 저장', `T.click('excel');await T.until(()=>document.getElementById('made').textContent.includes('저장했어요'))`]],
   'character-count': [['글 넣음', `T.type('t','도구팡에서 글자수를 세어 보아요. '.repeat(80));T.type('m','1000')`]],
 };
@@ -79,7 +79,7 @@ function inspect() {
     if (e.matches('.ds-button:not(.tool-btn),.step-set button') && lines() > 1) out.push(['단추 글자가 두 줄', name(e), '']);
     if (e.matches('.tool strong,.job') && lines() > 2) out.push(['이름이 세 줄 이상', name(e), '']);
     // 상자 밖으로: 가장 가까운 상자의 안쪽보다 튀어나온 것
-    const box = e.parentElement?.closest('.panel,.tool,.hello,.drop,.unit,.signer,.toast,.bar-top,.faq,.fold,td,th');
+    const box = e.parentElement?.closest('.result,.drop,.unit,.seg:not(.is-list,.is-wrap),.signer,.toast,.kdk-mine,.cup-game,.vs-win,.tips button,.ds-banner,td,th');
     if (box && s.position !== 'absolute' && s.position !== 'fixed' && !box.matches('.is-app')) {
       let cut = false; for (let p = e.parentElement; p && p !== box.parentElement; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)) { cut = true; break; }
       const q = box.getBoundingClientRect(); if (!cut && (r.right > q.right + 1 || r.left < q.left - 1)) out.push(['상자 밖으로 나감', `${name(e)} (상자 ${name(box).split(' ')[0]})`, `${Math.round(Math.max(r.right - q.right, q.left - r.left))}px`]);
@@ -128,8 +128,9 @@ const ws = await new Promise((ok, no) => {
 });
 const sock = new WebSocket(ws), wait = new Map(); let id = 0;
 await new Promise(r => sock.onopen = r);
-sock.onmessage = m => { const d = JSON.parse(m.data); if (d.id && wait.has(d.id)) { const [ok, no] = wait.get(d.id); wait.delete(d.id); d.error ? no(new Error(d.error.message)) : ok(d.result); } };
-const send = (method, params = {}, sessionId) => new Promise((ok, no) => { wait.set(++id, [ok, no]); sock.send(JSON.stringify({ id, method, params, sessionId })); });
+// 물어보는 창(confirm)이 뜨면 '확인'을 눌러 멈추지 않게 한다
+sock.onmessage = m => { const d = JSON.parse(m.data); if (d.method === 'Page.javascriptDialogOpening') send('Page.handleJavaScriptDialog', { accept: true }, d.sessionId).catch(() => {}); if (d.id && wait.has(d.id)) { const [ok, no] = wait.get(d.id); wait.delete(d.id); d.error ? no(new Error(d.error.message)) : ok(d.result); } };
+const send = (method, params = {}, sessionId) => new Promise((ok, no) => { const me = ++id, t = setTimeout(() => { wait.delete(me); no(new Error(`25초 동안 답이 없음: ${method}`)); }, 25000); wait.set(me, [v => { clearTimeout(t); ok(v); }, e => { clearTimeout(t); no(e); }]); sock.send(JSON.stringify({ id, method, params, sessionId })); });
 
 const pages = fs.readdirSync(SITE).filter(f => f.endsWith('.html') && f !== '404.html').map(f => f.replace('.html', '')).filter(p => !ONLY.length || ONLY.includes(p));
 const bad = [], queue = pages.flatMap(p => WIDTHS.map(w => [p, w]));

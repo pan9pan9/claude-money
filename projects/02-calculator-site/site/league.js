@@ -40,7 +40,7 @@
       if (l.res.some(Boolean)) out.push('', '순위', ...rank.map(r => `${r.rank}. ${l.names[r.who]} ${r.win}승 ${r.draw ? r.draw + '무 ' : ''}${r.lose}패${l.rule === 'point' ? ` ${r.point}점` : ''}`)); D.copy(e.currentTarget, out.join('\n')); });
     $('excel').addEventListener('click', e => F.saveXlsx(e.currentTarget, name() + ' 대진표', () => F.xlsx([F.league(sheet())[0]], F.leagueBook(sheet())))); $('hwp').addEventListener('click', e => F.saveHwp(e.currentTarget, name() + ' 대진표', () => F.league(sheet())));
     // 이름이 없는 빈 양식
-    const blank = () => { const n = Number($('blank').value); return { title: `${n}팀 리그전`, names: M.range(n).map(i => `${i + 1}`), rounds: M.league(n), rule: 'point', blank: true }; }, label = () => blank().title + ' 대진표 양식';
+    const blank = () => { const n = ui.n; return { title: `${n}팀 리그전`, names: M.range(n).map(i => `${i + 1}`), rounds: M.league(n), rule: 'point', blank: true }; }, label = () => blank().title + ' 대진표 양식';
     $('blank-hwp').addEventListener('click', e => F.saveHwp(e.currentTarget, label(), () => F.league(blank()))); $('blank-excel').addEventListener('click', e => F.saveXlsx(e.currentTarget, label(), () => { const b = blank(); return F.xlsx([F.league(b)[0]], F.leagueBook({ ...b, names: b.names.map(s => s + '팀') })); }));
   };
   root.League = api;

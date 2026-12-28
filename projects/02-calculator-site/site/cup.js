@@ -49,7 +49,7 @@
     const ui = U.app({
       ...K, min: kind === 'single' ? 2 : 3, team: true, unit: '팀', all: '전체 보기',
       sum: (n, p) => { const bye = M.full(n) - n; return `모두 ${total(n) + (kind === 'single' && p.third === '1' && n > 3 ? 1 : 0)}경기${kind === 'double' && p.again === '1' ? ', 많으면 1경기 더' : ''}${bye ? `. 부전승 ${bye}팀` : ''}`; },
-      build: (list, p, keep) => { const names = keep || p.mode !== 'mix' ? list : D.shuffle(list), l = { names, seed: p.mode === 'seed', [extra]: p[extra] === '1' }; return { ...l, res: keep ? keep.res : Array(make(kind, l).length).fill(null) }; },
+      build: (list, p, keep) => { const names = keep || p.mode !== 'mix' || list.every(M.blank) ? list : D.shuffle(list), l = { names, seed: p.mode === 'seed', [extra]: p[extra] === '1' }; return { ...l, res: keep ? keep.res : Array(make(kind, l).length).fill(null) }; },
       settle: (n, p) => { $('mode-hint').textContent = { mix: '만들 때 자리를 뽑아요.', order: '적은 순서대로 두 팀씩 붙어요.', seed: '잘하는 팀부터 적어 주세요. 1번과 2번은 결승에서야 만나요.' }[p.mode]; },
       read: o => read(kind, o), pack: l => pack(kind, l), show });
     ui.begin();
@@ -58,8 +58,7 @@
     $('again-draw').addEventListener('click', () => ui.start(true)); new ResizeObserver(() => { if (v && !$('play').hidden) U.lines($('cup'), v); }).observe($('cup')); document.fonts?.ready.then(() => { if (v) U.lines($('cup'), v); });
 
     // 이름이 없는 빈 양식
-    if (!$('blank')) return;
-    const empty = () => { const n = Number($('blank').value), list = kind === 'single' ? M.single(n) : M.double(n), v = M.resolve(list, []); return { v, names: Array(n).fill(''), no: U.order(list).no, parts: layout(kind, list, v), title: kind === 'single' ? `${n}강 대진표` : `${n}팀 ${K.title}` }; }, blank = () => { const e = empty(); return F.cup({ ...e, seat: (m, k, linked) => { const s = U.seat(m, k, e.names, e.no, e.v); return linked ? { text: '' } : s; } }); }, label = () => empty().title + ' 양식';
+    const empty = () => { const n = ui.n, list = kind === 'single' ? M.single(n) : M.double(n), v = M.resolve(list, []); return { v, names: Array(n).fill(''), no: U.order(list).no, parts: layout(kind, list, v), title: kind === 'single' && n > 2 && M.full(n) === n ? `${n}강 대진표` : `${n}팀 ${K.title}` }; }, blank = () => { const e = empty(); return F.cup({ ...e, seat: (m, k, linked) => { const s = U.seat(m, k, e.names, e.no, e.v); return linked ? { text: '' } : s; } }); }, label = () => empty().title + ' 양식';
     $('blank-excel').addEventListener('click', e => F.saveXlsx(e.currentTarget, label(), () => F.xlsx(blank()))); $('blank-hwp').addEventListener('click', e => F.saveHwp(e.currentTarget, label(), blank)); $('blank-image').addEventListener('click', async e => { const b = e.currentTarget, q = empty(); D.image(b, await U.picture(q), label() + '.png'); });
   };
   root.Cup = api;

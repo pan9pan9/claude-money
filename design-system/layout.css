@@ -1,109 +1,105 @@
-/* 틀: 머리말, 첫 화면, 쪽 제목, 도구와 결과, 설명글과 옆 목록, 꼬리말.
-   폭 기준은 셋뿐이다. 휴대폰 767 이하, 태블릿과 좁은 창 768~1023, 컴퓨터 1024 이상. */
+/* 틀: 머리말, 첫 화면, 쪽 제목, 도구와 답, 설명글과 옆 목록, 꼬리말. 상자 대신 여백으로 나눈다 */
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;font-family:var(--ds-font-family);font-size:var(--ds-text-reading-size);line-height:var(--ds-text-reading-line-height);color:var(--ds-text);background:var(--ds-surface);word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
-h1,h2,h3,p,ul,dl,dd{margin:0}
-h1,h2,h3,strong,b{font-weight:var(--ds-font-weight-bold)}
-h1,h2{text-wrap:balance}
-a{color:var(--ds-text-brand);text-underline-offset:var(--ds-text-underline-offset)}
-a:hover{color:var(--ds-palette-brand-700)}
-a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius-6);box-shadow:var(--ds-focus-ring)}
+body{margin:0;font-family:var(--ds-font-family);font-size:var(--ds-type-body);line-height:var(--ds-line-read);color:var(--ds-text);background:var(--ds-surface);word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0}
+h1,h2,h3{font-weight:var(--ds-weight-title);text-wrap:balance}
+strong,b{font-weight:var(--ds-weight-strong)}
+a{color:inherit;text-decoration-color:var(--ds-palette-gray-300);text-underline-offset:4px}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius-tag);box-shadow:var(--ds-focus)}
 [hidden]{display:none!important}
-.wrap{width:100%;max-width:var(--ds-layout-page-max);margin:0 auto;padding-inline:var(--ds-space-24)}
-.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-24)}
+.wrap{width:100%;max-width:var(--ds-page-max);margin:0 auto;padding-inline:var(--ds-gutter)}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-gap-field)}
 /* 비어 있는 안내 자리는 간격을 차지하지 않게 한다(화면 읽기 프로그램에는 남긴다) */
 .stack>:is(p,div,ul,ol,dl):empty{position:absolute}
 /* 짧은 것 두 개를 나란히. 좁으면 저절로 한 줄에 하나씩 */
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:var(--ds-space-16);align-items:end}
-.two:has(>.ds-button){gap:var(--ds-space-8)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:var(--ds-gap-field) var(--ds-space-16);align-items:end}
+.two:has(>.ds-button){gap:var(--ds-gap-label)}
 
-.site-header{border-bottom:var(--ds-border-width) solid var(--ds-line)}
-.site-header .wrap{height:var(--ds-layout-header-height);display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-16)}
-.logo{display:inline-flex;align-items:center;gap:var(--ds-space-8);font-size:var(--ds-text-title-md-size);font-weight:var(--ds-font-weight-bold);color:var(--ds-text);text-decoration:none}
+.site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-16);height:72px}
+.logo{display:inline-flex;align-items:center;gap:var(--ds-space-8);font-size:var(--ds-type-large);font-weight:var(--ds-weight-title);letter-spacing:-.02em;text-decoration:none}
 .logo svg{width:28px;height:28px}
-.site-nav{display:flex;gap:var(--ds-space-4);margin-right:calc(-1*var(--ds-space-12))}
+.site-nav{display:flex;gap:var(--ds-space-24)}
+.site-nav a{padding-block:var(--ds-space-8);font-size:var(--ds-type-label);font-weight:var(--ds-weight-name);color:var(--ds-text-sub);text-decoration:none}
+.site-nav a:hover{color:var(--ds-text)}
 
-/* 첫 화면 */
-.home{padding-top:var(--ds-space-32)}
-.hello{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-32);align-items:center;padding:var(--ds-space-32);border-radius:var(--ds-radius-10);background:var(--ds-surface-tint)}
-.hello h1{font-size:var(--ds-text-page-size);line-height:var(--ds-text-page-line-height);letter-spacing:-.02em}
-.hello .drop{min-height:0;padding:var(--ds-space-24) var(--ds-space-16);background:var(--ds-surface)}
-.hello .drop:hover,.hello .drop.is-over{background:var(--ds-palette-brand-100)}
-.search{position:relative;display:block;margin-top:var(--ds-space-16)}
-.search .ds-system-icon{position:absolute;left:var(--ds-space-16);top:12px;color:var(--ds-text-mute);pointer-events:none}
-.search .ds-input{padding-left:48px}
-#todo{padding:var(--ds-space-16);border:var(--ds-border-width) solid var(--ds-line-tint);border-radius:var(--ds-radius-10);background:var(--ds-surface)}
-#todo-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--ds-space-8);margin-block:var(--ds-space-12)}
+/* 첫 화면: 질문 하나와 찾는 칸이 가장 크고, 도구는 묶음마다 넉넉히 띄운다 */
+.hello{max-width:var(--ds-read-max);padding-block:var(--ds-gap-part)}
+.hello h1{font-size:var(--ds-type-display);line-height:var(--ds-line-tight);letter-spacing:-.03em}
+.search{position:relative;display:block;margin-top:var(--ds-space-32)}
+.search .ds-system-icon{position:absolute;left:var(--ds-space-24);top:20px;color:var(--ds-text-mute);pointer-events:none}
+.search .ds-input{height:64px;padding-left:var(--ds-space-64);border-radius:var(--ds-radius-surface);font-size:var(--ds-type-large)}
+.hello .drop{display:block;min-height:0;margin-top:var(--ds-space-16);padding:var(--ds-space-12) var(--ds-space-24);background:none;text-align:left}
+.hello .drop:hover{background:none}
+.hello .drop.is-over{background:var(--ds-fill)}
+.hello .ask{display:flex;justify-content:flex-start;align-items:center;gap:var(--ds-gap-near);width:100%}
+.hello .ask .tool-icon{width:32px;height:32px}
+.hello .ask .safe{display:none}
+.hello .lead{flex:1;font-size:var(--ds-type-body);font-weight:var(--ds-weight-body);color:var(--ds-text-sub)}
+.hello .ask .ds-button{height:var(--ds-control-medium);padding-inline:var(--ds-space-16);background:var(--ds-fill);color:var(--ds-text);font-size:var(--ds-type-label)}
+.hello .ask .ds-button .ds-system-icon{display:none}
+#todo{margin-top:var(--ds-space-32)}
+#todo-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--ds-type-strong);font-weight:var(--ds-weight-strong)}
+.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--ds-gap-label);margin-block:var(--ds-space-16)}
 .todo:empty{display:none}
-.job{display:flex;align-items:center;gap:var(--ds-space-12);padding:var(--ds-space-8);border:var(--ds-border-width) solid var(--ds-line-control);border-radius:var(--ds-radius-6);background:var(--ds-surface);color:inherit;font:inherit;font-weight:var(--ds-font-weight-bold);line-height:1.4;text-align:left;cursor:pointer}
-.job:hover{border-color:var(--ds-picked-line);background:var(--ds-surface-tint)}
-.job:focus-visible{outline:none;box-shadow:var(--ds-focus-ring)}
-.group{margin-top:var(--ds-space-32)}
-.group h2{font-size:var(--ds-text-title-md-size);line-height:var(--ds-text-title-md-line-height)}
-#none:not(:empty){padding-block:var(--ds-space-32)}
+.job{display:flex;align-items:center;gap:var(--ds-gap-near);min-height:var(--ds-control-large);padding:var(--ds-space-8) var(--ds-space-16);border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill);color:inherit;font:inherit;font-weight:var(--ds-weight-name);line-height:var(--ds-line-title);text-align:left;cursor:pointer}
+.job:hover{background:var(--ds-fill-hover)}
+.job:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.group{display:grid;grid-template-columns:var(--ds-side) minmax(0,1fr);gap:var(--ds-space-32);padding-block:var(--ds-space-48)}
+.group h2{padding-top:var(--ds-space-12);font-size:var(--ds-type-section);line-height:var(--ds-line-title);letter-spacing:-.02em}
+#none:not(:empty){padding-block:var(--ds-space-48);font-size:var(--ds-type-strong);color:var(--ds-text-sub)}
 
-/* 쪽 제목. 편집기와 뽑기 도구(.is-app)는 한 줄로 줄여 작업 화면을 위로 올린다 */
-.page-head{padding-block:var(--ds-space-32) var(--ds-space-24)}
-.back{display:inline-flex;align-items:center;gap:var(--ds-space-4);margin-left:calc(-1*var(--ds-space-2));font-size:var(--ds-text-body-size);color:var(--ds-text-mute);text-decoration:none}
-.back:hover{text-decoration:underline}
-.page-head h1{margin-top:var(--ds-space-8);font-size:var(--ds-text-page-size);line-height:var(--ds-text-page-line-height);letter-spacing:-.02em}
-.page-head.is-app{display:flex;align-items:center;gap:var(--ds-space-12);padding-block:var(--ds-space-16)}
-.page-head.is-app h1{margin:0;padding-left:var(--ds-space-12);border-left:var(--ds-border-width) solid var(--ds-palette-gray-300);font-size:var(--ds-text-lead-size);line-height:var(--ds-space-24)}
+/* 쪽 제목. 편집기와 뽑기 도구(.is-app)는 작게 줄여 작업 화면을 위로 올린다 */
+.page-head{padding-block:var(--ds-space-48) var(--ds-space-48)}
+.page-head h1{font-size:var(--ds-type-title);line-height:var(--ds-line-tight);letter-spacing:-.03em}
+.page-head.is-app{padding-block:var(--ds-space-16) var(--ds-space-24)}
+.page-head.is-app h1{font-size:var(--ds-type-section)}
 
-/* 도구: 왼쪽에서 넣고 오른쪽에서 결과를 본다 */
-.calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-24);align-items:start}
-.calc.is-wide{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
-.calc>.result,.is-sticky{position:sticky;top:var(--ds-space-24)}
+/* 도구: 왼쪽에서 넣고 오른쪽에서 답을 본다 */
+.calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-gap-part);align-items:start}
+.calc.is-wide{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.calc>.result,.is-sticky{position:sticky;top:var(--ds-space-32)}
 .wide{width:100%;margin-top:var(--ds-space-16)}
 
 /* 도구 아래: 왼쪽 설명글, 오른쪽 다른 도구 */
-.below{display:grid;grid-template-columns:minmax(0,1fr) var(--ds-layout-side);gap:48px;align-items:start;margin-top:48px}
-.side{position:sticky;top:var(--ds-space-24)}
-.side h2{font-size:var(--ds-text-title-md-size);line-height:var(--ds-text-title-md-line-height)}
-.prose{max-width:var(--ds-layout-reading-max)}
-.prose+.prose{margin-top:var(--ds-space-32)}
-.prose h2{margin-top:var(--ds-space-32);font-size:var(--ds-text-title-md-size);line-height:var(--ds-text-title-md-line-height)}
+.below{display:grid;grid-template-columns:minmax(0,1fr) var(--ds-side);gap:var(--ds-gap-section);align-items:start;margin-top:var(--ds-gap-section)}
+.side{position:sticky;top:var(--ds-space-32)}
+.side h2{font-size:var(--ds-type-label);font-weight:var(--ds-weight-name);line-height:var(--ds-line-ui);color:var(--ds-text-mute)}
+.prose{max-width:var(--ds-read-max)}
+.prose+.prose{margin-top:var(--ds-gap-part)}
+.prose h2{margin-top:var(--ds-gap-part);font-size:var(--ds-type-section);line-height:var(--ds-line-title);letter-spacing:-.02em}
 .prose>h2:first-child{margin-top:0}
-.prose p,.prose ul{margin-top:var(--ds-space-8);color:var(--ds-text-sub)}
-.prose ul{padding-left:20px}
-.prose .note{margin-top:var(--ds-space-24);padding-top:var(--ds-space-16);border-top:var(--ds-border-width) solid var(--ds-line);font-size:var(--ds-text-body-size);color:var(--ds-text-mute)}
-.prose .faq+.note{border-top:0;margin-top:0}
-.prose.is-read{margin-inline:auto}
-.is-read-head{max-width:var(--ds-layout-reading-max);margin-inline:auto}
+.prose p,.prose ul{margin-top:var(--ds-space-12);color:var(--ds-text-sub)}
+.prose ul{padding-left:var(--ds-space-24)}
+.prose .note{margin-top:var(--ds-space-32);font-size:var(--ds-type-small);line-height:1.7;color:var(--ds-text-mute)}
+.prose.is-read,.is-read-head{max-width:var(--ds-read-max)}
 
-.site-footer{margin-top:64px;padding-block:var(--ds-space-32);background:var(--ds-palette-gray-50);border-top:var(--ds-border-width) solid var(--ds-line);font-size:var(--ds-text-body-size);line-height:1.7;color:var(--ds-text-mute)}
-.site-footer a{color:var(--ds-text-mute);text-decoration:none}
-.site-footer a:hover{color:var(--ds-text);text-decoration:underline}
-.site-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:var(--ds-space-24);padding-bottom:var(--ds-space-24);border-bottom:var(--ds-border-width) solid var(--ds-line)}
-.site-map h2{font-size:var(--ds-text-body-size);line-height:1.7;color:var(--ds-text)}
-.site-map ul{margin-top:var(--ds-space-4);padding:0;list-style:none}
-.site-map a{display:block;padding-block:var(--ds-space-4);line-height:1.5}
-.site-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--ds-space-8) var(--ds-space-24)}
-.site-map+.site-end{padding-top:var(--ds-space-24)}
-.site-end nav{display:flex;gap:var(--ds-space-16)}
+.site-footer{margin-top:var(--ds-gap-section);padding-block:var(--ds-space-48);font-size:var(--ds-type-small);color:var(--ds-text-mute)}
+.site-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--ds-space-12) var(--ds-space-32)}
+.site-footer nav{display:flex;gap:var(--ds-space-24)}
+.site-footer a{text-decoration:none}
+.site-footer a:hover{color:var(--ds-text)}
 
 @media (max-width:1023px){
-  .below{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-32)}
+  .below{grid-template-columns:minmax(0,1fr);gap:var(--ds-gap-part)}
   .side{position:static}
   .prose{max-width:none}
-  .prose.is-read{max-width:var(--ds-layout-reading-max)}
+  .prose.is-read,.is-read-head{max-width:var(--ds-read-max)}
 }
 @media (max-width:767px){
-  .wrap{padding-inline:var(--ds-space-16)}
-  .stack{gap:20px}
-  .home{padding-top:var(--ds-space-16)}
-  .hello{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16);padding:var(--ds-space-16)}
-  .hello .drop{padding:var(--ds-space-16)}
-  .group{margin-top:var(--ds-space-24)}
-  .page-head{padding-block:var(--ds-space-24) var(--ds-space-16)}
-  .page-head.is-app{padding-block:var(--ds-space-12)}
-  .calc,.calc.is-wide{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16)}
+  .site-header .wrap{height:60px}
+  .hello{padding-block:var(--ds-space-32) var(--ds-space-24)}
+  .search{margin-top:var(--ds-space-24)}
+  .search .ds-input{height:var(--ds-control-large);padding-left:var(--ds-space-48);font-size:var(--ds-type-strong)}
+  .search .ds-system-icon{left:var(--ds-space-16);top:16px}
+  .hello .drop{padding-inline:0}
+  .todo{grid-template-columns:minmax(0,1fr)}
+  .group{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-8);padding-block:var(--ds-space-24)}
+  .group h2{padding-top:0}
+  .page-head{padding-block:var(--ds-space-24) var(--ds-space-32)}
+  .page-head.is-app{padding-block:var(--ds-space-8) var(--ds-space-16)}
+  .calc,.calc.is-wide{grid-template-columns:minmax(0,1fr)}
   .calc>.result,.is-sticky{position:static}
-  .below{margin-top:var(--ds-space-32)}
-  .site-footer{margin-top:48px}
-  .site-map{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-16)}
-  .site-map a{padding-block:var(--ds-space-8)}
 }
 @media (pointer:coarse){.by-mouse{display:none}.by-touch{display:inline}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}

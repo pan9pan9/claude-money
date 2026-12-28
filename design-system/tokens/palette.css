@@ -1,5 +1,5 @@
 :root {
-  /* 브랜드색(검정에 가까운 남색): 주요 버튼, 링크, 선택, 결과 강조. 기준은 600. */
+  /* 브랜드색(검정에 가까운 남색): 지금 눌러야 할 단추, 고른 것, 답. 기준은 600. */
   --ds-palette-brand-50: #f4f6fa;
   --ds-palette-brand-100: #e7ebf3;
   --ds-palette-brand-200: #cfd6e4;
@@ -7,47 +7,29 @@
   --ds-palette-brand-400: #7786a6;
   --ds-palette-brand-500: #3d4c70;
   --ds-palette-brand-600: #1c2742;
-  --ds-palette-brand-700: #141d33;
+  --ds-palette-brand-700: #2b3859;
   --ds-palette-brand-800: #0e1526;
-  --ds-palette-brand-900: #0a101d;
-  --ds-palette-brand-950: #060a13;
 
-  /* 서브색(주황): 주의, 분류, 작은 강조. 기준은 500. */
+  /* 서브색(주황): 주의, 나, 지금. 기준은 500. */
   --ds-palette-accent-50: #fff5ee;
   --ds-palette-accent-100: #ffe8d7;
-  --ds-palette-accent-200: #ffcfae;
   --ds-palette-accent-300: #ffb07c;
   --ds-palette-accent-400: #ff9450;
   --ds-palette-accent-500: #ff7a2e;
-  --ds-palette-accent-600: #d95a12;
   --ds-palette-accent-700: #a9430d;
   --ds-palette-accent-800: #7d3410;
-  --ds-palette-accent-900: #572610;
-  --ds-palette-accent-950: #31140a;
 
-  /* 빨강은 오류, 회색은 바탕·글씨·선. 브랜드 남색과 어울리게 살짝 차갑다.
-     400은 흰 바탕에서 대비 3 이상(칸 테두리), 500은 4.5 이상(글씨). */
-  --ds-palette-red-50: #fdf4f4;
-  --ds-palette-red-100: #fbe8e8;
-  --ds-palette-red-200: #f6cccc;
-  --ds-palette-red-300: #efa4a4;
-  --ds-palette-red-400: #e27474;
-  --ds-palette-red-500: #d14343;
+  /* 빨강은 오류. 회색은 바탕·글씨·선이고 남색과 어울리게 살짝 차갑다. 글씨는 500부터 쓴다(흰 바탕 대비 4.5 이상). */
   --ds-palette-red-600: #b83232;
-  --ds-palette-red-700: #982a2a;
-  --ds-palette-red-800: #7e2828;
-  --ds-palette-red-900: #692727;
-  --ds-palette-red-950: #391212;
   --ds-palette-gray-0: #ffffff;
-  --ds-palette-gray-50: #f8f9fb;
+  --ds-palette-gray-50: #f7f8fa;
   --ds-palette-gray-100: #f1f3f6;
-  --ds-palette-gray-200: #e2e6ec;
+  --ds-palette-gray-200: #e4e7ec;
   --ds-palette-gray-300: #cdd3dc;
   --ds-palette-gray-400: #8b93a1;
-  --ds-palette-gray-500: #6a7280;
+  --ds-palette-gray-500: #667080;
   --ds-palette-gray-600: #4d5563;
   --ds-palette-gray-700: #373e4b;
   --ds-palette-gray-800: #232936;
   --ds-palette-gray-900: #151a23;
-  --ds-palette-gray-950: #0b0e14;
 }

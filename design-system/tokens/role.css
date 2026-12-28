@@ -1,35 +1,49 @@
 /* 역할 값: 부품은 색 번호가 아니라 이 이름을 쓴다. 모양을 바꿀 때는 여기만 고친다. */
 :root {
-  /* 글씨: 본문, 덜 중요한 설명, 가장 작은 안내 */
   --ds-text: var(--ds-palette-gray-900);
-  --ds-text-sub: var(--ds-palette-gray-700);
-  --ds-text-mute: var(--ds-palette-gray-600);
+  --ds-text-sub: var(--ds-palette-gray-600);
+  --ds-text-mute: var(--ds-palette-gray-500);
   --ds-text-brand: var(--ds-palette-brand-600);
 
-  /* 선: 나누는 선과 상자 테두리 / 누르거나 쓰는 칸의 테두리 / 결과 상자 안의 선 */
-  --ds-line: var(--ds-palette-gray-200);
-  --ds-line-control: var(--ds-palette-gray-400);
-  --ds-line-tint: var(--ds-palette-brand-200);
-
-  /* 바탕: 흰 상자 / 결과 상자와 올리기 칸 */
+  /* 채움: 단추와 넣는 칸은 테두리 없이 바탕을 채워 보인다 */
+  --ds-fill: var(--ds-palette-gray-100);
+  --ds-fill-hover: var(--ds-palette-gray-200);
+  --ds-fill-press: var(--ds-palette-gray-300);
   --ds-surface: var(--ds-palette-gray-0);
-  --ds-surface-tint: var(--ds-palette-brand-50);
+  --ds-surface-sub: var(--ds-palette-gray-50);
 
-  /* 고른 것: 단추, 추천 값, 색 자리, 편집 도구가 모두 같은 모양이다. 남색으로 채운 단추는 '지금 눌러야 할 것' 하나뿐이다. */
-  --ds-picked-line: var(--ds-palette-brand-600);
-  --ds-picked-surface: var(--ds-palette-brand-100);
-  --ds-picked-ring: inset 0 0 0 1px var(--ds-picked-line);
+  /* 고른 것: 남색으로 채우고 흰 글자 */
+  --ds-picked: var(--ds-palette-brand-600);
+  --ds-picked-text: var(--ds-palette-gray-0);
 
-  /* 누르거나 쓰는 것의 높이: 작은 단추 / 단추 / 입력칸과 큰 단추 */
-  --ds-control-small: 32px;
-  --ds-control-medium: 40px;
-  --ds-control-large: 48px;
+  /* 선은 목록의 줄 사이에만 쓴다. 상자를 두르지 않는다 */
+  --ds-line: var(--ds-palette-gray-200);
+  --ds-hair: 1px;
 
-  /* 종이처럼 떠 보이는 그림자, 글이 비치는 막 */
-  --ds-shadow-paper: 0 1px 6px rgb(28 39 66 / 18%);
-  --ds-shadow-press: 0 2px 10px rgb(10 16 29 / 28%);
-  --ds-veil: rgb(244 246 250 / 92%);
+  --ds-control-small: 36px;
+  --ds-control-medium: 44px;
+  --ds-control-large: 56px;
+  --ds-radius-tag: 6px;
+  --ds-radius-control: 12px;
+  --ds-radius-inner: 8px;       /* 고르기 줄 안에서 움직이는 조각 */
+  --ds-radius-surface: 24px;
+  --ds-radius-full: 9999px;
+
+  /* 그림자는 떠 있는 것(창, 펼침 목록, 알림)과 종이에만 */
+  --ds-shadow-float: 0 12px 40px rgb(15 23 42 / 16%);
+  --ds-shadow-paper: 0 1px 8px rgb(28 39 66 / 16%);
+  --ds-shadow-pill: 0 1px 4px rgb(15 23 42 / 14%);
+  --ds-shadow-press: 0 4px 16px rgb(10 16 29 / 24%);
+  --ds-dim: rgb(10 16 29 / 48%);
+  --ds-veil: rgb(247 248 250 / 92%);
+  --ds-focus: 0 0 0 2px var(--ds-palette-gray-0), 0 0 0 4px var(--ds-palette-brand-600);
+  --ds-focus-in: inset 0 0 0 2px var(--ds-palette-brand-600);
+
+  --ds-z-sticky: 100;
+  --ds-z-dropdown: 1000;
+  --ds-z-overlay: 9000;
+  --ds-z-toast: 11000;
 }
 @media (max-width: 767px) {
-  :root { --ds-control-small: 36px; }
+  :root { --ds-radius-surface: 20px; }
 }

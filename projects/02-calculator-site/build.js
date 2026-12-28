@@ -8,39 +8,39 @@ const ADSENSE = 'ca-pub-6716045273843042';
 const COUNT = `<script>try{if(location.hostname==='${new URL(BASE).hostname}'&&!localStorage.getItem('nocount')){const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"5076fffdf3044a98a0cee004a66419a9"}';document.body.append(s)}}catch(e){}</script>`;
 if (ADSENSE && !/^ca-pub-\d{16}$/.test(ADSENSE)) throw new Error('애드센스 게시자 ID 형식을 확인하세요');
 const TOOLS = [
-  ['/salary', '2027 연봉 실수령액 계산기', '연봉이나 월급을 넣으면 통장에 들어오는 돈', '새해를 준비할 때', 'pay', '실수령액 계산기 연봉 월급 세후 세전 실수령 급여 4대보험 국민연금 건강보험 장기요양 고용보험 소득세 간이세액표 공제 연봉표 최저임금'],
-  ['/year-end-tax', '연말정산 계산기 2026년 귀속', '카드·월세·의료비를 넣으면 돌려받을 돈', '새해를 준비할 때', 'back', '2027 연말정산 환급금 미리보기 모의계산 홈택스 국세청 간소화 13월의 월급 소득공제 세액공제 신용카드 체크카드 의료비 교육비 월세 연금저축 irp 부양가족 인적공제 기부금 고향사랑 결정세액 총급여 엑셀 양식 자동계산'],
-  ['/annual-leave', '연차 계산기', '입사일을 넣으면 남은 연차와 다음 연차', '새해를 준비할 때', 'leave', '연차 발생 기준 연차 개수 회계연도 입사일 기준 월차 1년 미만 연차수당 퇴사 연차 정산 휴가 관리대장 엑셀 양식 직원 근태 annual leave 2027'],
-  ['/calendar', '2027 달력 만들기', '공휴일이 든 달력을 PDF·엑셀·한글파일로', '새해를 준비할 때', 'cal', '2027년 달력 무료 다운로드 공휴일 대체공휴일 음력 절기 인쇄 출력 a4 a3 pdf 엑셀 한글파일 hwp 이미지 사진 달력 제작 탁상 벽걸이 월별 연간 일정표 플래너'],
-  ['/hwp-to-pdf', '한글파일 PDF 변환', 'hwp와 hwpx를 PDF로', '서류를 제출할 때', 'hwp', 'hwp hwpx pdf 한글문서 한컴 변환 뷰어 열기 보기 아래아한글'],
-  ['/hwpx-to-hwp', 'HWPX HWP 변환', 'hwpx와 hwp를 서로 바꾸기', '서류를 제출할 때', 'swap', 'hwpx to hwp 한글 파일 확장자 변경 바꾸기 변환기 호환 안 열림 구버전 한컴 아래아한글'],
-  ['/hwp-edit', '한글파일 편집·서명', '열어서 고치고 서명이나 도장 넣기', '서류를 제출할 때', 'write', '한글 뷰어 편집기 사인 싸인 도장 날인 신청서 동의서 계약서 hwp hwpx 수정 한글문서 한컴 작성 뷰어 열기 보기 새 문서 만들기 표 찾아 바꾸기 온라인 에디터 아래아한글'],
-  ['/pdf-merge', 'PDF 합치기', '한글 파일, 사진, PDF를 한 파일로', '서류를 제출할 때', 'files', '한글 hwp hwpx 사진 jpg png heic 변환 pdf로 이력서 포트폴리오 자격증 증명서 압축 병합 채용 생활기록부'],
-  ['/pdf-compress', 'PDF 용량 줄이기', '글자는 그대로 두고 사진만 줄이기', '서류를 제출할 때', 'zip', 'pdf 압축 크기 줄이기 용량 축소 10mb 5mb 메일 첨부 제출 스캔 hwp 한글'],
-  ['/pdf-split', 'PDF 나누기·페이지 정리', '쪽을 골라 나누고 지우고 순서 바꾸기', '서류를 제출할 때', 'split', 'pdf 분할 추출 페이지 삭제 회전 순서 바꾸기 자르기 쪼개기 분리'],
-  ['/pdf-edit', 'PDF 편집·서명', 'PDF에 글자와 서명을 넣고 고치기', '서류를 제출할 때', 'edit', 'pdf 편집기 수정 글자 넣기 텍스트 추가 고치기 서명 도장 형광펜 가리기 모자이크 체크 필기 작성 에디터'],
-  ['/pdf-to-jpg', 'PDF JPG 변환', 'PDF와 한글 파일을 그림으로', '서류를 제출할 때', 'image', 'pdf 이미지 png 사진 그림 변환 고화질 캡처 hwp hwpx 한글'],
-  ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '서류를 제출할 때', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
-  ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞춘 JPG', '서류를 제출할 때', 'photo', '증명사진 여권사진 크기 조절 자르기 압축 원서접수 heic jpg png webp 변환 픽셀 200kb 100kb 50kb'],
-  ['/tournament', '토너먼트 대진표 만들기', '부전승 자동, 한글·엑셀 양식까지', '대진표를 짤 때', 'cup', '토너먼트 대진표 양식 생성기 프로그램 엑셀 한글 hwp 4강 8강 16강 32강 부전승 시드 랜덤 뽑기 대진표 짜기 사이트 체육대회 대회 결승 준결승 풋살 탁구 배드민턴 게임'],
-  ['/league', '리그전 대진표 만들기', '라운드 순서와 순위표, 엑셀 자동 계산', '대진표를 짤 때', 'grid', '리그전 대진표 양식 풀리그 대진표 만들기 엑셀 한글 hwp 4팀 5팀 6팀 7팀 8팀 10팀 짜기 작성법 프로그램 탁구 축구 풋살 족구 승점 득실 순위표 계산'],
-  ['/group-stage', '조별리그 대진표 만들기', '조 추첨부터 결선 토너먼트까지', '대진표를 짤 때', 'pools', '조별리그 대진표 프로그램 양식 엑셀 한글 랜덤 조 편성 조 추첨 조편성 예선 본선 결선 토너먼트 16강 8강 와일드카드 축구 풋살 족구 배드민턴 탁구 대회'],
-  ['/double-elimination', '더블 엘리미네이션 대진표', '두 번 지면 탈락, 패자조 자동 연결', '대진표를 짤 때', 'twocup', '더블 엘리미네이션 대진표 만들기 더블엘리 패자조 승자조 4팀 8팀 16팀 패자부활전 브래킷 게임 대회 스타 롤 철권 당구 팔씨름 이중 토너먼트 엑셀 양식'],
-  ['/badminton', '배드민턴 대진표 만들기', '남복·여복·혼복, 급수, 늦참까지', '대진표를 짤 때', 'shuttle', '배드민턴 대진표 프로그램 어플 양식 복식 남복 여복 혼복 급수 코트 배정 자동 매칭 월례대회 정모 동호회 클럽 민턴 게임판'],
-  ['/kdk', 'KDK 대진표', '명단을 넣으면 복식 대진과 순위까지', '대진표를 짤 때', 'court', 'kdk 대진표 만들기 테니스 대진표 복식 대진표 배드민턴 탁구 피클볼 3게임 4게임 월례대회 동호회 클럽 정모 순위 점수 매니저 프로그램 어플'],
-  ['/ladder', '사다리타기', '이름을 넣고 당첨, 순서, 팀을 뽑기', '모여서 정할 때', 'ladder', '사다리게임 사다리 게임 만들기 온라인 사이트 링크 공유 랜덤 뽑기 제비뽑기 추첨기 당첨 순서 정하기 팀 나누기 조 짜기 당번 자리 뽑기 복불복 이름 뽑기'],
-  ['/pinball', '핀볼 뽑기', '이름을 넣고 구슬을 굴려 1등, 꼴찌, 순서 정하기', '모여서 정할 때', 'pinball', '핀볼 룰렛 핀볼뽑기 핀볼 추첨기 제비뽑기 구슬 뽑기 구슬 굴리기 레이스 마블 내기 순서 정하기 랜덤 뽑기 경품 추첨 이름 뽑기 녹화 온라인 링크'],
-  ['/wheel', '돌림판 돌리기', '항목을 넣고 돌려서 하나 뽑기', '모여서 정할 때', 'wheel', '룰렛 돌리기 만들기 돌림판 만들기 랜덤 뽑기 추첨기 경품 추첨 이름 뽑기 점심 메뉴 추천 제비뽑기 발표자 벌칙 온라인 링크'],
-  ['/ad-disclosure', '공정위 문구 생성기', '협찬·제휴 글에 넣을 문구와 이미지 만들기', '가게와 부업을 할 때', 'mega', '협찬 광고 표시 제휴 쿠팡파트너스 인스타 블로그 유튜브 대가성 체험단'],
-  ['/qr-code', 'QR코드 만들기', '링크·와이파이·명함 QR, 유효기간 없음', '가게와 부업을 할 때', 'qr', 'qr 큐알코드 생성기 링크 url 와이파이 wifi 명함 연락처 로고 메뉴판 인쇄 svg'],
-  ['/nutrition-label-check', '영양성분표시 의무대상 확인', '내 식품이 대상인지, 언제부터인지 확인', '가게와 부업을 할 때', 'nutrition', '영양표시 식품 표시사항 칼로리 떡 소스 김치'],
-  ['/allergy-label', '알레르기 표시 문구 만들기', '원재료에서 알레르기 표시 대상 찾기', '가게와 부업을 할 때', 'alert', '알러지 알레르겐 식품 표시사항 원재료 함유'],
-  ['/price-margin', '판매가·마진율 계산기', '원하는 마진이 남는 판매가', '가게와 부업을 할 때', 'tag', '마진 원가 이익 수수료 가격 스마트스토어 쿠팡'],
-  ['/online-sales-report', '통신판매업 신고 면제 확인', '온라인 판매 신고 대상인지 확인', '가게와 부업을 할 때', 'shield', '통신판매 사업자 간이과세자 스마트스토어 쇼핑몰 온라인'],
-  ['/kmong-fee', '크몽 수수료 계산기', '판매 금액에서 남는 돈', '가게와 부업을 할 때', 'store', '수익금 재능 외주'],
-  ['/freelancer-tax', '프리랜서 3.3% 계산기', '세금을 떼고 입금되는 금액', '일하고 받을 때', 'wallet', '2.2 세금 원천징수 사업소득 종합소득세 외주'],
-  ['/other-income-tax', '기타소득 8.8% 계산기', '원고료와 강연료에서 떼는 세금', '일하고 받을 때', 'receipt', '세금 원고료 강연료 인세 자문료 원천징수'],
-  ['/weekly-holiday-pay', '주휴수당 계산기 2027', '알바 주휴수당과 예상 월급', '일하고 받을 때', 'clock', '알바 월급 시급 최저임금 급여']
+  ['/hwp-edit', '한글파일 편집·서명', '열어서 고치고 서명이나 도장 넣기', 'PDF·한글파일', 'write', '한글 뷰어 편집기 사인 싸인 도장 날인 신청서 동의서 계약서 hwp hwpx 수정 한글문서 한컴 작성 뷰어 열기 보기 새 문서 만들기 표 찾아 바꾸기 온라인 에디터 아래아한글'],
+  ['/hwp-to-pdf', '한글파일 PDF 변환', 'hwp와 hwpx를 PDF로', 'PDF·한글파일', 'hwp', 'hwp hwpx pdf 한글문서 한컴 변환 뷰어 열기 보기 아래아한글'],
+  ['/hwpx-to-hwp', 'HWPX HWP 변환', 'hwpx와 hwp를 서로 바꾸기', 'PDF·한글파일', 'swap', 'hwpx to hwp 한글 파일 확장자 변경 바꾸기 변환기 호환 안 열림 구버전 한컴 아래아한글'],
+  ['/pdf-merge', 'PDF 합치기', '한글 파일, 사진, PDF를 한 파일로', 'PDF·한글파일', 'files', '한글 hwp hwpx 사진 jpg png heic 변환 pdf로 이력서 포트폴리오 자격증 증명서 압축 병합 채용 생활기록부'],
+  ['/pdf-edit', 'PDF 편집·서명', 'PDF에 글자와 서명을 넣고 고치기', 'PDF·한글파일', 'edit', 'pdf 편집기 수정 글자 넣기 텍스트 추가 고치기 서명 도장 형광펜 가리기 모자이크 체크 필기 작성 에디터'],
+  ['/pdf-compress', 'PDF 용량 줄이기', '글자는 그대로 두고 사진만 줄이기', 'PDF·한글파일', 'zip', 'pdf 압축 크기 줄이기 용량 축소 10mb 5mb 메일 첨부 제출 스캔 hwp 한글'],
+  ['/pdf-split', 'PDF 나누기·페이지 정리', '쪽을 골라 나누고 지우고 순서 바꾸기', 'PDF·한글파일', 'split', 'pdf 분할 추출 페이지 삭제 회전 순서 바꾸기 자르기 쪼개기 분리'],
+  ['/pdf-to-jpg', 'PDF JPG 변환', 'PDF와 한글 파일을 그림으로', 'PDF·한글파일', 'image', 'pdf 이미지 png 사진 그림 변환 고화질 캡처 hwp hwpx 한글'],
+  ['/salary', '2027 연봉 실수령액 계산기', '연봉이나 월급을 넣으면 통장에 들어오는 돈', '급여·세금', 'pay', '실수령액 계산기 연봉 월급 세후 세전 실수령 급여 4대보험 국민연금 건강보험 장기요양 고용보험 소득세 간이세액표 공제 연봉표 최저임금'],
+  ['/year-end-tax', '연말정산 계산기 2026년 귀속', '카드·월세·의료비를 넣으면 돌려받을 돈', '급여·세금', 'back', '2027 연말정산 환급금 미리보기 모의계산 홈택스 국세청 간소화 13월의 월급 소득공제 세액공제 신용카드 체크카드 의료비 교육비 월세 연금저축 irp 부양가족 인적공제 기부금 고향사랑 결정세액 총급여 엑셀 양식 자동계산'],
+  ['/annual-leave', '연차 계산기', '입사일을 넣으면 남은 연차와 다음 연차', '급여·세금', 'leave', '연차 발생 기준 연차 개수 회계연도 입사일 기준 월차 1년 미만 연차수당 퇴사 연차 정산 휴가 관리대장 엑셀 양식 직원 근태 annual leave 2027'],
+  ['/weekly-holiday-pay', '주휴수당 계산기 2027', '알바 주휴수당과 예상 월급', '급여·세금', 'clock', '알바 월급 시급 최저임금 급여'],
+  ['/freelancer-tax', '프리랜서 3.3% 계산기', '세금을 떼고 입금되는 금액', '급여·세금', 'wallet', '2.2 세금 원천징수 사업소득 종합소득세 외주'],
+  ['/other-income-tax', '기타소득 8.8% 계산기', '원고료와 강연료에서 떼는 세금', '급여·세금', 'receipt', '세금 원고료 강연료 인세 자문료 원천징수'],
+  ['/tournament', '토너먼트 대진표 만들기', '부전승 자동, 한글·엑셀 양식까지', '대진표', 'cup', '토너먼트 대진표 양식 생성기 프로그램 엑셀 한글 hwp 4강 8강 16강 32강 부전승 시드 랜덤 뽑기 대진표 짜기 사이트 체육대회 대회 결승 준결승 풋살 탁구 배드민턴 게임'],
+  ['/league', '리그전 대진표 만들기', '라운드 순서와 순위표, 엑셀 자동 계산', '대진표', 'grid', '리그전 대진표 양식 풀리그 대진표 만들기 엑셀 한글 hwp 4팀 5팀 6팀 7팀 8팀 10팀 짜기 작성법 프로그램 탁구 축구 풋살 족구 승점 득실 순위표 계산'],
+  ['/group-stage', '조별리그 대진표 만들기', '조 추첨부터 결선 토너먼트까지', '대진표', 'pools', '조별리그 대진표 프로그램 양식 엑셀 한글 랜덤 조 편성 조 추첨 조편성 예선 본선 결선 토너먼트 16강 8강 와일드카드 축구 풋살 족구 배드민턴 탁구 대회'],
+  ['/double-elimination', '더블 엘리미네이션 대진표', '두 번 지면 탈락, 패자조 자동 연결', '대진표', 'twocup', '더블 엘리미네이션 대진표 만들기 더블엘리 패자조 승자조 4팀 8팀 16팀 패자부활전 브래킷 게임 대회 스타 롤 철권 당구 팔씨름 이중 토너먼트 엑셀 양식'],
+  ['/badminton', '배드민턴 대진표 만들기', '남복·여복·혼복, 급수, 늦참까지', '대진표', 'shuttle', '배드민턴 대진표 프로그램 어플 양식 복식 남복 여복 혼복 급수 코트 배정 자동 매칭 월례대회 정모 동호회 클럽 민턴 게임판'],
+  ['/kdk', 'KDK 대진표', '명단을 넣으면 복식 대진과 순위까지', '대진표', 'court', 'kdk 대진표 만들기 테니스 대진표 복식 대진표 배드민턴 탁구 피클볼 3게임 4게임 월례대회 동호회 클럽 정모 순위 점수 매니저 프로그램 어플'],
+  ['/ladder', '사다리타기', '이름을 넣고 당첨, 순서, 팀을 뽑기', '뽑기', 'ladder', '사다리게임 사다리 게임 만들기 온라인 사이트 링크 공유 랜덤 뽑기 제비뽑기 추첨기 당첨 순서 정하기 팀 나누기 조 짜기 당번 자리 뽑기 복불복 이름 뽑기'],
+  ['/pinball', '핀볼 뽑기', '이름을 넣고 구슬을 굴려 1등, 꼴찌, 순서 정하기', '뽑기', 'pinball', '핀볼 룰렛 핀볼뽑기 핀볼 추첨기 제비뽑기 구슬 뽑기 구슬 굴리기 레이스 마블 내기 순서 정하기 랜덤 뽑기 경품 추첨 이름 뽑기 녹화 온라인 링크'],
+  ['/wheel', '돌림판 돌리기', '항목을 넣고 돌려서 하나 뽑기', '뽑기', 'wheel', '룰렛 돌리기 만들기 돌림판 만들기 랜덤 뽑기 추첨기 경품 추첨 이름 뽑기 점심 메뉴 추천 제비뽑기 발표자 벌칙 온라인 링크'],
+  ['/calendar', '2027 달력 만들기', '공휴일이 든 달력을 PDF·엑셀·한글파일로', '달력·사진·글', 'cal', '2027년 달력 무료 다운로드 공휴일 대체공휴일 음력 절기 인쇄 출력 a4 a3 pdf 엑셀 한글파일 hwp 이미지 사진 달력 제작 탁상 벽걸이 월별 연간 일정표 플래너'],
+  ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞춘 JPG', '달력·사진·글', 'photo', '증명사진 여권사진 크기 조절 자르기 압축 원서접수 heic jpg png webp 변환 픽셀 200kb 100kb 50kb'],
+  ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '달력·사진·글', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
+  ['/qr-code', 'QR코드 만들기', '링크·와이파이·명함 QR, 유효기간 없음', '달력·사진·글', 'qr', 'qr 큐알코드 생성기 링크 url 와이파이 wifi 명함 연락처 로고 메뉴판 인쇄 svg'],
+  ['/ad-disclosure', '공정위 문구 생성기', '협찬·제휴 글에 넣을 문구와 이미지 만들기', '가게·부업', 'mega', '협찬 광고 표시 제휴 쿠팡파트너스 인스타 블로그 유튜브 대가성 체험단'],
+  ['/price-margin', '판매가·마진율 계산기', '원하는 마진이 남는 판매가', '가게·부업', 'tag', '마진 원가 이익 수수료 가격 스마트스토어 쿠팡'],
+  ['/kmong-fee', '크몽 수수료 계산기', '판매 금액에서 남는 돈', '가게·부업', 'store', '수익금 재능 외주'],
+  ['/online-sales-report', '통신판매업 신고 면제 확인', '온라인 판매 신고 대상인지 확인', '가게·부업', 'shield', '통신판매 사업자 간이과세자 스마트스토어 쇼핑몰 온라인'],
+  ['/nutrition-label-check', '영양성분표시 의무대상 확인', '내 식품이 대상인지, 언제부터인지 확인', '가게·부업', 'nutrition', '영양표시 식품 표시사항 칼로리 떡 소스 김치'],
+  ['/allergy-label', '알레르기 표시 문구 만들기', '원재료에서 알레르기 표시 대상 찾기', '가게·부업', 'alert', '알러지 알레르겐 식품 표시사항 원재료 함유'],
 ];
 const ICONS = {
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', page: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M12.500 12v6M9.500 15h6"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -67,44 +67,46 @@ const ICONS = {
   yes: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>', no: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>', alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>'
 };
 const icon = (n, size = 'medium', cls = '') => `<span class="ds-system-icon ds-system-icon--${size} ${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${ICONS[n]}</svg></span>`;
-// 도구 그림. 직접 그린 32칸 그림: d 남색, l 연한 색, o 주황, w 흰색, b 배지, *s·wt 선
+// 도구 그림: 마이크로소프트 Fluent UI System Icons의 컬러 아이콘(MIT). 파일은 site/i/. 직접 그린 그림을 쓰지 않는다
 const ART = {
-  leave: '<path class="l" d="M10 2.500a1.500 1.500 0 0 1 1.500 1.500v4h-3V4A1.500 1.500 0 0 1 10 2.500zM22 2.500A1.500 1.500 0 0 1 23.500 4v4h-3V4A1.500 1.500 0 0 1 22 2.500z"/><rect class="d" x="3.500" y="5.500" width="25" height="23" rx="4"/><path class="ws" d="M8.500 12h15"/><path class="ls" d="M9.500 17.500h7M9.500 22.500h4"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="m20.800 24.200 2.300 2.300 4.200-4.600"/>',
-  cup: '<path class="ds" d="M4 6h8v8H4M4 18h8v8H4M12 10h7v12h-7M19 16h9"/><circle class="o" cx="25" cy="16" r="5"/>',
-  twocup: '<path class="ds" d="M4 5h8v6H4M12 8h8"/><path class="l" d="M4 19h7v8H4zM14 21h7v4h-7z"/><path class="ds" d="M4 19h7v8H4M11 23h9V8h2"/><circle class="o" cx="25" cy="15" r="4.500"/>',
-  pools: '<rect class="l" x="3" y="4" width="11" height="10" rx="2.500"/><rect class="l" x="3" y="18" width="11" height="10" rx="2.500"/><path class="ds" d="M6.500 9h4M6.500 23h4M14 9h6v14h-6M20 16h3"/><circle class="o" cx="26" cy="16" r="4"/>',
-  shuttle: '<g transform="rotate(35 16 16)"><path class="l" d="M8 4h16l-4.500 15h-7z"/><path class="ds" d="M8 4l4.500 15M24 4l-4.500 15M16 4v15"/><path class="o" d="M10.500 20h11v2a5.500 5.500 0 0 1-11 0z"/></g>',
-  grid: '<rect class="l" x="3" y="4" width="26" height="24" rx="4"/><path class="ds" d="M3 11h26M11 4v24"/><path class="o" d="M14 14h6v5h-6zM23 21h4v5h-4z"/>',
-  court: '<rect class="l" x="4" y="2.500" width="24" height="27" rx="4"/><path class="ds" d="M9 7h14v18H9zM9 16h14M16 11v10"/><circle class="o" cx="24" cy="24" r="5"/>',
-  pinball: '<rect class="l" x="4" y="2.500" width="24" height="27" rx="5"/><circle class="d" cx="10.500" cy="15" r="2.300"/><circle class="d" cx="21.500" cy="15" r="2.300"/><circle class="d" cx="21.500" cy="8" r="2.300"/><circle class="o" cx="14" cy="8.500" r="4"/><path class="ds" d="m8.500 21.500 5 3.500M23.500 21.500l-5 3.500"/>',
-  ladder: '<rect class="l" x="3" y="3" width="26" height="26" rx="5"/><path class="ds" d="M9.500 7.500v17M16 7.500v17M22.500 7.500v17M16 11h6.500M9.500 20h6.500"/><path class="os" d="M9.500 7.500V14.500H16V20"/><circle class="o" cx="16" cy="24.500" r="3"/>',
-  wheel: '<circle class="d" cx="16" cy="17.500" r="12"/><path class="l" d="M16 17.500V5.500a12 12 0 0 1 10.400 6z"/><path class="o" d="M16 17.500l10.400-6a12 12 0 0 1 0 12z"/><path class="l" d="M16 17.500v12a12 12 0 0 1-10.400-6z"/><circle class="w" cx="16" cy="17.500" r="3.200"/><path class="o" d="M12.800 1.500h6.400L16 7.500z"/>',
-  hwp: '<path class="d" d="M9 3h9.500L26 10.500V25a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path class="l" d="M18.500 3v5a2.500 2.500 0 0 0 2.500 2.500h5z"/><path class="ws" d="M10 13h4.500M10 18h7"/><path class="os" d="M10 23h3.500"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M20.800 24h6M24.300 21.300l2.700 2.700-2.700 2.700"/>',
-  write: '<path class="d" d="M9 3h9.500L26 10.500V25a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path class="l" d="M18.500 3v5a2.500 2.500 0 0 0 2.500 2.500h5z"/><path class="ws" d="M10 14h5M10 19h3M10 24h7"/><path class="os" d="M17.500 15.500h4M17.500 22h4M19.500 15.500V22"/>',
-  files: '<path class="l" d="M12 3h11a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H12z"/><path class="d" d="M8 7h7.500L22 13.500V25a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4z"/><path class="l" d="M15.500 7v4a2.500 2.500 0 0 0 2.500 2.500h4z"/><path class="ws" d="M9 18.500h8"/><path class="os" d="M9 23.500h4"/>',
-  split: '<path class="d" d="M7 4h6v24H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/><path class="l" d="M19 4h6a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4h-6z"/><path class="ws" d="M7.500 11h2M7.500 16h2"/><path class="os" d="M16 4v.01M16 10v.01M16 16v.01M16 22v.01M16 28v.01"/>',
-  edit: '<path class="d" d="M8 3h9.5L25 10.500V25a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path class="l" d="M17.500 3v5a2.500 2.500 0 0 0 2.500 2.500h5z"/><path class="ws" d="M9 13h5M9 18h7"/><path class="os" d="M9 23.500h3"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="m21.200 26.800.6-2.500 4-4 1.900 1.900-4 4z"/>',
-  swap: '<path class="l" d="M15 3h7.500L29 9.500V21a4 4 0 0 1-4 4H15z"/><path class="d" d="M7 7h7.500L21 13.500V25a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4z"/><path class="os" d="M8 17.500h8l-2.500-2.500M16 22H8l2.500 2.500"/>',
-  zip: '<path class="l" d="M9 3h9.500L26 10.500V25a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path class="d" d="M3 12h23v8H3z"/><path class="ws" d="M7.500 16h2M19.500 16h2"/><path class="os" d="M14.500 16v.01"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M24 20.500v2.800M22.600 22.300l1.400 1.400 1.400-1.400M24 27.500v-2.800M22.600 25.700l1.400-1.400 1.400 1.400"/>',
-  qr: '<rect class="d" x="3" y="3" width="11.500" height="11.500" rx="2.500"/><rect class="w" x="6.500" y="6.500" width="4.500" height="4.500" rx="1"/><rect class="d" x="17.500" y="3" width="11.500" height="11.500" rx="2.500"/><rect class="w" x="21" y="6.500" width="4.500" height="4.500" rx="1"/><rect class="d" x="3" y="17.500" width="11.500" height="11.500" rx="2.500"/><rect class="w" x="6.500" y="21" width="4.500" height="4.500" rx="1"/><rect class="o" x="17.500" y="17.500" width="5" height="5" rx="1.200"/><rect class="l" x="24.500" y="17.500" width="4.500" height="5" rx="1.200"/><rect class="l" x="17.500" y="24.500" width="5" height="4.500" rx="1.200"/><rect class="d" x="24.500" y="24.500" width="4.500" height="4.500" rx="1.200"/>',
-  image: '<path class="l" d="M9 3h9.500L26 10.500V25a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><rect class="d" x="3" y="13" width="19" height="14" rx="3"/><circle class="o" cx="8" cy="17.500" r="1.800"/><path class="ws" d="m6.500 23.500 4-3.500 2.500 2 3-3.500 3 3.500"/><circle class="b" cx="25" cy="24" r="6"/><path class="wt" d="M25 21.300v5M22.900 24.300l2.100 2.100 2.100-2.100"/>',
-  count: '<path class="d" d="M7 4h18a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H15l-6 4.500V25H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/><path class="ws" d="M9 10.500h7M12.500 10.500v8.500"/><path class="os" d="M20.500 14h3M20.500 19h3"/>',
-  photo: '<rect class="d" x="3" y="5" width="22" height="20" rx="4"/><circle class="o" cx="9.500" cy="11" r="2.500"/><path class="l" d="M3 21l5.300-4.800a2 2 0 0 1 2.700 0l2.500 2.300 3.800-4.200a2 2 0 0 1 3 0L25 19v2a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M24 20.800v6M21.300 24.300l2.700 2.700 2.700-2.700"/>',
-  mega: '<path class="l" d="M8.5 19h5.8l1.6 7a1.6 1.6 0 0 1-1.6 2h-2.1a1.6 1.6 0 0 1-1.6-1.2z"/><path class="d" d="M6 11h5.5L20 5.6A1.3 1.3 0 0 1 22 6.7v17.6a1.3 1.3 0 0 1-2 1.1L11.5 20H6a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3z"/><path class="os" d="M25.5 11.5a5.7 5.7 0 0 1 0 8"/>',
-  nutrition: '<rect class="d" x="5" y="3" width="19" height="26" rx="4"/><path class="ws" d="M9.5 9h10"/><path class="ls" d="M9.5 14.5h10M9.5 20h4"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="m20.9 24.2 2.2 2.2 4.1-4.5"/>',
-  alert: '<path class="d" d="M13.5 2.5c4.1 0 6.8 2.8 6.8 6.3 0 2.5-1.3 3.7-1.3 5.7s2.3 3.3 2.3 7c0 4.2-3.3 7-7.8 7s-7.8-2.8-7.8-7C5.7 17.8 8 16.5 8 14.5S6.7 11.3 6.7 8.8c0-3.5 2.7-6.3 6.8-6.3z"/><path class="ls" d="M11 8v.01M16 9.5v.01M13.5 14v.01M10.5 19v.01M13 23.5v.01"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M24 20.5v3.8M24 27.3v.01"/>',
-  tag: '<path class="d" d="M4 7.5A3.5 3.5 0 0 1 7.5 4h7.6a3.5 3.5 0 0 1 2.5 1l10 10a3.5 3.5 0 0 1 0 5l-7.6 7.6a3.5 3.5 0 0 1-5 0l-10-10a3.5 3.5 0 0 1-1-2.5z"/><circle class="o" cx="10" cy="10" r="2.5"/><path class="ws" d="m14.5 21.5 6-6"/><circle class="w" cx="14.8" cy="16.2" r="1.5"/><circle class="w" cx="20.2" cy="20.8" r="1.5"/>',
-  shield: '<path class="d" d="M15 3.3a3 3 0 0 1 2 0l8.5 3.1a2.3 2.3 0 0 1 1.5 2.1V15c0 6.9-4.4 11.6-10.2 13.8a2.3 2.3 0 0 1-1.6 0C9.4 26.6 5 21.9 5 15V8.5a2.3 2.3 0 0 1 1.5-2.1z"/><path class="os" d="m11 15.8 3.7 3.7 6.6-7.2"/>',
-  store: '<path class="l" d="M6 13h20v13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 6 26z"/><path class="d" d="M13 21.5a1.5 1.5 0 0 1 1.5-1.5h3a1.5 1.5 0 0 1 1.5 1.5v7h-6zM7.2 4h17.6a2 2 0 0 1 1.9 1.3L29 12H3l2.3-6.7A2 2 0 0 1 7.2 4zM3 12h8.67v.5a4.33 4.33 0 0 1-8.67 0zM20.33 12H29v.5a4.33 4.33 0 0 1-8.67 0z"/><path class="o" d="M11.67 12h8.66v.5a4.33 4.33 0 0 1-8.66 0z"/>',
-  wallet: '<rect class="o" x="7" y="4" width="17" height="12" rx="2.5"/><rect class="d" x="3" y="8.5" width="26" height="19.5" rx="4.5"/><path class="l" d="M22 14.5h7v7.5h-7a3.75 3.75 0 0 1 0-7.5z"/><circle class="d" cx="22.5" cy="18.25" r="1.5"/>',
-  receipt: '<path class="d" d="M6 6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v21.8a1 1 0 0 1-1.6.8l-2-1.5-2.6 1.9a1 1 0 0 1-1.2 0L16 27.1 13.4 29a1 1 0 0 1-1.2 0l-2.6-1.9-2 1.5a1 1 0 0 1-1.6-.8z"/><path class="ws" d="M11 9.5h10"/><path class="ls" d="M11 14.5h10"/><path class="os" d="M11 20h5"/>',
-  pay: '<path class="l" d="M9 3h13a4 4 0 0 1 4 4v12H5V7a4 4 0 0 1 4-4z"/><path class="ds" d="M10 8.500h11M10 13h6"/><path class="d" d="M3 13.500 13.300 19.200a4.500 4.500 0 0 0 4.400 0L28 13.500V25a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="m20.800 21.800 1.500 4.600L24 22.600l1.700 3.800 1.500-4.600M20.500 24h7"/>',
-  back: '<path class="d" d="M6 6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v21.800a1 1 0 0 1-1.600.800l-2-1.500-2.600 1.900a1 1 0 0 1-1.200 0L16 27.100 13.400 29a1 1 0 0 1-1.200 0l-2.600-1.900-2 1.500a1 1 0 0 1-1.600-.800z"/><path class="ws" d="M11 9.500h10"/><path class="ls" d="M11 14.500h7M11 19.500h4"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M23 26.800h2.200a2.100 2.100 0 0 0 0-4.200h-4M22.800 20.800l-1.800 1.800 1.800 1.800"/>',
-  cal: '<path class="l" d="M10 2.500a1.500 1.500 0 0 1 1.500 1.500v4h-3V4A1.500 1.500 0 0 1 10 2.500zM22 2.500A1.500 1.500 0 0 1 23.500 4v4h-3V4A1.500 1.500 0 0 1 22 2.500z"/><rect class="d" x="3.500" y="5.500" width="25" height="23" rx="4"/><path class="ws" d="M8.500 12h15"/><path class="ls" d="M9.500 17.500v.01M14 17.500v.01M18.500 17.500v.01M9.500 23v.01M14 23v.01"/><rect class="o" x="17.500" y="20" width="7" height="6" rx="1.500"/>',
-  clock: '<path class="l" d="M9.5 2.5h0a1.5 1.5 0 0 1 1.5 1.5v4H8V4a1.5 1.5 0 0 1 1.5-1.5zM19.5 2.5h0A1.5 1.5 0 0 1 21 4v4h-3V4a1.5 1.5 0 0 1 1.5-1.5z"/><rect class="d" x="3.5" y="5.5" width="22" height="22" rx="4"/><path class="ws" d="M8.5 12h12"/><path class="ls" d="M9 17.5v.01M14 17.5v.01M9 22.5v.01"/><circle class="b" cx="24" cy="24" r="7"/><path class="wt" d="M24 20.5V24l2.3 1.5"/>'
+  pay: 'coin_multiple',
+  back: 'receipt',
+  leave: 'beach',
+  cal: 'calendar',
+  hwp: 'document_text',
+  swap: 'arrow_sync',
+  write: 'document_edit',
+  files: 'document_add',
+  zip: 'arrow_square_down',
+  split: 'content_view',
+  edit: 'clipboard_text_edit',
+  image: 'image',
+  count: 'text_edit_style',
+  photo: 'camera',
+  cup: 'trophy',
+  grid: 'table',
+  pools: 'people_team',
+  twocup: 'reward',
+  shuttle: 'people_interwoven',
+  court: 'people_community',
+  ladder: 'org',
+  pinball: 'circle_multiple_hint_checkmark',
+  wheel: 'data_pie',
+  mega: 'megaphone_loud',
+  qr: 'search_visual',
+  nutrition: 'food',
+  alert: 'error_circle',
+  tag: 'chart_multiple',
+  shield: 'shield_checkmark',
+  store: 'building_store',
+  wallet: 'briefcase',
+  receipt: 'mic',
+  clock: 'clock_alarm',
+  folder: 'document_folder',
 };
 // 도구 한 칸. find는 첫 화면에서 찾을 때 쓰는 말을 붙인다
-const link = (t, find = false) => `<li${find ? ` data-s="${[t[1], t[2], t[3], t[5]].join(' ').replace(/\s/g, '').toLowerCase()}"` : ''}><a class="tool" href="${t[0]}"><span class="tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true">${ART[t[4]]}</svg></span><span class="tool-body"><strong>${t[1].replaceAll('·', '\u2060·<wbr>')}</strong></span>${icon('right', 'small')}</a></li>`;
+const art = (n, cls = '', size = 32) => { if (!ART[n]) throw new Error('도구 그림 없음: ' + n); return `<img class="tool-icon${cls}" src="/i/${ART[n]}.svg" width="${size}" height="${size}" alt="">`; };
+const link = (t, find = false) => `<li${find ? ` data-s="${[t[1], t[2], t[3], t[5]].join(' ').replace(/\s/g, '').toLowerCase()}"` : ''}><a class="tool" href="${t[0]}">${art(t[4])}<span class="tool-body"><strong>${t[1].replaceAll('·', '\u2060·<wbr>')}</strong></span></a></li>`;
 const GROUPS = [...new Set(TOOLS.map(t => t[3]))];
 const field = (id, label, control, hint = '') => `<div class="ds-field ds-field--full"><div class="ds-field-label-row"><label class="ds-field-label" for="${id}">${label}</label></div>${control}${hint}</div>`;
 // 이름 끝의 (원), (KB) 같은 단위는 칸 안 오른쪽에 보인다. 원은 1,000처럼 쉼표를 찍는다
@@ -118,13 +120,17 @@ const select = (id, label, options) => {
   const list = [...options.matchAll(/<option value="([^"]*)"( selected)?>([^<]*)<\/option>/g)], long = Math.max(0, ...list.map(o => o[3].length));
   if (!list.length || list.length > 6) return field(id, label, `<span class="ds-select-wrap"><select class="ds-input ds-input--large ds-select ds-select--large" id="${id}">${options}</select>${icon('down', 'small', 'ds-select-icon')}</span>`);
   const on = list.find(o => o[2]) || list[0];
-  return `<div class="ds-field ds-field--full"><div class="ds-field-label-row"><span class="ds-field-label" id="l-${id}">${label}</span></div><select id="${id}" hidden>${options}</select><div class="seg${long > 8 ? ' is-list' : ''}" role="group" aria-labelledby="l-${id}" data-seg="${id}" style="--n:${list.length === 4 ? 2 : Math.min(3, list.length)}">${list.map(o => `<button type="button" data-v="${o[1]}" aria-pressed="${o === on}">${o[3]}</button>`).join('')}</div></div>`;
+  return `<div class="ds-field ds-field--full"><div class="ds-field-label-row"><span class="ds-field-label" id="l-${id}">${label}</span></div><select id="${id}" hidden>${options}</select><div class="seg${long > 8 ? ' is-list' : list.length > 4 || list.reduce((n, o) => n + o[3].length, 0) > 14 ? ' is-wrap' : ''}" role="group" aria-labelledby="l-${id}" data-seg="${id}" style="--n:${list.length}">${list.map(o => `<button type="button" data-v="${o[1]}" aria-pressed="${o === on}">${o[3]}</button>`).join('')}</div></div>`;
 };
 // 수 세기. 누르면 숨긴 칸의 값이 바뀌고 form에 input이 간다(쪽 공통 스크립트의 step)
 const count = (id, label, max = 9, value = 0, min = 0) => `<div class="step"><span id="l-${id}">${label}</span><span class="step-set" role="group" aria-labelledby="l-${id}"><button type="button" data-step="-1" data-to="${id}" aria-label="줄이기">${icon('minus', 'small')}</button><output id="o-${id}">${value}</output><button type="button" data-step="1" data-to="${id}" aria-label="늘리기">${icon('plus', 'small')}</button></span><input type="hidden" id="${id}" value="${value}" data-min="${min}" data-max="${max}"></div>`;
 const check = (id, label) => `<div class="ds-checkbox ds-checkbox--large"><input class="ds-checkbox__input" id="${id}" type="checkbox"><label class="ds-checkbox__label" for="${id}"><span class="ds-checkbox__control">${icon('check')}</span>${label}</label></div>`;
 // 물음표로 끝나는 제목은 접힌 질문으로 바꾼다. 화면은 짧게, 내용은 그대로 둔다.
-const fold = h => h.replace(/<h2>([^<]*\?)<\/h2>([\s\S]*?)(?=<h2>|<p class="note">|$)/g, (_, q, a) => `<details class="faq"><summary>${q}${icon('down', 'small')}</summary>${a.trim()}</details>`);
+const fold = h => {
+  const out = h.replace(/<h2>([^<]*\?)<\/h2>([\s\S]*?)(?=<h2>|<p class="note">|$)/g, (_, q, a) => `<details class="faq"><summary>${q}${icon('down', 'small')}</summary>${a.trim()}</details>`), all = [...out.matchAll(/<details class="faq">[\s\S]*?<\/details>/g)]; if (!all.length) return out;
+  const from = all[0].index, to = all.at(-1).index + all.at(-1)[0].length, list = all.map(m => m[0]); if (out.slice(from, to).replace(/\s/g, '').length !== list.join('').replace(/\s/g, '').length) return out;
+  return `${out.slice(0, from)}<h2 class="qna">자주 묻는 질문</h2>${list.slice(0, 5).join('')}${list.length > 6 ? `<details class="faq-more"><summary>질문 ${list.length - 5}개 더 보기</summary>${list.slice(5).join('')}</details>` : list.slice(5).join('')}${out.slice(to)}`;
+};
 const calc = (fields, text, cls = '') => `<div class="calc${cls}"><form class="panel stack">${fields}</form><section class="panel result" id="r" aria-live="polite" aria-label="결과"></section></div><div class="prose">${fold(text)}</div>`;
 const LOGO = '<svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#1c2742"/><path d="M8 11h12M8 17h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="19.5" cy="17" r="2" fill="#ff7a2e"/></svg>';
 // 구글 검색은 SVG 아이콘을 받지 않아서 파일로 둔다. 다시 만드는 방법은 README
@@ -138,7 +144,7 @@ fs.writeFileSync(path.join(__dirname, 'site', 'app.webmanifest'), JSON.stringify
 }));
 const FONT = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
 const DS = path.join(__dirname, '../../design-system');
-const css = [...['palette', 'typography', 'spacing', 'shape', 'layout', 'elevation', 'icon', 'component', 'role'].map(n => `tokens/${n}.css`), 'components.css', 'layout.css', 'parts.css', ...fs.readdirSync(path.join(DS, 'tools')).filter(f => f.endsWith('.css')).sort().map(f => `tools/${f}`)].map(f => fs.readFileSync(path.join(DS, f), 'utf8')).join('\n').replace('"Pretendard",', '"Pretendard Variable", "Pretendard",');
+const css = [...['palette', 'type', 'space', 'role'].map(n => `tokens/${n}.css`), 'components.css', 'layout.css', 'parts.css', ...fs.readdirSync(path.join(DS, 'tools')).filter(f => f.endsWith('.css')).sort().map(f => `tools/${f}`)].map(f => fs.readFileSync(path.join(DS, f), 'utf8')).join('\n').replace('"Pretendard",', '"Pretendard Variable", "Pretendard",');
 fs.writeFileSync(path.join(__dirname, 'site', 'style.css'), css);
 const esc = o => JSON.stringify(o).replace(/</g, '\\u003c');
 // 링크로 받은 이름은 광고·통계 코드가 주소를 읽기 전에 주소창에서 지운다. 새로 고쳐도 남게 history에 둔다
@@ -152,21 +158,21 @@ const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js
 <script type="application/ld+json">${esc({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: ['도구팡 무료 도구', 'tool.pangpang.me'], url: BASE + '/', inLanguage: 'ko' })}</script>` : '');
   // 도구는 위, 설명글은 아래 왼쪽, 다른 도구는 아래 오른쪽. 설명글은 첫 .prose부터다
   const at = tool ? body.indexOf('<div class="prose') : -1; if (tool && at < 0) throw new Error(file + ': 설명글(.prose)이 없어요');
-  const side = () => `<aside class="side"><h2>다른 도구</h2><ul class="tools is-list">${TOOLS.filter(t => t !== tool).sort((a, b) => (b[3] === tool[3]) - (a[3] === tool[3])).slice(0, 6).map(t => link(t)).join('')}</ul></aside>`;
-  const head = `<a class="back" href="/">${icon('left', 'small')}전체 도구</a><h1>${tool ? tool[1] : title}</h1>`;
+  const far = t => Math.abs(GROUPS.indexOf(t[3]) - GROUPS.indexOf(tool[3])); // 같은 묶음 먼저, 그다음 옆 묶음
+  const side = () => `<aside class="side"><h2>다른 도구</h2><ul class="tools">${TOOLS.filter(t => t !== tool).sort((a, b) => far(a) - far(b)).slice(0, 5).map(t => link(t)).join('')}</ul></aside>`;
+  const head = `<h1>${tool ? tool[1] : title}</h1>`;
   const main = home ? body : tool ? `<div class="wrap"><div class="page-head${/-edit$/.test(url) || SHARED.includes(url) ? ' is-app' : ''}">${head}</div>${body.slice(0, at)}<div class="below"><div>${body.slice(at)}</div>${side()}</div></div>`
     : `<div class="wrap"><div class="page-head is-read-head">${head}</div><div class="prose is-read">${body}</div></div>`;
   fs.writeFileSync(path.join(__dirname, 'site', file), `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">${MOVED}${SHARED.includes(url) ? GIVEN : ''}<meta name="viewport" content="width=device-width,initial-scale=1">${home ? '\n<meta name="google-site-verification" content="a7QVqE_ehbyUNJhFDichtT2tL5zk9As3MV9b3iSi0ps">\n<meta name="google-site-verification" content="_gDxZUg4k4iXl9OYR-gLVED8PVmUqQBIxtKONZ79Osc">\n<meta name="naver-site-verification" content="e8317d4afae44a7d8b4a10418da02138140e1a2c" />' : ''}
 <title>${title} | ${NAME}</title><meta name="description" content="${desc}">${seo}${ICON_LINKS}<link rel="stylesheet" href="${FONT}"><link rel="stylesheet" href="/style.css">${ADSENSE && file !== '404.html' ? `<meta name="google-adsense-account" content="${ADSENSE}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>` : ''}</head>
-<body><header class="site-header"><div class="wrap"><a class="logo" href="/">${LOGO}${NAME}</a><nav class="site-nav" aria-label="주 메뉴"><a class="ds-button ds-button--medium ds-button--ghost" href="/">전체 도구</a><a class="ds-button ds-button--medium ds-button--ghost" href="/about">소개</a></nav></div></header>
+<body><header class="site-header"><div class="wrap"><a class="logo" href="/">${LOGO}${NAME}</a><nav class="site-nav" aria-label="주 메뉴"><a href="/">전체 도구</a><a href="/about">소개</a></nav></div></header>
 <main>${main}</main>
-<footer class="site-footer"><div class="wrap">${home ? '' : `<nav class="site-map" aria-label="모든 도구">${GROUPS.map(g => `<section><h2>${g}</h2><ul>${TOOLS.filter(t => t[3] === g).map(t => `<li><a href="${t[0]}">${t[1]}</a></li>`).join('')}</ul></section>`).join('')}</nav>`}<div class="site-end"><p>참고용이며 세무·노무·법률 자문이 아닙니다. 기준 확인일 2026년 12월 22일</p><nav aria-label="사이트 정보"><a href="/about">소개</a><a href="/privacy">개인정보처리방침</a></nav></div></div></footer>
+<footer class="site-footer"><div class="wrap"><p>참고용이며 세무·노무·법률 자문이 아닙니다. 기준 확인일 2026년 12월 22일</p><nav aria-label="사이트 정보"><a href="/">전체 도구</a><a href="/about">소개</a><a href="/privacy">개인정보처리방침</a></nav></div></footer>
 ${script ? `${lib}<script>
 const $=id=>document.getElementById(id),won=n=>n.toLocaleString('ko-KR')+'원';
 const row=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>',rows=h=>'<dl class="rows">'+h+'</dl>';
 const main=(k,v)=>'<p class="result-label">'+k+'</p><p class="result-value">'+v+'</p>';
-const bar=(net,all,a,b)=>{const p=Math.round(net/all*1000)/10;return '<div class="bar"><i style="width:'+p+'%"></i></div><p class="legend"><span>'+a+' '+p+'%</span><span>'+b+' '+Math.round((100-p)*10)/10+'%</span></p>'};
 const warn=t=>'<div class="ds-banner"><p class="ds-banner__message">'+t+'</p></div>';
 const num=id=>{const e=$(id);if(e.dataset.money===undefined)return e.value!==''&&e.checkValidity()?Number(e.value):null;const s=e.value.replace(/[,\\s]/g,''),n=Number(s);return /^\\d+$/.test(s)&&n>=e.dataset.min&&n<=e.dataset.max?n:null};
 const tidy=()=>{document.querySelectorAll('[data-money]').forEach(e=>{const d=e.value.replace(/\\D/g,'').replace(/^0+(?=\\d)/,''),v=d?Number(d).toLocaleString('ko-KR'):'';if(v===e.value)return;const left=e.value.slice(0,e.selectionStart).replace(/\\D/g,'').length;e.value=v;if(e===document.activeElement){let i=0,n=0;while(i<v.length&&n<left)if(v[i++]!==',')n++;e.setSelectionRange(i,i)}});
@@ -175,6 +181,7 @@ document.querySelectorAll('[data-seg]').forEach(g=>g.querySelectorAll('button').
 document.querySelectorAll('[data-seg] button').forEach(b=>b.addEventListener('click',()=>{const e=$(b.parentNode.dataset.seg);e.value=b.dataset.v;['input','change'].forEach(t=>e.dispatchEvent(new Event(t,{bubbles:true})))}));
 const step=(id,d)=>{const e=$(id);e.value=Math.max(e.dataset.min,Math.min(e.dataset.max,Number(e.value)+d));$('o-'+id).textContent=e.value};
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{step(b.dataset.to,Number(b.dataset.step));$(b.dataset.to).dispatchEvent(new Event('input',{bubbles:true}))}));
+document.querySelectorAll('[data-long]').forEach(b=>b.addEventListener('click',()=>{b.previousElementSibling.classList.add('is-open');b.remove()}));
 const RATE=new Date().getFullYear()>=2027?2:3;
 const copyBtn=(b,t)=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(t);b.textContent='복사됨'}catch(e){b.textContent='복사 실패'}setTimeout(()=>b.textContent='복사',1500)});
 const bad=t=>{$('r').innerHTML='<p>'+t+'</p>'};
@@ -187,13 +194,12 @@ document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()
 const MONEY = [[50000, '5만'], [300000, '30만'], [1000000, '100만'], [3500000, '350만']];
 
 // 파일 올리는 곳. what은 '사진을'처럼 토씨까지. 파일을 넣으면 '파일 더 넣기' 한 줄로 줄어든다(papers.js의 drop)
-const art = (n, cls = '') => `<span class="tool-icon${cls}"><svg viewBox="0 0 32 32" aria-hidden="true">${ART[n]}</svg></span>`;
-const lead = (what, n) => `${art(n, ' is-big')}<span class="lead"><span class="by-mouse">${what} 여기로 끌어다 놓으세요</span><span class="by-touch">${what} 골라 주세요</span></span>`;
+const lead = (what, n) => `${art(n, ' is-big', 56)}<span class="lead"><span class="by-mouse">${what} 여기로 끌어다 놓으세요</span><span class="by-touch">${what} 골라 주세요</span></span>`;
 const safe = `<span class="safe">${icon('lock', 'small')}파일은 내 기기 밖으로 나가지 않아요</span>`;
 const dropzone = (what, accept, many, n) => `<label class="drop" id="drop"><input id="file" type="file" accept="${accept}"${many ? ' multiple' : ''}><span class="ask">${lead(what, n)}<span class="ds-button ds-button--large ds-button--primary">${icon('folder')}파일 찾기</span>${safe}</span><strong class="more">${icon('plus')}${many ? '파일 더 넣기' : '다른 파일 열기'}</strong></label>`;
 page('index.html', '한글파일 열기·편집·변환, PDF 합치기·편집, 글자수 세기 무료', '한글파일을 열어 고치고 서명하고 PDF로 바꿔요. PDF를 합치고 나누고 용량을 줄여요. 설치와 가입 없이 무료이고 파일은 기기 밖으로 나가지 않아요. 프리랜서 세금과 수수료도 계산해요.',
   `<div class="wrap home"><section class="hello"><div class="hello-say"><h1>무엇을 도와드릴까요?</h1><form role="search"><span class="search">${icon('find')}<input class="ds-input ds-input--large" id="find" type="search" aria-label="도구 검색" placeholder="예: 합치기, 3.3, 알레르기" autocomplete="off"></span></form></div>
-<div class="hello-file">${dropzone('한글 파일, PDF, 사진을', '.hwp,.hwpx,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,image/*', true, 'files')}<div id="todo" hidden><p class="panel-title" id="todo-name"></p><div class="todo" id="todo-list"></div><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="todo-x">다른 파일 고르기</button></div></div></section>
+<div class="hello-file">${dropzone('한글 파일, PDF, 사진을', '.hwp,.hwpx,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,image/*', true, 'folder')}<div id="todo" hidden><p class="panel-title" id="todo-name"></p><div class="todo" id="todo-list"></div><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="todo-x">다른 파일 고르기</button></div></div></section>
 <p id="none" role="status"></p>${GROUPS.map(g => `<section class="group"><h2>${g}</h2><ul class="tools">${TOOLS.filter(t => t[3] === g).map(t => link(t, true)).join('')}</ul></section>`).join('')}</div>`, `
 function run(){const w=$('find').value.toLowerCase().replace(/[ㄱ-ㅎㅏ-ㅣ]+$/,'').split(' ').filter(Boolean);let n=0;
 document.querySelectorAll('.group').forEach(g=>{let k=0;g.querySelectorAll('li').forEach(li=>{li.hidden=!w.every(x=>li.dataset.s.includes(x));if(!li.hidden)k++});g.hidden=!k;n+=k});
@@ -205,7 +211,7 @@ let files=[];const zone=$('drop'),input=$('file'),reset=()=>{files=[];zone.hidde
 function choose(list){files=list;if(!files.length)return;const kinds=[...new Set(files.map(f=>/\\.hwpx?$/i.test(f.name)?'h':/\\.pdf$/i.test(f.name)?'p':/^image\\/|\\.(heic|heif)$/i.test(f.type||f.name)||/\\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)?'i':'x'))];
 const jobs=JOBS.filter(j=>kinds.every(k=>j[2].includes(k))&&(files.length===1||j[3])),name=files[0].name;
 $('todo-name').textContent=!jobs.length?'한글 파일, PDF, 사진만 열 수 있어요':files.length>1?name+' 외 '+(files.length-1)+'개':name;
-$('todo-list').replaceChildren(...jobs.map(j=>{const b=document.createElement('button'),t=j[0]==='/pdf-merge'&&files.length===1?(kinds[0]==='i'?'PDF로 만들기':'다른 파일과 합치기'):j[1];b.type='button';b.className='job';b.innerHTML='<span class="tool-icon"><svg viewBox="0 0 32 32" aria-hidden="true">'+j[4]+'</svg></span>';b.append(t);
+$('todo-list').replaceChildren(...jobs.map(j=>{const b=document.createElement('button'),t=j[0]==='/pdf-merge'&&files.length===1?(kinds[0]==='i'?'PDF로 만들기':'다른 파일과 합치기'):j[1];b.type='button';b.className='job';b.innerHTML='<img class="tool-icon" src="/i/'+j[4]+'.svg" width="24" height="24" alt="">';b.append(t);
 b.addEventListener('click',async()=>{b.disabled=true;let ok=true;try{await Hand.put(files)}catch(e){ok=false}location.href=j[0]+(ok?'#file':'')});return b}));
 zone.hidden=true;$('todo').hidden=false}
 input.addEventListener('change',()=>{choose([...input.files]);input.value=''});$('todo-x').addEventListener('click',reset);addEventListener('pageshow',e=>{if(e.persisted)reset()});
@@ -222,7 +228,7 @@ const paper = (what, n, more = '') => `<div class="sheet is-first" id="first"></
 const toast = `<div class="toast" id="done" role="status" hidden>${icon('yes')}<div><strong id="out"></strong><p id="detail"></p><div class="ds-banner" id="note" hidden><p class="ds-banner__message"></p></div><div class="acts"><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="get">다시 저장하기</button><button type="button" class="ds-button ds-button--medium ds-button--primary" id="install" hidden>앱으로 설치</button></div></div><button type="button" class="ds-button ds-button--ghost file-act" id="done-x" aria-label="닫기">${icon('close', 'small')}</button></div>`;
 // 색 고르기 공통 부품. sides: [자리, 이름]. compact는 도구 줄에 넣는 한 줄 모양. 움직임은 site/color.js의 Color.mount
 const colorPicker = (id, sides, compact = false) => `<div class="colors${compact ? ' is-compact' : ''}" id="${id}" role="group" aria-label="색 고르기">${sides.length > 1 ? `<div class="sides">${sides.map(([k, t]) => `<button type="button" data-side="${k}"><i></i>${t}</button>`).join('')}</div>` : ''}<div class="dots"><div class="dots" data-dots></div><label class="dot dot-any" title="직접 고르기"><input type="color" data-wheel aria-label="색 직접 고르기"></label></div>
-<div class="rgb">${compact ? '' : ['R', 'G', 'B'].map(c => `<label>${c}<input class="ds-input" data-rgb type="number" inputmode="numeric" min="0" max="255"></label>`).join('')}<label>${compact ? '' : 'HEX'}<input class="ds-input" data-hex autocomplete="off" spellcheck="false" maxlength="22"${compact ? ' aria-label="색 값 (HEX나 RGB)"' : ''}></label><button type="button" class="ds-button ds-button--medium ds-button--secondary" data-drop>${icon('drop', 'small')}스포이드</button></div></div>`;
+${compact ? '' : '<details class="color-more"><summary>색 값으로 넣기</summary>'}<div class="rgb">${compact ? '' : ['R', 'G', 'B'].map(c => `<label>${c}<input class="ds-input" data-rgb type="number" inputmode="numeric" min="0" max="255"></label>`).join('')}<label>${compact ? '' : 'HEX'}<input class="ds-input" data-hex autocomplete="off" spellcheck="false" maxlength="22"${compact ? ' aria-label="색 값 (HEX나 RGB)"' : ''}></label><button type="button" class="ds-button ds-button--medium ds-button--secondary" data-drop>${icon('drop', 'small')}스포이드</button></div>${compact ? '' : '</details>'}</div>`;
 // 서명 넣기 창. 그리기와 바탕 지우기는 site/sign.js의 Sign.mount
 const signer = (extra = '') => `<dialog class="signer" id="signer" aria-label="서명 넣기"><p class="panel-title">서명 넣기</p><div class="seg" role="group" aria-label="서명 방법" style="--n:2"><button type="button" data-sign="draw" aria-pressed="true">직접 그리기</button><button type="button" data-sign="photo" aria-pressed="false">사진·도장</button></div>
 <div class="sign-area" id="sign-draw"><canvas id="pad" aria-label="서명을 그리는 곳"></canvas></div>
@@ -282,7 +288,7 @@ page('qr-code.html', 'QR코드 만들기 무료 - 유효기간 없이, 로고·�
 <div data-kind="text" hidden>${field('text', '글', '<textarea class="ds-input ds-input--large" id="text" rows="4"></textarea>')}</div>
 ${colorPicker('tone', [['ink', 'QR 색'], ['back', '바탕색']])}
 <div><div class="ds-field"><div class="ds-field-label-row"><span class="ds-field-label">가운데 로고</span></div><div class="logo-acts"><label class="ds-button ds-button--medium ds-button--secondary logo-pick">사진 찾기<input id="logo" type="file" accept="image/*"></label><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="logo-off" hidden>빼기</button></div></div></div></div>
-<section class="panel result stack" aria-label="QR코드"><div id="empty">${art('qr', ' is-big')}<p>내용을 쓰면 QR코드가 여기에 바로 나와요</p></div><div class="stack" id="made" hidden><canvas id="qr" role="img" aria-label="만든 QR코드"></canvas>${select('px', 'PNG 크기', '<option value="600">화면용</option><option value="1200" selected>인쇄용</option><option value="2400">크게 인쇄</option>')}<div class="two"><button type="button" class="ds-button ds-button--large ds-button--primary" id="png">PNG 저장</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="svg">SVG 저장</button></div></div><p id="status" role="status"></p></section></form>
+<section class="panel result stack" aria-label="QR코드"><div id="empty">${art('qr', ' is-big', 56)}<p>내용을 쓰면 QR코드가 여기에 바로 나와요</p></div><div class="stack" id="made" hidden><canvas id="qr" role="img" aria-label="만든 QR코드"></canvas>${select('px', 'PNG 크기', '<option value="600">화면용</option><option value="1200" selected>인쇄용</option><option value="2400">크게 인쇄</option>')}<div class="two"><button type="button" class="ds-button ds-button--large ds-button--primary" id="png">PNG 저장</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="svg">SVG 저장</button></div></div><p id="status" role="status"></p></section></form>
 <div class="prose">${fold(`<h2>QR코드에 유효기간이 있나요?</h2><p>없어요. 내용이 QR 그림 안에 바로 담겨서 도구팡이 없어져도 계속 읽혀요. 다만 연결한 주소가 사라지면 그 페이지는 열리지 않아요.</p>
 <h2>만든 뒤에 주소를 바꿀 수 있나요?</h2><p>아니요. 내용이 바뀌면 QR을 새로 만들어야 해요. 인쇄하기 전에 휴대폰으로 읽어 보세요.</p>
 <h2>얼마나 크게 인쇄해야 하나요?</h2><p>담은 내용이 길수록 칸이 작아져서 더 크게 인쇄해야 해요. 실제 크기로 한 장 뽑아 읽어 본 뒤에 여러 장 인쇄하세요.</p>
@@ -299,11 +305,11 @@ ${colorPicker('tone', [['ink', 'QR 색'], ['back', '바탕색']])}
 <div class="saves"><button type="button" class="ds-button ds-button--large ds-button--primary" id="pdf">${icon('save')}PDF 저장</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="image">이미지</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="excel">엑셀</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="hwp">한글파일</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="print">인쇄</button></div>
 <div class="cal-say"><p id="status" role="status"></p><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="rest" hidden>12달 모두 받기 (ZIP)</button></div></section>
 <div class="panel stack"><div class="two">${select('span', '한 장에', '<option value="month">한 달</option><option value="year">1년</option>')}${select('way', '방향', '<option value="wide">가로</option><option value="tall">세로</option>')}</div>${select('look', '디자인', '<option value="line">깔끔한</option><option value="band">색 띠</option><option value="huge">큰 글씨</option>')}
-<div>${label('색')}${colorPicker('tone', [['ink', '색']], true)}</div>
+<div class="folds"><details class="fold"><summary><span>색과 사진</span>${icon('down', 'small')}</summary><div class="stack"><div>${label('색')}${colorPicker('tone', [['ink', '색']], true)}</div>
 <div>${label('사진')}<div class="pics"><label class="ds-button ds-button--medium ds-button--secondary logo-pick">${icon('picture', 'small')}사진 넣기<input id="photo" type="file" accept="image/*,.heic" multiple></label><span id="pics"></span></div><p class="hint" id="pic-say" hidden></p></div>
-<div>${label('생일·기념일')}<div class="mine-add">${pick('kind', '양력이나 음력', '<option value="sun">양력</option><option value="moon">음력</option>')}${pick('mm', '월', nums(12, 1, '월'))}${pick('dd', '일', nums(31, 1, '일'))}<input class="ds-input ds-input--large" id="name" maxlength="20" autocomplete="off" placeholder="예: 엄마 생신" aria-label="이름"><button type="button" class="ds-button ds-button--large ds-button--secondary" id="add">넣기</button></div><p class="hint" id="mine-say" role="status"></p><div class="chips" id="mine"></div></div>
-<div class="checks">${check('moon', '음력').replace('type="checkbox"', 'type="checkbox" checked')}${check('days', '절기·기념일').replace('type="checkbox"', 'type="checkbox" checked')}</div>
-<div class="two">${select('start', '한 주의 시작', '<option value="0">일요일</option><option value="1">월요일</option>')}${select('paper', '종이', '<option value="a4">A4</option><option value="a3">A3</option>')}</div></div></form>
+</div></details><details class="fold"><summary><span>생일·기념일</span>${icon('down', 'small')}</summary><div class="stack"><div><div class="mine-add">${pick('kind', '양력이나 음력', '<option value="sun">양력</option><option value="moon">음력</option>')}${pick('mm', '월', nums(12, 1, '월'))}${pick('dd', '일', nums(31, 1, '일'))}<input class="ds-input ds-input--large" id="name" maxlength="20" autocomplete="off" placeholder="예: 엄마 생신" aria-label="이름"><button type="button" class="ds-button ds-button--large ds-button--secondary" id="add">넣기</button></div><p class="hint" id="mine-say" role="status"></p><div class="chips" id="mine"></div></div>
+</div></details><details class="fold"><summary><span>음력·시작 요일·종이</span>${icon('down', 'small')}</summary><div class="stack"><div class="checks">${check('moon', '음력').replace('type="checkbox"', 'type="checkbox" checked')}${check('days', '절기·기념일').replace('type="checkbox"', 'type="checkbox" checked')}</div>
+<div class="two">${select('start', '한 주의 시작', '<option value="0">일요일</option><option value="1">월요일</option>')}${select('paper', '종이', '<option value="a4">A4</option><option value="a3">A3</option>')}</div></div></details></div></div></form>
 <div class="prose is-table"><h2>${Y}년 공휴일과 대체공휴일</h2><table><thead><tr><th scope="col">날짜</th><th scope="col">이름</th></tr></thead><tbody>${C.holidays(Y).map(h => `<tr><td>${span(h.from, h.to)}</td><td>${h.name}</td></tr>`).join('')}</tbody></table>
 <h2>${Y}년에 3일 넘게 쉬는 연휴</h2><table><thead><tr><th scope="col">날짜</th><th scope="col">며칠</th></tr></thead><tbody>${C.breaks(Y).map(r => `<tr><td>${span(r[0], r.at(-1))}</td><td>${r.length}일</td></tr>`).join('')}</tbody></table>
 <h2>${Y}년 달력 한 장</h2><a href="/img/2027-calendar.png" download="2027년 달력.png"><img src="/img/2027-calendar.png" width="1786" height="2526" loading="lazy" alt="${Y}년 달력, 공휴일과 대체공휴일이 표시된 A4 한 장"></a></div>
@@ -323,9 +329,15 @@ ${colorPicker('tone', [['ink', 'QR 색'], ['back', '바탕색']])}
   // 가로줄을 아무 데나 그은 사다리에서 맨 왼쪽 사람이 자리마다 도착할 확률. 가로줄 하나를 지날 때마다 옆으로 옮길 확률을 곱해 간다
   const plain = (n, lines) => { let p = Array.from({ length: n }, (_, i) => i ? 0 : 1); while (lines--) p = p.map((v, i) => v * (1 - ((i > 0) + (i < n - 1)) / (n - 1)) + ((p[i - 1] || 0) + (p[i + 1] || 0)) / (n - 1)); return p; };
   // 대진표 쪽들. 짜는 셈은 match.js, 화면 공통은 match-ui.js, 엑셀·한글 저장은 forms.js, 쪽마다 다른 것은 cup.js·league.js
-  const teams = (label, hint, holder, fills, unit = '팀') => `<div class="panel stack">${field('names', label, `<textarea class="ds-input ds-input--large" id="names" rows="8" autocomplete="off" spellcheck="false" placeholder="${holder.join('&#10;')}"></textarea>`, `<p class="hint">${hint}</p><div class="chips">${fills.map(n => `<button type="button" class="ds-button ds-button--small ds-button--secondary" data-fill="${n}">이름 없이 ${n}${unit}</button>`).join('')}</div>`)}
-<div id="found-box" hidden><div class="kdk-found"><p id="found" role="status"></p></div><ol class="kdk-who" id="who"></ol></div></div>`;
-  const make = '<div class="kdk-make"><p id="sum"></p><button type="button" class="ds-button ds-button--large ds-button--primary" id="make" disabled>대진표 만들기</button></div>';
+  // shots.js가 만든 인원별 그림을 옆으로 밀어 본다. 아직 없는 그림은 건너뛴다
+  const shots = (label, name, sizes, say) => `<div class="shots" tabindex="0" role="group" aria-label="${label}, 옆으로 밀어서 보기">${sizes.map(n => { const f = `/img/${name}-${n}.png`; if (!fs.existsSync(__dirname + '/site' + f)) return ''; const b = fs.readFileSync(__dirname + '/site' + f).subarray(16, 24), [head, file, what] = say(n); return `<a href="${f}" download="${file}.png"><span>${head}</span><img src="${f}" width="${b.readUInt32BE(0)}" height="${b.readUInt32BE(4)}" loading="lazy" alt="${file}. ${what}"></a>`; }).join('')}</div>`;
+  // 인원 고르기: 모든 수를 눌러 고른다. 24보다 큰 수는 쓰거나 +로. 움직임은 draw.js의 Draw.crowd
+  const many = (label, unit, min, max, on) => `<div class="ds-field"><div class="ds-field-label-row"><label class="ds-field-label" for="n">${label}</label></div><div class="many-set"><button type="button" id="n-less" aria-label="한 ${unit} 줄이기">${icon('minus')}</button><span class="unit"><input class="ds-input" id="n" type="text" inputmode="numeric" maxlength="2" autocomplete="off" value="${on}"><span>${unit}</span></span><button type="button" id="n-more" aria-label="한 ${unit} 늘리기">${icon('plus')}</button></div><div class="many-all" id="n-all" role="group" aria-label="${label} 고르기">${Array.from({ length: Math.min(max, 24) - min + 1 }, (_, i) => `<button type="button" aria-pressed="${min + i === on}">${min + i}</button>`).join('')}</div>${max > 24 ? `<p class="hint">${max}${unit}까지 숫자로 바로 쓸 수 있어요.</p>` : ''}</div>`;
+  const nameBox = (hint, holder, more = '') => `<details class="faq" id="names-box"><summary>이름 넣기${icon('down', 'small')}</summary><div class="stack"><div><textarea class="ds-input ds-input--large" id="names" rows="7" autocomplete="off" spellcheck="false" aria-label="이름" placeholder="${holder.join('&#10;')}"></textarea><p class="hint">${hint}</p></div><div id="found-box" hidden><div class="kdk-found"><p id="found" role="status"></p>${more}</div><ol class="kdk-who" id="who"></ol></div></div></details>`;
+  const teams = (label, hint, holder, [min, max, on], unit = '팀') => `<div class="panel stack">${many(label, unit, min, max, on)}${nameBox(`${hint} 비워 두면 1${unit === '팀' ? '팀' : '번'}, 2${unit === '팀' ? '팀' : '번'}으로 나와요.`, holder)}</div>`;
+  // 고른 인원 그대로 손으로 적을 빈 양식
+  const blanks = (say, image) => `<details class="fold cups-blank"><summary><span>손으로 적을 빈 양식</span>${icon('down', 'small')}</summary><div class="stack"><p class="hint">${say}</p><div class="draw-acts cups-acts">${act('blank-hwp', '한글 저장', 'page')}${act('blank-excel', '엑셀 저장', 'table')}${image ? act('blank-image', '이미지 저장', 'save') : ''}</div></div></details>`;
+  const make = '<div class="kdk-make"><p id="sum"></p><button type="button" class="ds-button ds-button--large ds-button--primary" id="make">대진표 만들기</button></div>';
   const side = k => `<div class="vs-side"><button type="button" class="vs-win" id="pad-w${k}" aria-pressed="false"><b id="pad-n${k}"></b><span>이겼어요</span></button><input class="ds-input ds-input--large" id="pad-s${k}" inputmode="numeric" autocomplete="off" placeholder="점수"></div>`;
   const vsPad = `<dialog class="signer" id="pad" aria-labelledby="pad-title"><p class="panel-title" id="pad-title" tabindex="-1"></p><div class="vs">${side(0)}${side(1)}</div><button type="button" class="vs-win vs-draw" id="pad-draw" aria-pressed="false" hidden>비겼어요</button><p class="hint">점수는 적지 않아도 돼요.</p><div class="kdk-save"><button type="button" class="ds-button ds-button--large ds-button--primary" id="pad-save"></button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="pad-clear">결과 지우기</button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="pad-close">닫기</button></div></dialog>`;
   const linker = act('link', '링크 보내기', 'send', 'primary'), wholeSelect = (label) => field('me', label, `<span class="ds-select-wrap"><select class="ds-input ds-input--large ds-select ds-select--large" id="me"></select>${icon('down', 'small', 'ds-select-icon')}</span>`);
@@ -337,12 +349,12 @@ ${colorPicker('tone', [['ink', 'QR 색'], ['back', '바탕색']])}
   const MATCH = '<script src="/draw.js"></script><script src="/match.js"></script><script src="/match-ui.js"></script><script src="/forms.js"></script>', seg4 = s => s.replace('--n:2', '--n:4');
   const M = require('./site/match.js'), PRIVATE = '<h2>넣은 이름이 서버에 저장되나요?</h2><p>아니요. 명단과 결과는 지금 쓰는 브라우저에만 남아요. 링크에는 이름과 결과가 들어 있으니 함께하는 사람에게만 보내세요.</p>', RESEND = '<h2>링크를 보낸 뒤에 결과를 넣으면 어떻게 되나요?</h2><p>이미 보낸 링크는 그대로예요. 링크 안에 그때까지의 결과가 들어 있어서, 바뀐 대진표를 보여 주려면 링크를 다시 보내야 해요.</p>';
   { const rows = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 24, 32].map(n => `<tr><td>${n}팀</td><td>${M.full(n) === 4 ? '4강' : M.full(n) + '강'}</td><td>${M.full(n) - n ? M.full(n) - n + '팀' : '없음'}</td><td>${n - 1}경기</td></tr>`).join('');
-  page('tournament.html', '토너먼트 대진표 만들기 - 8강·16강·32강 한글·엑셀 양식 무료', '팀 이름을 붙여 넣으면 부전승까지 맞춘 토너먼트 대진표가 바로 나와요. 2팀부터 64팀까지 무작위 뽑기나 시드로 짜고, 이긴 팀을 누르면 다음 경기로 올라가요. 한글, 엑셀, 이미지로 저장하고 빈 양식도 받을 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('참가 팀', '한 줄에 한 팀씩 적어요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.', ['한강 FC', '남산 FC', '북악 FC', '관악 FC'], [8, 16, 32])}
+  page('tournament.html', '토너먼트 대진표 만들기 - 8강·16강·32강 한글·엑셀 양식 무료', '팀 이름을 붙여 넣으면 부전승까지 맞춘 토너먼트 대진표가 바로 나와요. 2팀부터 64팀까지 무작위 뽑기나 시드로 짜고, 이긴 팀을 누르면 다음 경기로 올라가요. 한글, 엑셀, 이미지로 저장하고 빈 양식도 받을 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('몇 팀이 나오나요?', '한 줄에 한 팀씩 적어요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.', ['한강 FC', '남산 FC', '북악 FC', '관악 FC'], [2, 64, 8])}
 <div class="panel stack"><div>${select('mode', '자리 정하기', '<option value="mix">무작위</option><option value="order">적은 순서</option><option value="seed">시드 순서</option>')}<p class="hint" id="mode-hint"></p></div>
 ${select('third', '3·4위전', '<option value="0">안 해요</option><option value="1">해요</option>')}${make}</div>
-<section class="panel cups-blank" aria-labelledby="blank-title"><h2 class="panel-title" id="blank-title">손으로 적을 빈 대진표 양식</h2>${seg4(select('blank', '크기', '<option value="4">4강</option><option value="8" selected>8강</option><option value="16">16강</option><option value="32">32강</option>'))}
-<div class="draw-acts cups-acts">${act('blank-hwp', '한글 저장', 'page')}${act('blank-excel', '엑셀 저장', 'table')}${act('blank-image', '이미지 저장', 'save')}</div></section></form>
+${blanks('위에서 고른 팀 수대로 저장해요. 팀 수가 8이나 16이 아니면 부전승 자리를 비워 둬요.', true)}</form>
 ${cupPlay}
+<div class="prose"><h2>팀 수별 토너먼트 대진표</h2><p>이름을 적어 쓰는 빈 대진표예요. 그림을 누르면 저장돼요.</p>${shots('팀 수별 토너먼트 대진표', 'cup', [...Array.from({ length: 14 }, (_, i) => i + 3), 32], n => [n === 4 || n === 8 || n === 16 || n === 32 ? `${n}강` : `${n}팀`, n === 4 || n === 8 || n === 16 || n === 32 ? `${n}강 대진표` : `${n}팀 토너먼트 대진표`, `빈 양식, 모두 ${n - 1}경기`])}</div>
 <div class="prose">${fold(`<h2>팀 수가 8이나 16이 아니면 어떻게 하나요?</h2><p>빈자리만큼 부전승을 줘요. 6팀이면 8강 대진표에 두 자리가 비어서, 2팀은 첫 경기 없이 준결승으로 올라가요. 부전승은 한쪽에 몰리지 않게 위아래로 나눠 놓고, 시드 순서로 짜면 앞 번호 팀이 부전승을 받아요.</p><div class="kdk-table"><table><thead><tr><th scope="col">참가</th><th scope="col">대진표</th><th scope="col">부전승</th><th scope="col">경기 수</th></tr></thead><tbody>${rows}</tbody></table></div><p>한 경기에 한 팀씩 떨어지니까 경기 수는 언제나 참가 팀보다 하나 적어요. 3·4위전을 하면 한 경기가 늘어요.</p>
 <h2>시드 순서로 짜면 무엇이 다른가요?</h2><p>잘하는 팀끼리 일찍 만나지 않게 자리를 정해요. 8팀이면 첫 경기가 1번 대 8번, 4번 대 5번, 2번 대 7번, 3번 대 6번이에요. 앞 번호 팀이 계속 이기면 1번과 2번은 결승에서 만나요.</p>
 <h2>한글이나 엑셀로 저장한 대진표를 고칠 수 있나요?</h2><p>네. 그림이 아니라 표로 저장해서 이름과 글씨 크기를 바꿀 수 있어요. 한글 저장은 처음 한 번 한글 파일을 만드는 프로그램(약 30MB)을 받아서 조금 걸려요. 33팀이 넘으면 위쪽, 아래쪽, 결승 세 장으로 나눠요.</p>
@@ -351,11 +363,10 @@ ${cupPlay}
 ${RESEND}
 ${PRIVATE}`)}</div>`, `const run=()=>{};Cup.start('single');`, MATCH + '<script src="/cup.js"></script>'); }
   { const rows = [4, 5, 6, 7, 8, 10, 12, 16, 24, 32].map(n => `<tr><td>${n}팀</td><td>${n - 1}경기</td><td>${n * 2 - 2}경기 또는 ${n * 2 - 1}경기</td></tr>`).join('');
-  page('double-elimination.html', '더블 엘리미네이션 대진표 만들기 - 4팀·8팀·16팀 패자조 자동', '팀 이름을 넣으면 승자조와 패자조가 이어진 더블 엘리미네이션 대진표가 나와요. 3팀부터 32팀까지, 진 팀은 패자조로 알아서 내려가고 결승 2차전도 정할 수 있어요. 한글, 엑셀, 이미지로 저장하고 링크로 보내세요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('참가 팀', '한 줄에 한 팀씩 적어요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.', ['블루', '레드', '그린', '옐로'], [4, 8, 16])}
+  page('double-elimination.html', '더블 엘리미네이션 대진표 만들기 - 4팀·8팀·16팀 패자조 자동', '팀 이름을 넣으면 승자조와 패자조가 이어진 더블 엘리미네이션 대진표가 나와요. 3팀부터 32팀까지, 진 팀은 패자조로 알아서 내려가고 결승 2차전도 정할 수 있어요. 한글, 엑셀, 이미지로 저장하고 링크로 보내세요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('몇 팀이 나오나요?', '한 줄에 한 팀씩 적어요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.', ['블루', '레드', '그린', '옐로'], [3, 32, 8])}
 <div class="panel stack"><div>${select('mode', '자리 정하기', '<option value="mix">무작위</option><option value="order">적은 순서</option><option value="seed">시드 순서</option>')}<p class="hint" id="mode-hint"></p></div>
 <div>${select('again', '패자조 팀이 결승을 이기면', '<option value="1">한 번 더 해요</option><option value="0">바로 우승</option>')}</div>${make}</div>
-<section class="panel cups-blank" aria-labelledby="blank-title"><h2 class="panel-title" id="blank-title">손으로 적을 빈 대진표 양식</h2>${select('blank', '크기', '<option value="4">4팀</option><option value="8" selected>8팀</option><option value="16">16팀</option>')}
-<div class="draw-acts cups-acts">${act('blank-hwp', '한글 저장', 'page')}${act('blank-excel', '엑셀 저장', 'table')}${act('blank-image', '이미지 저장', 'save')}</div></section></form>
+${blanks('위에서 고른 팀 수대로 승자조와 패자조를 저장해요.', true)}</form>
 ${cupPlay}
 <div class="prose">${fold(`<h2>더블 엘리미네이션은 어떤 방식인가요?</h2><p>두 번 져야 떨어지는 토너먼트예요. 모두 승자조에서 시작하고, 한 번 지면 패자조로 내려가요. 패자조에서 또 지면 탈락이에요. 마지막에 승자조에서 끝까지 이긴 팀과 패자조에서 살아남은 팀이 결승을 해요. 첫 경기에서 강한 팀을 만나 져도 우승할 기회가 남아서 게임 대회와 당구, 팔씨름 대회에서 많이 써요.</p>
 <h2>8팀 더블 엘리미네이션은 어떤 순서로 하나요?</h2><p>모두 14경기예요. 승자조 1라운드 4경기를 하고, 진 4팀이 패자조 1라운드 2경기를 해요. 승자조 2라운드에서 진 2팀은 패자조 2라운드로 내려가서 먼저 이긴 팀과 만나요. 승자조 결승에서 진 팀은 패자조 결승으로 가요. 마지막이 결승이고, 패자조 팀이 이기면 한 경기를 더 할 수 있어요.</p>
@@ -372,11 +383,10 @@ ${PRIVATE}`)}</div>`, `const run=()=>{};Cup.start('double');`, MATCH + '<script 
 <div class="draw-acts kdk-acts">${files}${act('edit', '명단 고치기', 'pen')}</div></div>
 <section class="panel" aria-labelledby="cross-title"><h2 class="panel-title" id="cross-title">리그표</h2><div class="cross" tabindex="0" role="group" aria-label="리그표, 옆으로 밀어서 보기"><table id="cross"></table></div></section>${more}</div>${vsPad}`;
   { const order = [4, 5, 6, 7, 8, 10].map(n => `<tr><td>${n}팀</td><td>${M.league(n).map((r, i) => `<span>${i + 1}라운드 ${r.games.map(([a, b]) => `${a + 1}-${b + 1}`).join(', ')}${r.rest === null ? '' : ` (${r.rest + 1} 쉼)`}</span>`).join(' ')}</td></tr>`).join(''), count = [3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 20].map(n => `<tr><td>${n}팀</td><td>${n - 1 + n % 2}라운드</td><td>${n * (n - 1) / 2}경기</td><td>${n - 1}경기</td></tr>`).join('');
-  page('league.html', '리그전 대진표 만들기 - 순위 자동 계산, 한글·엑셀 양식 무료', '팀 이름을 넣으면 모든 팀이 한 번씩 만나는 리그전 대진표가 라운드별로 나와요. 3팀부터 20팀까지, 점수를 넣으면 승점과 득실로 순위가 바로 바뀌어요. 점수만 넣으면 순위가 나오는 엑셀과 한글 양식도 받을 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('참가 팀', '한 줄에 한 팀씩 적어요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.', ['한강 FC', '남산 FC', '북악 FC', '관악 FC', '인왕 FC'], [4, 5, 6, 8])}
+  page('league.html', '리그전 대진표 만들기 - 순위 자동 계산, 한글·엑셀 양식 무료', '팀 이름을 넣으면 모든 팀이 한 번씩 만나는 리그전 대진표가 라운드별로 나와요. 3팀부터 20팀까지, 점수를 넣으면 승점과 득실로 순위가 바로 바뀌어요. 점수만 넣으면 순위가 나오는 엑셀과 한글 양식도 받을 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('몇 팀이 나오나요?', '한 줄에 한 팀씩 적어요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.', ['한강 FC', '남산 FC', '북악 FC', '관악 FC', '인왕 FC'], [3, 20, 6])}
 <div class="panel stack">${select('twice', '같은 팀과', '<option value="0">한 번씩</option><option value="1">두 번씩</option>')}
 <div>${select('rule', '순위 정하기', '<option value="point">승점</option><option value="wins">이긴 경기 수</option>')}<p class="hint" id="rule-hint"></p></div>${make}</div>
-<section class="panel cups-blank" aria-labelledby="blank-title"><h2 class="panel-title" id="blank-title">손으로 적을 빈 대진표 양식</h2>${select('blank', '팀 수', '<option value="4">4팀</option><option value="5">5팀</option><option value="6" selected>6팀</option><option value="7">7팀</option><option value="8">8팀</option><option value="10">10팀</option>')}
-<div class="draw-acts cups-acts">${act('blank-hwp', '한글 저장', 'page')}${act('blank-excel', '엑셀 저장', 'table')}</div></section></form>
+${blanks('위에서 고른 팀 수대로 저장해요. 엑셀은 점수를 넣으면 순위가 나와요.', false)}</form>
 ${leaguePlay()}
 <div class="prose">${fold(`<h2>5팀, 6팀 리그전 대진 순서는 어떻게 되나요?</h2><p>모든 팀이 한 번씩 만나는 풀리그 순서예요. 1-4는 1번 팀과 4번 팀의 경기라는 뜻이에요. 홀수 팀이면 라운드마다 한 팀씩 돌아가며 쉬어요.</p><div class="kdk-table"><table><thead><tr><th scope="col">참가</th><th scope="col">대진</th></tr></thead><tbody>${order}</tbody></table></div>
 <h2>팀 수에 따라 몇 경기를 하나요?</h2><p>팀 수에 하나 적은 수를 곱하고 2로 나눠요. 6팀이면 6 × 5 ÷ 2 = 15경기예요. 두 번씩 만나면 두 배인 30경기예요.</p><div class="kdk-table"><table><thead><tr><th scope="col">참가</th><th scope="col">라운드</th><th scope="col">모든 경기</th><th scope="col">한 팀이 하는 경기</th></tr></thead><tbody>${count}</tbody></table></div>
@@ -391,15 +401,14 @@ ${PRIVATE}`)}</div>`, `const run=()=>{};League.start();`, MATCH + '<script src="
 <section class="panel" aria-labelledby="final-title"><h2 class="panel-title" id="final-title">결선 토너먼트</h2><div class="pool-wild" id="wild-box" hidden><b id="wild-title"></b><p class="hint" id="wild-say"></p><div class="pool-tie" id="wild-tie" hidden></div></div><div id="cup"></div></section>
 <div class="draw-acts cups-acts">${files}${act('again-draw', '조 다시 뽑기', 'mix')}${act('edit', '명단 고치기', 'pen')}</div></div>${vsPad}`;
   { const P = require('./site/pools.js'), rows = [[8, 2], [9, 3], [12, 3], [12, 4], [16, 4], [20, 4], [24, 6], [32, 8]].map(([n, g]) => { const wild = P.spare(g, 2) > 0, c = P.count(n, g, 2, wild); return `<tr><td>${n}팀</td><td>${n / g}팀씩 ${g}조</td><td>${c.league}경기</td><td>${M.called(M.full(c.q) / 2)}${wild ? ` (3위 ${P.spare(g, 2)}팀 포함)` : ''}</td><td>${c.league + c.cup}경기</td></tr>`; }).join('');
-  page('group-stage.html', '조별리그 대진표 만들기 - 랜덤 조 편성부터 결선 토너먼트까지', '팀 이름을 넣으면 조를 무작위로 나누고 조별리그 대진표와 결선 토너먼트를 한 번에 만들어요. 6팀부터 32팀까지, 점수를 넣으면 조 순위가 정해지고 올라간 팀이 결선 자리에 들어가요. 한글, 엑셀로 저장할 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('참가 팀', '한 줄에 한 팀씩 적어요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.', ['한강 FC', '남산 FC', '북악 FC', '관악 FC', '인왕 FC', '서초 FC', '마포 FC', '송파 FC'], [8, 12, 16])}
+  page('group-stage.html', '조별리그 대진표 만들기 - 랜덤 조 편성부터 결선 토너먼트까지', '팀 이름을 넣으면 조를 무작위로 나누고 조별리그 대진표와 결선 토너먼트를 한 번에 만들어요. 6팀부터 32팀까지, 점수를 넣으면 조 순위가 정해지고 올라간 팀이 결선 자리에 들어가요. 한글, 엑셀로 저장할 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('몇 팀이 나오나요?', '한 줄에 한 팀씩 적어요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.', ['한강 FC', '남산 FC', '북악 FC', '관악 FC', '인왕 FC', '서초 FC', '마포 FC', '송파 FC'], [6, 32, 12])}
 <div class="panel stack"><div>${select('mode', '조 정하기', '<option value="mix">무작위</option><option value="seed">시드 나누기</option><option value="order">적은 순서</option>')}<p class="hint" id="mode-hint"></p></div>
 ${select('g', '조 수', '<option value="0">알아서</option>' + [2, 3, 4, 5, 6, 7, 8].map(g => `<option value="${g}">${g}조</option>`).join(''))}
 <div>${select('up', '결선에 올라가는 팀', '<option value="2">조 2위까지</option><option value="1">조 1위만</option>')}<p class="hint" id="up-hint"></p></div>
 <div id="wild-pick" hidden>${select('wild', '결선에 남는 자리', '<option value="1">다음 순위 팀</option><option value="0">부전승</option>')}<p class="hint" id="wild-hint"></p></div>
 ${select('rule', '조별 순위 정하기', '<option value="point">승점</option><option value="wins">이긴 경기 수</option>')}
 ${select('third', '3·4위전', '<option value="0">안 해요</option><option value="1">해요</option>')}${make}</div>
-<section class="panel cups-blank" aria-labelledby="blank-title"><h2 class="panel-title" id="blank-title">손으로 적을 빈 대진표 양식</h2>${select('blank', '팀과 조', ['8-2', '12-3', '12-4', '16-4', '20-4', '32-8'].map(v => `<option value="${v}"${v === '16-4' ? ' selected' : ''}>${v.replace('-', '팀 ')}조</option>`).join(''))}
-<div class="draw-acts cups-acts">${act('blank-hwp', '한글 저장', 'page')}${act('blank-excel', '엑셀 저장', 'table')}</div></section></form>
+${blanks('위에서 고른 팀 수와 조 수대로 저장해요.', false)}</form>
 ${poolPlay}
 <div class="prose">${fold(`<h2>조는 몇 개로 나누는 게 좋나요?</h2><p>한 조에 4팀이면 한 팀이 세 경기씩 해요. 2조, 4조, 8조로 나누면 조 2위까지 올라갔을 때 4강, 8강, 16강에 딱 맞아요. 아래는 조 2위까지 올라가고 3·4위전이 없을 때예요.</p><div class="kdk-table"><table><thead><tr><th scope="col">참가</th><th scope="col">조</th><th scope="col">조별 경기</th><th scope="col">결선</th><th scope="col">모두</th></tr></thead><tbody>${rows}</tbody></table></div>
 <h2>조가 3개나 6개면 결선 자리가 비는데 어떻게 하나요?</h2><p>두 가지 가운데 골라요. ‘다음 순위 팀’은 3위 중 성적이 좋은 팀으로 자리를 채워요. 3조에서 2위까지 6팀이 올라가면 3위 2팀을 더해 8강을 해요. ‘부전승’은 빈자리만큼 조 1위가 첫 경기를 쉬어요. 5조에서 2위까지 올라가면 10팀이라 남는 6자리를 3위 5팀으로 채울 수 없어서, 부전승으로만 해요.</p>
@@ -413,12 +422,11 @@ ${PRIVATE}`)}</div>`, `const run=()=>{};Pools.start();`, MATCH + '<script src="/
   // 배드민턴 복식: 성별과 급수를 맞춰 짜고, 사람이 바뀌면 남은 경기를 다시 짠다
   { const B = require('./site/badminton.js'), crew = `<dialog class="signer" id="crew" aria-labelledby="crew-title"><p class="panel-title" id="crew-title" tabindex="-1">사람이 바뀌었나요?</p><div class="stack crew"><div><p class="hint">간 사람은 눌러서 빼세요. 다시 누르면 돌아와요.</p><div class="chips" id="crew-list"></div></div>${field('crew-new', '늦게 온 사람', '<textarea class="ds-input ds-input--large" id="crew-new" rows="2" autocomplete="off" spellcheck="false" placeholder="박구름 여 C"></textarea>')}${field('crew-from', '다시 짤 곳', `<span class="ds-select-wrap"><select class="ds-input ds-input--large ds-select ds-select--large" id="crew-from"></select>${icon('down', 'small', 'ds-select-icon')}</span>`, '<p class="hint">지금 치고 있는 라운드가 있으면 그다음 라운드를 고르세요.</p>')}<p id="crew-sum" role="status"></p></div><div class="kdk-save"><button type="button" class="ds-button ds-button--large ds-button--primary" id="crew-go">남은 경기 다시 짜기</button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="crew-close">닫기</button></div></dialog>`;
   const rows = [[8, 2], [10, 2], [12, 2], [12, 3], [16, 3], [16, 4], [20, 4], [24, 4]].map(([n, c]) => { const t = B.total(n, 4), r = Math.ceil(t / c); return `<tr><td>${n}명</td><td>${c}개</td><td>${t}경기</td><td>${r}라운드</td><td>${[Math.floor(r * 15 / 60) + '시간', r * 15 % 60 ? r * 15 % 60 + '분' : ''].filter(Boolean).join(' ')}</td></tr>`; }).join('');
-  page('badminton.html', '배드민턴 대진표 만들기 - 남복·여복·혼복, 급수 맞춰 자동 복식', '이름을 붙여 넣으면 배드민턴 복식 대진표를 코트마다 짜요. 4명부터 40명까지 남복, 여복, 혼복과 급수를 맞추고 같은 짝과 상대를 되도록 피해요. 늦게 온 사람이 있으면 남은 경기만 다시 짜요. 한글, 엑셀로 저장할 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('참가자', '한 줄에 한 명씩 적어요. 카톡 명단을 붙여 넣어도 돼요. ‘김하늘 남 B’처럼 성별과 급수를 함께 적을 수 있어요.', ['김하늘 남 B', '이바다 여 C', '박나무 남 A', '최강산 남 초심'], [8, 12, 16], '명')}
+  page('badminton.html', '배드민턴 대진표 만들기 - 남복·여복·혼복, 급수 맞춰 자동 복식', '이름을 붙여 넣으면 배드민턴 복식 대진표를 코트마다 짜요. 4명부터 40명까지 남복, 여복, 혼복과 급수를 맞추고 같은 짝과 상대를 되도록 피해요. 늦게 온 사람이 있으면 남은 경기만 다시 짜요. 한글, 엑셀로 저장할 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('몇 명이 치나요?', '한 줄에 한 명씩 적어요. 카톡 명단을 붙여 넣어도 돼요. ‘김하늘 남 B’처럼 성별과 급수를 함께 적을 수 있어요.', ['김하늘 남 B', '이바다 여 C', '박나무 남 A', '최강산 남 초심'], [4, 40, 8], '명')}
 <div class="panel stack"><div class="two">${select('courts', '코트 수', M.range(10).map(i => `<option value="${i + 1}"${i === 1 ? ' selected' : ''}>${i + 1}개</option>`).join(''))}${select('per', '한 사람 경기 수', [2, 3, 4, 5, 6, 7, 8].map(i => `<option value="${i}"${i === 4 ? ' selected' : ''}>${i}경기</option>`).join(''))}</div>
 <div>${select('kind', '남녀', '<option value="any">섞어서</option><option value="set">성별 맞춰서</option><option value="mixed">혼복만</option>')}<p class="hint" id="kind-hint"></p></div>
 <div>${select('level', '급수', '<option value="0">안 봐요</option><option value="1">비슷하게</option>')}<p class="hint" id="level-hint"></p></div>${make}</div>
-<section class="panel cups-blank" aria-labelledby="blank-title"><h2 class="panel-title" id="blank-title">번호로 짠 대진표 양식</h2>${select('blank', '사람과 코트', ['8-2', '10-2', '12-2', '12-3', '16-3', '20-4'].map(v => `<option value="${v}"${v === '12-2' ? ' selected' : ''}>${v.replace('-', '명 ')}코트</option>`).join(''))}<p class="hint">번호 옆에 이름을 적어 쓰세요. 한 사람이 4경기씩 쳐요.</p>
-<div class="draw-acts cups-acts">${act('blank-hwp', '한글 저장', 'page')}${act('blank-excel', '엑셀 저장', 'table')}</div></section></form>
+${blanks('위에서 고른 인원과 코트 수대로 번호로 짜서 저장해요. 번호 옆에 이름을 적어 쓰세요.', false)}</form>
 <div class="cups is-draw" id="play" hidden><div class="kdk"><section class="panel kdk-me" aria-label="다음 경기">${wholeSelect('내 이름')}${mineCard}</section>
 <section class="panel kdk-list" aria-label="경기"><div class="kdk-head"><h2 class="panel-title" id="left"></h2>${linker}</div><p class="hint" id="say" role="status"></p><div class="match-games" id="games"></div></section>
 <section class="panel kdk-rank" aria-labelledby="rank-title"><h2 class="panel-title" id="rank-title"></h2><table id="rank"></table></section>
@@ -428,19 +436,17 @@ ${PRIVATE}`)}</div>`, `const run=()=>{};Pools.start();`, MATCH + '<script src="/
 <h2>남복, 여복, 혼복을 나눠서 짤 수 있나요?</h2><p>네. ‘성별 맞춰서’를 고르면 남자 4명, 여자 4명, 남녀 한 명씩 짝인 경기만 나와요. ‘혼복만’을 고르면 모든 경기가 남녀 짝이에요. 남자 8명, 여자 4명이 혼복만 치면 여자가 두 배로 많이 쳐요. 이럴 때는 ‘성별 맞춰서’가 고르게 돌아가요.</p>
 <h2>급수는 어떻게 맞추나요?</h2><p>A는 1, B는 2, C는 3, D는 4, 초심은 5로 보고 두 편의 합이 비슷하게 짜요. A와 D가 한 편이면 5라서, B와 C가 짝인 편과 맞아요. 급수를 적지 않은 사람은 C로 봐요.</p>
 <h2>늦게 온 사람이나 먼저 간 사람이 있으면 어떻게 하나요?</h2><p>‘늦게 온 사람·간 사람’을 눌러 고치고 몇 라운드부터 다시 짤지 골라요. 그 앞 경기와 결과는 그대로 남아요. 늦게 온 사람은 그때까지 가장 적게 친 사람만큼 친 것으로 보고, 몰아서 치지 않고 다른 사람과 번갈아 들어가요.</p>
-<h2>KDK 대진표와 무엇이 다른가요?</h2><p><a href="/kdk">KDK 대진표</a>는 5명부터 16명까지 처음부터 정해진 번호표대로 쳐요. 이 대진표는 40명까지 할 수 있고, 성별과 급수를 보고, 중간에 사람이 바뀌어도 이어서 짤 수 있어요. 대신 짤 때마다 대진이 달라져요.</p>
+<h2>KDK 대진표와 무엇이 다른가요?</h2><p><a href="/kdk">KDK 대진표</a>는 4명부터 24명까지 처음부터 정해진 번호표대로 쳐요. 이 대진표는 40명까지 할 수 있고, 성별과 급수를 보고, 중간에 사람이 바뀌어도 이어서 짤 수 있어요. 대신 짤 때마다 대진이 달라져요.</p>
 ${RESEND}
 ${PRIVATE}`)}</div>`, `const run=()=>{};Badminton.start();`, MATCH + '<script src="/badminton.js"></script>'); }
   // KDK 대진표. 대진 계산과 화면은 kdk.js
   { const K = require('./site/kdk.js'), no = t => t.map(x => x + 1).join('·'), pad = k => `<div class="kdk-pad"><p><b id="pad-n${k}"></b><em id="pad-w${k}" hidden>이김</em></p><div class="kdk-keys" id="pad-k${k}" role="group" aria-labelledby="pad-n${k}"></div></div>`;
-  const rows = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map(n => `<tr><td>${n}명</td><td>${K.plan(n, 1).map(g => `<span>${no(g.a)} : ${no(g.b)}</span>`).join(' ')}</td></tr>`).join('');
-  page('kdk.html', 'KDK 대진표 - 테니스 복식 명단 넣고 점수와 순위까지 무료', '참석 명단을 붙여 넣으면 KDK 방식 복식 대진표가 바로 나와요. 4명부터 16명까지, 짝을 바꿔 가며 한 사람이 4경기 또는 3경기를 쳐요. 점수를 넣으면 순위가 나오고, 카톡으로 링크를 보낼 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup"><div class="panel stack">${field('names', '참석 명단', '<textarea class="ds-input ds-input--large" id="names" rows="7" autocomplete="off" spellcheck="false" placeholder="김민수&#10;박지훈&#10;이수진&#10;최영호"></textarea>', '<p class="hint">카톡 명단을 그대로 붙여 넣어도 돼요.</p>')}
-<button type="button" class="ds-button ds-button--large ds-button--secondary" id="sample">예시 명단으로 해 보기</button>
-<div id="found-box" hidden><div class="kdk-found"><p id="found" role="status"></p><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="mix">${icon('mix', 'small')}번호 섞기</button></div><ol class="kdk-who" id="who"></ol></div></div>
+  const crowd = Array.from({ length: K.MAX - K.MIN + 1 }, (_, i) => K.MIN + i), rows = crowd.map(n => `<tr><td>${n}명</td><td>${K.plan(n, 1).map(g => `<span>${no(g.a)} : ${no(g.b)}</span>`).join(' ')}</td></tr>`).join('');
+  page('kdk.html', 'KDK 대진표 4명부터 24명까지 - 인원 골라 바로, 점수와 순위 무료', '5명, 6명, 7명처럼 온 사람 수를 고르면 KDK 방식 복식 대진표가 바로 나와요. 4명부터 24명까지, 짝을 바꿔 가며 한 사람이 4경기를 쳐요. 점수를 넣으면 순위가 나오고 링크로 보낼 수 있어요. 인원별 빈 대진표 그림도 받으세요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup"><div class="panel stack">${many('몇 명이 치나요?', '명', K.MIN, K.MAX, 8)}${nameBox('카톡 명단을 그대로 붙여 넣어도 돼요. 비워 두면 1번, 2번으로 나와요.', ['김민수', '박지훈', '이수진', '최영호'], `<button type="button" class="ds-button ds-button--medium ds-button--ghost" id="mix">${icon('mix', 'small')}번호 섞기</button>`)}</div>
 <div class="panel stack">${select('courts', '코트', '<option value="1">1면</option><option value="2">2면</option><option value="3">3면</option><option value="4">4면</option>').replace('--n:2', '--n:4')}
 ${select('game', '한 경기', '<option value="6">6게임</option><option value="4">4게임</option>')}
 <div id="box-per" hidden>${select('per', '한 사람이 치는 경기', '<option value="4">4경기</option><option value="3">3경기</option>')}</div>
-<div class="kdk-make"><p id="sum"></p><p class="hint" id="few"></p><button type="button" class="ds-button ds-button--large ds-button--primary" id="make" disabled>대진표 만들기</button></div></div></form>
+<div class="kdk-make"><p id="sum"></p><p class="hint" id="few"></p><button type="button" class="ds-button ds-button--large ds-button--primary" id="make">대진표 만들기</button></div></div><details class="fold cups-blank"><summary><span>손으로 적을 빈 양식</span>${icon('down', 'small')}</summary><div class="stack"><p class="hint">위에서 고른 인원과 코트 수대로 저장해요.</p><div class="draw-acts cups-acts">${act('blank-image', '이미지 저장', 'save')}</div></div></details></form>
 <div class="kdk is-draw" id="play" hidden>
 <section class="panel kdk-me" aria-label="내 경기">${field('me', '내 경기 보기', `<span class="ds-select-wrap"><select class="ds-input ds-input--large ds-select ds-select--large" id="me"></select>${icon('down', 'small', 'ds-select-icon')}</span>`)}
 <div class="kdk-mine" id="mine" aria-live="polite" hidden><p id="mine-when"></p><p class="kdk-where" id="mine-where"></p><p id="mine-sum" hidden></p><dl id="mine-team"><div><dt>내 짝</dt><dd id="mine-mate"></dd></div><div><dt>상대</dt><dd id="mine-foes"></dd></div></dl></div></section>
@@ -448,8 +454,9 @@ ${select('game', '한 경기', '<option value="6">6게임</option><option value=
 <section class="panel kdk-rank" id="rank-box" aria-labelledby="rank-title" hidden><h2 class="panel-title" id="rank-title"></h2><table><thead><tr><th scope="col">순위</th><th scope="col">이름</th><th scope="col">승</th><th scope="col" id="draw-col">무</th><th scope="col">패</th><th scope="col">게임차</th></tr></thead><tbody id="rank"></tbody></table></section>
 <div class="draw-acts kdk-acts">${act('image', '이미지 저장', 'save')}${act('copy', '글로 복사', 'copy')}${act('edit', '명단 고치기', 'pen')}</div></div>
 <dialog class="signer" id="pad" aria-labelledby="pad-title"><p class="panel-title" id="pad-title" tabindex="-1"></p>${pad(0)}${pad(1)}<div class="kdk-save"><button type="button" class="ds-button ds-button--large ds-button--primary" id="pad-save"></button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="pad-clear">점수 지우기</button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="pad-close">닫기</button></div></dialog>
+<div class="prose"><h2>인원별 KDK 대진표</h2><p>코트 1면에서 한 사람이 4경기씩 치는 순서예요. 그림을 누르면 저장돼요.</p>${shots('인원별 KDK 대진표', 'kdk', crowd, n => { const g = K.plan(n, 1); return [`${n}명`, `${n}명 KDK 대진표`, `${no(g[0].a)} 대 ${no(g[0].b)}부터 모두 ${g.length}경기`]; })}</div>
 <div class="prose">${fold(`<h2>KDK 방식이 뭔가요?</h2><p>팀을 정하지 않고, 경기마다 짝을 바꿔 가며 치는 복식 방식이에요. 한 사람이 똑같이 4경기를 치고, 이긴 횟수로 개인 순위를 매겨요. 9명이나 11명처럼 홀수로 모여도 할 수 있어서 테니스 동호회 월례대회에서 많이 써요.</p>
-<h2>경기는 모두 몇 번 하나요?</h2><p>한 사람이 4경기를 치면 경기 수는 사람 수와 같아요. 8명이면 8경기, 11명이면 11경기예요. 한 사람 3경기는 4명, 8명, 12명, 16명일 때 고를 수 있고, 8명이면 6경기예요.</p>
+<h2>경기는 모두 몇 번 하나요?</h2><p>한 사람이 4경기를 치면 경기 수는 사람 수와 같아요. 8명이면 8경기, 11명이면 11경기예요. 한 사람 3경기는 8명, 12명, 16명처럼 4로 나누어떨어질 때 고를 수 있고, 8명이면 6경기예요.</p>
 <h2>인원별 대진 순서는 어떻게 되나요?</h2><p>코트 1면일 때의 순서예요. 1·8 : 2·7은 1번과 8번이 한 편, 2번과 7번이 한 편이라는 뜻이에요.</p><div class="kdk-table"><table><thead><tr><th scope="col">인원</th><th scope="col">대진</th></tr></thead><tbody>${rows}</tbody></table></div>
 <h2>다른 KDK 대진표와 순서가 다른데 괜찮나요?</h2><p>네. 도구팡 대진은 같은 짝을 두 번 만나지 않고, 같은 상대는 두 번까지만 만나게 직접 계산한 순서예요. 클럽에서 쓰던 표와 경기 순서는 다를 수 있지만, 한 사람이 치는 경기 수는 같아요.</p>
 <h2>번호는 어떻게 정하나요?</h2><p>보통 추첨으로 정해요. '번호 섞기'를 누르면 새로 뽑아요. 실력 차이가 크면 잘 치는 사람부터 1번으로 명단을 적으세요. 두 편의 번호 합이 되도록 비슷하게 짜 두었어요.</p>
@@ -583,17 +590,16 @@ ${number('px', '가로 픽셀 (선택)', 'inputmode="numeric" min="50" max="6000
 // 2027 연봉 실수령액. 표는 salary.js로 계산해서 넣는다(가족 1명, 비과세 월 20만 원)
 { const S = require('./site/salary.js'), n = v => v.toLocaleString('ko-KR'), man = v => v >= 1e8 ? `${v / 1e8 | 0}억${v % 1e8 ? ' ' + n(v % 1e8 / 1e4) + '만' : ''}` : n(v / 1e4) + '만';
   const list = []; for (let y = 24e6; y <= 2e8; y += y < 6e7 ? 1e6 : y < 1e8 ? 2e6 : 1e7) list.push(y);
-  const tr = y => { const o = { month: S.monthly(y), free: 200000 }, a = S.pay({ ...o, year: 2027 }), b = S.pay({ ...o, year: 2026 }), d = a.net - b.net; return `<tr><td><button type="button" data-pay="${y}">${man(y)}</button></td><td>${n(a.month)}</td><td>${n(a.total)}</td><td><strong>${n(a.net)}</strong></td><td>${d > 0 ? '+' : d < 0 ? '−' : ''}${n(Math.abs(d))}</td></tr>`; };
+  const tr = y => { const o = { month: S.monthly(y), free: 200000 }, a = S.pay({ ...o, year: 2027 }), b = S.pay({ ...o, year: 2026 }), d = a.net - b.net; return `<tr${y % 5e6 && y !== 24e6 || y > 1e8 && y % 5e7 ? '' : ' class="is-main"'}><td><button type="button" data-pay="${y}">${man(y)}</button></td><td>${n(a.month)}</td><td>${n(a.total)}</td><td><strong>${n(a.net)}</strong></td><td>${d > 0 ? '+' : d < 0 ? '−' : ''}${n(Math.abs(d))}</td></tr>`; };
   const people = Array.from({ length: 11 }, (_, i) => `<option value="${i + 1}">${i ? `${i + 1}명` : '1명 (나만)'}</option>`).join(''), kids = Array.from({ length: 11 }, (_, i) => `<option value="${i}">${i ? i + '명' : '없음'}</option>`).join('');
   page('salary.html', '2027 연봉 실수령액 계산기·실수령액 표 - 4대보험, 세금 뗀 월급', '연봉이나 월급을 넣으면 2027년 4대보험과 세금을 뗀 월 실수령액이 바로 나와요. 연봉 2,400만 원부터 2억 원까지 실수령액 표와 2026년보다 줄어든 금액도 볼 수 있어요.', `<form class="calc"><div class="panel stack">${select('by', '무엇으로 계산할까요?', '<option value="year">연봉</option><option value="month">월급</option>')}
 <div data-by="year">${number('year', '연봉 (원)', 'inputmode="numeric" min="1000000" max="10000000000" value="40000000"', [[30000000, '3,000만'], [40000000, '4,000만'], [50000000, '5,000만'], [60000000, '6,000만']])}</div>
 <div data-by="month" hidden>${number('month', '세전 월급 (원)', 'inputmode="numeric" min="100000" max="1000000000" value="3000000"', [[2236300, '최저임금'], [2500000, '250만'], [3000000, '300만'], [4000000, '400만']])}</div>
-${number('free', '비과세 금액, 한 달 (원)', 'inputmode="numeric" min="0" max="100000000" value="200000"', [[0, '없음'], [200000, '식대 20만']])}
-<div class="two">${select('family', '부양가족 (나 포함)', people)}${select('kids', '그중 8~20세 자녀', kids)}</div>
-<details class="faq"><summary>더 고르기${icon('down', 'small')}</summary><div class="stack">${select('retire', '퇴직금', '<option value="">따로 받아요</option><option value="1">연봉에 들어 있어요</option>')}${select('share', '소득세 떼는 비율', '<option value="80">80%</option><option value="100" selected>100%</option><option value="120">120%</option>')}${select('job', '고용보험', '<option value="9">지금 0.9%</option><option value="10">인상안 1.0%</option>')}</div></details>
+<details class="faq"><summary>비과세·부양가족 바꾸기${icon('down', 'small')}</summary><div class="stack">${number('free', '비과세 금액, 한 달 (원)', 'inputmode="numeric" min="0" max="100000000" value="200000"', [[0, '없음'], [200000, '식대 20만']])}
+<div class="two">${select('family', '부양가족 (나 포함)', people)}${select('kids', '그중 8~20세 자녀', kids)}</div>${select('retire', '퇴직금', '<option value="">따로 받아요</option><option value="1">연봉에 들어 있어요</option>')}${select('share', '소득세 떼는 비율', '<option value="80">80%</option><option value="100" selected>100%</option><option value="120">120%</option>')}${select('job', '고용보험', '<option value="9">지금 0.9%</option><option value="10">인상안 1.0%</option>')}</div></details>
 <p class="peek" id="peek" aria-hidden="true"></p></div>
 <section class="panel result is-sticky" id="r" aria-live="polite" aria-label="계산 결과"></section></form>
-<div class="prose is-table is-pay"><h2>2027년 연봉 실수령액 표</h2><p class="hint">혼자, 식대 20만 원 기준이에요. 연봉을 누르면 자세히 나와요.</p><table><thead><tr><th scope="col">연봉</th><th scope="col">세전 월급</th><th scope="col">떼는 돈</th><th scope="col">월 실수령액</th><th scope="col">2026년보다</th></tr></thead><tbody>${list.map(tr).join('')}</tbody></table></div>
+<div class="prose is-table is-pay"><h2>2027년 연봉 실수령액 표</h2><p class="hint">혼자, 식대 20만 원 기준이에요. 연봉을 누르면 자세히 나와요.</p><table class="is-long"><thead><tr><th scope="col">연봉</th><th scope="col">세전 월급</th><th scope="col">떼는 돈</th><th scope="col">월 실수령액</th><th scope="col">2026년보다</th></tr></thead><tbody>${list.map(tr).join('')}</tbody></table><button type="button" class="ds-button ds-button--medium ds-button--secondary long-more" data-long>${list.length}줄 모두 보기</button></div>
 <div class="prose">${fold(`<h2>연봉은 그대로인데 왜 실수령액이 줄었나요?</h2><p>2027년 1월부터 국민연금을 월급의 4.75%에서 5%로, 장기요양보험을 건강보험료의 13.14%에서 13.90%로 더 떼요. 세전 월급 300만 원에 식대 20만 원이면 한 달에 ${n(S.pay({ month: 3e6, free: 2e5, year: 2026 }).net - S.pay({ month: 3e6, free: 2e5 }).net)}원 줄어요.</p>
 <h2>2027년 4대보험은 몇 %를 떼나요?</h2><p>국민연금 5%, 건강보험 3.595%, 장기요양보험은 건강보험료의 13.90%, 고용보험 0.9%예요. 같은 금액을 회사도 내요. 국민연금은 월급 659만 원까지만 계산해서 한 달 329,500원이 가장 많아요(2027년 6월까지).</p>
 <h2>고용보험은 0.9%인가요, 1.0%인가요?</h2><p>2026년 12월 26일에 확인한 기준은 0.9%예요. 2027년부터 1.0%로 올리는 시행령 개정안이 입법예고됐지만, 확정됐다는 발표는 아직 찾지 못했어요. '더 고르기'에서 바꿔 비교할 수 있어요.</p>
@@ -602,6 +608,7 @@ ${number('free', '비과세 금액, 한 달 (원)', 'inputmode="numeric" min="0"
 <h2>부양가족은 누구를 세나요?</h2><p>나와, 연 소득 100만 원 이하인 배우자와 가족이에요. 자녀는 '부양가족'에 넣고, 8~20세라면 '그중 8~20세 자녀'에도 넣으세요.</p>
 <h2>실제 월급과 왜 다른가요?</h2><p>국민연금과 건강보험은 회사가 신고한 지난 소득으로 떼는 때가 많고, 4월에는 건강보험료 정산이 있어요. 상여금, 노조비, 회사 대출 같은 공제는 계산하지 않았어요. 소득세는 연말정산에서 다시 맞춰요. 돌려받을 돈은 <a href="/year-end-tax">연말정산 계산기</a>에서 볼 수 있어요.</p>
 <p class="note">소득세는 소득세법 시행령 별표 2 근로소득 간이세액표(2026년 2월 27일 개정) 금액이고, 지방소득세는 소득세의 10%예요. 10원 미만은 버려요. 새 간이세액표가 나오면 1월 뒤 금액이 달라질 수 있어요.</p>`)}</div>`, `
+const DOWN=${JSON.stringify(icon('down', 'small'))};
 $('kids').addEventListener('input',()=>{$('family').value=Math.min(11,Math.max($('family').value,Number($('kids').value)+1))});$('family').addEventListener('input',()=>{$('kids').value=Math.min($('kids').value,$('family').value-1)});
 document.querySelectorAll('[data-pay]').forEach(b=>b.addEventListener('click',()=>{$('by').value='year';$('year').value=b.dataset.pay;tidy();run();document.querySelector('.calc').scrollIntoView({behavior:'smooth'})}));
 function run(){$('peek').textContent='';const by=$('by').value;document.querySelectorAll('[data-by]').forEach(e=>{e.hidden=e.dataset.by!==by});
@@ -609,7 +616,7 @@ const v=num(by),free=num('free');if(v===null)return bad(by==='year'?'연봉을 1
 const family=Number($('family').value),kids=Number($('kids').value);
 const o={month:by==='year'?Salary.monthly(v,$('retire').value):v,free,family,kids,share:Number($('share').value),job:Number($('job').value)},a=Salary.pay(o),b=Salary.pay({...o,year:2026,job:9}),d=b.net-a.net;
 document.querySelectorAll('[data-pay]').forEach(e=>e.closest('tr').classList.toggle('is-on',by==='year'&&Number(e.dataset.pay)===v));
-$('peek').innerHTML='월 실수령액 <strong>'+won(a.net)+'</strong>';$('r').innerHTML=main('2027년 월 실수령액',won(a.net))+(d?'<p class="diff">2026년보다 한 달에 <strong>'+won(Math.abs(d))+(d>0?' 적어요':' 많아요')+'</strong></p>':'')+bar(a.net,a.month,'받는 돈','떼는 돈')+rows(row('세전 월급',won(a.month))+row('국민연금 5%',won(a.pension))+row('건강보험 3.595%',won(a.health))+row('장기요양보험',won(a.care))+row('고용보험 '+(o.job/10).toFixed(1)+'%',won(a.job))+row('소득세',won(a.income))+row('지방소득세',won(a.local))+row('떼는 돈',won(a.total))+row('1년 실수령액',won(a.net*12)))+(free>=o.month?warn('비과세 금액이 월급보다 많아요. 금액을 확인하세요.'):'')}`, '<script src="/salary.js"></script>');
+const open=$('r').querySelector('details')?.open;$('peek').innerHTML='월 실수령액 <strong>'+won(a.net)+'</strong>';$('r').innerHTML=main('2027년 월 실수령액',won(a.net))+(d?'<p class="diff">2026년보다 한 달에 <strong>'+won(Math.abs(d))+(d>0?' 적어요':' 많아요')+'</strong></p>':'')+rows(row('세전 월급',won(a.month))+row('떼는 돈',won(a.total))+row('1년 실수령액',won(a.net*12)))+'<details class="faq"'+(open?' open':'')+'><summary>떼는 돈 자세히'+DOWN+'</summary>'+rows(row('국민연금 5%',won(a.pension))+row('건강보험 3.595%',won(a.health))+row('장기요양보험',won(a.care))+row('고용보험 '+(o.job/10).toFixed(1)+'%',won(a.job))+row('소득세',won(a.income))+row('지방소득세',won(a.local)))+'</details>'+(free>=o.month?warn('비과세 금액이 월급보다 많아요. 금액을 확인하세요.'):'')}`, '<script src="/salary.js"></script>');
 }
 // 2026년 귀속 연말정산. 계산은 settle.js, 표도 그 파일로 만든다. 해마다 할 일은 README
 { const T = require('./site/settle.js'), n = v => v.toLocaleString('ko-KR'), man = v => v >= 1e8 ? `${v / 1e8 | 0}억${v % 1e8 ? ' ' + n(v % 1e8 / 1e4) + '만' : ''}` : n(v / 1e4) + '만';
@@ -619,12 +626,12 @@ $('peek').innerHTML='월 실수령액 <strong>'+won(a.net)+'</strong>';$('r').in
   const wages = [3e7, 4e7, 5e7, 55e6, 6e7, 7e7, 8e7, 9e7, 1e8];
   const line = w => `<tr><td>${man(w)}</td><td>${man(w / 4)}</td><td>${man(w * 3 / 100)}</td><td>${T.rentCredit(w, 1e7) ? n(T.rentCredit(w, 1e7) * 1.1 / 1e4) + '만' : '없음'}</td><td>${n(T.pensionCredit(w, 6e6, 3e6) * 1.1 / 1e4)}만</td></tr>`;
   page('year-end-tax.html', '연말정산 계산기 2026년 귀속 - 환급금 미리 계산, 엑셀 저장', '총급여와 카드, 월세, 의료비, 연금저축을 넣으면 2027년 초에 돌려받을 연말정산 환급금이 바로 나와요. 수식이 든 엑셀 파일로도 저장돼요. 2026년 귀속 기준이고, 회원가입 없이 무료예요.', `<form class="calc"><div class="panel stack">${number('wage', '2026년 총급여 (원)', 'inputmode="numeric" min="1000000" max="10000000000" value="40000000"', [[3e7, '3,000만'], [4e7, '4,000만'], [5e7, '5,000만'], [6e7, '6,000만']], '<p class="hint">연봉에서 식대 같은 비과세를 뺀 금액이에요.</p>')}
-<div class="folds">${group('card', '카드·현금영수증', money('credit', '신용카드') + money('debit', '체크카드·현금영수증') + `<div class="two">${money('market', '전통시장')}${money('transit', '대중교통')}</div>` + money('culture', '책·공연·헬스장·수영장') + say('card'), true)}
+<div class="folds">${group('card', '카드·현금영수증', money('credit', '신용카드') + money('debit', '체크카드·현금영수증') + `<div class="two">${money('market', '전통시장')}${money('transit', '대중교통')}</div>` + money('culture', '책·공연·헬스장·수영장') + say('card'))}
 ${group('kin', '가족', `<p class="hint">한 해 소득이 100만 원 이하인 가족만 넣으세요. 월급만 받는다면 총급여 500만 원까지예요.</p>${check('spouse', '배우자')}<div>${count('older', '자녀 (2006~2016년생)')}${count('younger', '자녀 (2017년 이후생)')}${count('sixty', '부모님 (1957~1966년생)', 4)}${count('seventy', '부모님 (1956년 이전생)', 4)}${count('disabled', '장애인 (나 포함)')}</div>${select('born', '2026년에 태어났거나 입양한 자녀', '<option value="0">없음</option><option value="300000">첫째</option><option value="500000">둘째</option><option value="700000">셋째 이상</option>')}${check('wed', '2026년에 혼인신고를 했어요')}${select('lone', '한부모·부녀자 공제', '<option value="">해당 없음</option><option value="parent">한부모</option><option value="woman">부녀자</option>')}`)}
 ${group('old', '연금저축·IRP', money('annuity', '연금저축') + money('irp', 'IRP (퇴직연금에 내가 더 넣은 돈)') + say('old'))}
 ${group('home', '월세·청약·주택대출', money('rent', '1년 월세') + money('saving', '주택청약 넣은 돈') + money('lease', '전세대출 원금과 이자') + money('mortgage', '주택담보대출 이자') + `<div id="kind" hidden>${select('limit', '주택담보대출 종류', '<option value="20000000">15년 이상, 고정금리이고 나눠 갚기</option><option value="18000000">15년 이상, 고정금리이거나 나눠 갚기</option><option value="8000000">15년 이상, 그 밖</option><option value="6000000">10년 이상, 고정금리이거나 나눠 갚기</option>')}</div>` + say('home'))}
 ${group('care', '의료비', money('own', '나·6세 이하·65세 이상·장애인') + money('family', '그 밖의 가족') + money('baby', '난임 시술') + say('care'))}
-${group('study', '교육비', money('me', '내 교육비') + `<ul class="kids" id="kids"></ul><div class="two"><button type="button" class="ds-button ds-button--large ds-button--secondary" data-kid="school">${icon('plus', 'small')}유치원·초중고 자녀</button><button type="button" class="ds-button ds-button--large ds-button--secondary" data-kid="college">${icon('plus', 'small')}대학생 자녀</button></div>` + say('study'))}
+${group('study', '교육비', money('me', '내 교육비') + `<ul class="kids" id="kids"></ul><div class="two"><button type="button" class="ds-button ds-button--large ds-button--secondary" data-kid="school">${icon('plus', 'small')}유치원·초중고</button><button type="button" class="ds-button ds-button--large ds-button--secondary" data-kid="college">${icon('plus', 'small')}대학생</button></div>` + say('study'))}
 ${group('give', '보험료·기부금', money('insurance', '보장성 보험료 (실손·암·자동차)') + money('hometown', '고향사랑 기부금') + money('church', '종교단체 기부금') + money('other', '그 밖의 기부금'))}
 ${group('small', '중소기업 취업자 감면', select('cutrate', '감면받고 있나요?', '<option value="0">아니요</option><option value="90">청년 90%</option><option value="70">그 밖 70%</option>'))}
 ${group('paid', '이미 낸 세금과 4대보험', money('tax', '1년 동안 뗀 소득세') + `<div class="two">${money('pension', '국민연금')}${money('health', '건강·고용보험')}</div><p class="hint">비워 두면 총급여로 어림해요. 급여명세서의 1년 합계를 넣으면 더 정확해요.</p>`)}</div>
@@ -674,11 +681,10 @@ try{for(const f of ['/papers.js','/xlsx.js','/settle-xlsx.js'])await load(f);Pap
 { const L = require('./site/leave.js'), d = (y, m, x) => L.day(y, m, x), when = (id, label, attrs = '', chips = [], after = '') => field(id, label, `<input class="ds-input ds-input--large" id="${id}" type="date" min="1970-01-01" max="2099-12-31" ${attrs}>`, (chips.length ? `<div class="chips">${chips.map(c => `<button type="button" class="ds-button ds-button--small ds-button--secondary" data-for="${id}" data-value="${c[0]}">${c[1]}</button>`).join('')}</div>` : '') + after);
   const from = Array.from({ length: 12 }, (_, i) => [i + 1, i ? 1 : 2]).map(([m, x]) => { const h = d(2026, m, x), on = d(2027, 1, 1); return `<tr><td>${m}월 ${x}일</td><td>${L.now(h, on).total}일</td><td>${L.now(h, on, { by: 'year' }).small}일</td><td>${L.fiscal(h, 1)}일</td></tr>`; }).join('');
   page('annual-leave.html', '연차 계산기 2027 - 입사일·회계연도 기준, 엑셀 관리대장', '입사일을 넣으면 쓸 수 있는 연차와 다음 연차가 생기는 날이 바로 나와요. 직원 명단을 붙여 넣으면 여러 명을 한 번에 계산하고, 수식이 든 연차 관리대장 엑셀로 저장해요. 입사일 기준과 회계연도 기준, 퇴사할 때 정산까지 무료예요.', `<form class="calc"><div class="panel stack">${select('who', '누구 연차를 볼까요?', '<option value="one">나 한 명</option><option value="many">직원 여러 명</option>')}
-<div class="stack" data-who="one">${when('hire', '입사일', 'value="2024-03-04"')}${number('used', '이번 연차에서 쓴 날 (일)', 'inputmode="decimal" min="0" max="60" step="0.5" placeholder="0"')}</div>
+<div class="stack" data-who="one">${when('hire', '입사일', 'value="2024-03-04"')}</div>
 <div data-who="many" hidden>${field('list', '이름과 입사일', '<textarea class="ds-input ds-input--large" id="list" rows="8" autocomplete="off" spellcheck="false" placeholder="김도구 2024-03-04&#10;이연차 2025.7.1&#10;박휴가 20260915"></textarea>', '<p class="hint">한 줄에 한 명씩이에요. 엑셀에서 두 칸을 복사해 붙여 넣어도 돼요.</p>')}</div>
 ${select('by', '회사 기준', '<option value="hire">입사일</option><option value="year">회계연도</option>')}
-${when('on', '언제 기준으로 볼까요?', '', [['', '오늘'], ['2027-01-01', '2027년 1월 1일']])}
-<details class="faq"><summary>더 고르기${icon('down', 'small')}</summary><div class="stack"><div class="stack" data-who="one">${when('quit', '퇴사일 (마지막으로 일한 날)')}${number('pay', '한 달 통상임금 (원)', 'inputmode="numeric" min="1" max="1000000000" placeholder="0"', [], '<p class="hint">넣으면 남은 연차를 돈으로 바꿔 보여 줘요. 주 40시간(한 달 209시간) 기준이에요.</p>')}${count('miss', '입사 첫해에 결근한 달', 11)}</div>
+<details class="faq"><summary>쓴 날·기준일·퇴사일 넣기${icon('down', 'small')}</summary><div class="stack"><div data-who="one">${number('used', '이번 연차에서 쓴 날 (일)', 'inputmode="decimal" min="0" max="60" step="0.5" placeholder="0"')}</div>${when('on', '언제 기준으로 볼까요?', '', [['', '오늘'], ['2027-01-01', '2027년 1월 1일']])}<div class="stack" data-who="one">${when('quit', '퇴사일 (마지막으로 일한 날)')}${number('pay', '한 달 통상임금 (원)', 'inputmode="numeric" min="1" max="1000000000" placeholder="0"', [], '<p class="hint">넣으면 남은 연차를 돈으로 바꿔 보여 줘요. 주 40시간(한 달 209시간) 기준이에요.</p>')}${count('miss', '입사 첫해에 결근한 달', 11)}</div>
 <div class="stack" data-year hidden>${select('month', '회계연도 시작', Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}월 1일</option>`).join(''))}${select('unit', '첫해 비례 연차의 소수점', '<option value="0.1">0.1일까지</option><option value="0.5">반일로 올림</option><option value="1">하루로 올림</option>')}</div></div></details>
 <p class="peek" id="peek" aria-hidden="true"></p></div>
 <section class="panel result" aria-label="계산 결과"><div id="r" aria-live="polite"></div><div id="more"><button type="button" class="ds-button ds-button--large ds-button--primary keep" id="excel">${icon('save')}엑셀 관리대장으로 저장</button><p class="hint" id="made" role="status"></p></div></section></form>
@@ -742,7 +748,7 @@ page('freelancer-tax.html', '프리랜서 3.3% 계산기 - 2027년 세금 2.2% �
 <p class="note">2027년 기준은 국회 통과 보도를 바탕으로 했고, 세부 예외는 공포된 법령을 확인하세요. 10원 미만은 버리고 계산해요.</p>`), `
 $('t').value=RATE;
 function run(){const g=num('g');if(g===null)return bad('계약 금액을 1원 이상의 정수로 넣어 주세요.');const p=$('ex').checked?3:Number($('t').value),t=Calc.withholding(g,p);
-$('r').innerHTML=main('입금되는 금액',won(t.net))+bar(t.net,g,'입금','세금')+rows(row('소득세 '+p+'%',won(t.income))+row('지방소득세 0.'+p+'%',won(t.local))+row('떼는 금액',won(t.total)))+($('ex').checked&&$('t').value==='2'?warn('2027년에도 3.3%가 유지되는 경우로 계산했어요.'):'')}`);
+$('r').innerHTML=main('입금되는 금액',won(t.net))+rows(row('소득세 '+p+'%',won(t.income))+row('지방소득세 0.'+p+'%',won(t.local))+row('떼는 금액',won(t.total)))+($('ex').checked&&$('t').value==='2'?warn('2027년에도 3.3%가 유지되는 경우로 계산했어요.'):'')}`);
 
 page('other-income-tax.html', '기타소득세 계산기 - 원고료·강연료 8.8% 세금', '원고료나 강연료를 넣으면 기타소득 8.8%를 떼고 받는 금액이 나와요. 12만 5천 원 이하는 세금이 없어요.', calc(number('g', '한 번에 받는 원고료·강연료 (원)', 'inputmode="numeric" min="1" max="10000000000" value="300000"', [[100000, '10만'], [300000, '30만'], [500000, '50만'], [1000000, '100만']]), `<h2>왜 8.8%인가요?</h2><p>받은 돈의 60%를 경비로 빼고, 남은 40%에 소득세 20%와 지방소득세 2%를 매겨요. 100만 원이면 40만 원의 22%인 88,000원을 떼요.</p>
 <h2>12만 5천 원은 왜 세금이 없나요?</h2><p>경비를 뺀 금액이 한 건에 5만 원 이하면 세금을 매기지 않아요. 12만 5천 원의 40%가 딱 5만 원이에요.</p>
@@ -750,7 +756,7 @@ page('other-income-tax.html', '기타소득세 계산기 - 원고료·강연료 
 <h2>종합소득세 신고를 해야 하나요?</h2><p>경비를 뺀 기타소득금액이 한 해 300만 원 이하면 떼고 끝낼지, 5월 신고 때 합칠지 고를 수 있어요. 원고료·강연료만 있다면 받은 돈으로 750만 원까지예요. 넘으면 합쳐서 신고해야 해요.</p>
 <p class="note">경비율 60%가 적용되는 원고료·강연료·인세·자문료 기준이에요. 상금이나 경품은 계산이 달라요. 10원 미만은 버려요.</p>`), `
 function run(){const g=num('g');if(g===null)return bad('받는 금액을 1원 이상의 정수로 넣어 주세요.');const t=Calc.otherIncome(g);
-$('r').innerHTML=main('실제로 받는 금액',won(t.net))+bar(t.net,g,'입금','세금')+rows(row('경비로 빼는 금액 (60%)',won(t.expense))+row('기타소득금액',won(t.taxable))+row('소득세 20%',won(t.income))+row('지방소득세',won(t.local))+row('떼는 금액',won(t.total)))+(t.total?'':warn('한 건에 12만 5천 원 이하라 떼는 세금이 없어요.'))}`);
+$('r').innerHTML=main('실제로 받는 금액',won(t.net))+rows(row('경비로 빼는 금액 (60%)',won(t.expense))+row('기타소득금액',won(t.taxable))+row('소득세 20%',won(t.income))+row('지방소득세',won(t.local))+row('떼는 금액',won(t.total)))+(t.total?'':warn('한 건에 12만 5천 원 이하라 떼는 세금이 없어요.'))}`);
 
 page('price-margin.html', '마진율 계산기 - 판매가 계산, 수수료 빼고 남는 돈', '원가, 배송비, 수수료율을 넣으면 원하는 마진이 남는 판매가와 마진율이 나와요.', calc(
   select('md', '무엇을 구할까요?', '<option value="price">원하는 마진이 남는 판매가</option><option value="margin">지금 판매가의 마진율</option>')
@@ -767,7 +773,7 @@ $('r').innerHTML=(m?main('필요한 판매가',won(r.price)):main('마진율',r.
 page('online-sales-report.html', '통신판매업 신고 면제 기준과 대상 확인 - 간이과세자·50회', '과세 유형과 작년 거래 횟수를 고르면 통신판매업 신고를 하지 않아도 되는지 알려드려요.', calc(
   select('tx', '사업자 유형', '<option value="simple">간이과세자</option><option value="general">일반과세자 (개인)</option><option value="corp">법인</option>')
   + select('n', '작년 온라인 판매 횟수 (취소·반품 빼고)', '<option value="under">50회 미만</option><option value="over">50회 이상</option><option value="new">올해 시작해서 작년 판매가 없어요</option>'), `<h2>면제 기준은 무엇인가요?</h2><p>작년 온라인 판매가 50회 미만이거나, 간이과세자면 신고하지 않아도 돼요. 둘 중 하나만 맞으면 돼요.</p>
-<h2>면제인데 신고번호를 달라고 해요.</h2><p>오픈마켓이나 결제 회사가 입점 조건으로 요구하는 경우가 있어요. 면제 대상이어도 신고할 수 있으니 입점할 곳에 먼저 물어보세요.</p>
+<h2>면제인데 신고번호를 달라고 하면요?</h2><p>오픈마켓이나 결제 회사가 입점 조건으로 요구하는 경우가 있어요. 면제 대상이어도 신고할 수 있으니 입점할 곳에 먼저 물어보세요.</p>
 <h2>면제면 사업자등록도 안 해도 되나요?</h2><p>아니에요. 사업자등록은 따로예요. 상호, 대표자, 주소, 전화번호, 이메일을 알리는 의무도 그대로예요.</p>
 <h2>일반과세자로 바뀌면요?</h2><p>간이과세자라서 면제받았다면 다시 확인해야 해요. 작년 판매가 50회 이상이면 신고 대상이에요.</p>
 <p class="note">기준: <a href="https://www.law.go.kr/%ED%96%89%EC%A0%95%EA%B7%9C%EC%B9%99/%ED%86%B5%EC%8B%A0%ED%8C%90%EB%A7%A4%EC%97%85%EC%8B%A0%EA%B3%A0%EB%A9%B4%EC%A0%9C%EA%B8%B0%EC%A4%80%EC%97%90%EB%8C%80%ED%95%9C%EA%B3%A0%EC%8B%9C">통신판매업 신고 면제 기준에 대한 고시</a> (제2022-4호). 최종 판단은 관할 시·군·구청에 확인하세요.</p>`), `
@@ -791,7 +797,7 @@ page('kmong-fee.html', '크몽 수수료 계산기 - 수수료율과 실제 수�
 <p>여기에 결제망 이용료 3.3%를 더하고, 두 금액을 합친 값의 10%가 부가세로 붙어요. 350만 원을 팔면 460,350원을 떼고 3,039,650원이 남아요.</p>
 <p class="note">기준: <a href="https://kmong.com/support/expert-center/posts/751">크몽 판매 수수료 정책</a>. 카테고리마다 다를 수 있어요. 크몽과 관련 없는 사이트예요.</p>`), `
 function run(){const p=num('p');if(p===null)return bad('판매 금액을 1원 이상의 정수로 넣어 주세요.');const k=Calc.kmong(p);
-$('r').innerHTML=main('남는 수익금',won(k.net))+bar(k.net,p,'수익','수수료')+rows(row('서비스 이용료',won(k.service))+row('결제망 이용료',won(k.payment))+row('부가세',won(k.vat))+row('떼는 금액',won(k.total)))}`);
+$('r').innerHTML=main('남는 수익금',won(k.net))+rows(row('서비스 이용료',won(k.service))+row('결제망 이용료',won(k.payment))+row('부가세',won(k.vat))+row('떼는 금액',won(k.total)))}`);
 
 page('nutrition-label-check.html', '영양성분표시 의무대상 확인 - 품목·매출별 시행일', '품목과 업종, 매출을 고르면 우리 제품이 영양표시 대상인지와 시작일을 알려드려요.', calc(select('i', '어떤 식품인가요?', '')
   + select('m', '어떤 업종으로 등록·신고했나요?', '<option value="maker">식품제조·가공업, 수입업 등</option><option value="instant">즉석판매제조·가공업 (떡집, 반찬가게 등)</option><option value="meat">식육즉석판매가공업 (정육점 등)</option>')
@@ -858,7 +864,7 @@ say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('n
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 // 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
-const CHANGED = { '/': '2026-12-27', '/annual-leave': '2026-12-27', '/tournament': '2026-12-27', '/double-elimination': '2026-12-27', '/league': '2026-12-27', '/group-stage': '2026-12-28', '/badminton': '2026-12-28', '/kdk': '2026-12-27', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-26', '/calendar': '2026-12-26', '/salary': '2026-12-26', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-25' };
+const CHANGED = { '/': '2026-12-28', '/annual-leave': '2026-12-27', '/tournament': '2026-12-28', '/double-elimination': '2026-12-28', '/league': '2026-12-28', '/group-stage': '2026-12-28', '/badminton': '2026-12-28', '/kdk': '2026-12-28', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-28', '/calendar': '2026-12-26', '/salary': '2026-12-28', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-25' };
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || '2026-12-23'}</lastmod></url>`).join('\n')}
