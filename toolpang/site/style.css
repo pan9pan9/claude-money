@@ -2637,6 +2637,24 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
 .prose.pct-prose td:first-child{white-space:normal}
 .prose.pct-prose :is(th,td):last-child{padding-left:var(--ds-space-16);white-space:nowrap}
 
+/* 사진 PDF 변환: 저장될 쪽을 크게 보는 자리 */
+.pdfpic-view{display:grid;place-items:center;height:400px;padding:var(--ds-space-12);border-radius:var(--ds-radius-control);background:var(--ds-palette-gray-100)}
+.pdfpic-view canvas{max-width:100%;max-height:376px;display:block;box-shadow:var(--ds-shadow-paper)}
+.pdfpic-pager{display:flex;align-items:center;justify-content:center;gap:var(--ds-space-16);margin-top:var(--ds-space-12);font-weight:var(--ds-weight-name);font-variant-numeric:tabular-nums}
+.pdfpic-pager[hidden],.pdfpic-sorts[hidden]{display:none}
+.pdfpic-top{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-8);margin-bottom:var(--ds-space-12)}
+.pdfpic-top .page-say{margin:0}
+.pdfpic-sorts{display:flex;gap:var(--ds-space-8);white-space:nowrap}
+#make #sum{margin-bottom:var(--ds-space-12)}
+@media (max-width:767px){
+  .pdfpic-view{height:360px}
+  .pdfpic-view canvas{max-height:336px}
+}
+@media (min-width:768px) and (max-width:1023px){
+  .pdfpic-view{height:300px}
+  .pdfpic-view canvas{max-height:276px}
+}
+
 /* 사진 용량 줄이기: 자르는 자리, 원본과 견주기 */
 .photo-stage{display:grid;gap:var(--ds-space-16)}
 .photo-pic{position:relative;border-radius:var(--ds-radius-control);background:var(--ds-surface-sub);overflow:hidden}
