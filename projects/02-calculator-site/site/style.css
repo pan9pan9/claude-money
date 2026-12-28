@@ -602,6 +602,30 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 .color-more>summary::-webkit-details-marker{display:none}
 .color-more[open]>summary{display:none}
 
+/* 사진 배경 지우기와 사진 합치기: 지운 곳이 바둑판으로 보이는 사진 자리, 여러 장 고르는 줄, 붓 */
+.cut-strip{display:flex;gap:var(--ds-space-8);overflow-x:auto;padding:var(--ds-space-4)}
+.cut-pic{flex:none;display:grid;place-items:center;width:64px;height:64px;padding:0;border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill);overflow:hidden;cursor:pointer}
+.cut-pic canvas{max-width:64px;max-height:64px}
+.cut-pic[aria-pressed=true]{box-shadow:0 0 0 2px var(--ds-surface),0 0 0 4px var(--ds-picked)}
+.cut-pic:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.cut-pic.is-wait{animation:cut-wait 1.2s ease-in-out infinite alternate}
+.cut-stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;border-radius:var(--ds-radius-control)}
+.cut-scroll{max-height:min(72vh,760px);overflow:auto;text-align:center;border-radius:var(--ds-radius-control);background:var(--ds-surface-sub)}
+.cut-view{display:block;max-width:100%;max-height:min(72vh,760px);margin:0 auto;background:repeating-conic-gradient(var(--ds-palette-gray-200) 0 25%,var(--ds-surface) 0 50%) 0 0/24px 24px}
+.cut-view.is-big{max-width:none;max-height:none}
+.cut-view.is-brush{cursor:crosshair;touch-action:pinch-zoom}
+.cut-view.is-grid{cursor:move;touch-action:none}
+.join-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ds-space-8)}
+.cut-stage.is-busy .cut-view{animation:cut-wait 1.2s ease-in-out infinite alternate}
+.cut-ring{position:absolute;border-radius:var(--ds-radius-full);box-shadow:0 0 0 2px var(--ds-surface),0 0 0 3px var(--ds-text);transform:translate(-50%,-50%);pointer-events:none}
+.cut-tools{display:grid;gap:var(--ds-space-24)}
+.cut-save{display:grid;gap:var(--ds-gap-near)}
+.cut-save .hint{margin:0}
+.cut-save>:empty{display:none}
+@keyframes cut-wait{from{opacity:1}to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.cut-pic.is-wait,.cut-stage.is-busy .cut-view{animation:none}}
+@media (max-width:767px){.cut-tools .two{grid-template-columns:minmax(0,1fr)}.cut-scroll,.cut-view{max-height:56vh}}
+
 /* 뽑기 도구(사다리타기·돌림판·핀볼): 판, 안내 한 줄, 단추 줄 */
 .board{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16);align-content:start;min-width:0}
 .board .step{padding:0;gap:var(--ds-space-16)}

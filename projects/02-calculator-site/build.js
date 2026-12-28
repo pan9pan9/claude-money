@@ -34,10 +34,12 @@ const TOOLS = [
   ['/ladder', '사다리타기', '이름을 넣고 당첨, 순서, 팀을 뽑기', '뽑기', 'ladder', '사다리게임 사다리 게임 만들기 온라인 사이트 링크 공유 랜덤 뽑기 제비뽑기 추첨기 당첨 순서 정하기 팀 나누기 조 짜기 당번 자리 뽑기 복불복 이름 뽑기'],
   ['/pinball', '핀볼 뽑기', '이름을 넣고 구슬을 굴려 1등, 꼴찌, 순서 정하기', '뽑기', 'pinball', '핀볼 룰렛 핀볼뽑기 핀볼 추첨기 제비뽑기 구슬 뽑기 구슬 굴리기 레이스 마블 내기 순서 정하기 랜덤 뽑기 경품 추첨 이름 뽑기 녹화 온라인 링크'],
   ['/wheel', '돌림판 돌리기', '항목을 넣고 돌려서 하나 뽑기', '뽑기', 'wheel', '룰렛 돌리기 만들기 돌림판 만들기 랜덤 뽑기 추첨기 경품 추첨 이름 뽑기 점심 메뉴 추천 제비뽑기 발표자 벌칙 온라인 링크'],
-  ['/calendar', '2027 달력 만들기', '공휴일이 든 달력을 PDF·엑셀·한글파일로', '달력·사진·글', 'cal', '2027년 달력 무료 다운로드 공휴일 대체공휴일 음력 절기 인쇄 출력 a4 a3 pdf 엑셀 한글파일 hwp 이미지 사진 달력 제작 탁상 벽걸이 월별 연간 일정표 플래너'],
-  ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞춘 JPG', '달력·사진·글', 'photo', '증명사진 여권사진 크기 조절 자르기 압축 원서접수 heic jpg png webp 변환 픽셀 200kb 100kb 50kb'],
-  ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '달력·사진·글', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
-  ['/qr-code', 'QR코드 만들기', '링크·와이파이·명함 QR, 유효기간 없음', '달력·사진·글', 'qr', 'qr 큐알코드 생성기 링크 url 와이파이 wifi 명함 연락처 로고 메뉴판 인쇄 svg'],
+  ['/calendar', '2027 달력 만들기', '공휴일이 든 달력을 PDF·엑셀·한글파일로', '달력·글·QR', 'cal', '2027년 달력 무료 다운로드 공휴일 대체공휴일 음력 절기 인쇄 출력 a4 a3 pdf 엑셀 한글파일 hwp 이미지 사진 달력 제작 탁상 벽걸이 월별 연간 일정표 플래너'],
+  ['/remove-background', '사진 배경 지우기', '원본 크기 그대로, 여러 장도 한꺼번에', '사진·동영상', 'cut', '배경 제거 누끼 따기 배경 없애기 투명 png 흰 배경 증명사진 배경색 바꾸기 상품 사진 사이트 무료 고화질 remove bg'],
+  ['/photo-merge', '사진 합치기', '이어 붙이거나 격자로, 캡처는 겹친 곳을 빼고', '사진·동영상', 'join', '사진 이어붙이기 이어 붙이기 여러장 한장으로 콜라주 분할 격자 카톡 캡처 스크린샷 이어붙이기 세로 가로 긴 이미지 사이트 무료 어플'],
+  ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞춘 JPG', '사진·동영상', 'photo', '증명사진 여권사진 크기 조절 자르기 압축 원서접수 heic jpg png webp 변환 픽셀 200kb 100kb 50kb'],
+  ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '달력·글·QR', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
+  ['/qr-code', 'QR코드 만들기', '링크·와이파이·명함 QR, 유효기간 없음', '달력·글·QR', 'qr', 'qr 큐알코드 생성기 링크 url 와이파이 wifi 명함 연락처 로고 메뉴판 인쇄 svg'],
   ['/ad-disclosure', '공정위 문구 생성기', '협찬·제휴 글에 넣을 문구와 이미지 만들기', '가게·부업', 'mega', '협찬 광고 표시 제휴 쿠팡파트너스 인스타 블로그 유튜브 대가성 체험단'],
   ['/price-margin', '판매가·마진율 계산기', '원하는 마진이 남는 판매가', '가게·부업', 'tag', '마진 원가 이익 수수료 가격 스마트스토어 쿠팡'],
   ['/kmong-fee', '크몽 수수료 계산기', '판매 금액에서 남는 돈', '가게·부업', 'store', '수익금 재능 외주'],
@@ -89,6 +91,8 @@ const ART = {
   image: 'image',
   count: 'text_edit_style',
   photo: 'camera',
+  cut: 'scan_person',
+  join: 'board',
   cup: 'trophy',
   grid: 'table',
   pools: 'people_team',
@@ -586,6 +590,30 @@ page('character-count.html', '글자수 세기 - 공백 포함·제외, 생기�
 function run(){const c=Calc.count($('t').value),u=$('u').value,b=u==='neis'||u==='euc',unit=b?'바이트':'자',f=n=>n.toLocaleString('ko-KR'),m=num('m'),v=c[u];
 const name={all:'공백 포함',bare:'공백 제외',neis:'나이스 바이트',euc:'한글 2바이트'};
 $('r').innerHTML=main(name[u],f(v)+unit)+(m?'<div class="bar"><i style="width:'+Math.min(100,v/m*100)+'%"></i></div><p class="legend"><span>'+(v>m?'<b>'+f(v-m)+unit+' 넘었어요</b>':f(m-v)+unit+' 남았어요')+'</span><span>제한 '+f(m)+unit+'</span></p>':'')+rows(row('공백 포함',f(c.all)+'자')+row('공백 제외',f(c.bare)+'자')+row('나이스 바이트',f(c.neis)+'바이트')+row('바이트 (한글 2바이트)',f(c.euc)+'바이트')+row('단어',f(c.words)+'개')+row('줄바꿈',f(c.line)+'번'))}`);
+
+page('remove-background.html', '배경 제거 무료 - 고화질 그대로, 사진 배경 지우기 (누끼 따기)', '사진 배경을 무료로 지워요. 원본 크기 그대로 투명 PNG로 저장하고, 흰 배경이나 다른 색으로 바꿔요. 30장까지 한꺼번에 되고 덜 지워진 곳은 붓으로 고쳐요. 사진을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('사진을', '.jpg,.jpeg,.png,.webp,.heic,.heif,image/*', true, 'cut')}<div id="strip" class="cut-strip" hidden></div><div id="errs"></div>
+<div id="stage" class="cut-stage" hidden><div class="cut-scroll"><canvas id="view" class="cut-view" role="img" aria-label="배경을 지운 사진"></canvas></div><span id="ring" class="cut-ring" hidden></span></div>
+<div id="tools" class="cut-tools" hidden><div class="two">${select('hand', '덜 지워진 곳 고치기', '<option value="">보기</option><option value="cut">지우기</option><option value="back">되살리기</option>')}${select('zoom', '크게 보기', '<option value="1">1배</option><option value="2">2배</option><option value="4">4배</option>')}</div><div id="fat-box" hidden>${field('fat', '붓 크기', '<input id="fat" type="range" min="4" max="100" value="30">')}</div><div class="draw-acts"><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="undo" disabled>${icon('undo', 'small')}되돌리기</button><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="was" aria-pressed="false">원본 보기</button></div></div></div>
+<section class="panel result stack is-sticky" aria-label="배경 고르고 저장하기">${select('back', '배경', '<option value="none">투명</option><option value="white">흰색</option><option value="color">다른 색</option><option value="photo">사진</option>')}${colorPicker('colors', [['back', '배경색']])}<div id="wall-box" hidden><label class="ds-button ds-button--medium ds-button--secondary opener"><input id="wall" type="file" accept="image/*,.heic">${icon('picture', 'small')}<span id="wall-name">배경 사진 고르기</span></label></div>${check('trim', '남는 여백 잘라 내기')}
+<div class="cut-save"><p id="info" class="hint"></p><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="get" disabled>${icon('save')}<span id="kind">PNG로 저장</span></button><button type="button" class="ds-button ds-button--large ds-button--secondary wide" id="all" hidden>${icon('save')}<span></span></button><p id="status" role="status"></p></div></section></form>
+<div class="prose">${fold(`<h2>저장할 때 화질이 떨어지나요?</h2><p>아니요. 넣은 사진과 같은 크기로 저장해요. 1,670만 화소가 넘는 사진만 휴대폰에서도 열리게 그 크기로 줄여요.</p>
+<h2>사진이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 지워요. 처음 한 번은 배경을 찾는 기능(44~88MB)을 내려받아요. 와이파이에서 쓰는 것이 좋아요.</p>
+<h2>덜 지워지거나 너무 지워진 곳은 어떻게 고치나요?</h2><p>'지우기'나 '되살리기'를 고르고 사진 위를 문지르세요. 크게 보기로 확대하면 가장자리를 다듬기 쉬워요. 바닥에 물건이 붙어 있거나 배경과 색이 비슷하면 덜 지워질 수 있어요.</p>
+<h2>증명사진 배경색도 바꿀 수 있나요?</h2><p>네. 배경에서 흰색이나 다른 색을 고르면 돼요. 여권이나 신분증 사진은 고친 사진을 받지 않을 수 있으니 내는 곳의 규정을 먼저 확인하세요.</p>
+<h2>상품 사진 여러 장을 한꺼번에 할 수 있나요?</h2><p>30장까지 한 번에 넣고 ZIP 하나로 받을 수 있어요. 고른 배경은 모든 사진에 똑같이 들어가요.</p>`)}</div>`, `const run=()=>{};Cutout();`, '<script src="/papers.js"></script><script src="/color.js"></script><script src="/matte.js"></script><script src="/cutout.js"></script>');
+
+page('photo-merge.html', '사진 합치기 무료 - 여러 장을 한 장으로 이어 붙이기', '사진 여러 장을 한 장으로 합쳐요. 세로나 가로로 이어 붙이고 격자로도 모아요. 이어진 카톡 캡처는 겹친 부분을 찾아 빼 줘요. 가입 없이 무료이고 사진을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('사진을', '.jpg,.jpeg,.png,.webp,.heic,.heif,image/*', true, 'join')}<div id="errs"></div>
+<div id="work" class="stack" hidden><div id="strip" class="cut-strip" role="group" aria-label="사진 순서"></div><div class="join-acts">${[['left', '앞으로', 'left'], ['right', '뒤로', 'right'], ['turn', '돌리기', 'turn'], ['del', '빼기', 'close']].map(([d, t, i]) => `<button type="button" class="ds-button ds-button--medium ds-button--secondary" id="${d}">${icon(i, 'small')}${t}</button>`).join('')}</div>
+<div class="cut-scroll"><canvas id="view" class="cut-view" role="img" aria-label="합친 사진 미리보기"></canvas></div><div id="zoom-box" hidden>${field('zoom', '고른 사진 확대', '<input id="zoom" type="range" min="1" max="4" step="0.02" value="1">')}</div></div></div>
+<section class="panel result stack is-sticky" aria-label="모양 고르고 저장하기">${select('way', '합치는 모양', '<option value="col">세로로</option><option value="row">가로로</option><option value="grid">격자</option><option value="fit">안 자르고</option>')}<div id="join-box" hidden>${check('join', '캡처에서 겹친 부분 빼기').replace('type="checkbox"', 'type="checkbox" checked')}<p class="hint" id="join-say"></p></div>
+<div id="grid-box" class="stack" hidden>${select('cols', '한 줄에 몇 장', '<option value="0">알아서</option>' + [1, 2, 3, 4, 5, 6].map(n => `<option value="${n}">${n}</option>`).join(''))}<div id="ratio-box">${select('ratio', '한 칸 모양', `<option value="1">정사각</option><option value="${4 / 3}">4:3</option><option value="${3 / 4}">3:4</option><option value="${16 / 9}">16:9</option>`)}</div></div>
+${field('gap', '사진 사이 간격', '<input id="gap" type="range" min="0" max="80" value="0">')}<details class="faq"><summary>테두리·모서리·배경색${icon('down', 'small')}</summary><div class="stack">${check('edge', '바깥에도 여백 넣기')}${field('round', '모서리 둥글게', '<input id="round" type="range" min="0" max="120" value="0">')}${select('ground', '배경', '<option value="color">색</option><option value="none">투명</option>')}${colorPicker('colors', [['back', '배경색']])}</div></details>
+<div class="cut-save"><p id="info" class="hint"></p><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="get" disabled>${icon('save')}저장하기</button><p id="status" role="status"></p></div></section></form>
+<div class="prose">${fold(`<h2>카톡 대화 캡처를 길게 이어 붙일 수 있나요?</h2><p>네. 캡처를 순서대로 넣고 '세로로'를 고르세요. 위아래로 겹친 대화와 시계 줄, 입력칸을 찾아서 빼고 이어요. 같은 기기에서 찍은 같은 크기의 캡처여야 하고, 붙은 자리는 저장하기 전에 한 번 확인하세요.</p>
+<h2>몇 장까지 합칠 수 있나요?</h2><p>40장까지 넣을 수 있어요. 완성된 그림이 1,670만 화소를 넘으면 그 크기로 줄여서 저장해요.</p>
+<h2>사진 순서는 어떻게 바꾸나요?</h2><p>위쪽 작은 사진을 끌어 옮기거나, 사진을 고르고 '앞으로'와 '뒤로'를 누르세요.</p>
+<h2>PDF 한 파일로 만들고 싶어요. 어떻게 하나요?</h2><p>사진을 쪽마다 한 장씩 넣은 PDF는 <a href="/pdf-merge">PDF 합치기</a>에서 만들 수 있어요.</p>
+<h2>사진이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 합쳐요.</p>`)}</div>`, `const run=()=>{};Collage();`, '<script src="/papers.js"></script><script src="/color.js"></script><script src="/collage.js"></script>');
 
 page('photo-resize.html', '사진 용량 줄이기 - 증명사진 50KB·100KB·200KB 맞추기', '이미지 용량을 원하는 KB보다 작게 무료로 줄여요. 증명사진 크기로 자르고 픽셀도 맞춰요. 아이폰 HEIC 사진도 JPG로 바꿔요.', `<form class="calc"><div class="panel stack">${dropzone('사진을', '.jpg,.jpeg,.png,.webp,.heic,.heif,image/*', false, 'photo')}<div id="stage" hidden><canvas id="view" class="crop" role="img" aria-label="자른 사진 미리보기"></canvas><p class="crop-info" id="before"></p>${field('zoom', '확대', '<input id="zoom" type="range" min="1" max="4" step="0.02" value="1">')}</div></div>
 <section class="panel result stack" aria-label="사진 만들기">${number('kb', '용량 제한 (KB)', 'inputmode="numeric" min="5" max="20000" value="200"', [[50, '50KB'], [100, '100KB'], [200, '200KB'], [500, '500KB']])}
