@@ -18,6 +18,7 @@ const TOOLS = [
   ['/pdf-edit', 'PDF 편집·서명', 'PDF에 글자와 서명을 넣고 고치기', 'PDF·한글파일', 'edit', 'pdf 편집기 수정 글자 넣기 텍스트 추가 고치기 서명 도장 형광펜 가리기 모자이크 체크 필기 작성 에디터'],
   ['/pdf-compress', 'PDF 용량 줄이기', '글자는 그대로 두고 사진만 줄이기', 'PDF·한글파일', 'zip', 'pdf 압축 크기 줄이기 용량 축소 10mb 5mb 메일 첨부 제출 스캔 hwp 한글'],
   ['/pdf-split', 'PDF 나누기·페이지 정리', '쪽을 골라 나누고 지우고 순서 바꾸기', 'PDF·한글파일', 'split', 'pdf 분할 추출 페이지 삭제 회전 순서 바꾸기 자르기 쪼개기 분리'],
+  ['/pdf-password', 'PDF 비밀번호 해제·설정', '아는 비밀번호로 풀거나 새로 걸기', 'PDF·한글파일', 'locked', 'pdf 비밀번호 풀기 없애기 제거 삭제 암호 잠금 해제 설정 걸기 암호화 보안 모바일 아이폰 명세서 급여명세서'],
   ['/pdf-to-jpg', 'PDF JPG 변환', 'PDF와 한글 파일을 그림으로', 'PDF·한글파일', 'image', 'pdf 이미지 png 사진 그림 변환 고화질 캡처 hwp hwpx 한글'],
   ['/salary', '2027 연봉 실수령액 계산기', '연봉이나 월급을 넣으면 통장에 들어오는 돈', '급여·세금', 'pay', '실수령액 계산기 연봉 월급 세후 세전 실수령 급여 4대보험 국민연금 건강보험 장기요양 고용보험 소득세 간이세액표 공제 연봉표 최저임금'],
   ['/year-end-tax', '연말정산 계산기 2026년 귀속', '카드·월세·의료비를 넣으면 돌려받을 돈', '급여·세금', 'back', '2027 연말정산 환급금 미리보기 모의계산 홈택스 국세청 간소화 13월의 월급 소득공제 세액공제 신용카드 체크카드 의료비 교육비 월세 연금저축 irp 부양가족 인적공제 기부금 고향사랑 결정세액 총급여 엑셀 양식 자동계산'],
@@ -87,6 +88,7 @@ const ART = {
   split: 'content_view',
   edit: 'clipboard_text_edit',
   image: 'image',
+  locked: 'document_lock',
   count: 'text_edit_style',
   photo: 'camera',
   cup: 'trophy',
@@ -262,6 +264,22 @@ page('pdf-compress.html', 'PDF 용량 줄이기 무료 - 글자는 선명하게,
 <h2>전자서명이 있는 PDF도 줄여도 되나요?</h2><p>줄이면 서명 확인이 깨져요. 계약서나 증명서 원본을 내야 하는 곳에는 원본을 내세요.</p>
 <h2>파일 개수나 횟수 제한이 있나요?</h2><p>없어요. 여러 파일을 한 번에 넣어도 돼요.</p>
 <h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 줄여요.</p>`)}</div>`, `const run=()=>{};Papers.compress();`, '<script src="/papers.js"></script><script src="/compress.js"></script>');
+page('pdf-password.html', 'PDF 비밀번호 해제·설정 무료 - 휴대폰에서도, 여러 파일 한 번에', 'PDF 비밀번호를 무료로 풀거나 걸어요. 아는 비밀번호를 한 번만 넣으면 비밀번호 없이 열리는 파일로 저장돼요. 여러 파일을 한 번에 하고, 파일과 비밀번호를 서버에 보내지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF를', '.pdf,application/pdf', true, 'locked')}<ul class="files" id="list"></ul><div id="errs"></div></div>
+<section class="panel result stack is-sticky" aria-label="비밀번호 해제와 설정"><p class="panel-title" id="sum"></p>${select('how', '무엇을 할까요?', '<option value="unlock">비밀번호 풀기</option><option value="lock">비밀번호 걸기</option>')}
+<div class="ds-field ds-field--full"><div class="ds-field-label-row"><label class="ds-field-label" for="pw" id="l-pw">비밀번호</label></div><input class="ds-input ds-input--large" id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="127">${check('see', '비밀번호 보이기')}</div>
+<div class="ds-banner" id="limit" hidden><p class="ds-banner__message">인쇄나 복사만 막은 파일은 그 제한을 건 사람의 비밀번호가 있어야 풀려요.</p></div>
+<div><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="go" disabled>비밀번호 풀기</button><p id="status" role="status"></p></div>${done('다 됐어요')}</section></form>
+<template id="row"><li class="file"><span class="file-pic">${icon('lock')}</span><span class="file-body"><strong></strong><span class="file-info"></span></span><span class="file-acts">${act('get', '저장', 'save')}${act('del', '빼기', 'close')}</span></li></template>
+<div class="prose">${fold(`<h2>비밀번호를 모르는 PDF도 풀 수 있나요?</h2><p>아니요. 비밀번호를 찾거나 맞혀 보는 기능은 없어요. 파일을 보낸 곳에 물어보세요. 명세서라면 함께 온 메일에 비밀번호 안내가 있는지 보세요.</p>
+<h2>열리기는 하는데 인쇄나 복사가 안 돼요. 풀 수 있나요?</h2><p>인쇄·복사 제한은 만든 사람이 일부러 건 거예요. 제한을 건 비밀번호를 넣으면 풀리고, 모르면 풀지 않아요.</p>
+<h2>파일과 비밀번호가 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 처리하고 비밀번호도 저장하지 않아요. 처음 한 번은 필요한 기능(약 0.5MB)을 내려받아요.</p>
+<h2>휴대폰에서도 되나요?</h2><p>네. 앱을 설치하지 않고 아이폰과 갤럭시의 인터넷 브라우저에서 바로 쓸 수 있어요.</p>
+<h2>파일마다 비밀번호가 다르면요?</h2><p>모두 넣고 비밀번호를 하나 넣으면 맞는 파일부터 풀려요. 남은 파일은 다른 비밀번호를 넣고 다시 누르세요.</p>
+<h2>비밀번호를 걸면 얼마나 안전한가요?</h2><p>AES-256으로 잠가요. 다만 1234처럼 짧은 비밀번호는 남이 맞히기 쉬워요. 잊어버리면 도구팡도 풀 수 없으니 원본을 따로 보관하세요.</p>
+<h2>비밀번호를 건 파일이 안 열리는 곳도 있나요?</h2><p>오래된 PDF 프로그램은 AES-256을 못 열 수 있어요. 한글 비밀번호는 휴대폰에서 넣기 어려울 수 있어 영어와 숫자를 권해요.</p>
+<h2>전자서명이 있는 PDF는요?</h2><p>비밀번호를 걸거나 풀면 서명 확인이 깨질 수 있어요. 원본을 내야 하는 곳에는 원본을 내세요.</p>
+<h2>한글 파일 비밀번호도 풀 수 있나요?</h2><p>네. <a href="/hwp-edit">한글파일 편집·서명</a>에서 비밀번호를 넣고 열어 저장하세요.</p>`)}
+<p class="note">비밀번호를 걸고 푸는 데 오픈소스 qpdf(Apache-2.0)를 써요.</p></div>`, `const run=()=>{};Papers.password();`, '<script src="/papers.js"></script><script src="/password.js"></script>');
 page('hwpx-to-hwp.html', 'HWPX HWP 변환 무료 - 한글파일 hwpx to hwp, 여러 개 한 번에', '열리지 않는 한글파일 hwpx를 hwp로, hwp를 hwpx로 무료로 바꿔요. 한컴오피스 설치나 가입 없이 여러 파일을 한 번에 넣으세요. 파일을 서버에 올리지 않고, 바꾼 뒤 글과 쪽수가 같은지도 확인해요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('한글 파일을', '.hwp,.hwpx', true, 'swap')}<ul class="files" id="list"></ul><div id="errs"></div></div>
 <section class="panel result stack is-sticky" aria-label="변환">${select('to', '어떤 파일로 바꿀까요?', '<option value="hwp">hwp</option><option value="hwpx">hwpx</option>')}<p id="status" role="status"></p>${done('바꾼 파일')}</section></form>
 <template id="row"><li class="file"><span class="file-pic"></span><span class="file-body"><strong></strong><span class="file-info"></span></span><span class="file-acts">${act('get', '저장', 'save')}${act('del', '빼기', 'close')}</span></li></template>

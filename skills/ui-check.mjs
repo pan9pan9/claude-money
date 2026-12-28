@@ -30,6 +30,8 @@ const FILES = {
   'pdf-split': [['파일 넣음', `T.put([T.pdf('${LONG}',5)]);await T.until(()=>document.querySelectorAll('.page').length===5)`]],
   'pdf-to-jpg': [['파일 넣음', `T.put([T.pdf('${LONG}',2)]);await T.until(()=>document.body.innerText.includes('2027년 상반기')||document.querySelector('.is-on'))`]],
   'pdf-compress': [['파일 넣음', `T.put([T.pdf('${LONG}',2)]);await T.until(()=>document.querySelector('.is-on'))`]],
+  'pdf-password': [['파일 넣음', `T.put([T.pdf('${LONG}',2),T.pdf('b.pdf',1)]);await T.until(()=>T.see('go')&&document.querySelectorAll('#list .file').length===2,20000)`], ['비밀번호 걸림', `T.type('pw','한글비밀1');T.click('go');await T.until(()=>T.see('done'),20000)`],
+    ['틀린 비밀번호', `const w=new Worker('/qpdf-worker.js'),b=await new Promise(r=>{w.onmessage=e=>r(e.data.bytes);w.postMessage({id:1,file:T.pdf('a.pdf',1),steps:[['/in.pdf','--encrypt','--user-password=1','--owner-password=2','--bits=256','--print=none','--','/out.pdf']],out:true})});T.put([new File([b],'${LONG}')]);await T.until(()=>document.querySelectorAll('#list .file').length===3&&!document.getElementById('status').textContent,20000);document.querySelector('[data-seg=how] [data-v=unlock]').click();T.type('pw','틀림');T.click('go');await T.until(()=>document.querySelector('#list .is-bad'),20000)`]],
   'photo-resize': [['파일 넣음', `T.put([await T.photo('증명사진 원본 파일 이름이 아주 길어요.png')]);await T.until(()=>document.querySelector('.is-on'))`]],
   'pdf-edit': [['파일 넣음', `T.put([T.pdf('${LONG}',2)]);await T.until(()=>document.querySelectorAll('.sheet:not(.is-first)').length===2)`], ['서명 창', `document.querySelector('[data-tool=sign]').click();await T.until(()=>document.getElementById('signer').open)`]],
   index: [['없는 말 찾기', `T.type('find','없는도구');`]],
