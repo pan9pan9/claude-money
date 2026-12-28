@@ -608,6 +608,31 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
   .ap-head .draw-say{font-size:var(--ds-type-label)}
 }
 
+/* 저절로 움직이는 놀이(지렁이, 벽돌깨기). 위에 점수 줄, 그림판, 판 가운데 시작 단추 */
+.is-arcade .game-main [hidden]{display:none}
+.is-arcade .game-board{position:relative;display:grid;place-items:center;overflow:hidden}
+.is-arcade .game-board canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.is-arcade .game-board>.ds-button{position:relative;box-shadow:var(--ds-shadow-press)}
+.ac-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:var(--ds-space-12);min-height:40px}
+.ac-head>:last-child{text-align:right;justify-self:end}
+.ac-head b{font-size:var(--ds-type-section);font-weight:var(--ds-weight-title);font-variant-numeric:tabular-nums}
+.ac-head span{color:var(--ds-text-mute)}
+.is-arcade .game-now{min-height:28px}
+.is-arcade .game-now .draw-say{text-align:center;word-break:keep-all;text-wrap:balance}
+.ac-how{text-align:center;color:var(--ds-text-mute)}
+.is-snake .game-main{max-width:max(320px,min(720px,calc(100vh - 330px)))}
+.is-snake .is-play{cursor:crosshair}
+.is-bricks .game-main{max-width:max(300px,min(480px,calc((100vh - 330px)*.75)))}
+.is-bricks .game-board{aspect-ratio:3/4}
+.is-bricks .is-play{cursor:none}
+.is-bricks .game-board>.ds-button{background:var(--ds-surface);color:var(--ds-text)} /* 남색 판에 남색 단추는 안 보인다 */
+.ac-lives{display:flex;gap:var(--ds-space-4)}
+.ac-lives i{width:12px;height:12px;border-radius:var(--ds-radius-full);background:var(--ds-palette-accent-500)}
+#fast{touch-action:none;user-select:none;-webkit-user-select:none}
+@media (max-width:767px){
+  .is-bricks .game-main{max-width:min(100%,calc((100svh - 300px)*.75));min-width:min(100%,260px);margin-inline:auto}
+}
+
 /* 숫자야구. 부를 수, 숫자판, 부른 수와 답 */
 .is-baseball .game-main{max-width:480px}
 .is-baseball .game-main [hidden]{display:none}
