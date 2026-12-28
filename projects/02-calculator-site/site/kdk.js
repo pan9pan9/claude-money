@@ -152,18 +152,14 @@
     }
 
     // 경기 목록
-    function team(t, won, lost) { const e = make('span', 'kdk-team' + (won ? ' is-won' : lost ? ' is-lost' : '')); t.forEach(i => e.append(make('b', i === me ? 'is-me' : '', live.names[i]))); return e; }
     const where = (g, i) => many() > 1 ? `${g.round + 1}라운드 ${g.court + 1}코트` : `${i + 1}경기`;
     function list() {
-      const c = many(), done = live.scores.filter(Boolean).length, now = new Set(), out = []; let round = -1; for (let k = 0; k < c; k++) now.add(games.findIndex((g, j) => g.court === k && !live.scores[j]));
-      games.forEach((g, i) => {
-        if (c > 1 && g.round !== round) { round = g.round; out.push(make('h3', '', `${round + 1}라운드`)); }
-        const s = live.scores[i], b = make('button', 'kdk-game' + (now.has(i) ? ' is-now' : '')), no = make('span', 'kdk-no', c > 1 ? `${g.court + 1}코트` : `${i + 1}경기`), mark = make('span', 'kdk-score'); b.type = 'button';
-        if (now.has(i)) no.append(make('em', '', '지금')); mark.append(...s ? [make('b', '', s[0]), ' : ', make('b', '', s[1])] : [make('i', '', now.has(i) ? '점수 넣기' : '대')]);
-        b.append(no, team(g.a, s && s[0] > s[1], s && s[0] < s[1]), mark, team(g.b, s && s[1] > s[0], s && s[1] < s[0]));
-        b.setAttribute('aria-label', `${where(g, i)}, ${two(g.a).join(', ')} 대 ${two(g.b).join(', ')}, ${s ? `${s[0]} 대 ${s[1]}, 점수 고치기` : '점수 넣기'}`); b.addEventListener('click', () => open(i)); out.push(b);
-      });
-      $('games').replaceChildren(...out); $('left').textContent = done === games.length ? '모두 끝났어요' : done ? `${games.length}경기 중 ${done}경기 끝` : `모두 ${games.length}경기`;
+      const c = many(), done = live.scores.filter(Boolean).length, U = root.MatchUI, res = seen(), first = [...Array(c).keys()].map(k => games.findIndex((g, j) => g.court === k && !live.scores[j])).filter(i => i >= 0), mine = me < 0 ? null : next(games, live.scores, me), hot = me < 0 ? first : mine ? [mine.i] : [];
+      // 코트가 하나면 라운드로 나누지 않고 경기 순서대로 이어 보인다
+      const all = games.map((g, i) => i), rounds = c > 1 ? [...new Set(games.map(g => g.round))].map(r => { const ids = all.filter(i => games[i].round === r), busy = ids.flatMap(i => [...games[i].a, ...games[i].b]); return { title: `${r + 1}라운드`, ids, rest: live.names.map((_, w) => w).filter(w => !busy.includes(w)) }; }) : [{ title: '', ids: all }];
+      U.games($('games'), { rounds, games: games.map(g => [g.a, g.b]), names: live.names, res, no: games.map((g, i) => c > 1 ? `${g.court + 1}코트` : `${i + 1}경기`), me, now: hot, open, word: '점수', rested: '쉬는 사람' });
+      U.strip($('strip'), { names: live.names, heads: (c > 1 ? rounds : games).map((_, i) => String(i + 1)), games: games.map(g => [g.a, g.b]), at: games.map((g, i) => c > 1 ? g.round : i), say: games.map(g => c > 1 ? g.court + 1 : ''), res, me, now: hot });
+      U.steps($('steps'), U.turns($('games'), c > 1 ? rounds : all.map(i => ({ title: '', ids: [i] })), res)); $('left').textContent = done === games.length ? '모두 끝났어요' : done ? `${games.length}경기 중 ${done}경기 끝` : `모두 ${games.length}경기`;
     }
     function table() {
       const t = rank(games, live.scores, live.names.length), draw = t.some(r => r.draw); $('rank-title').textContent = live.scores.every(Boolean) ? '최종 순위' : '지금 순위'; $('rank-box').hidden = !live.scores.some(Boolean); $('draw-col').hidden = !draw;
@@ -173,13 +169,13 @@
     const tally = r => `${r.win}승 ${r.draw ? r.draw + '무 ' : ''}${r.lose}패`;
     // 내 다음 경기
     function mine(t) {
-      $('me').replaceChildren(new Option('내 이름 고르기', ''), ...live.names.map((s, i) => new Option(s, i))); $('me').value = me < 0 ? '' : me; $('mine').hidden = me < 0; if (me < 0) return;
+      $('me').replaceChildren(new Option(me < 0 ? '내 이름 고르기' : '전체 보기', ''), ...live.names.map((s, i) => new Option(s, i))); $('me').value = me < 0 ? '' : me; $('mine').hidden = me < 0; if (me < 0) return;
       const g = next(games, live.scores, me), r = t.find(x => x.who === me); $('mine-when').textContent = !g ? '경기를 모두 마쳤어요' : g.before ? `앞에 ${g.before}경기 남았어요` : '지금 칠 차례예요';
       $('mine-where').textContent = g ? many() > 1 ? `${g.court + 1}코트` : `${g.i + 1}경기` : `${t.filter(x => x.rank === r.rank).length > 1 ? '공동 ' : ''}${r.rank}위`;
       $('mine-team').hidden = !g; $('mine-sum').hidden = !!g; $('mine-sum').textContent = `${tally(r)}, 게임차 ${signed(r.diff)}`; if (g) { $('mine-mate').textContent = live.names[g.mate]; $('mine-foes').textContent = two(g.foes).join(', '); }
     }
     function show() {
-      list(); mine(table()); $('say').textContent = given ? '받은 대진표예요. 여기서 넣은 점수는 이 화면에만 남아요.' : live.scores.some(Boolean) ? '점수가 바뀌면 링크를 다시 보내 주세요.' : '경기를 누르면 점수를 넣을 수 있어요.';
+      list(); mine(table()); $('say').textContent = given ? '받은 대진표예요. 여기서 넣은 점수는 이 화면에만 남아요.' : live.scores.some(Boolean) ? '점수가 바뀌면 링크를 다시 보내 주세요.' : '주황색이 지금 칠 경기예요. 누르면 점수를 넣어요.';
       $('edit').querySelector('[data-t]').textContent = given ? '새 대진표' : '명단 고치기';
     }
     function view(play) { $('play').hidden = !play; $('setup').hidden = play; if (play) { games = plan(live.names.length, live.courts, live.per); show(); } else roster(); }
@@ -194,7 +190,7 @@
       const ready = pad[0] >= 0 && pad[1] >= 0, b = $('pad-save'); [0, 1].forEach(k => { $('pad-w' + k).hidden = !(ready && pad[k] > pad[1 - k]); [...$('pad-k' + k).children].forEach((e, v) => e.setAttribute('aria-pressed', v === pad[k])); });
       b.disabled = !ready; b.textContent = !ready ? '두 팀 점수를 눌러 주세요' : pad[0] === pad[1] ? `${pad[0]} 대 ${pad[1]}, 무승부로 저장` : `${pad[0]} 대 ${pad[1]}${ro(pad[1])} 저장`;
     }
-    const put = v => { live.scores[at] = v; $('pad').close(); store(); show(); $('games').querySelectorAll('.kdk-game')[at].focus({ preventScroll: true }); };
+    const put = v => { live.scores[at] = v; $('pad').close(); store(); show(); $('games').querySelector(`[data-id="${at}"]`).focus({ preventScroll: true }); };
     $('pad-save').addEventListener('click', () => put([...pad])); $('pad-clear').addEventListener('click', () => put(null)); $('pad-close').addEventListener('click', () => $('pad').close()); $('pad').addEventListener('click', e => { if (e.target === $('pad')) $('pad').close(); });
 
     $('blank-image').addEventListener('click', async e => { const b = e.currentTarget; D.image(b, await api.sheet(crowd.n, num('courts'), num('per')), `${crowd.n}명 KDK 대진표.png`); });
@@ -214,14 +210,12 @@
     $('copy').addEventListener('click', e => D.copy(e.currentTarget, text())); $('link').addEventListener('click', e => D.link(e.currentTarget, 'KDK 대진표', pack())); $('image').addEventListener('click', async e => { const b = e.currentTarget; D.image(b, await picture(), 'KDK 대진표.png'); });
 
     // 대진과 순위를 한 장으로
-    async function picture() {
-      const c = document.createElement('canvas'), x = c.getContext('2d'), n = games.length, any = live.scores.some(Boolean), t = rank(games, live.scores, live.names.length), W = 1080, row = 76, top = 150, mid = top + n * row + 40;
-      await D.ready(live.names.join('') + 'KDK 대진표코트경기지금최종순위승무패도구팡tool.pangpang.me0123456789R+−:·…'); c.width = W; c.height = mid + (any ? 80 + t.length * 60 : 0) + 90; x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height); x.textBaseline = 'middle';
-      const say = (s, px, py, size, fill = '#171717', align = 'left', weight = 600, wide = 0) => { x.font = D.font(size, weight); x.fillStyle = fill; x.textAlign = align; x.fillText(wide ? D.fit(x, s, wide) : s, px, py); }, line = y => { x.fillStyle = '#e5e5e5'; x.fillRect(60, y, W - 120, 2); };
-      say('KDK 대진표', 60, 78, 48, '#1c2742');
-      games.forEach((g, i) => { const y = top + i * row + row / 2, s = live.scores[i]; line(top + i * row); say(many() > 1 ? `${g.round + 1}R ${g.court + 1}코트` : `${i + 1}경기`, 60, y, 26, '#525252', 'left', 400); say(two(g.a).join(' · '), 560, y, 32, s && s[0] < s[1] ? '#737373' : '#171717', 'right', 600, 330); say(s ? `${s[0]} : ${s[1]}` : ':', 625, y, 34, '#1c2742', 'center'); say(two(g.b).join(' · '), 690, y, 32, s && s[1] < s[0] ? '#737373' : '#171717', 'left', 600, 330); }); line(top + n * row);
-      if (any) { say($('rank-title').textContent, 60, mid + 34, 36, '#1c2742'); t.forEach((r, i) => { const y = mid + 100 + i * 60; say(`${r.rank}위`, 60, y, 30); say(live.names[r.who], 200, y, 30, '#171717', 'left', 600, 400); say(tally(r), 820, y, 30, '#171717', 'right', 400); say(signed(r.diff), W - 60, y, 30, '#1c2742', 'right'); }); }
-      say('도구팡 tool.pangpang.me', W - 60, c.height - 40, 22, '#737373', 'right', 400); return c;
+    const seen = () => live.scores.map(s => s && [s[0] > s[1] ? 0 : s[0] < s[1] ? 1 : 2, ...s]);
+    function picture() {
+      const c = many(), res = seen(), one = (g, i) => ({ label: c > 1 ? `${g.court + 1}코트` : `${i + 1}경기`, a: two(g.a), b: two(g.b), res: res[i] }), rounds = c > 1 ? [...new Set(games.map(g => g.round))] : [], t = rank(games, live.scores, live.names.length), draw = t.some(r => r.draw);
+      const blocks = c > 1 ? rounds.map(r => { const busy = games.filter(g => g.round === r).flatMap(g => [...g.a, ...g.b]); return { title: `${r + 1}라운드`, courts: games.map(one).filter((_, i) => games[i].round === r), rest: live.names.filter((_, w) => !busy.includes(w)) }; }) : [{ title: '경기 순서', courts: games.map(one) }];
+      if (live.scores.some(Boolean)) blocks.unshift({ title: $('rank-title').textContent, head: ['순위', '이름', '승', ...draw ? ['무'] : [], '패', '게임차'], cols: [70, 0, 70, ...draw ? [70] : [], 70, 100], align: 'cl' + 'c'.repeat(draw ? 4 : 3), rows: t.map(r => [r.rank, live.names[r.who], r.win, ...draw ? [r.draw] : [], r.lose, signed(r.diff)]) });
+      return root.MatchUI.paper({ title: 'KDK 대진표', blocks });
     }
 
     const whose = v => Number.isInteger(v) && v >= 0 && live && v < live.names.length ? v : -1;

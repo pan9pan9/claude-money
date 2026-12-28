@@ -35,10 +35,13 @@ for (let n = 3; n <= 20; n++) for (const twice of [false, true]) {
 assert.deepEqual(M.people('서울 시청\n부산 은행\nFC 한강', true), ['서울 시청', '부산 은행', 'FC 한강']); assert.deepEqual(M.people('1. 1반\n2. 2반\n3. 3반', true), ['1반', '2반', '3반']); assert.deepEqual(M.people('한강 남산 북악', true), ['한강', '남산', '북악']);
 assert.ok(M.isResult([0, 3, 1])); assert.ok(M.isResult([1, 2, 2])); assert.ok(M.isResult([1])); assert.ok(M.isResult([2, 1, 1], true)); for (const bad of [[2], [0, 1, 3], [0, 1], ['0'], 1, null, [0, -1, 0], [0, 1000, 0]]) assert.ok(!M.isResult(bad), JSON.stringify(bad));
 // 토너먼트·더블 쪽: 화면에 나눠 보이는 묶음, 링크, 엑셀·한글 표
+globalThis.Match = M; globalThis.Draw = D; require('./site/match-ui.js'); const U = globalThis.MatchUI;
 const C = require('./site/cup.js'), F = require('./site/forms.js'), names = n => range(n).map(i => `팀${i + 1}`);
 for (const kind of ['single', 'double']) for (let n = kind === 'single' ? 2 : 3; n <= C.KIND[kind].max; n++) for (const x of [true, false]) {
   const l = { names: names(n), seed: n % 2 > 0, [kind === 'single' ? 'third' : 'again']: x }, list = C.make(kind, l), [v, r] = run(list, (a, b) => (a * 7 + b * 3) % 5 > 1), full = { ...l, res: r };
-  const shown = C.layout(kind, list, v).flatMap(p => p.columns.flatMap(c => c.ids)); assert.equal(new Set(shown).size, shown.length); v.forEach(m => m.off || m.a === null && m.b === null || assert.ok(shown.includes(m.id), `${kind} ${n} ${m.id}번 경기가 안 보임`));
+  const shown = C.layout(kind, list, v).flatMap(p => p.columns.flatMap(c => c.ids)); assert.equal(new Set(shown).size, shown.length); v.forEach(m => m.off || m.bye || m.a === null && m.b === null || assert.ok(shown.includes(m.id), `${kind} ${n} ${m.id}번 경기가 안 보임`));
+  // 화면에서 같은 줄의 칸이 겹치지 않고, 이어지는 칸은 앞 두 칸 사이에 온다
+  for (const p of C.layout(kind, list, v)) { const cs = U.shown(p, v), { y, kid, rows } = U.place(cs, v); for (const c of cs) { const ys = c.ids.filter(id => y.has(id)).map(id => y.get(id)); ys.forEach((a, i) => { assert.ok(a >= 0 && a <= rows - 1); if (i) assert.ok(a - ys[i - 1] >= 1, `${kind} ${n} ${c.title} 칸이 겹침 ${ys}`); }); } for (const [id, at] of y) { const k = [0, 1].map(i => kid(id, i)).filter(x => x !== null).map(x => y.get(x)); if (k.length) assert.ok(at >= Math.min(...k) && at <= Math.max(...k)); } }
   const rank = C.places(kind, list, v); assert.equal(rank.length, kind === 'single' ? x && n > 3 ? 4 : 2 : 3); assert.equal(new Set(rank.map(p => p[1])).size, rank.length); assert.deepEqual(C.places(kind, list, M.resolve(list, [])), []);
   assert.deepEqual(C.read(kind, D.unpack(D.pack(C.pack(kind, full)))), full);
   const no = []; let k = 0; list.forEach(m => { no[m.id] = ++k; }); const pages = F.cup({ v, no, parts: C.layout(kind, list, v), title: '시험', seat: (m, i) => ({ text: l.names[i ? m.b : m.a] || '' }) });

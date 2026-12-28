@@ -18,22 +18,22 @@
     const open = i => U.pad({ title: `${i + 1}경기`, names: games[i].map(w => ui.live.names[w]), draw: ui.live.rule === 'point' || ui.live.res[i]?.[0] === 2, result: ui.live.res[i], save: r => { const res = [...ui.live.res]; res[i] = r; ui.set({ ...ui.live, res }); } });
     function show(l) {
       rs = rounds(l); games = rs.flatMap(r => r.games); rank = M.standings(M.range(l.names.length), games, l.res, l.rule); const me = ui.me, done = l.res.filter(Boolean).length, now = next(games, l.res, me); let at = 0;
-      $('left').textContent = done === games.length ? '모두 끝났어요' : done ? `${games.length}경기 중 ${done}경기 끝` : `모두 ${games.length}경기`; $('say').textContent = ui.given ? '받은 대진표예요. 여기서 넣은 결과는 이 화면에만 남아요.' : done ? '결과가 바뀌면 링크를 다시 보내 주세요.' : '경기를 누르면 결과를 넣을 수 있어요.';
-      U.games($('games'), { rounds: rs.map((r, i) => ({ title: `${i + 1}라운드`, note: r.rest === null ? '' : `쉬는 팀 ${l.names[r.rest]}`, ids: r.games.map(() => at++) })), games, names: l.names, res: l.res, me, now, open });
-      U.table($('rank'), rank, l.names, l.rule, me); $('rank-title').textContent = done === games.length ? '최종 순위' : done ? '지금 순위' : '순위'; U.cross($('cross'), M.range(l.names.length), games, l.res, l.names, me);
+      $('left').textContent = done === games.length ? '모두 끝났어요' : done ? `${games.length}경기 중 ${done}경기 끝` : `모두 ${games.length}경기`; $('say').textContent = ui.given ? '받은 대진표예요. 여기서 넣은 결과는 이 화면에만 남아요.' : done ? '결과가 바뀌면 링크를 다시 보내 주세요.' : '주황색이 지금 할 경기예요. 누르면 결과를 넣어요.';
+      const list = rs.map((r, i) => ({ title: `${i + 1}라운드`, rest: r.rest === null ? [] : [r.rest], ids: r.games.map(() => at++) })); U.games($('games'), { rounds: list, games, names: l.names, res: l.res, me, now, open }); U.steps($('steps'), U.turns($('games'), list, l.res));
+      U.table($('rank'), rank, l.names, l.rule, me); $('rank-box').hidden = !done; $('rank-title').textContent = done === games.length ? '최종 순위' : done ? '지금 순위' : '순위'; U.cross($('cross'), M.range(l.names.length), games, l.res, l.names, me);
       const top = rank.filter(r => r.rank === 1), g = games[now], mine = rank.find(r => r.who === me), before = l.res.slice(0, now < 0 ? 0 : now).filter(r => !r).length;
       $('mine-go').hidden = $('mine-team').hidden = now < 0; $('mine-go').onclick = () => open(now); $('mine-when').textContent = now < 0 ? me < 0 ? top.length > 1 ? '공동 1위' : '1위' : '경기를 모두 마쳤어요' : me < 0 ? '다음 경기' : before ? `앞에 ${before}경기 남았어요` : '지금 할 차례예요';
       $('mine-where').textContent = now < 0 ? me < 0 ? top.map(r => l.names[r.who]).join(', ') : `${done === games.length ? '' : '지금 '}${mine.rank}위` : `${now + 1}경기`; $('mine-team').classList.toggle('is-foe', me >= 0); if (g) { $('mine-a').textContent = l.names[me < 0 ? g[0] : g.find(w => w !== me)]; $('mine-v').textContent = me < 0 ? '대' : '상대'; $('mine-b').textContent = me < 0 ? l.names[g[1]] : ''; }
     }
     const ui = U.app({
-      key: 'league', title: '리그전 대진표', min: MIN, max: MAX, team: true, unit: '팀', all: '전체 보기', opts: ['twice', 'rule'], free: ['rule'],
+      key: 'league', title: '리그전 대진표', min: MIN, max: MAX, team: true, unit: '팀', pick: '우리 팀 고르기', opts: ['twice', 'rule'], free: ['rule'],
       sum: (n, p) => { const k = p.twice === '1' ? 2 : 1; return `${(n - 1 + n % 2) * k}라운드, 모두 ${n * (n - 1) / 2 * k}경기. 팀마다 ${(n - 1) * k}경기`; },
       settle: (n, p) => { $('rule-hint').textContent = p.rule === 'point' ? '이기면 3점, 비기면 1점. 같으면 득실차, 다득점, 맞대결 순서예요.' : '이긴 경기가 같으면 맞대결, 득실차 순서예요.'; },
       build: (names, p, keep) => { const l = { names, twice: p.twice === '1', rule: p.rule }; return { ...l, res: keep ? keep.res : Array(list(l).length).fill(null) }; }, read, pack, show });
     ui.begin();
     const sheet = () => ({ title: name(), names: ui.live.names, rounds: rs, res: ui.live.res, list: rank, rule: ui.live.rule }), word = r => !r ? ':' : U.score(r) || (r[0] === 2 ? '무승부' : r[0] ? '패 : 승' : '승 : 패');
     $('image').addEventListener('click', async e => {
-      const b = e.currentTarget, l = ui.live, done = l.res.some(Boolean), top = rank.filter(r => r.rank === 1); let at = 0; const blocks = rs.map((r, i) => ({ title: `${i + 1}라운드` + (r.rest === null ? '' : `  (쉬는 팀 ${l.names[r.rest]})`), cols: [0, 120, 0], align: 'rcl', rows: r.games.map(([x, y]) => [l.names[x], word(l.res[at++]), l.names[y]]) }));
+      const b = e.currentTarget, l = ui.live, done = l.res.some(Boolean), top = rank.filter(r => r.rank === 1); let at = 0; const blocks = rs.map((r, i) => ({ title: `${i + 1}라운드`, rest: r.rest === null ? [] : [l.names[r.rest]], duels: r.games.map(([x, y]) => ({ a: l.names[x], b: l.names[y], res: l.res[at++], label: at })) }));
       if (done) blocks.unshift({ title: '순위', head: U.HEAD[l.rule], cols: [70, 0, ...U.HEAD[l.rule].slice(2).map(() => 76)], align: 'cl' + 'c'.repeat(5), rows: rank.map(r => U.line(r, l.names, l.rule)) }); D.image(b, await U.paper({ title: name() + ' 대진표', lead: l.res.every(Boolean) ? `1위 ${top.map(r => l.names[r.who]).join(', ')}` : '', blocks }), name() + ' 대진표.png'); });
     $('copy').addEventListener('click', e => {
       const l = ui.live, out = [name() + ' 대진표']; let at = 0; rs.forEach((r, i) => { out.push('', `${i + 1}라운드${r.rest === null ? '' : ` (쉬는 팀 ${l.names[r.rest]})`}`); r.games.forEach(([x, y]) => { const s = l.res[at++]; out.push(`${at}. ${l.names[x]} ${s ? word(s) : '대'} ${l.names[y]}`); }); });

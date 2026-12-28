@@ -39,63 +39,129 @@
     let s = m.from[k]; for (let i = 0; i < 99 && s && !('seed' in s); i++) { const id = 'win' in s ? s.win : s.lose; if (!v[id].bye) return { text: `${no[id]}경기 ${'win' in s ? '승자' : '패자'}`, soft: true }; s = v[id].a === null ? v[id].from[1] : v[id].from[0]; }
     return { text: s?.label || '', soft: true };
   }
-  // 대진 그림. parts: [{ title, columns: [{ title, ids }] }]
+  // 그리지 않는 경기: 없는 경기와 부전승. 부전승 팀은 다음 경기 칸에 바로 나온다
+  const gone = m => m.off || m.a === null && m.b === null, hid = m => gone(m) || m.bye;
+  // 그 자리의 앞 경기. 부전승은 건너뛴다. 첫 경기면 null
+  function before(s, v) { while (s && !('seed' in s) && !s.label) { const m = v['win' in s ? s.win : s.lose]; if (!m.bye) return s; s = m.a === null ? m.from[1] : m.from[0]; } return null; }
+  const free = (m, k, v) => { const s = m.from[k]; return !!s && 'win' in s && v[s.win].bye && !before(s, v); };
+  // 경기마다 놓을 높이(칸 수). 두 경기의 승자가 만나는 칸은 그 가운데에 온다. 부전승 자리는 비우지 않고 좁힌다
+  function place(columns, v) {
+    const col = new Map(), y = new Map(); let next = 0; columns.forEach((c, i) => c.ids.forEach(id => hid(v[id]) || col.set(id, i)));
+    const kid = (id, k) => { const s = before(v[id].from[k], v); return s && 'win' in s && col.has(s.win) ? s.win : null; };
+    const sit = id => { if (y.has(id)) return y.get(id); const at = [0, 1].map(k => kid(id, k)).filter(x => x !== null).map(sit), p = at.length ? at.reduce((a, b) => a + b) / at.length : next++; y.set(id, p); return p; };
+    for (let i = columns.length - 1; i >= 0; i--) columns[i].ids.forEach(id => col.has(id) && sit(id)); return { y, kid, rows: Math.max(1, next) };
+  }
+  const shown = (p, v) => p.columns.filter(c => c.ids.some(id => !hid(v[id])));
+  // 묶음 제목 밑에서는 '승자조 1라운드'를 '1라운드'로 줄인다
+  const short = (p, c) => !p.title ? c.title : c.title === p.title ? p.columns.length > 1 ? '1차전' : '' : c.title.replace(/^\S+ (?=\d)/, '');
+  // 맨 끝 칸: 우승이거나, 승자조와 패자조에서 결승으로 가는 자리
+  const last = (columns, v) => { const c = columns.at(-1); return c?.ids.length === 1 ? c.ids[0] : null; };
+  const STEP = 104, CARD = 80, FOOT = 24;
+  // 대진 그림. parts: [{ title, columns: [{ title, ids, note }], goal: 맨 끝 칸의 이름, cup: 우승 자리인지 }]
   function bracket(box, { v, names, no, parts, me = -1, open }) {
     // 결과를 넣고 다시 그려도 보던 자리와 누른 칸을 지킨다
-    const was = [...box.querySelectorAll('.cup-roll')].map(e => e.scrollLeft), held = box.querySelector('.is-open')?.dataset.id;
+    const was = [...box.querySelectorAll('.cup-roll')].map(e => e.scrollLeft), held = box.querySelector('.is-open')?.dataset.id, fell = new Map(); v.forEach(m => hid(m) || m.from.forEach((_, k) => { const s = before(m.from[k], v); if (s && 'lose' in s && m.again === undefined) fell.set(s.lose, no[m.id]); }));
     box.replaceChildren(...parts.map(p => {
-      const wrap = el('section', 'cup'); if (p.title) wrap.append(el('h3', 'cup-title', p.title)); const roll = el('div', 'cup-roll'), cols = el('div', 'cup-cols'); roll.tabIndex = 0; roll.setAttribute('role', 'group'); roll.setAttribute('aria-label', (p.title || '대진표') + ', 옆으로 밀어서 보기');
-      p.columns.forEach(c => { const col = el('div', 'cup-col'), list = el('div', 'cup-list'); col.append(el('h4', '', c.title), list); c.ids.forEach(id => list.append(card(v[id]))); cols.append(col); }); roll.append(cols); wrap.append(roll); return wrap;
+      const wrap = el('section', 'cup'), columns = shown(p, v), { y, rows } = place(columns, v), drop = p.columns.some(c => c.ids.some(id => fell.has(id))) && p.goal !== '우승', step = STEP + (drop ? FOOT : 0), roll = el('div', 'cup-roll'), cols = el('div', 'cup-cols'); if (p.title) wrap.append(el('h3', 'cup-title', p.title)); roll.tabIndex = 0; roll.setAttribute('role', 'group'); roll.setAttribute('aria-label', (p.title || '대진표') + ', 옆으로 밀어서 보기');
+      const put = (e, id) => { e.style.top = Math.round(y.get(id) * step) + 'px'; return e; }, tall = rows * step - (step - CARD) + (drop ? FOOT : 0);
+      columns.forEach(c => { const col = el('div', 'cup-col'), list = el('div', 'cup-list'), h = el('h4', '', short(p, c)), live = c.ids.filter(id => !hid(v[id])); h.append(el('span', '', c.note || `${live.length}경기`)); list.style.height = tall + 'px'; col.append(h, list); live.forEach(id => list.append(put(card(v[id], drop), id))); cols.append(col); });
+      const end = last(columns, v); if (end !== null && p.goal) { const col = el('div', 'cup-col is-goal'), list = el('div', 'cup-list'), who = v[end].winner, e = put(el('div', 'cup-goal' + (who === undefined ? '' : ' is-on') + (who !== undefined && who === me ? ' is-me' : '')), end); if (p.cup) { const i = el('img'); i.src = '/i/trophy.svg'; i.width = i.height = 40; i.alt = ''; e.append(i); } e.append(el('span', '', p.goal), el('b', '', who === undefined ? p.cup ? '' : `${no[end]}경기 승자` : names[who])); list.style.height = tall + 'px'; list.append(e); col.append(el('h4'), list); cols.append(col); }
+      roll.append(cols); wrap.append(roll); return wrap;
     }));
-    function card(m) {
-      const gone = m.off || m.a === null && m.b === null, live = !m.bye && m.a !== undefined && m.b !== undefined && !m.off, e = el(live ? 'button' : 'div', 'cup-game' + (gone ? ' is-gone' : m.bye ? ' is-bye' : live && !m.result ? ' is-now' : '')); e.dataset.id = m.id; if (live) e.type = 'button';
-      if (gone) return e; if (!m.bye) e.append(el('span', 'cup-no', `${no[m.id]}경기`));
-      const rows = [0, 1].map(k => { const s = seat(m, k, names, no, v), r = el('span', 'cup-row' + (s.soft ? ' is-soft' : '') + (m.result ? m.result[0] === k ? ' is-won' : ' is-lost' : '') + (s.who === me && me >= 0 ? ' is-me' : '')); r.append(el('b', '', s.text)); if (m.result) r.append(el('i', '', m.result.length > 1 ? m.result[k + 1] : m.result[0] === k ? '승' : '')); return r; });
-      e.append(...rows); if (live) { e.setAttribute('aria-label', `${no[m.id]}경기, ${names[m.a]} 대 ${names[m.b]}, ${m.result ? `${names[m.winner]} 승리 ${score(m.result)}, 결과 고치기` : '결과 넣기'}`); e.addEventListener('click', () => { box.querySelector('.is-open')?.classList.remove('is-open'); e.classList.add('is-open'); open(m.id); }); } return e;
+    function card(m, drop) {
+      const live = m.a !== undefined && m.b !== undefined, mine = me >= 0 && (m.a === me || m.b === me), e = el(live ? 'button' : 'div', 'cup-game' + (m.result ? ' is-done' : live && (me < 0 || mine) ? ' is-now' : live ? ' is-set' : '')); e.dataset.id = m.id; if (live) e.type = 'button'; e.append(el('span', 'cup-no', no[m.id]));
+      const rows = el('span', 'cup-rows'); rows.append(...[0, 1].map(k => { const s = seat(m, k, names, no, v), r = el('span', 'cup-row' + (s.soft ? ' is-soft' : '') + (m.result ? m.result[0] === k ? ' is-won' : ' is-lost' : '') + (s.who === me && me >= 0 ? ' is-me' : '')); r.append(el('b', '', s.text)); if (m.result) r.append(el('i', '', m.result.length > 1 ? m.result[k + 1] : m.result[0] === k ? '승' : '')); else if (free(m, k, v)) r.append(el('em', '', '부전승')); return r; })); e.append(rows);
+      if (drop && fell.has(m.id)) e.append(el('span', 'cup-fell', `${m.result ? '진 팀은' : '지면'} ${fell.get(m.id)}경기로`));
+      if (live) { e.setAttribute('aria-label', `${no[m.id]}경기, ${names[m.a]} 대 ${names[m.b]}, ${m.result ? `${names[m.winner]} 승리 ${score(m.result)}, 결과 고치기` : '결과 넣기'}`); e.addEventListener('click', () => { box.querySelector('.is-open')?.classList.remove('is-open'); e.classList.add('is-open'); open(m.id); }); } return e;
     }
-    lines(box, v); box.querySelectorAll('.cup-roll').forEach((e, i) => { e.scrollLeft = was[i] || 0; }); if (held) box.querySelector(`button[data-id="${held}"]`)?.focus({ preventScroll: true }); return box;
+    lines(box, v, me); const rolls = [...box.querySelectorAll('.cup-roll')]; rolls.forEach((e, i) => { e.scrollLeft = was[i] || 0; }); if (held) box.querySelector(`button[data-id="${held}"]`)?.focus({ preventScroll: true });
+    // 처음 열었을 때, 좁은 화면이면 지금 할 경기가 있는 라운드부터 보인다
+    if (!was.length) rolls.forEach(e => { const c = e.querySelector('.is-now')?.closest('.cup-col'); if (c && c !== e.querySelector('.cup-col')) e.scrollLeft = c.offsetLeft - 24; }); return box;
   }
-  // 이긴 쪽이 올라가는 길을 선으로 잇는다
-  function lines(box, v) {
+  // 이긴 팀이 올라가는 길을 선으로 잇는다. 이긴 팀의 줄에서 나와 다음 경기의 그 자리로 들어간다
+  function lines(box, v, me = Number(box.dataset.me ?? -1)) {
+    box.dataset.me = me; const NS = 'http://www.w3.org/2000/svg';
     box.querySelectorAll('.cup-cols').forEach(cols => {
-      cols.querySelector('svg')?.remove(); const cards = new Map([...cols.querySelectorAll('.cup-game')].map(e => [Number(e.dataset.id), e])), NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), base = cols.getBoundingClientRect(); svg.setAttribute('class', 'cup-lines'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('width', cols.scrollWidth); svg.setAttribute('height', cols.scrollHeight);
-      for (const [id, e] of cards) v[id].from.forEach((s, k) => {
-        if (!s || !('win' in s) || !cards.has(s.win) || e.classList.contains('is-gone') || cards.get(s.win).classList.contains('is-gone')) return; const a = cards.get(s.win).getBoundingClientRect(), b = (e.querySelectorAll('.cup-row')[k] || e).getBoundingClientRect(), x1 = a.right - base.left, y1 = a.top + a.height / 2 - base.top, x2 = b.left - base.left, y2 = b.top + b.height / 2 - base.top, x = Math.round((x1 + e.getBoundingClientRect().left - base.left) / 2) + .5;
-        const p = document.createElementNS(NS, 'path'); p.setAttribute('d', `M${x1} ${y1}H${x}V${y2}H${x2}`); if (v[s.win].winner !== undefined) p.setAttribute('class', 'is-on'); svg.append(p);
-      });
-      cols.prepend(svg);
+      cols.querySelector('svg')?.remove(); const cards = new Map([...cols.querySelectorAll('.cup-game')].map(e => [Number(e.dataset.id), e])), svg = document.createElementNS(NS, 'svg'), base = cols.getBoundingClientRect(), paths = []; svg.setAttribute('class', 'cup-lines'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('width', cols.scrollWidth); svg.setAttribute('height', cols.scrollHeight);
+      const join = (id, to, left) => { const m = v[id], e = cards.get(id), a = (m.result ? e.querySelectorAll('.cup-row')[m.result[0]] : e.querySelector('.cup-rows')).getBoundingClientRect(), b = to.getBoundingClientRect(), x1 = a.right - base.left, y1 = a.top + a.height / 2 - base.top, x2 = left - base.left, y2 = b.top + b.height / 2 - base.top, x = Math.round(x2 - Math.min(24, (x2 - x1) / 2)), gap = y2 - y1, r = Math.min(8, Math.abs(gap) / 2), s = Math.sign(gap);
+        paths.push([m.result ? m.winner === me && me >= 0 ? 2 : 1 : 0, Math.abs(gap) < 1 ? `M${x1} ${y1}H${x2}` : `M${x1} ${y1}H${x - r}Q${x} ${y1} ${x} ${y1 + s * r}V${y2 - s * r}Q${x} ${y2} ${x + r} ${y2}H${x2}`]); };
+      for (const [id, e] of cards) v[id].from.forEach((_, k) => { const s = before(v[id].from[k], v); if (s && 'win' in s && cards.has(s.win)) join(s.win, e.querySelectorAll('.cup-row')[k], e.getBoundingClientRect().left); });
+      const goal = cols.querySelector('.cup-goal'), end = [...cols.querySelectorAll('.cup-col:not(.is-goal)')].at(-1)?.querySelector('.cup-game'); if (goal && end) join(Number(end.dataset.id), goal, goal.getBoundingClientRect().left);
+      paths.sort((a, b) => a[0] - b[0]).forEach(([on, d]) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); if (on) p.setAttribute('class', on > 1 ? 'is-me' : 'is-on'); svg.append(p); }); cols.prepend(svg);
     });
   }
 
-  // 대진을 그림 한 장으로. 화면과 같은 짜임으로 다시 그린다
+  // 진행 막대. list: [{ title, all, done, go }]. 누르면 그 라운드로 간다. 너무 많으면 막대 하나로
+  function steps(box, list) {
+    const all = list.reduce((n, s) => n + s.all, 0), done = list.reduce((n, s) => n + s.done, 0), bar = (a, b) => { const e = el('i'), f = el('i'); f.style.width = (b ? a / b * 100 : 0) + '%'; e.append(f); return e; }, now = list.findIndex(s => s.done < s.all);
+    box.classList.toggle('is-one', list.length > 12 || list.length < 2); if (list.length > 12 || list.length < 2) return box.replaceChildren(bar(done, all));
+    box.replaceChildren(...list.map((s, i) => { const b = el('button', i === now ? 'is-now' : s.done === s.all ? 'is-done' : ''); b.type = 'button'; b.append(bar(s.done, s.all), el('span', '', s.title)); b.setAttribute('aria-label', `${s.name || s.title}, ${s.all}경기 중 ${s.done}경기 끝`); b.addEventListener('click', s.go); return b; }));
+  }
+  const slide = e => e?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start' });
+  // 대진 그림의 라운드마다 막대 하나. 승자조와 패자조처럼 묶음이 있으면 묶음마다 하나
+  function rounds(box, parts, v) {
+    const count = ids => { const l = ids.filter(id => !hid(v[id]) && (v[id].again === undefined || v[id].a !== undefined)); return { all: l.length, done: l.filter(id => v[id].result).length }; };
+    if (parts.length > 1 && parts[0].title) return parts.map((p, i) => ({ title: p.title, ...count(p.columns.flatMap(c => c.ids)), go: () => box.querySelectorAll('.cup')[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }));
+    return parts.flatMap((p, i) => shown(p, v).map((c, k) => ({ title: c.title, ...count(c.ids), go: () => slide(box.querySelectorAll('.cup')[i]?.querySelectorAll('.cup-col')[k]) })));
+  }
+
+  // ---- 그림 한 장으로 저장 ----
+  // 화면과 같은 색과 짜임. 아직 안 한 경기는 연한 남색, 이긴 쪽은 남색으로 채운다
+  const INK = { text: '#151a23', mute: '#667080', navy: '#1c2742', soft: '#e7ebf3', fill: '#f1f3f6', pale: '#f7f8fa', line: '#cdd3dc', hair: '#e4e7ec', accent: '#a9430d' };
+  function brush(c) {
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.textBaseline = 'middle';
+    // round: 네 귀퉁이 [왼위, 오위, 오아래, 왼아래]
+    const box = (px, py, w, h, fill, round = 0, edge) => { x.beginPath(); if (x.roundRect) x.roundRect(px, py, w, h, round); else x.rect(px, py, w, h); if (fill) { x.fillStyle = fill; x.fill(); } if (edge) { x.strokeStyle = edge; x.lineWidth = 2; x.stroke(); } };
+    const say = (s, px, py, size, fill = INK.text, align = 'left', weight = 600, wide = 0) => { x.font = D.font(size, weight); x.fillStyle = fill; x.textAlign = align; x.fillText(wide ? D.fit(x, String(s), wide) : s, px, py); }; return { x, box, say };
+  }
+  const SIGN = '도구팡 tool.pangpang.me';
   async function picture({ v, names, no, parts, title, lead = '' }) {
-    const c = document.createElement('canvas'), x = c.getContext('2d'), CW = 260, GAP = 52, H = 46, CARD = H * 2, STEP = CARD + 40, X = 60; await D.ready(names.join('') + title + lead + '경기승자패부전도구팡tool.pangpang.me0123456789:' + parts.flatMap(p => [p.title || '', ...p.columns.map(k => k.title)]).join(''));
-    let y = 130 + (lead ? 56 : 0); const at = new Map(), heads = [], group = new Map();
-    for (const p of parts) {
-      const rows = Math.max(...p.columns.map(k => k.ids.length)); if (p.title) { heads.push([p.title, X, y + 18, 34]); y += 60; } p.columns.forEach((k, i) => heads.push([k.title, X + i * (CW + GAP), y + 14, 24, '#525252'])); y += 48;
-      p.columns.forEach((k, i) => k.ids.forEach((id, j) => group.set(id, p) && at.set(id, [X + i * (CW + GAP), y + (rows * STEP) * (j + .5) / k.ids.length - CARD / 2]))); y += rows * STEP + 20;
+    const blank = names.every(s => !s), NO = 44, CW = 300, GAP = 48, H = 48, CARD = H * 2 + 2, X = 56, END = 200, list = parts.map(p => { const columns = shown(p, v); return { p, columns, ...place(columns, v), end: p.goal ? last(columns, v) : null }; }), step = CARD + 34, wide = q => q.columns.length * (CW + GAP) + (q.end === null ? -GAP : END);
+    await D.ready(names.join('') + title + lead + SIGN + '경기승자패부전우0123456789:' + parts.flatMap(p => [p.title || '', p.goal || '', ...p.columns.map(k => k.title)]).join(''));
+    const c = document.createElement('canvas'); let y = 124 + (lead ? 52 : 0); list.forEach(q => { q.top = y + (q.p.title ? 60 : 0); y = q.top + 52 + q.rows * step + 28; }); c.width = Math.max(860, X * 2 + Math.max(...list.map(wide))); c.height = y + 48; const { x, box, say } = brush(c);
+    say(title, X, 70, 44, INK.text, 'left', 700, c.width - X * 2); if (lead) say(lead, X, 126, 30, INK.accent, 'left', 600, c.width - X * 2);
+    for (const q of list) {
+      const col = new Map(); q.columns.forEach((k, i) => k.ids.forEach(id => q.y.has(id) && col.set(id, i))); const px = id => X + col.get(id) * (CW + GAP), py = id => q.top + 52 + q.y.get(id) * step, seatY = (id, k) => py(id) + (H + 2) * k + H / 2;
+      if (q.p.title) say(q.p.title, X, q.top - 34, 32, INK.text, 'left', 700); q.columns.forEach((k, i) => { const t = short(q.p, k); if (t) say(t, X + i * (CW + GAP), q.top + 16, 26); });
+      const join = (id, x2, y2) => { const m = v[id], x1 = px(id) + CW, y1 = m.result ? seatY(id, m.result[0]) : py(id) + CARD / 2, mid = x2 - GAP / 2, dy = y2 - y1, r = Math.min(10, Math.abs(dy) / 2), g = Math.sign(dy); x.strokeStyle = m.result ? INK.navy : INK.line; x.lineWidth = m.result ? 4 : 3; x.beginPath(); x.moveTo(x1, y1); if (Math.abs(dy) < 1) x.lineTo(x2, y2); else { x.lineTo(mid - r, y1); x.quadraticCurveTo(mid, y1, mid, y1 + g * r); x.lineTo(mid, y2 - g * r); x.quadraticCurveTo(mid, y2, mid + r, y2); x.lineTo(x2, y2); } x.stroke(); };
+      const links = [...q.y.keys()].flatMap(id => [0, 1].map(k => [q.kid(id, k), id, k])).filter(l => l[0] !== null).sort((a, b) => !!v[a[0]].result - !!v[b[0]].result); links.forEach(([from, id, k]) => join(from, px(id), seatY(id, k)));
+      for (const id of q.y.keys()) {
+        const m = v[id], a = px(id), b = py(id), known = m.a !== undefined && m.b !== undefined; if (blank) { box(a + NO + 1, b + 1, CW - NO - 2, CARD - 2, '#fff', [0, 12, 12, 0], INK.line); x.fillStyle = INK.line; x.fillRect(a + NO, b + H, CW - NO, 2); } box(a, b, NO, CARD, INK.fill, [12, 0, 0, 12]); say(no[id], a + NO / 2, b + CARD / 2 + 1, 22, INK.mute, 'center');
+        [0, 1].forEach(k => { const s = seat(m, k, names, no, v), won = m.result && m.result[0] === k, lost = m.result && !won, yy = b + (H + 2) * k, round = k ? [0, 0, 12, 0] : [0, 12, 0, 0]; box(a + NO + 2, yy, CW - NO - 2, H, won ? INK.navy : m.result ? INK.fill : blank ? '' : known ? INK.soft : INK.pale, round); const by = !m.result && free(m, k, v); say(s.text, a + NO + 18, yy + H / 2 + 1, s.soft ? 21 : 26, won ? '#fff' : s.soft || lost ? INK.mute : INK.text, 'left', s.soft || lost ? 400 : 600, CW - NO - (by ? 100 : 80));
+          if (m.result) say(m.result.length > 1 ? m.result[k + 1] : won ? '승' : '', a + CW - 16, yy + H / 2 + 1, 26, won ? '#fff' : INK.mute, 'right'); else if (by) say('부전승', a + CW - 14, yy + H / 2 + 1, 18, INK.mute, 'right', 400); });
+      }
+      if (q.end !== null) { const a = px(q.end) + CW + GAP, b = py(q.end) + CARD / 2, who = v[q.end].winner; join(q.end, a - 4, b); say(q.p.goal, a + 8, b - 20, 22, who === undefined ? INK.mute : INK.accent); if (who !== undefined && names[who]) say(names[who], a + 8, b + 16, 30, INK.text, 'left', 700, END - 8); else { x.fillStyle = INK.line; x.fillRect(a + 8, b + 34, END - 40, 2); } }
     }
-    c.width = Math.max(900, X * 2 - GAP + Math.max(...parts.map(p => p.columns.length)) * (CW + GAP)); c.height = y + 70; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.textBaseline = 'middle';
-    const say = (s, px, py, size, fill = '#171717', align = 'left', weight = 600, wide = 0) => { x.font = D.font(size, weight); x.fillStyle = fill; x.textAlign = align; x.fillText(wide ? D.fit(x, s, wide) : s, px, py); }, gone = m => m.off || m.a === null && m.b === null;
-    say(title, X, 74, 46, '#1c2742', 'left', 600, c.width - X * 2); if (lead) say(lead, X, 134, 32, '#a9430d'); heads.forEach(([s, a, b, size, fill]) => say(s, a, b, size, fill || '#1c2742'));
-    for (const [id, [px, py]] of at) v[id].from.forEach((s, k) => { if (!s || !('win' in s) || group.get(s.win) !== group.get(id) || gone(v[id]) || gone(v[s.win])) return; const [ax, ay] = at.get(s.win), mid = px - GAP / 2; x.strokeStyle = v[s.win].winner !== undefined ? '#1c2742' : '#cfd6e4'; x.lineWidth = 3; x.beginPath(); x.moveTo(ax + CW, ay + CARD / 2); x.lineTo(mid, ay + CARD / 2); x.lineTo(mid, py + H * (k + .5)); x.lineTo(px, py + H * (k + .5)); x.stroke(); });
-    for (const [id, [px, py]] of at) { const m = v[id]; if (gone(m)) continue; x.fillStyle = '#fff'; x.strokeStyle = '#a9b4cb'; x.lineWidth = 2; x.beginPath(); x[x.roundRect ? 'roundRect' : 'rect'](px, py, CW, CARD, 8); x.fill(); x.stroke(); x.beginPath(); x.moveTo(px, py + H); x.lineTo(px + CW, py + H); x.strokeStyle = '#e5e5e5'; x.stroke(); if (!m.bye) say(`${no[id]}경기`, px, py - 13, 18, '#737373', 'left', 400);
-      [0, 1].forEach(k => { const s = seat(m, k, names, no, v), w = m.result && m.result[0] === k, yy = py + H * (k + .5) + 1; say(s.text, px + 16, yy, s.soft ? 20 : 26, s.soft || m.result && !w ? '#737373' : w ? '#1c2742' : '#171717', 'left', s.soft || m.result && !w ? 400 : 600, CW - 90); if (m.result) say(m.result.length > 1 ? String(m.result[k + 1]) : w ? '승' : '', px + CW - 16, yy, 26, w ? '#1c2742' : '#737373', 'right'); }); }
-    say('도구팡 tool.pangpang.me', c.width - X, c.height - 38, 22, '#737373', 'right', 400); return c;
+    say(SIGN, c.width - X, c.height - 34, 22, INK.mute, 'right', 400); return c;
   }
 
   // ---- 리그: 경기 목록, 순위, 리그표 ----
-  // 라운드마다 제목과 경기 단추. rounds: [{ title, note, ids }], games[id]: [팀, 팀], res[id], now: 지금 할 경기
-  // 한 편은 팀 번호 하나, 또는 복식이면 [사람, 사람]. no[id]는 앞에 적을 글자, tag[id]는 그 아래 이름표
-  function games(box, { rounds, games, names, res, no, tag, me = -1, now = -1, open }) {
-    const duo = x => [].concat(x), call = x => duo(x).map(w => names[w]).join('·'), held = box.querySelector('.is-open')?.dataset.id;
-    box.replaceChildren(...rounds.flatMap(r => {
-      const h = el('h3', '', r.title); if (r.note) h.append(el('span', '', r.note));
-      return [h, ...r.ids.map(id => { const [a, b] = games[id], s = res[id], e = el('button', 'kdk-game' + (id === now ? ' is-now' : '')), side = (who, k) => { const t = el('span', 'kdk-team' + (s && s[0] === 1 - k ? ' is-lost' : '')); t.append(...duo(who).map(w => el('b', w === me ? 'is-me' : '', names[w]))); return t; }, mid = el('span', 'kdk-score'); e.type = 'button'; e.dataset.id = id;
-        if (s && s.length > 1) mid.append(el('b', '', score(s))); else mid.append(el('i', '', !s ? '결과' : s[0] === 2 ? '무승부' : s[0] ? '패 : 승' : '승 : 패')); const at = el('span', 'kdk-no', String(no ? no[id] : id + 1)); if (tag?.[id]) at.append(el('em', '', tag[id])); e.append(at, side(a, 0), mid, side(b, 1));
-        e.setAttribute('aria-label', `${no ? no[id] : id + 1 + '경기'}, ${tag?.[id] ? tag[id] + ', ' : ''}${call(a)} 대 ${call(b)}, ${s ? (score(s) || (s[0] === 2 ? '무승부' : call(s[0] ? b : a) + ' 승리')) + ', 결과 고치기' : '결과 넣기'}`); e.addEventListener('click', () => { box.querySelector('.is-open')?.classList.remove('is-open'); e.classList.add('is-open'); open(id); }); return e; })];
+  // 라운드마다 제목과 경기. rounds: [{ title, rest: 쉬는 [번호], ids }], games[id]: [편, 편], res[id], now: 지금 할 경기 번호들
+  // 한 편은 팀 번호 하나, 또는 복식이면 [사람, 사람]. 복식은 위에서 본 코트로, 나머지는 점수판 한 줄로 그린다. no[id]는 앞에 적을 글자, tag[id]는 이름표
+  const marks = s => s ? s.length > 1 ? [s[1], s[2]] : s[0] === 2 ? ['무', '무'] : s[0] ? ['패', '승'] : ['승', '패'] : ['', ''];
+  function games(box, { rounds, games, names, res, no, tag, me = -1, now = [], open, word = '결과', rested = '쉬는 팀' }) {
+    const duo = x => [].concat(x), call = x => duo(x).map(w => names[w]).join('·'), held = box.querySelector('.is-open')?.dataset.id, hot = new Set([].concat(now));
+    const state = (s, k) => !s ? '' : s[0] === k ? ' is-won' : ' is-lost', name = (w, tag = 'b') => el(tag, w === me ? 'is-me' : '', names[w]);
+    function game(id) {
+      const [a, b] = games[id], s = res[id], on = hot.has(id), pair = Array.isArray(a), m = marks(s), label = no ? no[id] : id + 1, e = el('button', (pair ? 'court' : 'duel') + (on ? ' is-now' : s ? ' is-done' : '')); e.type = 'button'; e.dataset.id = id;
+      if (pair) {
+        const top = el('span', 'court-top'), play = el('span', 'court-play'), side = (t, k) => { const x = el('span', 'court-side' + state(s, k)); x.append(name(t[0]), name(t[1]), el('i', '', m[k])); return x; }; top.append(el('b', '', label)); if (tag?.[id]) top.append(el('em', '', tag[id])); if (on) top.append(el('span', 'court-go', word + ' 넣기')); play.append(side(a, 0), el('span', 'court-net'), ...s ? [] : [el('span', 'court-say', '대')], side(b, 1)); e.append(top, play);
+      } else { const mid = el('span', 'duel-score'); if (on && !s) mid.append(el('span', 'court-go', word + ' 넣기')); else mid.append(...[0, 1].map(k => el('i', state(s, k).trim(), m[k]))); const x = [a, b].map((w, k) => { const n = el('span', 'duel-team' + state(s, k)); n.append(name(w)); return n; }); e.append(el('span', 'duel-no', label), x[0], mid, x[1]); }
+      e.setAttribute('aria-label', `${no ? no[id] : id + 1 + '경기'}, ${tag?.[id] ? tag[id] + ', ' : ''}${call(a)} 대 ${call(b)}, ${s ? (score(s) || (s[0] === 2 ? '무승부' : call(s[0] ? b : a) + ' 승리')) + `, ${word} 고치기` : word + ' 넣기'}`); e.addEventListener('click', () => { box.querySelector('.is-open')?.classList.remove('is-open'); e.classList.add('is-open'); open(id); }); return e;
+    }
+    box.replaceChildren(...rounds.map(r => {
+      const w = el('section', 'round'), list = el('div', Array.isArray(games[r.ids[0]]?.[0]) ? 'courts' : 'duels'), left = r.ids.filter(id => !res[id]).length; if (r.title) { const h = el('h3', '', r.title); if (!left) h.append(el('span', '', '끝')); w.append(h); } list.append(...r.ids.map(game)); w.append(list);
+      if (r.rest?.length) { const p = el('p', 'bench'); p.append(el('span', '', rested), ...r.rest.length > 8 ? [el('b', '', r.rest.length + '명')] : r.rest.map(x => name(x))); w.append(p); } return w;
     }));
     if (held) box.querySelector(`button[data-id="${held}"]`)?.focus({ preventScroll: true });
+  }
+  // 라운드 목록의 진행 막대
+  const turns = (box, rounds, res) => rounds.map((r, i) => ({ title: rounds.length > 6 || !r.title ? String(i + 1) : r.title, name: r.title || `${i + 1}경기`, all: r.ids.length, done: r.ids.filter(id => res[id]).length, go: () => box.querySelector(`[data-id="${r.ids[0]}"]`)?.closest('.round').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }) }));
+  // 사람마다 언제 치는지. heads: 라운드 이름, games[i]: [편, 편], at[i]: 몇 번째 라운드, say[i]: 아직 안 한 칸에 적을 글자, now: 지금 할 경기들
+  function strip(box, { names, heads, games, at, say, res, me = -1, now = [] }) {
+    const hot = new Set([].concat(now)), head = el('tr'), rows = names.map((_, w) => ({ w, on: new Map() })); games.forEach((g, i) => g.forEach((t, k) => t.forEach(w => rows[w].on.set(at[i], [i, k])))); head.append(el('th', '', '이름'), ...heads.map(t => { const h = el('th', '', t); h.scope = 'col'; return h; }));
+    const body = rows.filter(r => r.on.size).map(({ w, on }) => { const e = el('tr', w === me ? 'is-me' : ''), h = el('th', '', names[w]); h.scope = 'row'; e.append(h, ...heads.map((_, c) => { const d = el('td'), g = on.get(c); if (!g) return d; const s = res[g[0]]; d.append(el('span', s ? s[0] === g[1] ? 'is-won' : s[0] === 2 ? '' : 'is-lost' : hot.has(g[0]) ? 'is-now' : '', s ? s[0] === 2 ? '무' : s[0] === g[1] ? '승' : '패' : say[g[0]])); return d; })); return e; });
+    const t = el('thead'), b = el('tbody'); t.append(head); b.append(...body); box.replaceChildren(t, b);
   }
   // 순위표의 칸. rule: point(승점) | wins(이긴 경기)
   const HEAD = { point: ['순위', '팀', '승', '무', '패', '득실', '승점'], wins: ['순위', '팀', '승', '패', '득실'], people: ['순위', '이름', '경기', '승', '패', '득실'] };
@@ -109,16 +175,21 @@
     const at = new Map(); games.forEach(([a, b], i) => { if (!res[i]) return; const s = res[i], put = (x, y, k) => { const key = x + ',' + y; if (!at.has(key)) at.set(key, []); at.get(key).push([s.length > 1 ? `${s[1 + k]}:${s[2 - k]}` : s[0] === 2 ? '무' : s[0] === k ? '승' : '패', s[0] === k]); }; put(a, b, 0); put(b, a, 1); });
     const head = el('tr'), body = teams.map(a => { const e = el('tr', a === me ? 'is-me' : ''), h = el('th', '', names[a]); h.scope = 'row'; e.append(h, ...teams.map(b => { const c = el('td', a === b ? 'is-self' : ''); (at.get(a + ',' + b) || []).forEach(([t, win]) => c.append(el('span', win ? 'is-won' : '', t))); return c; })); return e; }); head.append(el('th', ''), ...teams.map(b => { const h = el('th', '', names[b]); h.scope = 'col'; return h; })); const t = el('thead'), b = el('tbody'); t.append(head); b.append(...body); box.replaceChildren(t, b);
   }
-  // 표 여럿을 그림 한 장으로. blocks: [{ title, head, rows: [[칸]], cols: [너비], align: 'lrc' }]. 길면 옆 단으로 넘긴다
+  // 여러 묶음을 그림 한 장으로. 길면 옆 단으로 넘긴다. 묶음은 셋 중 하나이고 rest는 쉬는 이름들
+  // 표 { title, head, rows: [[칸]], cols: [너비], align: 'lrc' } | 코트 { title, courts: [{ label, a: [이름, 이름], b, res }] } | 점수판 { title, duels: [{ label, a, b, res }] }
   async function paper({ title, lead = '', blocks, foot = true }) {
-    const c = document.createElement('canvas'), x = c.getContext('2d'), W = 640, X = 56, R = 50, tall = b => 62 + (b.head ? 40 : 0) + b.rows.length * R + 34, sum = blocks.reduce((n, b) => n + tall(b), 0), many = Math.min(blocks.length, Math.max(1, Math.round(sum / 1500))), goal = Math.max(sum / many, ...blocks.map(tall));
-    await D.ready(title + lead + JSON.stringify(blocks) + '도구팡tool.pangpang.me'); const top = 118 + (lead ? 52 : 0), cols = [[]]; let h = 0; for (const b of blocks) { if (h && h + tall(b) / 2 > goal && cols.length < many) { cols.push([]); h = 0; } cols.at(-1).push(b); h += tall(b); }
-    c.width = X * 2 + cols.length * W + (cols.length - 1) * X; c.height = top + Math.max(...cols.map(l => l.reduce((n, b) => n + tall(b), 0))) + 60; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.textBaseline = 'middle';
-    const say = (s, px, py, size, fill, align, weight, wide) => { x.font = D.font(size, weight); x.fillStyle = fill; x.textAlign = align; x.fillText(wide ? D.fit(x, String(s), wide) : s, px, py); }, rule = (px, py, fill) => { x.fillStyle = fill; x.fillRect(px, py, W, 2); };
-    say(title, X, 70, 44, '#1c2742', 'left', 600, c.width - X * 2); if (lead) say(lead, X, 128, 30, '#a9430d', 'left', 600, c.width - X * 2);
-    cols.forEach((list, k) => { const px = X + k * (W + X); let y = top; for (const b of list) { say(b.title, px, y + 26, 28, '#1c2742', 'left', 600, W); y += 54; const free = W - b.cols.reduce((n, w) => n + (w || 0), 0), wide = b.cols.map(w => w || free / b.cols.filter(v => !v).length), row = (cells, mid, size, fill, bold) => { let l = px; cells.forEach((s, i) => { const a = b.align[i]; say(s, a === 'l' ? l + 6 : a === 'r' ? l + wide[i] - 6 : l + wide[i] / 2, mid, size, fill, { l: 'left', r: 'right', c: 'center' }[a], bold ? 600 : 400, wide[i] - 10); l += wide[i]; }); };
-      if (b.head) { row(b.head, y + 20, 20, '#5b6478', false); y += 40; } rule(px, y, '#a9b4cb'); for (const r of b.rows) { row(r, y + R / 2 + 1, 26, '#171717', true); y += R; rule(px, y, '#e3e7ef'); } y += 42; } });
-    if (foot) say('도구팡 tool.pangpang.me', c.width - X, c.height - 34, 22, '#5b6478', 'right', 400); return c;
+    const W = 640, X = 56, R = 50, CH = 142, DH = 56, rows = b => b.courts ? Math.ceil(b.courts.length / 2) * CH - 16 : b.duels ? b.duels.length * DH : (b.head ? 40 : 0) + b.rows.length * R, tall = b => (b.title ? 54 : 0) + rows(b) + (b.rest?.length ? 40 : 0) + 44, sum = blocks.reduce((n, b) => n + tall(b), 0), many = Math.min(blocks.length, Math.max(1, Math.round(sum / 1500))), goal = Math.max(sum / many, ...blocks.map(tall));
+    await D.ready(title + lead + JSON.stringify(blocks) + SIGN + '쉼승패무'); const top = 118 + (lead ? 52 : 0), cols = [[]]; let h = 0; for (const b of blocks) { if (h && h + tall(b) / 2 > goal && cols.length < many) { cols.push([]); h = 0; } cols.at(-1).push(b); h += tall(b); }
+    const c = document.createElement('canvas'); c.width = X * 2 + cols.length * W + (cols.length - 1) * X; c.height = top + Math.max(...cols.map(l => l.reduce((n, b) => n + tall(b), 0))) + 50; const { x, box, say } = brush(c), tone = (s, k) => !s ? [INK.soft, INK.text, 600] : s[0] === k ? [INK.navy, '#fff', 600] : [INK.fill, INK.mute, 400];
+    say(title, X, 70, 44, INK.text, 'left', 700, c.width - X * 2); if (lead) say(lead, X, 128, 30, INK.accent, 'left', 600, c.width - X * 2);
+    // 위에서 본 코트. 바깥 두 칸이 이름, 네트 쪽 칸이 점수
+    const court = (g, px, py, w) => { const half = (w - 6) / 2, S = 44, m = marks(g.res), y = py + 36; say(g.label, px + 2, py + 16, 20, INK.text, 'left', 600, w); [g.a, g.b].forEach((t, k) => { const [fill, ink, bold] = tone(g.res, k), l = px + k * (half + 6), at = k ? l + S + 2 : l; t.forEach((s, i) => { box(at, y + i * 43, half - S - 2, 41, fill, k ? i ? [0, 0, 12, 0] : [0, 12, 0, 0] : i ? [0, 0, 0, 12] : [12, 0, 0, 0]); say(s, at + (half - S - 2) / 2, y + i * 43 + 22, 23, ink, 'center', bold, half - S - 10); }); const q = k ? l : l + half - S; box(q, y, S, 84, fill); say(m[k], q + S / 2, y + 43, 28, ink, 'center', 700); }); box(px + half + 1, y - 5, 4, 94, '#8b93a1', 2); };
+    const duel = (g, px, py) => { const m = marks(g.res), y = py + 28, mid = px + W / 2; say(g.label, px + 4, y, 20, INK.mute, 'left', 400, 60); [g.a, g.b].forEach((s, k) => { const [fill, ink] = tone(g.res, k), l = mid - 52 + k * 54; box(l, y - 21, 50, 42, g.res ? fill : INK.fill, 8); say(m[k], l + 25, y + 1, 26, ink, 'center', 700); const lost = g.res && g.res[0] !== k; say(s, k ? mid + 68 : mid - 66, y + 1, 26, lost ? INK.mute : INK.text, k ? 'left' : 'right', lost ? 400 : 600, W / 2 - 76 - (k ? 0 : 50)); }); };
+    cols.forEach((list, k) => { const px = X + k * (W + X); let y = top; for (const b of list) { if (b.title) { say(b.title, px, y + 26, 28, INK.text, 'left', 700, W); y += 54; }
+      if (b.courts) b.courts.forEach((g, i) => court(g, px + i % 2 * 332, y + Math.floor(i / 2) * CH, 308)); else if (b.duels) b.duels.forEach((g, i) => duel(g, px, y + i * DH));
+      else { let t = y; const free = W - b.cols.reduce((n, w) => n + (w || 0), 0), wide = b.cols.map(w => w || free / b.cols.filter(v => !v).length), rule = fill => { x.fillStyle = fill; x.fillRect(px, t, W, 2); }, row = (cells, mid, size, fill, bold) => { let l = px; cells.forEach((s, i) => { const a = b.align[i]; say(s, a === 'l' ? l + 6 : a === 'r' ? l + wide[i] - 6 : l + wide[i] / 2, mid, size, fill, { l: 'left', r: 'right', c: 'center' }[a], bold ? 600 : 400, wide[i] - 10); l += wide[i]; }); }; if (b.head) { row(b.head, t + 20, 20, INK.mute, false); t += 40; } rule(INK.line); for (const r of b.rows) { row(r, t + R / 2 + 1, 26, INK.text, true); t += R; rule(INK.hair); } }
+      y += rows(b); if (b.rest?.length) { say('쉼', px + 2, y + 24, 20, INK.mute, 'left', 400); say(b.rest.length > 8 ? b.rest.length + '명' : b.rest.join('  '), px + 34, y + 24, 20, INK.text, 'left', 400, W - 40); y += 40; } y += 44; } });
+    if (foot) say(SIGN, c.width - X, c.height - 34, 22, INK.mute, 'right', 400); return c;
   }
 
   // ---- 쪽의 뼈대: 명단 → 만들기 → 보기. 마지막 것은 브라우저에, 받은 것은 주소 기록에 남는다 ----
@@ -138,7 +209,7 @@
       $('who').replaceChildren(...(need ? l : names).map((s, i) => { if (o.row) return o.row(s, i, now => { names = all(); names[i] = now; $('names').value = names.join('\n'); settle(); roster(); store(); }); const e = el('li'); e.append(el('span', '', i + 1), el('b', '', s)); return e; }));
     }
     const ui = { get n() { return crowd.n; }, get live() { return live; }, get me() { return me; }, get given() { return given; }, get made() { return made; }, set(next) { live = next; if (!given && o.lines) write(lines(live)); store(); ui.show(); }, show() { fill(); o.show(live, ui); }, start: fresh => start(fresh) };
-    function fill() { const e = $('me'); if (!e) return; e.replaceChildren(new Option(o.all, ''), ...live.names.map((s, i) => new Option(s, i))); e.value = me < 0 ? '' : me; }
+    function fill() { const e = $('me'); if (!e) return; e.replaceChildren(new Option(me < 0 ? o.pick : '전체 보기', ''), ...live.names.map((s, i) => new Option(s, i))); e.value = me < 0 ? '' : me; }
     function view(play) { $('play').hidden = !play; form.hidden = play; if (play) { $('edit').querySelector('[data-t]').textContent = given ? '새 대진표' : '명단 고치기'; ui.show(); } else roster(); }
     // 모두 번호뿐이면 이름 칸을 비워 둔다
     const write = l => { names = l.every(s => M.blank(s.split(' ')[0]) && s.split(' ').length === 1) ? [] : l; $('names').value = names.join('\n'); crowd.least(names.length); crowd.set(l.length, true); };
@@ -163,5 +234,5 @@
     return ui;
   }
 
-  root.MatchUI = { $, el, seg, score, pad, order, seat, bracket, lines, picture, games, table, cross, paper, HEAD, line, app };
+  root.MatchUI = { $, el, seg, score, pad, order, seat, place, shown, bracket, lines, rounds, steps, turns, strip, picture, games, table, cross, paper, HEAD, line, app };
 })(globalThis);

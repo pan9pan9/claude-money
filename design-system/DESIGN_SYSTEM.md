@@ -117,7 +117,8 @@
 | 뽑기 판 | `.is-draw`, `.board`, `.draw-say`(안내·결과 한 줄), `.draw-acts`(단추 줄) | `Draw.setup`, `Draw.link`, `Draw.image`, `Draw.copy`, `Draw.file`(영상 같은 파일), `Draw.item`(`이름*2`) (`draw.js`) | 사다리타기, 돌림판, 핀볼 뽑기 |
 | 판에서 두는 놀이 | `.game`(왼쪽 판, 오른쪽 고를 것), `.game-board`, `.gm-*`(돌, 금수, 이긴 줄) | 놀이마다. 고르는 단추는 `data-set="이름:값"` | 오목 |
 | 종이에 바로 쓰는 서식 | `desk(고를 것, 한 장에 맞추기)` | `Sheet.app`, `Sheet.field` (`sheet.js`), 한글파일 `SheetHwp.open` (`sheet-hwp.js`), 워드 `SheetDocx.open` (`sheet-docx.js`), 모양 `tools/paper.css`. 편지처럼 쓰는 서식은 `letter.js`와 `tools/resign.css`도 함께 쓴다 | 이력서, 사직서, 위임장 |
-| 대진표 쪽 | `teams`(명단 칸), `make`, `vsPad`(이긴 쪽 고르는 창), `cupPlay`, `leaguePlay`, `poolPlay` | 셈 `match.js`, 화면 `MatchUI.app`·`bracket`·`pad`·`picture`, 리그와 복식은 `games`·`table`·`cross`·`paper` (`match-ui.js`), 모양 `tools/match.css` | 토너먼트, 더블 엘리미네이션, 리그전, 조별리그, 배드민턴 |
+| 대진표 쪽 | `teams`(명단 칸), `make`, `vsPad`(이긴 쪽 고르는 창), `playTop`(맨 위: 남은 경기, 내 이름, 진행 막대, 다음 경기), `strip`(사람마다 언제 치는지), `cupPlay`, `leaguePlay`, `poolPlay` | 셈 `match.js`, 화면 `MatchUI.app`·`steps`·`bracket`·`pad`·`picture`, 리그와 복식은 `games`(복식은 위에서 본 코트, 팀끼리는 점수판)·`table`·`cross`·`strip`·`paper` (`match-ui.js`), 모양 `tools/match.css` | 대진표 여섯 |
+| 대진표의 색 | 남색 = 이긴 쪽과 이긴 길, 주황 = 지금 할 경기와 내가 고른 이름, 연한 회색 = 진 쪽과 아직 모르는 자리 | 저장하는 그림도 같은 색 | 대진표 여섯 |
 | 표를 엑셀·한글로 저장 | 화면 없음 | `Forms.saveXlsx`, `Forms.saveHwp` (`forms.js`). 칸마다 `{r, c, t, size, edge: 'lrtb'}` | 대진표 쪽 |
 | 엑셀 파일 만들기 | 화면 없음 | `Book.book`(수식 있는 시트), `Book.pack`(`xlsx.js`) | 연말정산, 달력 |
 | 여러 장 고르는 줄, 지운 곳이 보이는 사진 | `.cut-strip`, `.cut-pic`, `.cut-view`(바둑판) | `cutout.js`, `collage.js` | 배경 지우기, 사진 합치기 |
