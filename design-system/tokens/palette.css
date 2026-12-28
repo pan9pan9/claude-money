@@ -19,6 +19,10 @@
   --ds-palette-accent-700: #a9430d;
   --ds-palette-accent-800: #7d3410;
 
+  /* 놀이판(오목) 바탕과 줄 */
+  --ds-palette-board-100: #f1dfbf;
+  --ds-palette-board-600: #8d6d42;
+
   /* 빨강은 오류. 회색은 바탕·글씨·선이고 남색과 어울리게 살짝 차갑다. 글씨는 500부터 쓴다(흰 바탕 대비 4.5 이상). */
   --ds-palette-red-600: #b83232;
   --ds-palette-gray-0: #ffffff;

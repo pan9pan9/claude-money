@@ -19,6 +19,10 @@
   --ds-palette-accent-700: #a9430d;
   --ds-palette-accent-800: #7d3410;
 
+  /* 놀이판(오목) 바탕과 줄 */
+  --ds-palette-board-100: #f1dfbf;
+  --ds-palette-board-600: #8d6d42;
+
   /* 빨강은 오류. 회색은 바탕·글씨·선이고 남색과 어울리게 살짝 차갑다. 글씨는 500부터 쓴다(흰 바탕 대비 4.5 이상). */
   --ds-palette-red-600: #b83232;
   --ds-palette-gray-0: #ffffff;
@@ -803,6 +807,61 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
   .props{height:44px;gap:var(--ds-space-12)}
   #p-one{order:-1;margin-left:0;flex-direction:row-reverse}
 }
+
+/* 판에서 두는 놀이(오목). 왼쪽에 판, 오른쪽에 고를 것. 판이 화면 높이를 넘지 않는다. 체스나 오델로를 만들면 함께 쓴다 */
+.game{display:grid;grid-template-columns:minmax(0,1fr) var(--ds-side);gap:var(--ds-gap-part);align-items:start}
+.game-main{display:grid;gap:var(--ds-space-16);width:100%;max-width:max(320px,min(640px,calc(100vh - 280px)));margin-inline:auto}
+.game-now{display:flex;align-items:center;justify-content:center;gap:var(--ds-space-8);min-height:40px}
+.game-now .draw-say{font-size:var(--ds-type-strong);font-weight:var(--ds-weight-strong);color:var(--ds-text)}
+.game-now .draw-say.is-big{font-size:var(--ds-type-section);line-height:var(--ds-line-title)}
+.gm-dot{flex:none;width:16px;height:16px;border-radius:var(--ds-radius-full);background:var(--ds-palette-gray-900)}
+.gm-dot.is-2{background:var(--ds-surface);box-shadow:inset 0 0 0 1px var(--ds-palette-gray-400)}
+.gm-dot[hidden]{display:none}
+.game-board{aspect-ratio:1;border-radius:var(--ds-radius-control);background:var(--ds-palette-board-100);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.game-board.is-live{cursor:pointer}
+.game-board:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.game-board svg{display:block;width:100%;height:100%}
+.gm-grid{fill:none;stroke:var(--ds-palette-board-600);stroke-width:.03}
+.gm-star{fill:var(--ds-palette-board-600)}
+.gm-b1{stop-color:var(--ds-palette-gray-600)}
+.gm-b2{stop-color:var(--ds-palette-gray-900)}
+.gm-w1{stop-color:var(--ds-palette-gray-0)}
+.gm-w2{stop-color:var(--ds-palette-gray-200)}
+.gm-shade{fill:var(--ds-palette-board-600);opacity:.35}
+.gm-stone.is-ghost{opacity:.45}
+.gm-stone.is-ghost .gm-shade{display:none}
+.gm-stone.is-new>circle{animation:gm-put .16s ease-out}
+@keyframes gm-put{from{transform:scale(1.25);opacity:.3}}
+.gm-last{fill:var(--ds-palette-accent-500)}
+.gm-win{fill:none;stroke:var(--ds-palette-accent-500);stroke-width:.16;stroke-linecap:round}
+.gm-hint{fill:none;stroke:var(--ds-palette-accent-500);stroke-width:.1}
+.gm-cross{fill:none;stroke:var(--ds-palette-brand-600);stroke-width:.06;opacity:.5}
+.gm-ban{fill:none;stroke:var(--ds-palette-red-600);stroke-width:.07;stroke-linecap:round}
+.gm-cursor{fill:none;stroke:var(--ds-palette-brand-600);stroke-width:.08}
+.gm-no{font-family:var(--ds-font-family);font-weight:600;text-anchor:middle;fill:var(--ds-palette-gray-0)}
+.gm-no.is-2{fill:var(--ds-palette-gray-900)}
+.game-acts{display:flex;justify-content:center;gap:var(--ds-space-8)}
+.game-acts [hidden]{display:none}
+.game-read{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.game-bot{display:grid;gap:var(--ds-gap-field)}
+.game-side{display:grid;gap:var(--ds-gap-field);padding-top:var(--ds-space-48)}
+.game-side [hidden]{display:none}
+.game-label{margin-bottom:var(--ds-gap-label);font-size:var(--ds-type-label);font-weight:var(--ds-weight-name);line-height:var(--ds-line-ui);color:var(--ds-text-sub)}
+.game-side .hint{margin-top:var(--ds-gap-near)}
+.game-side .hint:empty{display:none}
+@media (max-width:1023px){
+  .game{grid-template-columns:minmax(0,1fr)}
+  .game-side{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:640px;margin-inline:auto;padding-top:0}
+  .game-bot{display:contents}
+}
+@media (max-width:767px){
+  .game{gap:var(--ds-gap-field)}
+  .game-main{gap:var(--ds-space-12);max-width:none}
+  .game-board{margin-inline:calc(var(--ds-space-8)*-1)}
+  .game-acts .ds-button{flex:1;padding-inline:var(--ds-space-8);white-space:nowrap}
+  .game-side{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.gm-stone.is-new>circle{animation:none}}
 
 /* KDK 대진표: 명단, 경기 목록, 내 경기, 순위, 점수 넣기 창 */
 #setup[hidden],.kdk[hidden],.kdk [hidden],.kdk-found+[hidden],.kdk-save [hidden]{display:none}
