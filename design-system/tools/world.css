@@ -1,0 +1,85 @@
+/* 세계 시간: 왼쪽에 묻고 오른쪽에서 도시마다의 시각과 하루 띠를 본다 */
+.calc.wc{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.calc.wc>.result{position:static}
+.wc .hint:empty{display:none}
+.wc-big{white-space:nowrap}
+.wc-sub{display:flex;flex-wrap:wrap;gap:var(--ds-space-4) var(--ds-space-12);margin-top:var(--ds-space-8);color:var(--ds-text-sub)}
+.wc-sub strong{color:var(--ds-text)}
+#wc-notes .ds-banner{margin-top:var(--ds-space-12)}
+#wc-notes .ds-banner:first-child{margin-top:var(--ds-space-24)}
+.wc-fix{display:flex;flex-wrap:wrap;gap:var(--ds-gap-label);margin-top:var(--ds-space-8)}
+/* 날짜 줄: 띠가 어느 날 하루인지 */
+.wc-day{display:flex;align-items:center;gap:var(--ds-space-4);margin-inline:calc(-1*var(--ds-space-8));min-height:var(--ds-control-medium)}
+#wc-ans:not([hidden])~.wc-day{margin-top:var(--ds-space-32)}
+.wc-day p{font-size:var(--ds-type-strong);font-weight:var(--ds-weight-strong);line-height:var(--ds-line-ui);font-variant-numeric:tabular-nums}
+.wc-day .ds-button--ghost{width:var(--ds-control-medium);padding:0}
+.wc-day #wc-now{margin-left:auto}
+.wc-list{padding:0;list-style:none}
+.wc-list li{padding-block:var(--ds-space-16)}
+.wc-top{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:var(--ds-gap-near);align-items:center}
+.wc-sky{display:block;width:24px;height:24px;color:var(--ds-palette-gray-500)}
+.wc-sky[data-v=true]{color:var(--ds-palette-accent-500)}
+.wc-sky svg{display:block;width:100%;height:100%}
+.wc-name,.wc-when{display:grid;line-height:var(--ds-line-title)}
+.wc-name strong{font-size:var(--ds-type-strong)}
+.wc-when{text-align:right;font-variant-numeric:tabular-nums}
+.wc-when strong{font-size:var(--ds-type-section);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);letter-spacing:-.02em;white-space:nowrap}
+.wc-when small{font-size:var(--ds-type-strong);font-weight:var(--ds-weight-name);color:var(--ds-text-mute)}
+:is(.wc-name,.wc-when) span{font-size:var(--ds-type-small);color:var(--ds-text-sub)}
+.wc-list .is-asked .wc-when strong{color:var(--ds-palette-accent-700)}
+/* 하루 띠. 끌면 모든 줄의 세로선이 함께 움직인다. 띠는 얇아도 누르는 자리는 넉넉하다 */
+.wc-band{position:relative;margin-top:var(--ds-space-4);padding-block:var(--ds-space-8);cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.wc-band:focus-visible{outline:none;border-radius:var(--ds-radius-inner);box-shadow:var(--ds-focus)}
+.wc-fill{position:relative;display:flex;height:16px;border-radius:var(--ds-radius-tag);overflow:hidden}
+.wc-fill i{flex:none;height:100%}
+.wc-fill b{position:absolute;top:0;width:2px;height:100%;transform:translateX(-50%);background:var(--ds-surface)}
+.wc .is-0{--c:var(--ds-palette-gray-200)}
+.wc .is-1{--c:var(--ds-palette-brand-300)}
+.wc .is-2{--c:var(--ds-palette-brand-500)}
+.wc-fill i,.wc-key li::before{background:var(--c)}
+.wc-line{position:absolute;top:0;bottom:0;width:4px;transform:translateX(-50%);border-radius:var(--ds-radius-full);background:var(--ds-palette-accent-500);pointer-events:none}
+.is-home .wc-line::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:24px;transform:translate(-50%,-50%);border-radius:var(--ds-radius-full);background:var(--ds-palette-accent-500);box-shadow:inset 0 0 0 6px var(--ds-surface),var(--ds-shadow-paper)}
+.wc-scale{position:relative;height:18px;font-size:var(--ds-type-tiny);line-height:var(--ds-line-ui);color:var(--ds-text-mute);font-variant-numeric:tabular-nums}
+.wc-scale span{position:absolute;transform:translateX(-50%)}
+.wc-scale span:first-child{left:0;transform:none}
+.wc-scale span:last-child{right:0;transform:none}
+.wc-acts{display:flex;gap:var(--ds-gap-label);margin-top:var(--ds-space-8)}
+.wc-key{display:flex;flex-wrap:wrap;gap:var(--ds-space-4) var(--ds-space-16);padding:0;list-style:none;font-size:var(--ds-type-small);color:var(--ds-text-mute)}
+.wc-key li{display:flex;align-items:center;gap:var(--ds-space-8)}
+.wc-key li::before{content:"";width:12px;height:12px;border-radius:2px}
+.wc-week{margin-top:var(--ds-space-12);font-size:var(--ds-type-label);line-height:var(--ds-line-ui);color:var(--ds-palette-accent-700)}
+.wc-week:empty{display:none}
+.wc-do{display:flex;flex-wrap:wrap;gap:var(--ds-gap-label);margin-top:var(--ds-space-24)}
+/* 도시 찾기: 칸 아래에 펼쳐지는 목록 */
+.wc-add{margin-top:var(--ds-space-32)}
+.wc-found{margin-top:var(--ds-gap-label);padding:0;list-style:none}
+.wc-found button{display:flex;align-items:baseline;gap:var(--ds-gap-label);width:100%;min-height:var(--ds-control-medium);padding:var(--ds-space-8) var(--ds-space-12);border:0;border-radius:var(--ds-radius-inner);background:none;color:inherit;font:inherit;line-height:var(--ds-line-ui);text-align:left;cursor:pointer}
+.wc-found button:hover:not(:disabled){background:var(--ds-fill-hover)}
+.wc-found button:focus-visible{outline:none;box-shadow:var(--ds-focus-in)}
+.wc-found button:disabled{color:var(--ds-text-mute);cursor:default}
+.wc-found span{font-size:var(--ds-type-small);color:var(--ds-text-mute)}
+.wc-found em{flex:none;margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums}
+.wc-none{padding:var(--ds-space-12);color:var(--ds-text-sub)}
+.wc-guest{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-gap-label) var(--ds-space-16);margin-top:var(--ds-space-24);color:var(--ds-text-sub)}
+.wc-meet{display:grid;gap:var(--ds-space-24);margin-top:var(--ds-space-48)}
+.wc-meet:empty{display:none}
+.wc-meet p{font-weight:var(--ds-weight-name);line-height:var(--ds-line-ui)}
+.wc-fold{margin-top:var(--ds-space-24);border-bottom:0}
+.wc-dst{display:grid;gap:var(--ds-space-16);padding-bottom:var(--ds-space-8)}
+.wc-dst>div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:var(--ds-gap-near);line-height:var(--ds-line-ui)}
+.wc-dst dt{color:var(--ds-text-sub)}
+.wc-dst dd{display:grid}
+.wc-dst dd span{font-size:var(--ds-type-label);color:var(--ds-text-sub)}
+.wc input:is([type=date],[type=time]){font-variant-numeric:tabular-nums}
+.wc-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-gap-field) var(--ds-space-16)}
+@media (max-width:1023px){
+  .calc.wc{grid-template-columns:minmax(0,1fr);gap:var(--ds-gap-field)}
+}
+@media (max-width:767px){
+  .wc-list li{padding-block:var(--ds-space-12)}
+  .wc-pair{grid-template-columns:minmax(0,1fr)}
+  /* 써서 물어본 동안에는 접은 칸을 감춰 답을 위로 올린다. 자판에 가리지 않는다 */
+  .wc.is-typed .opts{display:none}
+  .wc-ask{gap:var(--ds-space-8)}
+  .wc-dst>div{grid-template-columns:minmax(0,1fr);gap:0}
+}
