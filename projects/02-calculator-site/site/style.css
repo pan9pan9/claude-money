@@ -21,6 +21,7 @@
 
   /* 놀이판(오목) 바탕과 줄 */
   --ds-palette-board-100: #f1dfbf;
+  --ds-palette-board-300: #cfa673;
   --ds-palette-board-600: #8d6d42;
 
   /* 빨강은 오류. 회색은 바탕·글씨·선이고 남색과 어울리게 살짝 차갑다. 글씨는 500부터 쓴다(흰 바탕 대비 4.5 이상). */
@@ -495,8 +496,12 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 #status{margin-top:var(--ds-gap-label);color:var(--ds-text-sub)}
 #go{margin-top:0}
 #low:empty{display:none}
-/* 만들기가 끝나면 '저장하기'가 가장 눈에 띄게 */
-.result:has(#done:not([hidden])) #go{color:var(--ds-text);background:var(--ds-surface)}
+/* 추천값으로 정해 두고 접어 둔 고를 것 */
+.opts{border-bottom:0}
+.opts summary{color:var(--ds-text-sub);font-size:var(--ds-type-body)}
+.opts>.stack{padding-bottom:var(--ds-space-8)}
+.split-acts{display:grid;gap:var(--ds-space-8)}
+.split-every{margin-top:var(--ds-gap-near)}
 .phrase{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-16)}
 .phrase+.phrase{margin-top:var(--ds-space-32)}
 .phrase>div{min-width:0;overflow-wrap:anywhere}
@@ -593,6 +598,41 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 }
 @media (max-width:767px){
   .mine-add select{padding-inline:var(--ds-space-12) var(--ds-space-32);background-position:right var(--ds-space-8) center}
+}
+
+/* 체스. 자리 잡기와 돌아가는 단추는 game.css와 함께 쓴다 */
+.is-chess .game-main{max-width:max(320px,min(640px,calc(100vh - 316px)))}
+.ch-board{position:relative}
+.is-chess .game-board{overflow:hidden}
+.ch-light{fill:var(--ds-palette-board-100)}
+.ch-dark{fill:var(--ds-palette-board-300)}
+.ch-on-light,.ch-on-dark{font-family:var(--ds-font-family);font-weight:600}
+.ch-on-light{fill:var(--ds-palette-board-600)}
+.ch-on-dark{fill:var(--ds-palette-board-100)}
+.ch-man path{fill:var(--ds-palette-gray-0);stroke:var(--ds-palette-gray-800);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.ch-man .l{fill:none;stroke-width:1.3}
+.ch-man .e{fill:var(--ds-palette-gray-800)}
+.ch-man.is-b path{fill:var(--ds-palette-gray-800);stroke:var(--ds-palette-brand-800)}
+.ch-man.is-b .l{fill:none;stroke:var(--ds-palette-gray-300)}
+.ch-man.is-b .e{fill:var(--ds-palette-gray-0)}
+.ch-last{fill:var(--ds-palette-accent-400);opacity:.38}
+.ch-hold{fill:var(--ds-palette-accent-500);opacity:.45}
+.ch-check{fill:var(--ds-palette-red-600);opacity:.6}
+.ch-hint{fill:none;stroke:var(--ds-palette-accent-500);stroke-width:.09}
+.ch-go{fill:var(--ds-palette-gray-900);opacity:.28}
+.ch-take{fill:none;stroke:var(--ds-palette-gray-900);stroke-width:.08;opacity:.4}
+.ch-took{display:flex;justify-content:space-between;gap:var(--ds-space-16);min-height:24px}
+.ch-took>span{display:flex;align-items:center;min-width:0}
+.ch-took svg{width:20px;height:22px;margin-right:calc(var(--ds-space-4)*-1)}
+.ch-took b{margin-left:var(--ds-space-8);font-size:var(--ds-type-small);font-weight:var(--ds-weight-strong);color:var(--ds-text-sub)}
+.ch-up{position:absolute;z-index:2;left:50%;top:50%;display:flex;gap:var(--ds-space-8);padding:var(--ds-space-12);border-radius:var(--ds-radius-control);background:var(--ds-surface);box-shadow:var(--ds-shadow-float);transform:translate(-50%,-50%)}
+.ch-up[hidden]{display:none}
+.ch-up button{width:64px;height:64px;padding:var(--ds-space-8);border:0;border-radius:var(--ds-radius-inner);background:var(--ds-palette-board-100);cursor:pointer}
+.ch-up button:hover{background:var(--ds-palette-board-300)}
+.ch-up button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.ch-up svg{display:block;width:100%;height:100%}
+@media (max-width:767px){
+  .ch-took svg{width:18px;height:20px}
 }
 
 /* 색 고르기와 QR코드 */
@@ -1721,4 +1761,45 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
   .cv-main .cv-does li{padding-left:var(--ds-space-16)}
   .cv-main .cv-dot{left:2px;top:11px;width:4px;height:4px}
   .cv-main .cv-item:focus-within>.cv-acts{display:flex}
+}
+
+/* 스도쿠. 자리 잡기는 game.css와 함께 쓴다 */
+.is-sudoku .game-main{max-width:max(320px,min(600px,calc(100vh - 400px)))}
+.is-sudoku .game-now{min-height:56px}
+.is-sudoku .game-now .draw-say.is-long{font-size:var(--ds-type-body);font-weight:var(--ds-weight-name);line-height:var(--ds-line-ui);word-break:keep-all;text-wrap:balance}
+.is-sudoku .game-board{border-radius:0;background:var(--ds-surface);cursor:pointer;touch-action:manipulation}
+.sd-cell{fill:var(--ds-surface)}
+.sd-cell.is-near{fill:var(--ds-palette-brand-50)}
+.sd-cell.is-same{fill:var(--ds-palette-brand-200)}
+.sd-cell.is-at{fill:var(--ds-palette-accent-300)}
+.sd-cell.is-mark{fill:var(--ds-palette-accent-50)}
+.sd-cell.is-aim{fill:var(--ds-palette-accent-300)}
+.sd-thin{fill:none;stroke:var(--ds-palette-gray-300);stroke-width:.015}
+.sd-bold{fill:none;stroke:var(--ds-palette-gray-900);stroke-width:.045}
+.sd-no,.sd-memo{font-family:var(--ds-font-family);text-anchor:middle}
+.sd-no{font-weight:400;fill:var(--ds-palette-brand-500)}
+.sd-no.is-given{font-weight:700;fill:var(--ds-palette-gray-900)}
+.sd-no.is-wrong{fill:var(--ds-palette-red-600)}
+.sd-memo{fill:var(--ds-palette-gray-500)}
+.sd-memo.is-same{font-weight:700;fill:var(--ds-palette-gray-900)}
+.sd-pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:var(--ds-space-8)}
+.sd-pad button{display:grid;justify-items:center;align-content:center;height:56px;padding:0;border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill);color:var(--ds-text);font:inherit;font-size:var(--ds-type-section);font-weight:var(--ds-weight-name);line-height:1.1;cursor:pointer}
+.sd-pad button:hover{background:var(--ds-fill-hover)}
+.sd-pad button:disabled{color:var(--ds-palette-gray-300);background:var(--ds-surface-sub);cursor:default}
+.sd-pad button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.sd-pad small{font-size:var(--ds-type-tiny);font-weight:var(--ds-weight-body);line-height:1.2;color:var(--ds-text-mute)}
+.sd-pad small:empty{display:none}
+.is-sudoku .game-acts .ds-button[aria-pressed=true]{background:var(--ds-picked);color:var(--ds-picked-text)}
+.sd-leaf{aspect-ratio:210/297;background:var(--ds-surface);box-shadow:var(--ds-shadow-paper)}
+.sd-leaf svg{display:block;width:100%;height:100%;font-family:var(--ds-font-family)}
+.sd-count{display:flex;align-items:center;gap:var(--ds-space-8)}
+.sd-count output{min-width:48px;text-align:center;font-size:var(--ds-type-large);font-weight:var(--ds-weight-strong)}
+.is-sudoku :is(.game-main,.game-side,.game-acts) [hidden]{display:none}
+.sd-more{display:grid;justify-items:start;gap:var(--ds-gap-near)}
+@media (max-width:767px){
+  .is-sudoku .game-now{min-height:72px}
+  .is-sudoku .game-now .draw-say.is-long{font-size:var(--ds-type-label)}
+  .sd-pad{gap:var(--ds-space-2);margin-inline:calc(var(--ds-space-8)*-1)}
+  .sd-pad button{height:52px;border-radius:var(--ds-radius-inner)}
+  .is-sudoku .game-acts .ds-button{gap:var(--ds-space-4);padding-inline:var(--ds-space-4);font-size:var(--ds-type-label)}
 }

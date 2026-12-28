@@ -109,13 +109,15 @@
 | 글꼴과 글자 크기 | `fontBox(고를 것)`, `sizer(최소, 최대, 처음)` | `sizer` (`papers.js`). 바꾸면 `#size`에 `change`가 간다 | PDF 편집, 한글파일 편집·서명 |
 | 편집기 틀 | `fileBar`, `zoomer`, `paper`, `toast` | `edit.js`, `hwp-edit.js` | PDF 편집, 한글파일 편집·서명 |
 | 서명 넣기 창 | `signer` | `sign.js`의 `Sign.mount` | PDF 편집, 한글파일 편집·서명 |
+| 접어 둔 고를 것 | `opts(이름, 내용)` → `.fold.opts` | 쪽에서 | 서류 도구, 동영상, 사진 용량, 대진표 |
+| 저장한 뒤 | `saved()`(누르면 저장까지 끝나는 도구) | 도구별 | PDF 합치기·나누기·JPG 변환 |
 | 결과와 저장 | `done` | 도구별 | 서류 도구 |
 | 휴대폰 아래 결과 띠 | `.peek`를 입력 상자의 맨 끝에 둔다 | 쪽에서 직접 채움. 비면 안 보임 | 연봉 실수령액, 연말정산 |
 | 접는 입력 묶음 | `.folds` 안에 `.fold`(제목, 오른쪽 `.cut`에 효과 금액) | 쪽에서 직접 채움 | 연말정산 |
 | 둘을 나란히 | `.two` | 좁으면 저절로 한 줄에 하나 | 연봉, 연말정산, 달력, QR코드 |
 | 수 세기 | `count(id, 이름, 최대, 처음, 최소)` | 공통 스크립트 `step`. 누르면 form에 `input`이 간다 | 연말정산, 사다리타기 |
 | 뽑기 판 | `.is-draw`, `.board`, `.draw-say`(안내·결과 한 줄), `.draw-acts`(단추 줄) | `Draw.setup`, `Draw.link`, `Draw.image`, `Draw.copy`, `Draw.file`(영상 같은 파일), `Draw.item`(`이름*2`) (`draw.js`) | 사다리타기, 돌림판, 핀볼 뽑기 |
-| 판에서 두는 놀이 | `.game`(왼쪽 판, 오른쪽 고를 것), `.game-board`, `.gm-*`(돌, 금수, 이긴 줄) | 놀이마다. 고르는 단추는 `data-set="이름:값"` | 오목 |
+| 판에서 두는 놀이 | `.game`(왼쪽 판, 오른쪽 고를 것), `.game-board`, `.gm-*`(돌, 금수, 이긴 줄) | 함께 쓰는 것은 `game.js`, 고르는 줄은 `pickRow`, 단추는 `playBtn`, 판은 `boardBox`. 고르는 단추는 `data-set="이름:값"` | 오목, 스도쿠, 체스 |
 | 종이에 바로 쓰는 서식 | `desk(고를 것, 한 장에 맞추기)` | `Sheet.app`, `Sheet.field` (`sheet.js`), 한글파일 `SheetHwp.open` (`sheet-hwp.js`), 워드 `SheetDocx.open` (`sheet-docx.js`), 모양 `tools/paper.css`. 편지처럼 쓰는 서식은 `letter.js`와 `tools/resign.css`도 함께 쓴다 | 이력서, 사직서, 위임장 |
 | 대진표 쪽 | `teams`(명단 칸), `make`, `vsPad`(이긴 쪽 고르는 창), `playTop`(맨 위: 남은 경기, 내 이름, 진행 막대, 다음 경기), `strip`(사람마다 언제 치는지), `cupPlay`, `leaguePlay`, `poolPlay` | 셈 `match.js`, 화면 `MatchUI.app`·`steps`·`bracket`·`pad`·`picture`, 리그와 복식은 `games`(복식은 위에서 본 코트, 팀끼리는 점수판)·`table`·`cross`·`strip`·`paper` (`match-ui.js`), 모양 `tools/match.css` | 대진표 여섯 |
 | 대진표의 색 | 남색 = 이긴 쪽과 이긴 길, 주황 = 지금 할 경기와 내가 고른 이름, 연한 회색 = 진 쪽과 아직 모르는 자리 | 저장하는 그림도 같은 색 | 대진표 여섯 |

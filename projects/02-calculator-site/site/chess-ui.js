@@ -1,0 +1,76 @@
+// 체스 화면. 규칙과 컴퓨터 상대는 chess.js, 함께 쓰는 것은 game.js, 모양은 tools/chess.css와 game.css
+(root => {
+  const C = typeof module !== 'undefined' ? require('./chess.js') : root.Chess, LEVEL = { easy: '쉬움', normal: '보통', hard: '어려움', best: '최강' }, NAME = ['', '폰', '나이트', '비숍', '룩', '퀸', '킹'], SIDE = s => s > 0 ? '백' : '흑', em = (s, a, b) => s + ((s.charCodeAt(s.length - 1) - 0xac00) % 28 ? a : b);
+  const ro = q => q + ('36'.includes(q[1]) ? '으로' : '로'), END = { stale: '움직일 수가 없어 비겼어요', three: '같은 모양이 세 번 나와 비겼어요', fifty: '50수 동안 변화가 없어 비겼어요', bare: '이길 수 있는 말이 모자라 비겼어요' };
+  const blank = () => ({ v: 1, vs: 'bot', level: 'normal', me: 1, turn: 'stay', moves: [], rec: {} });
+  // 저장해 둔 것은 모양이 맞는 것만 받는다. 규칙에 어긋난 수가 섞였으면 새 판으로
+  function read(o) {
+    const s = blank(); if (!o || o.v !== 1) return s; if (o.vs === 'two') s.vs = 'two'; if (LEVEL[o.level]) s.level = o.level; if (o.me === 2) s.me = 2; if (o.turn === 'flip') s.turn = 'flip'; for (const k in LEVEL) if (Array.isArray(o.rec?.[k]) && o.rec[k].length === 3 && o.rec[k].every(n => Number.isInteger(n) && n >= 0)) s.rec[k] = [...o.rec[k]];
+    if (Array.isArray(o.moves) && o.moves.length < 1200 && o.moves.every(m => typeof m === 'string' && /^[a-h][1-8][a-h][1-8][nbrq]?$/.test(m)) && C.replay(o.moves)) s.moves = [...o.moves]; return s;
+  }
+  if (typeof module !== 'undefined') { module.exports = { read }; return; }
+  // 말 그림. 45×45 안에 그렸다. l은 안쪽 선, e는 눈. 도구팡이 새로 그린 것이다
+  const BASE = 'M12.6 32.8h19.8a2.8 2.8 0 0 1 2.8 2.8v2.8H9.8v-2.8a2.8 2.8 0 0 1 2.8-2.8z', MEN = [null,
+    ['M22.5 8.4a5.6 5.6 0 0 1 3.7 9.8h2.1a1.4 1.4 0 0 1 0 2.8h-1.6c.5 4.7 2.3 8.5 5 11.8H13.3c2.7-3.3 4.5-7.1 5-11.8h-1.6a1.4 1.4 0 0 1 0-2.8h2.1a5.6 5.6 0 0 1 3.7-9.8z', ''],
+    ['M20.6 6.6l2.3 3.5c7.6 1.5 11.4 7.7 11.2 15.7-.1 2.5-.5 4.8-1.1 7H14.4c.3-4.3 2.7-6.5 5-8.6 1.3-1.2 2.2-2.2 2.4-3.7-1.9 1.5-3.9 2-6 2.2-.9 1.9-2.3 3.4-3.9 3.1-2.2-.4-3.7-2.5-3.3-4.7.2-1.2 1.1-2.2 1.9-3.3 1.4-2 1.9-4.2 3.5-6.2 1-1.2 2.3-2.1 3.7-2.6z', 'M25.5 13.8c3.3 2.6 4.8 6.7 4.6 12', [17.6, 14.8]],
+    ['M22.5 5.2a2.6 2.6 0 0 1 1.9 4.4c4 3.2 6.1 6.7 6.1 10.3 0 2.7-1.3 4.9-3.5 6.3l1.9 6.6H16.1l1.9-6.6c-2.2-1.4-3.5-3.6-3.5-6.3 0-3.6 2.1-7.1 6.1-10.3a2.6 2.6 0 0 1 1.9-4.4z', 'M22.5 14v7.4M18.9 17.5h7.2M18 26.2h9'],
+    ['M12 8.4h4.9v3h3.1v-3h5v3h3.1v-3H33v7.5l-3 2.7.9 14.2H14.1l.9-14.2-3-2.7z', 'M15.4 18.6h14.2'],
+    ['M9.7 11.2a2.3 2.3 0 0 1 1.7 3.9l4.3 6.3.9-10.1a2.3 2.3 0 1 1 2.6.2l2.9 8.7.4-.1.4.1 2.9-8.7a2.3 2.3 0 1 1 2.6-.2l.9 10.1 4.3-6.3a2.3 2.3 0 1 1 2.3.7l-4.5 13.3 1.3 3.7H12.3l1.3-3.7-4.5-13.3a2.3 2.3 0 0 1 .6-4.6z', 'M13.8 27.6c5.6-1.3 11.8-1.3 17.4 0'],
+    ['M21 4.4h3v2.5h2.5v3H24v2.7c1.4.4 2.4 1.3 3 2.5 2.3-1.3 5.1-1.5 7.2-.2 3 1.9 3.3 5.6 1.5 8.7-1 1.7-2.5 3.1-4.3 4.2l1.3 5H12.3l1.3-5c-1.8-1.1-3.3-2.5-4.3-4.2-1.8-3.1-1.5-6.8 1.5-8.7 2.1-1.3 4.9-1.1 7.2.2.6-1.2 1.6-2.1 3-2.5V9.9h-2.5v-3H21z', 'M22.5 17.2v8.6M13.8 27.8c5.6-1.3 11.8-1.3 17.4 0']];
+  root.ChessUI = { read, start };
+  function start() {
+    const { $, el, note } = root.Game, disk = root.Game.store('toolpang-chess', read), brain = root.Game.helper('/chess.js', d => ({ m: C.think(d.moves, { ...d, time: Math.min(500, d.time) }) })), host = $('board'); let s = disk.load(), g = C.replay(s.moves), end = '', legal = [], hold = -1, view = null, busy = 0, wait = 0, tell = '', hint = null, cursor = -1, drag = null, ask = null;
+    const mine = () => s.vs === 'two' || g.side === (s.me === 1 ? 1 : -1), ready = () => !end && !busy && !ask && view === null && mine(), keep = () => disk.save(s), judge = () => { g = C.replay(s.moves); legal = g.legal(); end = g.over(); };
+    const back = () => s.vs === 'two' ? s.turn === 'flip' && (view === null ? g.side : view % 2 ? -1 : 1) < 0 : s.me === 2, xy = q => back() ? [7 - (q & 7), 7 - (q >> 4)] : [q & 7, q >> 4], find = e => { const r = host.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 8, y = (e.clientY - r.top) / r.height * 8; if (x < 0 || y < 0 || x >= 8 || y >= 8) return -1; const [c, w] = [Math.floor(x), Math.floor(y)]; return back() ? (7 - w) * 16 + 7 - c : w * 16 + c; };
+    const winner = () => end === 'mate' ? -g.side : 0, count = sign => { if (!end || s.vs === 'two') return; const r = s.rec[s.level] ||= [0, 0, 0], w = winner(), k = !w ? 2 : w === (s.me === 1 ? 1 : -1) ? 0 : 1; r[k] = Math.max(0, r[k] + sign); };
+
+    // ---- 판 ----
+    const man = v => { const [body, line, eye] = MEN[Math.abs(v)]; return el('g', { class: `ch-man is-${v > 0 ? 'w' : 'b'}` }, el('path', { d: body }), el('path', { d: BASE }), ...line ? [el('path', { d: line, class: 'l' })] : [], ...eye ? [el('circle', { cx: eye[0], cy: eye[1], r: 1.3, class: 'e' })] : []); }, icon = v => el('svg', { viewBox: '5 3 35 37', 'aria-hidden': true }, man(v));
+    const under = el('g'), held = el('g'), men = el('g'), over = el('g'), tiles = Array.from({ length: 64 }, (_, i) => el('rect', { x: i % 8, y: i >> 3, width: 1.01, height: 1.01, class: (i % 8 + (i >> 3)) % 2 ? 'ch-dark' : 'ch-light' })), letters = el('g'); host.append(el('svg', { viewBox: '0 0 8 8', 'aria-hidden': true }, ...tiles, letters, under, held, men, over));
+    const tile = (q, cls) => { const [x, y] = xy(q); return el('rect', { x, y, width: 1, height: 1, class: cls }); }, SIZE = 1 / 41;
+    function paint(slide) {
+      const list = view === null ? s.moves : s.moves.slice(0, view), p = view === null ? g : C.replay(list), last = list.at(-1), flip = back(); letters.replaceChildren(...[0, 1, 2, 3, 4, 5, 6, 7].flatMap(i => { const f = flip ? 7 - i : i, dark = (i + 7) % 2; return [Object.assign(el('text', { x: i + .93, y: 7.94, 'font-size': .17, 'text-anchor': 'end', class: dark ? 'ch-on-dark' : 'ch-on-light' }), { textContent: 'abcdefgh'[f] }), Object.assign(el('text', { x: .06, y: i + .2, 'font-size': .17, class: i % 2 ? 'ch-on-dark' : 'ch-on-light' }), { textContent: flip ? i + 1 : 8 - i })]; }));
+      men.replaceChildren(...C.SQUARES.filter(q => p.b[q]).map(q => { const [x, y] = xy(q), e = el('g', { transform: `translate(${x + .5} ${y + .5}) scale(${SIZE}) translate(-22.5 -22)`, 'data-q': q }, man(p.b[q])); return e; }));
+      if (slide && last && !matchMedia('(prefers-reduced-motion:reduce)').matches) { const [a, b] = [C.at(last), C.at(last.slice(2))], [x1, y1] = xy(a), [x2, y2] = xy(b), e = men.querySelector(`[data-q="${b}"]>g`); e?.animate([{ transform: `translate(${(x1 - x2) / SIZE}px,${(y1 - y2) / SIZE}px)` }, { transform: 'none' }], { duration: 170, easing: 'ease-out' }); }
+      const l = []; if (last) l.push(tile(C.at(last), 'ch-last'), tile(C.at(last.slice(2)), 'ch-last')); if (p.check) l.push(tile(p.king[p.side > 0 ? 1 : 2], 'ch-check')); under.replaceChildren(...l); top(); took(p);
+    }
+    // 고른 말과 갈 수 있는 곳, 추천
+    function top() {
+      const l = []; held.replaceChildren(...hold >= 0 ? [tile(hold, 'ch-hold')] : []); if (hint) l.push(tile(C.at(hint), 'ch-hint'), tile(C.at(hint.slice(2)), 'ch-hint')); if (hold >= 0) { for (const q of new Set(legal.filter(m => C.from(m) === hold).map(C.to))) { const [x, y] = xy(q); l.push(el('circle', { cx: x + .5, cy: y + .5, r: g.b[q] ? .43 : .15, class: g.b[q] ? 'ch-take' : 'ch-go' })); } }
+      if (cursor >= 0 && document.activeElement === host) { const [x, y] = xy(cursor); l.push(el('rect', { x: x + .04, y: y + .04, width: .92, height: .92, rx: .08, class: 'gm-cursor' })); } over.replaceChildren(...l); host.classList.toggle('is-live', ready());
+    }
+    // 잡은 말. 왼쪽은 백이 잡은 것, 오른쪽은 흑이 잡은 것
+    function took(p) { const left = [0, 8, 2, 2, 2, 1], now = [Array(6).fill(0), Array(6).fill(0)], worth = [0, 1, 3, 3, 5, 9]; let sum = 0; for (const q of C.SQUARES) { const v = p.b[q], k = Math.abs(v); if (v && k < 6) { now[v > 0 ? 0 : 1][k]++; sum += Math.sign(v) * worth[k]; } } for (const [id, i, sign] of [['took-w', 1, 1], ['took-b', 0, -1]]) { const box = $(id); box.replaceChildren(...[5, 4, 3, 2, 1].flatMap(k => Array.from({ length: Math.max(0, left[k] - now[i][k]) }, () => icon(i ? -k : k)))); if (sum * sign > 0) { const b = document.createElement('b'); b.textContent = '+' + Math.abs(sum); box.append(b); } } }
+
+    // ---- 두기 ----
+    function put(u) { s.moves.push(u); hold = -1; hint = null; tell = ''; judge(); if (end) count(1); keep(); paint(!drag); say(); go(); }
+    function drop(q) { const l = legal.filter(m => C.from(m) === hold && C.to(m) === q); if (!l.length) return false; if (l.length > 1) { choose(l); return true; } put(C.uci(l[0])); return true; }
+    function choose(l) { ask = l; const box = $('up'); box.replaceChildren(...[5, 4, 3, 2].map(k => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', em(NAME[k], '으로', '로') + ' 바꾸기'); b.append(icon(k * g.side)); b.addEventListener('click', () => { const m = ask.find(x => C.up(x) === k); shut(); put(C.uci(m)); }); return b; })); box.hidden = false; box.querySelector('button').focus(); say(); }
+    const shut = () => { ask = null; $('up').hidden = true; };
+    async function go() { if (end || mine() || busy) return; const me = busy = ++wait; say(); const t = Date.now(), { m } = await brain.ask({ moves: [...s.moves], level: s.level, time: 1500 }); await new Promise(r => setTimeout(r, Math.max(0, 450 - (Date.now() - t)))); if (busy !== me) return; busy = 0; if (m) put(m); }
+    const halt = () => { busy = 0; brain.stop(); hold = -1; hint = null; view = null; tell = ''; shut(); }, show = () => { judge(); keep(); paint(); say(); go(); };
+    function fresh() { halt(); s.moves = []; show(); }
+    // 상대나 내 말을 바꾸면 새 판을 시작한다. 실력과 판 돌리기는 두던 판을 이어 간다
+    function change(k, v) { if (s[k] === v) return; const was = JSON.stringify(s), had = s.moves.length > (s.vs === 'bot' && s.me === 2 ? 1 : 0) && !end; s[k] = v; if (k === 'turn' || k === 'level' && !end) { keep(); paint(); return say(); } fresh(); if (had) note('새 판을 시작했어요', () => { halt(); s = read(JSON.parse(was)); show(); }); }
+
+    // ---- 글과 단추 ----
+    function say() {
+      const two = s.vs === 'two', look = view !== null, done = !!end && !look, w = winner(), r = s.rec[s.level], me = s.me === 1 ? 1 : -1; $('say').textContent = look ? `${view}수째 / ${s.moves.length}수` : ask ? '폰을 무엇으로 바꿀까요?' : end ? !w ? END[end] : two ? `체크메이트! ${em(SIDE(w), '이', '가')} 이겼어요` : w === me ? '체크메이트, 이겼어요!' : '체크메이트, 컴퓨터가 이겼어요' : tell || (busy ? '컴퓨터가 생각하고 있어요' : g.check ? two ? `체크! ${em(SIDE(g.side), '은', '는')} 킹을 지키세요` : '체크! 킹을 지키세요' : two ? `${SIDE(g.side)} 차례예요` : s.moves.length > 1 ? '내 차례예요' : `${SIDE(me)}이에요. 말을 눌러 움직이세요`);
+      $('say').classList.toggle('is-big', done && !!w); $('dot').className = `gm-dot is-${(end ? w : g.side) < 0 ? 1 : 2}`; $('dot').hidden = look || !!end && !w; $('rec').textContent = !two && r?.some(Boolean) ? `${LEVEL[s.level]} 상대로 ${r[0]}승 ${r[1]}패${r[2] ? ` ${r[2]}무` : ''}` : '';
+      $('undo').disabled = !s.moves.some((_, i) => two || i % 2 === (s.me === 1 ? 0 : 1)); $('tip').hidden = !!end || look; $('tip').disabled = !ready(); $('look').hidden = !end || look; for (const id of ['prev', 'next', 'back']) $(id).hidden = !look; $('undo').hidden = $('again').hidden = look; if (look) { $('prev').disabled = view < 1; $('next').disabled = view >= s.moves.length; } $('again').classList.toggle('ds-button--primary', done); $('again').classList.toggle('ds-button--secondary', !done); $('for-bot').hidden = two; $('for-two').hidden = !two; mark(s); top();
+    }
+    const on = (id, fn) => $(id).addEventListener('click', fn), see = n => { view = n; paint(); say(); }; on('again', fresh); on('undo', () => { if (end) count(-1); halt(); s.moves.pop(); g = C.replay(s.moves); while (s.vs === 'bot' && s.moves.length && !mine()) { s.moves.pop(); g = C.replay(s.moves); } show(); }); on('look', () => see(s.moves.length)); on('back', () => see(null)); on('prev', () => see(Math.max(0, view - 1))); on('next', () => { see(Math.min(s.moves.length, view + 1)); paint(true); });
+    on('tip', async () => { if (!ready()) return; const n = s.moves.length; hold = -1; tell = '좋은 수를 찾고 있어요'; say(); $('tip').disabled = true; const { m } = await brain.ask({ moves: [...s.moves], level: 'best', time: 900 }); if (n !== s.moves.length || !ready() || !m) return; hint = m; const k = Math.abs(g.b[C.at(m)]), far = k === 6 && Math.abs(C.at(m) - C.at(m.slice(2))) === 2; tell = far ? '캐슬링이 좋아 보여요. 킹을 두 칸 옮기세요' : `${em(NAME[k], '을', '를')} ${ro(m.slice(2, 4))} 옮겨 보세요`; say(); });
+    const mark = root.Game.choices((k, v) => change(k, k === 'me' ? Number(v) : v));
+
+    // 눌러서 고르고 눌러서 놓는다. 끌어서 놓아도 된다
+    host.addEventListener('pointerdown', e => {
+      if (e.button || !ready()) return; const q = find(e); if (q < 0) return; cursor = -1; const own = g.b[q] * g.side > 0; if (hold >= 0 && !own) { if (!drop(q)) { hold = -1; top(); } return; } if (!own) return; const same = hold === q; hold = q; hint = null; if (tell) { tell = ''; say(); } top(); const node = men.querySelector(`[data-q="${q}"]`); men.append(node); drag = { q, same, node, moved: false, x: e.clientX, y: e.clientY }; try { host.setPointerCapture(e.pointerId); } catch (x) { /* 옛 브라우저 */ }
+    });
+    host.addEventListener('pointermove', e => { if (!drag) return; if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return; drag.moved = true; const r = host.getBoundingClientRect(), big = e.pointerType === 'mouse' ? 1.08 : 1.5; drag.node.setAttribute('transform', `translate(${(e.clientX - r.left) / r.width * 8} ${(e.clientY - r.top) / r.height * 8 - (e.pointerType === 'mouse' ? 0 : .5)}) scale(${SIZE * big}) translate(-22.5 -22)`); });
+    const leave = e => { if (!drag) return; const d = drag, q = e.type === 'pointerup' ? find(e) : -1; if (d.moved) { const ok = q >= 0 && q !== d.q && drop(q); drag = null; if (!ok) { hold = q === d.q ? hold : -1; paint(); } } else { drag = null; if (d.same) { hold = -1; top(); } } }; host.addEventListener('pointerup', leave); host.addEventListener('pointercancel', leave);
+    host.addEventListener('keydown', e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (d) { e.preventDefault(); if (cursor < 0) cursor = back() ? C.at('e7') : C.at('e2'); else { const k = back() ? -1 : 1, x = (cursor & 7) + d[0] * k, y = (cursor >> 4) + d[1] * k; if (x >= 0 && y >= 0 && x < 8 && y < 8) cursor = y * 16 + x; } const v = g.b[cursor]; $('spot').textContent = `${C.sq(cursor)} ${v ? `${SIDE(v)} ${NAME[Math.abs(v)]}` : '빈칸'}`; return top(); } if ((e.key === 'Enter' || e.key === ' ') && cursor >= 0) { e.preventDefault(); if (!ready()) return; if (hold >= 0 && drop(cursor)) return; hold = g.b[cursor] * g.side > 0 && hold !== cursor ? cursor : -1; top(); } if (e.key === 'Escape') { hold = -1; shut(); say(); } });
+    host.addEventListener('blur', top); host.addEventListener('focus', top); $('up').addEventListener('keydown', e => { if (e.key === 'Escape') { shut(); hold = -1; say(); host.focus(); } }); document.addEventListener('pointerdown', e => { if (ask && !e.target.closest('#up')) { shut(); hold = -1; paint(); say(); } }, true);
+    judge(); paint(); say(); go(); root.ChessUI.now = { get s() { return s; }, get end() { return end; }, put, ready, set: v => { halt(); s = read(v); show(); }, hold: q => { hold = C.at(q); top(); } };
+  }
+})(typeof self !== 'undefined' ? self : globalThis);
