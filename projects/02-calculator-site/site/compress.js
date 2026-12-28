@@ -25,7 +25,7 @@
   const api = { bareJpeg, unfilter };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
-  const { open, shot, pdfLib, drop, save, stem, banner, why, jpeg, canvas, free, build, el } = P.inside;
+  const { read, open, shot, pageCanvas, pdfLib, drop, save, stem, banner, why, jpeg, canvas, free, build, el } = P.inside;
   const $ = id => document.getElementById(id);
   const LEVEL = { good: [{ max: 1800, q: .75 }], small: [{ max: 1200, q: .55 }], limit: [{ max: 2400, q: .82 }, { max: 1800, q: .72 }, { max: 1300, q: .6 }, { max: 1000, q: .5 }] };
   const deflate = async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
@@ -79,18 +79,40 @@
     for (const [ref, o] of cx.enumerateIndirectObjects()) if (o instanceof PDFRawStream && !o.dict.get(N('Filter')) && o.contents.length > 500) { const b = await deflate(o.contents); if (b.length < o.contents.length) { const nd = o.dict.clone(cx); nd.set(N('Filter'), N('FlateDecode')); nd.delete(N('DecodeParms')); cx.assign(ref, PDFRawStream.of(nd, b)); } }
     return new Blob([await doc.save({ useObjectStreams: true, updateFieldAppearances: false, objectsPerTick: Infinity })], { type: 'application/pdf' });
   }
+  P.inside.shrink = shrink;
   const signed = (it, L) => !!it.lib && it.lib.context.enumerateIndirectObjects().some(([, o]) => o instanceof L.PDFDict && o.get(L.PDFName.of('ByteRange')));
 
+  // 줄이기 전과 뒤를 겹쳐 놓고 밀어서 견준다. 작은 글자와 사진이 괜찮은지 저장하기 전에 본다
+  function viewer() {
+    const box = $('compare'), stage = $('cmp-stage'), bar = $('cmp-bar'); let docs = [], n = 1, total = 1, big = false, turn = 0;
+    const split = () => { stage.style.setProperty('--at', bar.value + '%'); };
+    async function draw() {
+      const me = ++turn; $('cmp-n').textContent = `${n} / ${total}쪽`; $('cmp-prev').disabled = n < 2; $('cmp-next').disabled = n >= total; $('cmp-big').textContent = big ? '작게 보기' : '크게 보기'; stage.classList.toggle('is-big', big);
+      const pics = []; for (const d of docs) { const v = (await d.getPage(n)).getViewport({ scale: 1 }); pics.push(await pageCanvas(d, n, Math.min(1800 / v.width, Math.sqrt(8e6 / (v.width * v.height))), 0)); if (me !== turn) return pics.forEach(free); }
+      stage.querySelectorAll('canvas').forEach(c => { c.remove(); free(c); }); pics[1].className = 'is-new'; stage.prepend(...pics);
+    }
+    const go = d => { n = Math.max(1, Math.min(total, n + d)); draw(); };
+    bar.addEventListener('input', split); $('cmp-prev').addEventListener('click', () => go(-1)); $('cmp-next').addEventListener('click', () => go(1)); $('cmp-big').addEventListener('click', () => { big = !big; draw(); }); $('cmp-x').addEventListener('click', () => box.close());
+    // 그림 위를 바로 밀어도 된다. 크게 볼 때는 손가락으로 그림을 움직여야 해서 아래 막대만 쓴다
+    const slide = e => { if (big || !(e.buttons || e.type === 'pointerdown')) return; const r = stage.getBoundingClientRect(); bar.value = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)); split(); }; stage.addEventListener('pointerdown', slide); stage.addEventListener('pointermove', slide);
+    box.addEventListener('close', () => { turn++; docs[1]?.destroy(); docs = []; stage.querySelectorAll('canvas').forEach(c => { c.remove(); free(c); }); });
+    return async it => { const next = await read(new Uint8Array(await it.out.arrayBuffer())); docs = [it.doc, next]; n = 1; total = it.pages; big = false; bar.value = 50; split(); $('cmp-name').textContent = it.name; $('cmp-old').textContent = '전 ' + P.size(it.bytes); $('cmp-new').textContent = '후 ' + P.size(it.out.size); box.showModal(); await draw(); };
+  }
+
   P.compress = () => {
-    let items = [], busy = false, again = false, timer; const errs = [];
-    const status = t => { $('status').textContent = t; }, clear = () => { items.forEach(i => { i.out = null; }); $('done').hidden = true; };
+    let items = [], busy = false, again = false, timer; const errs = [], compare = viewer(), named = it => stem(it.name) + '_줄임.pdf';
+    const show = root.Pages.sender(() => items.map(i => new File([i.out], named(i), { type: 'application/pdf' })), () => status('보내지 못했어요. 저장하기를 눌러 주세요.'));
+    const status = t => { $('status').textContent = t; }, clear = () => { items.forEach(i => { i.out = null; }); $('done').hidden = true; $('send').hidden = true; };
     const total = f => items.reduce((a, i) => a + f(i), 0);
     function paint() {
       $('list').replaceChildren(...items.map((it, i) => {
-        const li = $('row').content.firstElementChild.cloneNode(true), b = li.querySelector('button');
+        const li = $('row').content.firstElementChild.cloneNode(true), cut = it.out ? Math.round((1 - it.out.size / it.bytes) * 100) : 0;
         li.querySelector('.file-pic').append(it.thumb); li.querySelector('strong').textContent = it.name;
-        li.querySelector('.file-info').textContent = it.pages + '쪽 · ' + P.size(it.bytes) + (it.out ? ' → ' + P.size(it.out.size) : '') + (it.sig ? ' · 전자서명 있음' : '');
-        b.setAttribute('aria-label', it.name + ' 빼기'); b.disabled = busy; b.addEventListener('click', () => { if (busy) return; items.splice(i, 1)[0].doc.destroy(); clear(); paint(); work(); });
+        li.querySelector('.file-info').textContent = it.pages + '쪽 · ' + P.size(it.bytes) + (it.out ? cut > 0 ? ` → ${P.size(it.out.size)} (${cut}% 줄음)` : ' · 이미 작아요' : '') + (it.sig ? ' · 전자서명 있음' : '');
+        li.querySelectorAll('button').forEach(b => { const d = b.dataset.do; b.setAttribute('aria-label', it.name + ' ' + b.title); b.disabled = busy; b.hidden = d === 'see' && !(cut > 0) || d === 'save' && !(it.out && items.length > 1); b.addEventListener('click', () => {
+          if (busy) return; if (d === 'save') return save(it.out, named(it)); if (d === 'see') return compare(it).catch(() => { $('compare').close(); status('미리보기를 열지 못했어요. 저장한 파일로 확인해 주세요.'); });
+          items.splice(i, 1)[0].doc.destroy(); clear(); paint(); work();
+        }); });
         return li;
       }));
       $('sum').textContent = items.length ? `파일 ${items.length}개 · ${P.size(total(i => i.bytes))}` : '파일을 넣어 주세요';
@@ -114,30 +136,31 @@
       const level = $('level').value, mb = Number($('mb').value), limit = level === 'limit' ? mb * 1e6 : 0;
       if (level === 'limit' && !(mb > 0)) { clear(); paint(); status('용량을 숫자로 넣어 주세요.'); return; }
       busy = true; clear(); paint();
-      let flat = 0, over = 0, same = 0;
+      let flat = 0, over = 0;
       try {
         for (const [i, it] of items.entries()) {
           if (again) break;
           const tag = items.length > 1 ? `${i + 1}/${items.length}번째 파일, ` : ''; let best = new Blob([it.data], { type: 'application/pdf' });
+          const key = level + (limit || ''), kept = it.kept?.[key]; if (kept) { it.out = kept.best; flat += kept.flat; if (limit && kept.best.size > limit) over++; paint(); continue; } const was = flat;
           if (it.lib && !(limit && best.size <= limit)) for (const s of LEVEL[level]) {
             const r = await shrink(it.data, s, (a, b) => status(`${tag}사진 줄이는 중 ${a}/${b}`)); if (r.size < best.size) best = r;
             if (!limit || best.size <= limit) break;
           }
           if (limit ? best.size > limit : !it.lib) { status(tag + '쪽을 그림으로 바꾸는 중'); const r = await build([it], limit || it.data.length * .7, () => {}); if (r.blob.size < best.size) { best = r.blob; if (r.flat) flat++; } }
-          if (limit && best.size > limit) over++; if (best.size === it.data.length) same++;
+          if (limit && best.size > limit) over++; (it.kept ||= {})[key] = { best, flat: flat - was };
           it.out = best; paint();
         }
         if (again) { busy = false; return work(); }
         const a = total(x => x.bytes), b = total(x => x.out.size), cut = Math.round((1 - b / a) * 100);
         $('out').textContent = P.size(b); $('detail').textContent = cut > 0 ? `${P.size(a)}에서 ${cut}% 줄었어요` : limit ? '이미 정한 용량보다 작아요' : '이미 작은 파일이라 더 줄지 않았어요';
         const notes = [over && `${over}개 파일은 ${mb}MB 아래로 줄이지 못했어요. PDF 나누기로 쪽을 나눠 보세요.`, flat && `${flat}개 파일은 쪽을 그림으로 바꿔 줄였어요. 글자를 선택하거나 검색할 수 없어요.`].filter(Boolean);
-        $('note').hidden = !notes.length; $('note').firstElementChild.textContent = notes.join(' '); $('get').textContent = items.length > 1 ? '모두 저장하기 (ZIP)' : '저장하기'; $('done').hidden = false; status('');
+        $('note').hidden = !notes.length; $('note').firstElementChild.textContent = notes.join(' '); $('get').textContent = items.length > 1 ? '모두 저장하기 (ZIP)' : '저장하기'; $('done').hidden = false; status(''); show();
       } catch (e) { console.error(e); clear(); status('줄이지 못했어요. 파일을 하나씩 넣어 다시 해 주세요.'); }
       busy = false; paint(); if (again) work();
     }
     $('get').addEventListener('click', async () => {
       const outs = items.map(i => i.out); if (!outs.length || outs.includes(null)) return;
-      if (items.length === 1) return save(outs[0], stem(items[0].name) + '_줄임.pdf');
+      if (items.length === 1) return save(outs[0], named(items[0]));
       const name = P.unique(), files = []; for (const [i, n] of items.map(it => stem(it.name)).entries()) files.push({ name: name(n + '_줄임', '.pdf'), bytes: new Uint8Array(await outs[i].arrayBuffer()) });
       save(new Blob(P.zip(files), { type: 'application/zip' }), '줄인 PDF.zip');
     });

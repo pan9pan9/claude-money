@@ -22,13 +22,36 @@
     return { back: css(bg), ink: far(ink) > 60 ? css(ink) : '#111111' };
   }
   const inverse = ([a, b, c, d, e, f]) => { const k = a * d - b * c; return [d / k, -b / k, -c / k, a / k, (c * f - d * e) / k, (b * e - a * f) / k]; };
-  const api = { lines, colors, inverse };
+  // 글자 조각을 눈에 보이는 줄로 잇고 글자마다 가로 자리를 적는다. 글꼴이 달라도, 떨어져 있어도 한 줄로 본다
+  function rows(items) {
+    const out = [];
+    for (const t of [...items].filter(i => i.s).sort((a, b) => a.y - b.y || a.x - b.x)) { const l = out.find(l => Math.abs(l.y - t.y) < Math.min(l.size, t.size) * .4); if (l) l.items.push(t); else out.push({ y: t.y, size: t.size, items: [t] }); }
+    return out.map(l => {
+      const at = []; let s = '', end = null;
+      for (const t of l.items.sort((a, b) => a.x - b.x)) { const c = [...t.s]; if (end !== null && t.x - end > t.size * .2) { s += ' '; at.push([end, t.x]); } c.forEach((ch, i) => { s += ch; at.push([t.x + t.w * i / c.length, t.x + t.w * (i + 1) / c.length]); }); end = Math.max(end ?? t.x, t.x + t.w); }
+      return { s, at, y: l.y, size: Math.max(...l.items.map(t => t.size)) };
+    });
+  }
+  // 서명할 자리로 보이는 글. hwp-edit.js의 signs와 같은 규칙이고 test-pdf.js가 둘이 같은지 본다
+  function signs(t) {
+    const out = [], n = i => [...t.slice(0, i)].length, add = (m, after) => out.push({ a: n(m.index), b: n(m.index + m[0].length), after });
+    for (const m of t.matchAll(/[(（〔[]\s*(?:[^()（）〔〕[\]]{0,8}?(?:서\s*명|날\s*인|싸인)[^()（）〔〕[\]]{0,12}|인|印)\s*[)）〕\]]|㊞/g)) if (!/생략|하여|하고|하세|하시|후|제출|첨부|스캔|여부|방법|없|않|인증|일/.test(m[0])) add(m, false);
+    if (!out.length) for (const m of t.matchAll(/(?:^|[\s,/])(?:서\s*명|날\s*인)\s*[:：]/g)) add(m, true);
+    return out;
+  }
+  // 한 쪽의 서명란. after면 '서명:' 바로 뒤의 빈 곳
+  const spots = items => rows(items).flatMap(l => signs(l.s).map(s => { const x = l.at[s.a][0], end = l.at[s.b - 1][1], y = l.y - l.size * .85, h = l.size * 1.1; return s.after ? { x: end + l.size * .5, y, w: 0, h } : { x, y, w: end - x, h }; }));
+  const api = { lines, colors, inverse, rows, signs, spots };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   const { open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free, toast, sizer } = P.inside;
   const $ = id => document.getElementById(id);
   const FONT = { sans: '"Pretendard Variable",Pretendard,sans-serif', serif: '"Nanum Myeongjo",serif' };
+  const M = root.PageMark, DIGIT = 'Helvetica,Arial,sans-serif', RISE = .95;
   const pen = canvas(1, 1).getContext('2d');
+  // 같은 그림을 여러 쪽에 넣어도 한 장만 만들어 함께 쓴다
+  const urls = new WeakMap(), link = c => { if (!urls.has(c)) urls.set(c, encode(c, 'image/png').then(b => URL.createObjectURL(b))); return urls.get(c); };
+  const solid = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] < 255) return false; return true; };
   const font = (o, k = 1) => `${o.bold ? 700 : 400} ${o.size * k}px ${FONT[o.font]}`;
   let serif;
   async function ready(o) {
@@ -47,6 +70,7 @@
     if (o.cover) { x.fillStyle = o.cover.fill; x.fillRect(o.cover.x, o.cover.y, o.cover.w, o.cover.h); }
     if (o.type === 'box') { if (o.mark) x.globalCompositeOperation = 'multiply'; x.fillStyle = o.color; x.fillRect(o.x, o.y, o.w, o.h); }
     if (o.type === 'image') x.drawImage(picture(o), o.x, o.y, o.w, o.h);
+    if (o.type === 'num') { x.font = `${o.size}px ${DIGIT}`; x.fillStyle = '#333'; x.fillText(o.text, o.x, o.y + o.size * RISE); }
     if (o.type === 'ink') { x.translate(o.x, o.y); x.scale(o.w / o.ow, o.h / o.oh); x.strokeStyle = o.color; x.lineWidth = o.line; x.lineCap = x.lineJoin = 'round'; trace(x, o); x.stroke(); }
     if (o.type === 'text') { const m = measure(o); x.translate(o.x, o.y); x.scale(o.sx || 1, 1); x.font = font(o); x.fillStyle = o.color; m.rows.forEach((r, i) => x.fillText(r, 0, i * o.size * LINE + m.base)); }
     x.restore();
@@ -64,14 +88,15 @@
   }
 
   P.edit = () => {
-    let it = null, sheets = [], objs = [], sel = 0, tool = 'move', zoom = 1, busy = false, id = 0, clean = true, back = [], next = [], line = Promise.resolve(), sign = null;
+    let it = null, sheets = [], objs = [], sel = 0, tool = 'move', zoom = 1, busy = false, id = 0, clean = true, back = [], next = [], line = Promise.resolve(), sign = null, stamp = null, places = null, where = 'spot', clip = null, nudged = -1e9;
     const nodes = new Map(), style = { size: 12, color: '#111111', font: 'sans', bold: false }, shade = { mark: '#ffe45c', hide: '#000000', pen: '#1d4ed8', check: '#111111' };
     const status = t => { $('hint').textContent = t; }, find = i => objs.find(o => o.id === i);
     const stale = () => { clean = false; $('done').hidden = true; };
-    const keep = () => { back.push(objs); if (back.length > 100) back.shift(); next = []; stale(); };
-    const change = (i, patch) => { objs = objs.map(o => o.id === i ? fit({ ...o, ...patch }) : o); };
+    const keep = () => { nudged = -1e9; back.push(objs); if (back.length > 100) back.shift(); next = []; stale(); };
+    // g가 같은 것은 여러 쪽에 함께 넣은 것이다. 하나를 고치면 모두 같이 바뀐다
+    const change = (i, patch) => { const a = find(i); if (!a) return; objs = objs.map(o => o.id === i ? fit({ ...o, ...patch }) : a.g && o.g === a.g ? fit({ ...o, ...patch, ...'x' in patch && { x: o.x + patch.x - a.x }, ...'y' in patch && { y: o.y + patch.y - a.y } }) : o); };
     const add = o => { keep(); o = fit({ id: ++id, ...o }); objs = [...objs, o]; sel = o.id; sync(); return o; };
-    const remove = i => { keep(); objs = objs.filter(o => o.id !== i); sel = 0; sync(); };
+    const remove = i => { const a = find(i); if (!a) return; keep(); objs = objs.filter(o => o.id !== i && !(a.g && o.g === a.g)); sel = 0; sync(); if (a.g) status('넣은 쪽에서 모두 지웠어요. 되돌리려면 되돌리기를 누르세요.'); };
     const step = (from, to) => { if (!from.length) return; do { to.push(objs); objs = from.pop(); } while (from.length && objs.some(o => o.type === 'text' && !o.text && !o.cover)); sel = 0; stale(); sync(); };
 
     // ---- 화면 ----
@@ -93,14 +118,15 @@
     }
     const eye = new IntersectionObserver(list => list.forEach(e => { const s = sheets.find(x => x.box === e.target); if (!s) return; s.near = e.isIntersecting; if (s.near) show(s); else if (s.pic) { s.pic.remove(); free(s.pic); s.pic = null; s.shown = 0; } }), { rootMargin: '900px' });
     // 쪽 안의 글자 자리를 읽는다
-    async function read(s) {
+    async function read(s) { s.words = lines(await letters(s)); }
+    async function letters(s) {
       const page = await it.doc.getPage(s.n), { Util } = await pdfJs(), t = await page.getTextContent();
-      s.words = lines(t.items.filter(i => i.str).map(i => {
+      return t.items.filter(i => i.str).map(i => {
         const m = Util.transform(s.view.transform, i.transform), size = Math.hypot(m[2], m[3]); let f = {};
         try { f = page.commonObjs.get(i.fontName); } catch (e) { /* 글꼴 이름을 모르면 고딕 */ }
         const name = (f.name || '') + ' ' + (t.styles[i.fontName]?.fontFamily || '');
         return { s: i.str, x: m[4], y: m[5], w: i.width, size, font: i.fontName, flat: Math.abs(m[1]) < size * .02 && m[0] > 0, serif: /myeong|myungjo|batang|serif|명조|바탕|times|song/i.test(name) && !/sans/i.test(name), bold: !!f.bold || /bold|black|heavy/i.test(name) };
-      }).filter(i => i.flat && i.size > 3));
+      }).filter(i => i.flat && i.size > 3);
     }
     function words(s) {
       s.layer.querySelectorAll('.word').forEach(w => w.remove());
@@ -140,7 +166,8 @@
         t.addEventListener('blur', () => { box.classList.remove('is-typing'); n.typed = false; const a = find(o.id); if (a && !a.text.trim() && !a.cover) { objs = objs.filter(x => x.id !== o.id); if (sel === o.id) sel = 0; sync(); } });
       }
       if (o.type === 'box') n.fill = a => { box.style.background = a.color; };
-      if (o.type === 'image') { const c = el('canvas'); box.append(c); n.fill = a => { const s = picture(a); if (n.src === s) return; n.src = s; c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); }; }
+      if (o.type === 'image') { const c = el('img'); c.alt = ''; c.draggable = false; box.append(c); if (o.wm) box.classList.add('is-doc-mark'); n.fill = a => { const s = picture(a); if (n.src === s) return; n.src = s; link(s).then(u => { if (n.src === s) c.src = u; }); }; }
+      if (o.type === 'num') { box.classList.add('is-doc-mark'); n.fill = a => { box.textContent = a.text; Object.assign(box.style, { font: `${a.size}px/1.2 ${DIGIT}` }); }; return n; }
       if (o.type === 'ink') { const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), l = document.createElementNS(g.namespaceURI, 'polyline'); g.append(l); g.setAttribute('viewBox', `0 0 ${o.ow} ${o.oh}`); l.setAttribute('points', (o.pts.length > 1 ? o.pts : [o.pts[0], [o.pts[0][0] + .01, o.pts[0][1]]]).map(p => p.join()).join(' ')); l.setAttribute('stroke-width', o.line); box.append(g); n.fill = a => l.setAttribute('stroke', a.color); }
       const grip = el('i', 'grip'); box.append(grip);
       box.addEventListener('pointerdown', e => {
@@ -174,7 +201,7 @@
       const o = find(sel), kindOf = o ? (o.type === 'box' ? (o.mark ? 'mark' : 'hide') : o.type) : { text: 'text', mark: 'mark', hide: 'hide', pen: 'ink', check: 'check' }[tool] || '', text = kindOf === 'text';
       document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === tool));
       $('undo').disabled = !back.length; $('redo').disabled = !next.length;
-      $('hint').hidden = !!o; $('p-text').hidden = !text; $('p-one').hidden = !o; $('p-color').hidden = !kindOf || kindOf === 'image'; $('p-clean').hidden = kindOf !== 'image'; $('p-all').hidden = sheets.length < 2 || !!o?.cover;
+      $('hint').hidden = !!o; $('p-text').hidden = !text; $('p-one').hidden = !o; $('p-color').hidden = !kindOf || kindOf === 'image'; $('p-clean').hidden = kindOf !== 'image'; $('p-all').hidden = sheets.length < 2 || !!o?.cover || !!o?.g; $('p-copy').hidden = !!o?.cover; $('p-solo').hidden = !o?.g; $('p-solo').textContent = o?.g ? `${objs.filter(x => x.g === o.g).length}쪽에 함께 있음 · 이 쪽만 따로` : ''; const left = stamp && o?.type === 'image' ? open1().length : 0; $('sign-next').hidden = !left; $('sign-next').textContent = `다음 서명란에도 넣기 (${left}곳 남음)`;
       const cur = o || style, color = o ? o.color : text ? style.color : shade[tool];
       if (text) { if (document.activeElement !== $('size')) $('size').value = cur.size; $('font').value = cur.font; $('bold').setAttribute('aria-pressed', !!cur.bold); }
       if (o?.type === 'image') $('clean').checked = !!o.clean;
@@ -217,8 +244,58 @@
     const here = () => { const mid = innerHeight / 2; return sheets.reduce((a, s) => { const r = s.box.getBoundingClientRect(), d = r.top > mid ? r.top - mid : r.bottom < mid ? mid - r.bottom : 0; return d < a.d ? { d, s } : a; }, { d: 1e9, s: sheets[0] }).s; };
     function place(c, width) {
       const s = here(), r = s.box.getBoundingClientRect(), w = Math.min(width, s.w * .8), h = w * c.height / c.width, y = (innerHeight / 2 - r.top) / s.z - h / 2;
-      choose('move'); add({ type: 'image', p: s.n, src: { canvas: c }, x: (s.w - w) / 2, y: Math.max(10, Math.min(s.h - h - 10, y)), w, h });
+      choose('move'); return add({ type: 'image', p: s.n, src: { canvas: c }, x: (s.w - w) / 2, y: Math.max(10, Math.min(s.h - h - 10, y)), w, h });
     }
+
+    // ---- 서명란 ----
+    // 모든 쪽의 글자를 읽어 서명할 자리를 찾는다. 글자가 없는 스캔은 찾지 못한다
+    async function scan() { if (places) return places; const mine = it, out = []; for (const s of sheets) { try { for (const r of spots(await letters(s))) out.push({ ...r, p: s.n }); } catch (e) { /* 읽지 못한 쪽은 건너뛴다 */ } if (mine !== it) return []; } return places = out.sort((a, b) => a.p - b.p || a.y - b.y || a.x - b.x); }
+    // 이미 그림이 놓인 서명란은 뺀다. 그림 하나는 가장 가까운 서명란 하나를 채운다
+    function open1() {
+      const full = new Set();
+      for (const f of objs.filter(o => o.type === 'image' && !o.wm)) { const far = r => { const x = r.x + (r.w / 2 || 30), y = r.y + r.h / 2, d = Math.hypot(Math.max(f.x - x, 0, x - f.x - f.w), Math.max(f.y - y, 0, y - f.y - f.h)); return d > 14 ? 1e9 : d + Math.abs(f.y + f.h / 2 - y) / 100; }, r = (places || []).filter(r => r.p === f.p).sort((a, b) => far(a) - far(b))[0]; if (r && far(r) < 1e9) full.add(r); }
+      return (places || []).filter(r => !full.has(r));
+    }
+    function seal(c, how) {
+      stamp = { c, how }; const free1 = open1(), n = here().n, r = where === 'spot' && (free1.find(r => r.p >= n) || free1[0]); if (!r) { show1(place(c, how === 'sign' ? 110 : 52)); return; }
+      // 서명은 이름을 덮지 않게 '(서명)'이 시작하는 곳부터 오른쪽으로, 도장은 '인)' 위에 겹쳐 찍는다
+      const s = sheets[r.p - 1], lim = (v, a, z) => Math.max(a, Math.min(z, v)), signed = how === 'sign', high = signed ? lim(r.h * 2.2, 22, 40) : 46, z = Math.min(high / c.height, Math.max(48, Math.min(signed ? 110 : 60, s.w - 20 - r.x)) / c.width), w = c.width * z, h = c.height * z;
+      const x = lim(!signed && r.w ? r.x + r.w - Math.min(r.w / 2, r.h) - w / 2 : r.w && w < r.w ? r.x + r.w / 2 - w / 2 : r.w ? r.x - 4 : r.x, 4, s.w - w - 4), y = lim(r.y + r.h / 2 - h / 2, 4, s.h - h - 4);
+      const same = objs.find(o => o.type === 'image' && o.src.canvas === c); choose('move'); show1(add({ type: 'image', p: r.p, src: same ? same.src : { canvas: c }, x, y, w, h })); status('서명란에 넣었어요. 끌어서 옮기고, 모서리를 당겨 크기를 바꾸세요');
+    }
+    function show1(o) { const s = sheets[o.p - 1], y = s.box.getBoundingClientRect().top + (o.y + o.h / 2) * s.z, x = s.box.offsetLeft + (o.x + o.w / 2) * s.z, v = $('view'); if (y < $('bar').getBoundingClientRect().bottom + 40 || y > innerHeight - 60) scrollBy({ top: y - innerHeight / 2 }); if (x < v.scrollLeft + 40 || x > v.scrollLeft + v.clientWidth - 40) v.scrollLeft = x - v.clientWidth / 2; }
+
+    // ---- 문서 전체에 넣는 것: 쪽 번호, 워터마크. 종이에서 끌리지 않고 단추를 다시 눌러 고치거나 뺀다 ----
+    const whole = (own, list) => { keep(); objs = [...list, ...objs.filter(o => !own(o))]; sel = 0; sync(); }, isNum = o => o.type === 'num', isMark = o => !!o.wm;
+    const fill = (id, v) => { const e = $(id); if (e.type === 'checkbox') e.checked = v; else e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
+    function openNum() { const old = objs.find(isNum)?.set; if (old) { fill('num-at', old.at); fill('num-form', old.form); fill('num-skip', !!old.skip); fill('num-from', old.from); } $('num-off').hidden = !old; $('numer').showModal(); }
+    $('num-ok').addEventListener('click', () => {
+      const from = Math.max(1, Math.min(9999, Math.round(Number($('num-from').value)) || 1)), set = { at: $('num-at').value, form: $('num-form').value, skip: $('num-skip').checked && sheets.length > 1 ? 1 : 0, from }, list = M.labels(sheets.length, set); $('numer').close();
+      whole(isNum, sheets.flatMap((s, i) => { if (list[i] === null) return []; const size = M.size(s.w, s.h), w = M.width(list[i], size), at = M.place(set.at, s.w, s.h, w, size, i); return [{ id: ++id, type: 'num', p: s.n, text: list[i], size, set, x: at.x, y: at.y - size * RISE, w: w + 1, h: size * 1.2 }]; })); status('쪽 번호를 다시 누르면 바꾸거나 뺄 수 있어요.');
+    });
+    $('num-off').addEventListener('click', () => { $('numer').close(); whole(isNum, []); });
+    let logo = null, under = null, drawing = 0;
+    const markSet = () => ({ kind: $('wm-kind').value, text: $('wm-text').value.trim().slice(0, 40), image: $('wm-kind').value === 'image' ? logo : null, how: $('wm-how').value, deep: Number($('wm-deep').value) / 100, color: { gray: '#4b5563', red: '#d92d20', blue: '#1d4ed8' }[$('wm-color').value] }), usable = m => m.kind === 'image' ? !!m.image : !!m.text;
+    async function proofMark() {
+      const me = ++drawing, m = markSet(), s = sheets[0], c = $('wm-proof'); $('wm-words').hidden = m.kind === 'image'; $('wm-pick').hidden = m.kind !== 'image'; $('wm-pick').querySelector('span').textContent = logo ? '다른 그림 고르기' : '로고나 도장 그림 고르기'; $('wm-ok').disabled = !usable(m);
+      const k = Math.min(720 / s.h, 520 / s.w); under ||= await pageCanvas(it.doc, 1, k, 0); try { await document.fonts.load('700 40px "Pretendard Variable"', m.text || '가'); } catch (e) { /* 기기 글꼴로 그린다 */ } if (me !== drawing || !under) return;
+      c.width = under.width; c.height = under.height; const x = c.getContext('2d'); x.drawImage(under, 0, 0); if (usable(m)) x.drawImage(M.picture(m, s.w, s.h, k), 0, 0, c.width, c.height);
+    }
+    function openMark() { const old = objs.find(isMark)?.set; if (old) { logo = old.image || logo; fill('wm-kind', old.kind); if (old.kind !== 'image') fill('wm-text', old.text); fill('wm-how', old.how); fill('wm-deep', old.deep * 100); } $('wm-off').hidden = !old; if (under) free(under); under = null; $('marker').showModal(); proofMark(); }
+    $('marker').addEventListener('input', () => { if ($('marker').open) proofMark(); }); $('wm-words').addEventListener('click', () => setTimeout(proofMark)); $('wm-pick').addEventListener('click', () => $('wm-file').click());
+    $('wm-file').addEventListener('change', async () => { const f = $('wm-file').files[0]; $('wm-file').value = ''; if (!f) return; try { const b = await bitmap(f, kind(await head(f), f.name)), k = Math.min(1, 1000 / Math.max(b.width, b.height)); logo = canvas(b.width * k, b.height * k); logo.getContext('2d').drawImage(b, 0, 0, logo.width, logo.height); b.close(); if (solid(logo)) logo = picture({ clean: true, src: { canvas: logo } }); proofMark(); } catch (e) { $('wm-pick').querySelector('span').textContent = '열지 못했어요. 다른 그림을 골라 주세요'; } });
+    $('wm-ok').addEventListener('click', async () => {
+      const m = markSet(), made = new Map(); if (!usable(m)) return; $('marker').close(); try { await document.fonts.load('700 40px "Pretendard Variable"', m.text || '가'); } catch (e) { /* 기기 글꼴로 그린다 */ }
+      whole(isMark, sheets.map(s => { const k = Math.round(s.w) + 'x' + Math.round(s.h); if (!made.has(k)) made.set(k, { canvas: M.picture(m, s.w, s.h) }); return { id: ++id, type: 'image', wm: true, set: m, p: s.n, src: made.get(k), x: 0, y: 0, w: s.w, h: s.h }; })); status('워터마크를 다시 누르면 바꾸거나 뺄 수 있어요.');
+    });
+    $('wm-off').addEventListener('click', () => { $('marker').close(); whole(isMark, []); }); document.querySelectorAll('[data-shut]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+
+    // ---- 같은 것을 여러 쪽에 ----
+    const spread = () => P.range($('sp-n').value, sheets.length) || [];
+    const spreadSay = () => { const n = spread().length; $('sp-ok').disabled = !n; $('sp-ok').textContent = n ? `${n}쪽에 넣기` : '쪽 번호를 확인해 주세요'; };
+    $('sp-n').addEventListener('input', spreadSay); $('sp-n').addEventListener('keydown', e => { if (e.key === 'Enter' && spread().length) { e.preventDefault(); $('sp-ok').click(); } });
+    document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.sp, all = sheets.map(s => s.n); $('sp-n').value = P.ranges(all.filter(n => k === 'all' || (k === 'odd' ? n % 2 : n % 2 === 0))); spreadSay(); }));
+    $('sp-ok').addEventListener('click', () => { const o = find(sel), ns = spread(); $('spread').close(); if (!o || !ns.length) return; keep(); const g = ++id, made = ns.map(n => { const s = sheets[n - 1]; return { ...o, g, id: n === o.p ? o.id : ++id, p: n, x: Math.min(o.x, s.w - 8), y: Math.min(o.y, s.h - 8) }; }); objs = [...objs.filter(x => x.id !== o.id), ...made]; sel = (made.find(x => x.id === o.id) || made[0]).id; sync(); status(`${ns.length}쪽에 넣었어요. 하나를 옮기면 모두 함께 움직여요`); });
 
     // ---- 파일 ----
     drop(async files => {
@@ -229,7 +306,7 @@
         const got = await open(files[0], status, true), views = []; for (let n = 1; n <= got.pages; n++) views.push((await got.doc.getPage(n)).getViewport({ scale: 1 }));
         if (it) it.doc.destroy();
         it = got; eye.disconnect(); nodes.clear(); objs = []; back = []; next = []; sel = 0; clean = true; zoom = 1; $('done').hidden = true;
-        sheets = views.map((v, i) => sheet(i + 1, v)); $('view').replaceChildren(...sheets.map(s => s.box)); status(''); $('doc-name').textContent = it.name; lay(); choose('move'); status('위에서 도구를 고르고 종이를 누르세요');
+        places = null; stamp = null; under = null; sheets = views.map((v, i) => sheet(i + 1, v)); $('view').replaceChildren(...sheets.map(s => s.box)); status(''); $('doc-name').textContent = it.name; lay(); choose('move'); status('위에서 도구를 고르고 종이를 누르세요');
       } catch (e) { status(''); $('errs').replaceChildren(banner(files[0].name + ': ' + why(e))); }
       busy = false; tools();
     });
@@ -244,19 +321,22 @@
       let doc = it.lib ? await PDFDocument.load(it.data, { updateMetadata: false }) : null, blank;
       const cm = m => PDFOperator.of('cm', m.map(v => PDFNumber.of(Math.round(v * 1e5) / 1e5))), op = (n, ...a) => PDFOperator.of(n, a.map(v => typeof v === 'number' ? PDFNumber.of(Math.round(v * 1e4) / 1e4) : v)), rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
       const hex = s => [...s].map(c => c.codePointAt(0)).filter(c => c > 31 && c < 65536).map(c => c.toString(16).padStart(4, '0')).join('');
+      // 같은 도장과 글자는 파일에 한 번만 담는다. 투명한 곳이 없는 사진은 JPG로 담아 가볍게 한다
+      const had = new Map(), embed = async (key, get) => { if (!had.has(key)) { const c = get(), photo = solid(c), b = await (await (photo ? jpeg(c, .92) : encode(c, 'image/png'))).arrayBuffer(); had.set(key, await (photo ? doc.embedJpg(b) : doc.embedPng(b))); if (c !== key) free(c); } return had.get(key); }; let digit = null;
       if (doc) for (const [p, list] of byPage) {
         if (hidden(p)) continue; const page = doc.getPage(p - 1), ops = [op('q'), cm(inverse(sheets[p - 1].view.transform))];
-        const image = async (c, x, y, w, h) => { const im = await doc.embedPng(await (await encode(c, 'image/png')).arrayBuffer()), name = page.node.newXObject('Tp', im.ref); ops.push(op('q'), cm([w, 0, 0, -h, x, y + h]), op('Do', name), op('Q')); };
+        const image = async (key, get, x, y, w, h) => { const im = await embed(key, get), name = page.node.newXObject('Tp', im.ref); ops.push(op('q'), cm([w, 0, 0, -h, x, y + h]), op('Do', name), op('Q')); };
         const box = (b, c) => ops.push(op('rg', ...rgb(c)), op('re', b.x, b.y, b.w, b.h), op('f'));
         for (const o of list) {
           if (o.cover) box(o.cover, o.cover.fill);
           if (o.type === 'box') { const gs = page.node.newExtGState('TpG', doc.context.obj({ Type: 'ExtGState', BM: 'Multiply' })); ops.push(op('q'), op('gs', gs)); box(o, o.color); ops.push(op('Q')); }
-          if (o.type === 'image') await image(picture(o), o.x, o.y, o.w, o.h);
+          if (o.type === 'image') { const c = picture(o); await image(c, () => c, o.x, o.y, o.w, o.h); }
+          if (o.type === 'num') { digit ||= await doc.embedFont('Helvetica'); const f = page.node.newFontDictionary('TpN', digit.ref); ops.push(op('BT'), op('rg', .2, .2, .2), op('Tf', f, o.size), op('Tm', 1, 0, 0, -1, o.x, o.y + o.size * RISE), op('Tj', digit.encodeText(o.text)), op('ET')); }
           if (o.type === 'ink') { const kx = o.w / o.ow, ky = o.h / o.oh; ops.push(op('q'), op('RG', ...rgb(o.color)), op('w', o.line * kx), op('J', 1), op('j', 1)); (o.pts.length > 1 ? o.pts : [o.pts[0], [o.pts[0][0] + .01, o.pts[0][1]]]).forEach(([a, b], i) => ops.push(op(i ? 'l' : 'm', o.x + a * kx, o.y + b * ky))); ops.push(op('S'), op('Q')); }
           if (o.type === 'text' && o.text.trim()) {
             // 보이는 글자는 또렷한 그림으로, 그 위에 선택과 검색이 되는 투명 글자를 얹는다
-            const m = measure(o), pad = o.size * .25, k = Math.min(6, Math.sqrt(8e6 / ((o.w + pad * 2) * (o.h + pad * 2)))), c = canvas((o.w + pad * 2) * k, (o.h + pad * 2) * k), x = c.getContext('2d');
-            x.scale(k, k); paint(x, { ...o, cover: null, x: pad, y: pad }); await image(c, o.x - pad, o.y - pad, c.width / k, c.height / k); free(c);
+            const m = measure(o), pad = o.size * .25, k = Math.min(6, Math.sqrt(8e6 / ((o.w + pad * 2) * (o.h + pad * 2)))), cw = Math.max(1, Math.round((o.w + pad * 2) * k)), ch = Math.max(1, Math.round((o.h + pad * 2) * k));
+            await image([o.text, font(o), o.color, o.sx || 1].join('|'), () => { const c = canvas(cw, ch), x = c.getContext('2d'); x.scale(k, k); paint(x, { ...o, cover: null, x: pad, y: pad }); return c; }, o.x - pad, o.y - pad, cw / k, ch / k);
             blank ||= (await import('/hwp.js')).blankFont(doc, lib); const f = page.node.newFontDictionary('TpF', blank); pen.font = font(o);
             m.rows.forEach((r, i) => { const h = hex(r); if (!h) return; const w = pen.measureText(r).width * (o.sx || 1); ops.push(op('BT'), op('Tr', 3), op('Tf', f, o.size), op('Tz', w / (h.length / 4 * o.size) * 100), op('Tm', 1, 0, 0, -1, o.x, o.y + i * o.size * LINE + m.base), op('Tj', lib.PDFHexString.of(h)), op('ET')); });
           }
@@ -289,23 +369,39 @@
     $('get').addEventListener('click', () => { if (made) save(made.blob, made.name); });
 
     // ---- 단추와 자판 ----
-    document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.tool; if (!it) return nudge(); if (t === 'sign') { choose('move'); sign.open(); } else if (t === 'image') $('pic').click(); else choose(t); }));
+    document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.tool; if (!it) return nudge(); if (t === 'sign') { choose('move'); scan().then(l => { $('sign-where').hidden = !open1().length; if (!open1().length) where = 'here'; else setWhere('spot'); sign.open(); }); } else if (t === 'image') $('pic').click(); else choose(t); }));
     $('undo').addEventListener('click', () => step(back, next)); $('redo').addEventListener('click', () => step(next, back));
     $('zoom-in').addEventListener('click', () => { zoom = Math.min(3, zoom * 1.25); lay(); }); $('zoom-out').addEventListener('click', () => { zoom = Math.max(.5, zoom / 1.25); lay(); });
     $('size').addEventListener('change', () => { const v = Number($('size').value); if (v >= 4 && v <= 200) restyle({ size: v }); });
     $('font').addEventListener('change', () => restyle({ font: $('font').value })); $('bold').addEventListener('click', () => restyle({ bold: !(find(sel) || style).bold }));
     $('clean').addEventListener('change', () => { const o = find(sel); if (o) { keep(); change(o.id, { clean: $('clean').checked }); sync(); } });
     $('p-del').addEventListener('click', () => sel && remove(sel));
-    $('p-all').addEventListener('click', () => { const o = find(sel); if (!o) return; keep(); objs = [...objs, ...sheets.filter(s => s.n !== o.p).map(s => ({ ...o, id: ++id, p: s.n, x: Math.min(o.x, s.w - 8), y: Math.min(o.y, s.h - 8) }))]; sync(); status(`${sheets.length}쪽 모두에 넣었어요.`); });
-    $('pic').addEventListener('change', async () => {
-      const f = $('pic').files[0]; $('pic').value = ''; if (!f || !it) return;
-      try { const b = await bitmap(f, kind(await head(f), f.name)), k = Math.min(1, 1600 / Math.max(b.width, b.height)), c = canvas(b.width * k, b.height * k); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); b.close(); place(c, Math.min(200, c.width * .75)); status(''); } catch (e) { status('사진을 열지 못했어요. 다른 사진으로 해 주세요.'); }
+    $('p-all').addEventListener('click', () => { if (!find(sel)) return; $('sp-n').value = P.ranges(sheets.map(x => x.n)); spreadSay(); $('spread').showModal(); });
+    $('p-solo').addEventListener('click', () => { if (!find(sel)) return; keep(); objs = objs.map(o => o.id === sel ? { ...o, g: 0 } : o); sync(); status('이제 이 쪽 것만 따로 움직여요'); });
+    // 같은 것을 하나 더. 자판에서는 Ctrl+C, V나 Ctrl+D
+    const again = (o, s) => { const { id: _, word, cover, ...x } = o; choose('move'); show1(add({ ...x, g: 0, p: s.n, x: Math.max(0, Math.min(s.w - 20, o.x + 14)), y: Math.max(0, Math.min(s.h - 20, o.y + 14)) })); };
+    $('p-copy').addEventListener('click', () => { const o = find(sel); if (o) again(o, sheets[o.p - 1]); }); $('sign-next').addEventListener('click', () => { where = 'spot'; if (stamp) seal(stamp.c, stamp.how); });
+    const setWhere = w => { where = w; document.querySelectorAll('[data-where]').forEach(x => x.setAttribute('aria-pressed', x.dataset.where === w)); }; document.querySelectorAll('[data-where]').forEach(b => b.addEventListener('click', () => setWhere(b.dataset.where)));
+    $('b-num').addEventListener('click', () => it ? openNum() : nudge()); $('b-mark').addEventListener('click', () => it ? openMark() : nudge());
+    $('pic').addEventListener('change', () => { const f = $('pic').files[0]; $('pic').value = ''; if (f && it) photo(f); });
+    async function photo(f) {
+      try { const b = await bitmap(f, kind(await head(f), f.name)), k = Math.min(1, 1600 / Math.max(b.width, b.height)), c = canvas(b.width * k, b.height * k); c.getContext('2d', { willReadFrequently: true }).drawImage(b, 0, 0, c.width, c.height); b.close(); place(c, Math.min(200, c.width * .75)); status(''); } catch (e) { status('사진을 열지 못했어요. 다른 사진으로 해 주세요.'); }
+    }
+    const away = () => !it || !!document.querySelector('dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName);
+    document.addEventListener('copy', e => { const o = find(sel); if (away() || !o || String(getSelection())) return; e.preventDefault(); clip = o; e.clipboardData.setData('text/plain', o.text || ' '); e.clipboardData.setData('application/x-dogupang', '1'); status('복사했어요. 붙여 넣을 쪽을 보면서 Ctrl+V를 누르세요'); });
+    // 화면 캡처와 글도 바로 붙여 넣는다
+    document.addEventListener('paste', e => {
+      if (away()) return; const d = e.clipboardData, f = [...d.files].find(f => /^image\//.test(f.type)), t = d.getData('text/plain'); if (clip && d.types.includes('application/x-dogupang')) { e.preventDefault(); again(clip, here()); }
+      else if (f) { e.preventDefault(); photo(f); } else if (t.trim()) { e.preventDefault(); const s = here(), r = s.box.getBoundingClientRect(), o = fit({ type: 'text', p: s.n, text: t.replace(/\r\n?/g, '\n').replace(/\t/g, '  ').trim().slice(0, 3000), ...style }); choose('move'); add({ ...o, x: Math.max(20, (s.w - o.w) / 2), y: Math.max(10, Math.min(s.h - o.h - 10, (innerHeight / 2 - r.top) / s.z - o.h / 2)) }); ready(o).then(() => { if (sel) { change(sel, {}); sync(); } }); }
     });
     document.addEventListener('keydown', e => {
-      if (!it || $('signer').open || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) { if (e.key === 'Escape' && document.activeElement?.closest?.('.ob')) document.activeElement.blur(); return; }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's' && it) { e.preventDefault(); if (!document.querySelector('dialog[open]')) $('save').click(); return; }
+      if (!it || document.querySelector('dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) { if (e.key === 'Escape' && document.activeElement?.closest?.('.ob')) document.activeElement.blur(); return; }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? step(next, back) : step(back, next); }
+      else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); step(next, back); }
+      else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd' && find(sel) && !find(sel).cover) { e.preventDefault(); again(find(sel), sheets[find(sel).p - 1]); }
       else if (sel && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); remove(sel); }
-      else if (sel && e.key.startsWith('Arrow')) { e.preventDefault(); const d = e.shiftKey ? 10 : 1, o = find(sel); keep(); change(sel, { x: o.x + ({ ArrowLeft: -d, ArrowRight: d }[e.key] || 0), y: o.y + ({ ArrowUp: -d, ArrowDown: d }[e.key] || 0) }); sync(); }
+      else if (sel && e.key.startsWith('Arrow')) { e.preventDefault(); const d = e.shiftKey ? 10 : 1, o = find(sel); if (e.timeStamp - nudged > 900) keep(); else stale(); nudged = e.timeStamp; change(sel, { x: o.x + ({ ArrowLeft: -d, ArrowRight: d }[e.key] || 0), y: o.y + ({ ArrowUp: -d, ArrowDown: d }[e.key] || 0) }); sync(); }
       else if (e.key === 'Escape') { sel = 0; choose('move'); }
     });
     addEventListener('beforeunload', e => { if (!clean) e.preventDefault(); });
@@ -313,7 +409,7 @@
     if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) document.querySelector('meta[name=viewport]').content += ',maximum-scale=1';
 
     // 서명은 약 4cm, 도장은 약 2cm 크기로 넣는다
-    sign = root.Sign.mount((c, how) => place(c, how === 'sign' ? 110 : 52));
+    sign = root.Sign.mount(seal);
     tools();
   };
 })(globalThis);
