@@ -6,7 +6,7 @@ module.exports = {
   build(k) {
     const { icon, fold, page } = k;
     const box = (l, i) => { const v = P.tidy(String(i ? l.b : l.a)); return `<input class="ds-input" id="${l.id}-${i ? 'b' : 'a'}" inputmode="decimal" autocomplete="off" maxlength="24" aria-label="${l.names[i]}" value="${v}" style="--n:${v.length}">`; };
-    const body = `<form class="pct" id="r">${l4(P.LINES)}</form><div class="pct-foot"><p class="hint">답을 누르면 숫자가 복사돼요. 넣은 숫자는 이 기기에만 남아요.</p><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="reset">예시로 되돌리기</button></div>`;
+    const body = `<form class="pct" id="r">${l4(P.LINES)}</form><div class="pct-foot"><p class="hint">답을 누르면 숫자가 복사돼요.</p><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="reset">예시로 되돌리기</button></div>`;
     function l4(list) { return list.map(l => `<div class="pct-line" data-line="${l.id}"><p class="pct-ask">${[l.a, l.b].map((v, i) => `<span class="pct-part">${box(l, i)}<span data-after="${i}">${P.josa(P.tidy(String(v)), l.text[i + 1])}</span></span>`).join('')}</p><div class="pct-out" aria-live="polite"></div></div>`).join(''); }
     const sheet = [['80,000의 15%', '80000', '15', '=A1*B1/100'], ['250 중에서 45는 몇 %', '250', '45', '=B1/A1*100'], ['40,000에서 50,000으로 몇 % 변화', '40000', '50000', '=(B1-A1)/A1*100'], ['39,000에서 30% 빼기', '39000', '30', '=A1*(100-B1)/100'], ['50,000에 10% 더하기', '50000', '10', '=A1*(100+B1)/100'], ['30% 뺀 값이 27,300이면 원래 값', '27300', '30', '=A1/(100-B1)*100']];
     const text = `<h2>엑셀 공식</h2><p>A1에 앞 숫자, B1에 뒤 숫자를 넣고 쓰세요.</p><table><thead><tr><th scope="col">구하는 것</th><th scope="col">엑셀 공식</th></tr></thead><tbody>${sheet.map(([t, , , f]) => `<tr><td>${t}</td><td>${f}</td></tr>`).join('')}</tbody></table>` + fold(`<h2>몇 퍼센트인지는 어떻게 계산하나요?</h2><p>일부를 전체로 나누고 100을 곱해요. 250명 중 45명이면 45 ÷ 250 × 100 = 18%예요.</p>
@@ -16,11 +16,9 @@ module.exports = {
 <h2>퍼센트와 퍼센트포인트는 무엇이 다른가요?</h2><p>퍼센트끼리 뺀 차이는 퍼센트포인트(%p)라고 불러요. 이자율이 4%에서 5%가 되면 1%p 오른 것이고, 비율로는 1 ÷ 4 × 100 = 25% 오른 거예요.</p>
 <p class="note">답은 소수점 둘째 자리까지 보여요. 뒤가 더 있으면 앞에 '약'을 붙이고, 복사할 때는 더 긴 숫자를 넣어요.</p>`);
     const script = `
-const KEY='percent',COPY=${JSON.stringify(icon('copy', 'small'))},START=Object.fromEntries(Percent.LINES.flatMap(l=>[[l.id+'-a',$(l.id+'-a').value],[l.id+'-b',$(l.id+'-b').value]]));
+const COPY=${JSON.stringify(icon('copy', 'small'))},START=Object.fromEntries(Percent.LINES.flatMap(l=>[[l.id+'-a',$(l.id+'-a').value],[l.id+'-b',$(l.id+'-b').value]]));
 const all=()=>[...document.querySelectorAll('.pct input')],put=(e,v)=>{e.value=v;e.style.setProperty('--n',Math.max(2,v.length))};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s)all().forEach(e=>{if(typeof s[e.id]==='string')put(e,Percent.tidy(s[e.id]))})}catch(e){}
 function run(){const on=document.activeElement;all().forEach(e=>{const v=Percent.tidy(e.value);if(v!==e.value){const left=e.value.slice(0,e.selectionStart).replace(/[^\\d.]/g,'').length;put(e,v);if(e===on){let i=0,n=0;while(i<v.length&&n<left)if(v[i++]!==',')n++;e.setSelectionRange(i,i)}}else put(e,v)});
-try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(all().map(e=>[e.id,e.value]))))}catch(e){}
 Percent.LINES.forEach(l=>{const box=document.querySelector('[data-line='+l.id+']'),A=$(l.id+'-a').value,B=$(l.id+'-b').value,a=Percent.read(A),b=Percent.read(B),out=box.querySelector('.pct-out');box.querySelector('[data-after="0"]').textContent=Percent.josa(A,l.text[1]);box.querySelector('[data-after="1"]').textContent=Percent.josa(B,l.text[2]);
 const x=a===null||b===null?{stop:'두 칸에 숫자를 넣어 주세요.'}:l.now(a,b);if(x.stop){out.innerHTML='<p class="pct-stop">'+x.stop+'</p>';return}
 const v=Percent.clean(x.value);out.innerHTML='<button type="button" class="pct-copy" data-copy="'+v+'" title="누르면 숫자를 복사해요"><span class="pct-value'+(Percent.show(v).length>10?' is-long':'')+'">'+(Percent.rough(v)?'<small>약</small> ':'')+Percent.show(v)+x.unit+'</span>'+(x.sub?'<span class="pct-sub">'+x.sub+'</span>':'')+COPY+'<span class="copy-say" role="status"></span></button><p class="pct-how">'+x.how+'</p>'})}
