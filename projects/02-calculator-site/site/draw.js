@@ -29,7 +29,7 @@
   api.still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 단추 글자를 잠깐 바꿔 알린다
   const tell = (b, text) => { const s = b.querySelector('[data-t]'); s.dataset.was ||= s.textContent; s.textContent = text; clearTimeout(b.wait); b.wait = setTimeout(() => { s.textContent = s.dataset.was; }, 1800); };
-  api.copy = async (b, text) => { try { await navigator.clipboard.writeText(text); tell(b, '복사했어요'); } catch (e) { tell(b, '복사하지 못했어요'); } };
+  api.tell = tell; api.copy = async (b, text) => { try { await navigator.clipboard.writeText(text); tell(b, '복사했어요'); } catch (e) { tell(b, '복사하지 못했어요'); } };
   const sheet = async data => { try { await navigator.share(data); return true; } catch (e) { return e.name === 'AbortError'; } };
   // 휴대폰은 보내기 창(카톡 등)을 열고, 컴퓨터는 주소를 복사한다
   const sends = touch && !!navigator.share;
@@ -89,6 +89,45 @@
     at('mix')?.addEventListener('click', () => { const on = Array.from({ length: n }, (_, i) => i).filter(i => slot(i)[0]), l = shuffle(on.map(i => slots[i])); on.forEach((i, k) => { slots[i] = l[k]; }); told = '번호를 섞었어요.'; paint(); change(); });
     const set = (l, count = l.length) => { slots = l.map((s, i) => cut(s, i)); n = Math.min(max, Math.max(min, count)); open = false; told = ''; paint(); };
     list.replaceChildren(); paint(); return { get n() { return n; }, get all() { return all(); }, get names() { return slots.slice(0, n).map(s => s?.[0] || s?.[1] ? s[0] + s[1] : ''); }, set, paint: () => paint(true) };
+  };
+  // 뽑을 것을 한 줄에 하나씩 적는 칸(build.js의 entries). 엔터로 다음 줄, 명단은 아무 칸에 붙여 넣거나 창에서 한꺼번에 넣는다
+  // 줄은 '초밥'이나 '초밥*2'. tint(몇째, 모두) → 앞의 점 색, share가 있으면 몇 배로 할지 고를 수 있다
+  api.entries = ({ max, tint, change, share = false }) => {
+    const at = id => document.getElementById(id), list = at('ent-list'), $say = at('ent-say'), title = at('ent-title').dataset.unit, more = share ? at('ent-more') : null; let rows = [], told = '';
+    const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+    const read = lines => lines.slice(0, max).map(s => { const it = item(s); return { name: it.name, n: Math.min(100, it.n) }; }), full = () => rows.filter(r => r.name), lines = () => full().map(r => r.n > 1 ? `${r.name}*${r.n}` : r.name);
+    const seen = r => full().indexOf(r), sum = () => full().reduce((a, r) => a + r.n, 0), on = () => !!more?.checked;
+    // 색과 확률처럼 다른 줄이 바뀌면 함께 바뀌는 것만 다시 쓴다
+    function talk() {
+      const n = full().length, all = sum(); rows.forEach(r => { if (!r.el) return; const i = seen(r); r.dot.style.setProperty('--c', i < 0 ? 'transparent' : tint(i, n)); if (r.rate) { r.rate.textContent = i < 0 ? '' : `${(r.n / all * 100).toFixed(all > 99 ? 1 : 0)}%`; r.much.textContent = r.n; r.less.disabled = r.n < 2; r.plus.disabled = r.n > 99; } });
+      at('ent-n').textContent = n || ''; $say.textContent = told; at('ent-add').hidden = rows.length >= max; at('ent-mix').hidden = n < 3;
+    }
+    const touched = () => { told = ''; talk(); change(lines()); };
+    const icon = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
+    const press = (label, d, f) => { const b = make('button', 'ent-btn'); b.type = 'button'; b.setAttribute('aria-label', label); b.append(icon(d)); b.addEventListener('click', f); return b; };
+    const focus = i => { const e = rows[Math.max(0, Math.min(rows.length - 1, i))]?.input; if (e) { e.focus(); e.scrollIntoView({ block: 'nearest' }); } };
+    function add(i, r = { name: '', n: 1 }) { if (rows.length >= max) return; rows.splice(i, 0, r); list.insertBefore(row(r), list.children[i] || null); talk(); }
+    function drop(r, back) { const i = rows.indexOf(r); if (rows.length < 3) { r.name = ''; r.n = 1; r.input.value = ''; } else { rows.splice(i, 1); r.el.remove(); } touched(); if (back) focus(i - 1); }
+    function row(r) {
+      const li = r.el = make('li'), input = r.input = make('input'); r.dot = make('i', 'ent-dot'); Object.assign(input, { type: 'text', value: r.name, maxLength: 30, autocomplete: 'off', spellcheck: false, placeholder: title, enterKeyHint: 'next' }); input.setAttribute('aria-label', title); const label = make('label'); label.append(r.dot, input); li.append(label);
+      input.addEventListener('input', e => { e.stopPropagation(); r.name = input.value.replace(/\s+/g, ' ').trim(); touched(); });
+      // '초밥*2'라고 쓰던 사람도 그대로 쓸 수 있다
+      input.addEventListener('change', e => { e.stopPropagation(); const it = share ? item(r.name) : null; if (!it || it.name === r.name) return; r.name = it.name; r.n = Math.min(100, it.n); input.value = r.name; more.checked = true; paint(); touched(); });
+      input.addEventListener('keydown', e => { if (e.isComposing) return; const i = rows.indexOf(r); if (e.key === 'Enter') { e.preventDefault(); input.dispatchEvent(new Event('change')); if (i === rows.length - 1 || rows[i + 1].name) add(i + 1); focus(i + 1); } else if (e.key === 'Backspace' && !input.value && rows.length > 2) { e.preventDefault(); drop(r, true); } else if (e.key === 'ArrowDown') { e.preventDefault(); focus(i + 1); } else if (e.key === 'ArrowUp') { e.preventDefault(); focus(i - 1); } });
+      input.addEventListener('paste', e => { const l = names(e.clipboardData?.getData('text') || '', max + 1); if (l.length < 2) return; e.preventDefault(); const i = rows.indexOf(r), room = max - (rows.length - (r.name ? 0 : 1)), put = read(l).slice(0, room); rows.splice(r.name ? i + 1 : i, r.name ? 0 : 1, ...put); if (more && put.some(x => x.n > 1)) more.checked = true; paint(); touched(); told = l.length > room ? `${max}개까지라서 ${put.length}개만 넣었어요.` : `${put.length}개를 넣었어요.`; talk(); focus(i + put.length); });
+      if (on()) { const step = d => { r.n = Math.max(1, Math.min(100, r.n + d)); touched(); }; r.rate = make('span', 'ent-rate'); r.much = make('span', 'ent-much'); r.less = press('줄이기', 'M5 12h14', () => step(-1)); r.plus = press('늘리기', 'M12 5v14M5 12h14', () => step(1)); const set = make('span', 'ent-set'); set.append(r.less, r.much, r.plus); li.append(r.rate, set); } else r.rate = null;
+      li.append(press('지우기', 'M18 6 6 18M6 6l12 12', () => drop(r))); return li;
+    }
+    function paint() { while (rows.length < 2) rows.push({ name: '', n: 1 }); list.classList.toggle('is-share', on()); list.replaceChildren(...rows.map(row)); talk(); }
+    const set = l => { rows = read(l); told = ''; if (more) more.checked = rows.some(r => r.n > 1); paint(); };
+    at('ent-add').addEventListener('click', () => { const i = rows.findIndex(r => !r.name); if (i < 0) add(rows.length); focus(i < 0 ? rows.length - 1 : i); });
+    at('ent-mix').addEventListener('click', () => { rows = shuffle(full()); paint(); touched(); told = '순서를 섞었어요.'; talk(); });
+    more?.addEventListener('change', e => { e.stopPropagation(); if (!more.checked) rows.forEach(r => { r.n = 1; }); paint(); touched(); }); more?.addEventListener('input', e => e.stopPropagation());
+    // 한꺼번에 넣는 창
+    const text = at('names'), put = at('paste-go'), shut = () => at('paste').close(), look = () => { const l = names(text.value, 1000); put.disabled = l.length < 2 || l.length > max; put.textContent = l.length > 1 ? `${l.length}개 넣기` : '넣기'; at('paste-say').textContent = l.length > max ? `${l.length}개예요. ${max}개까지 넣을 수 있어요.` : ''; return l; };
+    at('paste-open').addEventListener('click', () => { text.value = lines().join('\n'); look(); at('paste').showModal(); text.focus(); text.select(); }); text.addEventListener('input', e => { e.stopPropagation(); look(); }); at('paste-close').addEventListener('click', shut); at('paste').addEventListener('click', e => { if (e.target === at('paste')) shut(); });
+    put.addEventListener('click', () => { const l = look(); if (put.disabled) return; shut(); set(l); told = `${l.length}개를 넣었어요.`; touched(); });
+    return { set, talk, get lines() { return lines(); } };
   };
   // 뽑기 도구 화면에 똑같이 있는 단추
   api.setup = () => {

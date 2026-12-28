@@ -28,6 +28,12 @@ const assert = require('assert');
   let now = 0; for (let i = 0; i < 6000; i++) { const items = range(2 + D.pick(99)).map(k => ({ name: `${k}`, n: 1 + D.pick(5) })), r = W.spin(items, now); assert.equal(W.under(items, r.deg), r.index); assert.ok(r.deg - now >= 2160 && r.deg - now < 2521); now = r.deg % 360; }
   { const items = [1, 2, 3, 4].map(n => ({ name: '', n })), h = [0, 0, 0, 0]; for (let i = 0; i < 50000; i++) h[W.spin(items).index]++; even(h, [5000, 10000, 15000, 20000], 35); }
   assert.equal(W.read({ w: ['가'] }), null); assert.equal(W.read({ w: ['가', 1] }), null); assert.equal(W.read(null), null); assert.deepEqual(W.read({ w: ['가', '나'] }), ['가', '나']);
+  // 어떻게 돌려도(빠르기, 시간, 거꾸로) 먼저 뽑은 칸에 서고, 멈출 때까지 한 방향으로만 가고, 시작한 자리에서 이어진다
+  for (let i = 0; i < 3000; i++) { const items = range(2 + D.pick(99)).map(k => ({ name: `${k}`, n: 1 + D.pick(5) })), { index, stop } = W.choose(items), dir = D.pick(2) ? 1 : -1, from = D.pick(36000) / 100, m = W.travel(from, stop, { secs: 2.6 + D.pick(70) / 10, up: [.35, .01, .001][D.pick(3)], speed: 700 + D.pick(1000), dir }); assert.equal(W.under(items, m.at(m.secs)), index); assert.ok(Math.abs(m.at(0) - from) < 1e-9 && m.secs > .8 && m.secs < 14, `${m.secs}`); let was = from; for (let t = 0; t <= m.secs; t += .05) { const now = m.at(t); assert.ok((now - was) * dir >= -1e-9); was = now; } }
+  { const p = W.pegs(range(5).map(() => ({ name: '', n: 1 }))); assert.equal(p.length, 15); assert.equal(W.pegs(range(100).map(() => ({ name: '', n: 1 }))).length, 100); }
+  // 칸 색마다 글자가 읽힌다(큰 굵은 글자 기준 3 이상). 이웃한 칸은 색이 다르다
+  for (const k in W.THEMES) { for (const c of W.THEMES[k]) { const a = W.light(c), b = W.light(W.ink(c)); assert.ok((Math.max(a, b) + .05) / (Math.min(a, b) + .05) >= 3, `${k} ${c}`); } for (let n = 2; n <= 100; n++) range(n).forEach(i => assert.notEqual(W.color(k, i, n), W.color(k, (i + 1) % n, n), `${k} ${n} ${i}`)); }
+  assert.equal(W.theme('없는 색'), 'vivid'); assert.equal(W.theme('constructor'), 'vivid');
   // 받은 이름은 글자로만 넣는다. 쪽에는 스크립트가 찾는 칸이 모두 있고, 주소를 지우는 코드가 광고 코드보다 먼저다
   for (const f of ['ladder', 'wheel', 'pinball']) {
     const js = x.readFileSync(at + 'draw.js', 'utf8') + x.readFileSync(at + f + '.js', 'utf8'), h = x.readFileSync(at + f + '.html', 'utf8'); assert.ok(!/innerHTML|insertAdjacentHTML|document\.write/.test(js), f);

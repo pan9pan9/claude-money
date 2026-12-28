@@ -99,7 +99,16 @@
       else for (let d = 1; d <= deep; d++) { const v = m.seek(d, -Infinity, Infinity, 0), x = m.memo.get(g.key)?.[3]; if (x && l.includes(x)) best = x; if (Math.abs(v) > MATE - 200 && d > 3) break; }
     } catch (e) { if (e !== STOP) throw e; const x = m.memo.get(g.key)?.[3]; if (!blur && x && l.includes(x)) best = x; } think.seen = m.seen; return uci(best);
   }
-  const api = { START, MEN, LEVELS: Object.keys(LEVEL), SQUARES, Board, replay, think, worth, sq, at, from, to, up, sort, uci };
+  // 기보로 적는다. 수마다 { text 'Nxf3+', man 움직인 말, side, took 잡았나, check }
+  function score(list, fen) {
+    const g = new Board(fen), out = []; for (const u of list) {
+      const l = g.legal(), m = l.find(m => uci(m) === u); if (m === undefined) break; const f = from(m), t = to(m), v = Math.abs(g.b[f]), side = g.side, took = !!g.b[t] || sort(m) === 1; let s;
+      if (sort(m) === 2) s = t > f ? 'O-O' : 'O-O-O'; else if (v === 1) s = (took ? sq(f)[0] + 'x' : '') + sq(t) + (up(m) ? '=' + MEN[up(m)].toUpperCase() : '');
+      else { const same = l.filter(x => x !== m && to(x) === t && Math.abs(g.b[from(x)]) === v).map(from), file = same.some(q => (q & 7) === (f & 7)), rank = same.some(q => q >> 4 === f >> 4); s = MEN[v].toUpperCase() + (!same.length ? '' : !file ? sq(f)[0] : !rank ? sq(f)[1] : sq(f)) + (took ? 'x' : '') + sq(t); }
+      g.play(m); const check = g.check; out.push({ text: s + (check ? g.legal().length ? '+' : '#' : ''), man: v, side, took, check });
+    } return out;
+  }
+  const api = { score, START, MEN, LEVELS: Object.keys(LEVEL), SQUARES, Board, replay, think, worth, sq, at, from, to, up, sort, uci };
   if (typeof module !== 'undefined') module.exports = api; else root.Chess = api;
   if (typeof document === 'undefined' && typeof root.postMessage === 'function' && typeof module === 'undefined') root.onmessage = ({ data }) => root.postMessage({ id: data.id, m: think(data.moves, data) });
 })(typeof self !== 'undefined' ? self : globalThis);

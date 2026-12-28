@@ -1,6 +1,8 @@
 /* 스도쿠. 자리 잡기는 game.css와 함께 쓴다 */
 .is-sudoku .game-main{max-width:max(320px,min(600px,calc(100vh - 400px)))}
-.is-sudoku .game-now{min-height:56px}
+.is-sudoku .game-now{flex-direction:column;gap:var(--ds-space-4);min-height:64px}
+.sd-extra{font-size:var(--ds-type-label);line-height:var(--ds-line-ui);color:var(--ds-text-sub)}
+.sd-extra:empty{display:none}
 .is-sudoku .game-now .draw-say.is-long{font-size:var(--ds-type-body);font-weight:var(--ds-weight-name);line-height:var(--ds-line-ui);word-break:keep-all;text-wrap:balance}
 .is-sudoku .game-board{border-radius:0;background:var(--ds-surface);cursor:pointer;touch-action:manipulation}
 .sd-cell{fill:var(--ds-surface)}
@@ -14,6 +16,8 @@
 .sd-no,.sd-memo{font-family:var(--ds-font-family);text-anchor:middle}
 .sd-no{font-weight:400;fill:var(--ds-palette-brand-500)}
 .sd-no.is-given{font-weight:700;fill:var(--ds-palette-gray-900)}
+.sd-no.is-new{transform-box:fill-box;transform-origin:center;animation:sd-put .2s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sd-put{from{transform:scale(1.6);opacity:.3}}
 .sd-no.is-wrong{fill:var(--ds-palette-red-600)}
 .sd-memo{fill:var(--ds-palette-gray-500)}
 .sd-memo.is-same{font-weight:700;fill:var(--ds-palette-gray-900)}
@@ -22,6 +26,8 @@
 .sd-pad button:hover{background:var(--ds-fill-hover)}
 .sd-pad button:disabled{color:var(--ds-palette-gray-300);background:var(--ds-surface-sub);cursor:default}
 .sd-pad button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.sd-pad button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sd-pad.is-pen button{color:var(--ds-text-mute);font-size:var(--ds-type-body)}
 .sd-pad small{font-size:var(--ds-type-tiny);font-weight:var(--ds-weight-body);line-height:1.2;color:var(--ds-text-mute)}
 .sd-pad small:empty{display:none}
 .is-sudoku .game-acts .ds-button[aria-pressed=true]{background:var(--ds-picked);color:var(--ds-picked-text)}
@@ -31,6 +37,12 @@
 .sd-count output{min-width:48px;text-align:center;font-size:var(--ds-type-large);font-weight:var(--ds-weight-strong)}
 .is-sudoku :is(.game-main,.game-side,.game-acts) [hidden]{display:none}
 .sd-more{display:grid;justify-items:start;gap:var(--ds-gap-near)}
+.sd-week{margin-top:var(--ds-gap-near)}
+.sd-dots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;font-size:var(--ds-type-tiny);color:var(--ds-text-mute);text-align:center}
+.sd-dots b{display:grid;place-items:center;width:28px;height:28px;margin-top:var(--ds-space-4);border-radius:var(--ds-radius-full);font-size:var(--ds-type-small);font-weight:var(--ds-weight-name)}
+.sd-dots .is-on b{background:var(--ds-palette-accent-300);color:var(--ds-text);font-weight:var(--ds-weight-strong)}
+.sd-dots .is-today b{background:var(--ds-fill);color:var(--ds-text)}
+@media (prefers-reduced-motion:reduce){.sd-no.is-new{animation:none}}
 @media (max-width:767px){
   .is-sudoku .game-now{min-height:72px}
   .is-sudoku .game-now .draw-say.is-long{font-size:var(--ds-type-label)}

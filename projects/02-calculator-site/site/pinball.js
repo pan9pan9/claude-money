@@ -66,11 +66,11 @@
     // 높이마다 닿을 수 있는 것만 모아 둔다
     const ROW = 2, still = []; const put = (a, b, o) => { for (let k = Math.max(0, Math.floor((a - 1) / ROW)); k <= Math.floor((b + 1) / ROW); k++) (still[k] ||= { lines: [], pegs: [] })[o.r ? 'pegs' : 'lines'].push(o); };
     for (const l of c.lines) put(Math.min(l.ay, l.by), Math.max(l.ay, l.by), l); for (const p of c.pegs) put(p.y - p.r, p.y + p.r, p);
-    const me = { items, seed, owner, n, R, course: c, x, y, u, v, inn, order, times, time: 0, step: 0, moving: moving(c, 0), done: false, go, run };
+    const me = { items, seed, owner, n, R, course: c, x, y, u, v, inn, order, times, time: 0, step: 0, hit: 0, moving: moving(c, 0), done: false, go, run };
 
     // 구슬 i를 (nx, ny) 쪽으로 밀어내고 튕긴다. (mx, my)는 부딪힌 것의 빠르기
     function bounce(i, nx, ny, deep, mx, my, spring, kick) {
-      x[i] += nx * deep; y[i] += ny * deep; const du = u[i] - mx, dv = v[i] - my, vn = du * nx + dv * ny; if (vn >= 0 && !kick) return;
+      x[i] += nx * deep; y[i] += ny * deep; const du = u[i] - mx, dv = v[i] - my, vn = du * nx + dv * ny; if (vn >= 0 && !kick) return; if (-vn > me.hit || kick) me.hit = Math.max(-vn, kick || 0);
       const j = kick ? Math.max(kick, -vn * .8) - Math.min(vn, 0) : -vn * (1 + (vn < -1.2 ? spring : 0)); u[i] += j * nx; v[i] += j * ny;
     }
     function line(i, l, mx, my, w, cx, cy, spring) {
@@ -184,8 +184,8 @@
   }
 
   api.start = () => {
-    const $ = id => document.getElementById(id), SAMPLE = ['지민', '서준', '하은', '도윤', '서연', '민준', '지우', '유나'], KEY = 'pinball', view = $('view'), HOLD = 2.6;
-    let list = SAMPLE, items = [], key = seed(), game, scout, won = null, going = false, fast = false, given = false, note = '', before = null, out = [], cam = 0, rate = 1, age = 0, last = 0, loop = 0, film = null, video = null;
+    const $ = id => document.getElementById(id), P = root.Party, SAMPLE = ['지민', '서준', '하은', '도윤', '서연', '민준', '지우', '유나'], KEY = 'pinball', view = $('view'), HOLD = 2.6;
+    let list = SAMPLE, items = [], key = seed(), game, scout, won = null, going = false, fast = false, given = false, note = '', before = null, out = [], cam = 0, rate = 1, age = 0, last = 0, loop = 0, film = null, video = null, heard = 0;
     const mode = () => $('mode').value, count = () => Number($('count').value), text = (b, s) => { $(b).querySelector('[data-t]').textContent = s; }, name = i => items[i].name;
     const screen = () => { const p = Math.min(3, devicePixelRatio || 1), w = view.clientWidth, h = view.clientHeight, a = Math.round(w * p), b = Math.round(h * p); if (view.width !== a || view.height !== b) { view.width = a; view.height = b; } const f = frame(a, b, p * Math.max(1, Math.min(2, h / 600))); $('roll').style.left = (f.left + W * f.k / 2) / p + 'px'; return f; };
     // 앞선 구슬을 따라간다. 도착선이 보이면 거기 멈춘다
@@ -199,12 +199,14 @@
     function look() { const until = performance.now() + 5; while (!scout.done && !scout.end && performance.now() < until) { scout.go(); if (verdict(mode(), count(), scout)) scout.end = scout.time; } }
     function tick(now) {
       if (!going && !won) return; const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; look(); rate += (pace() - rate) * Math.min(1, dt * 10);
-      let left = dt * rate + (tick.rest || 0); while (left >= DT) { left -= DT; if (!game.done) game.go(); if (!won) settle(); } tick.rest = left;
+      let left = dt * rate + (tick.rest || 0); while (left >= DT) { left -= DT; if (!game.done) game.go(); if (!won) settle(); } tick.rest = left; noise();
       const f = screen(), to = aim(f); cam += (to - cam) * Math.min(1, dt * 5 * Math.max(1, rate)); if (won) age += dt; paint(); if (film) film.draw(dt);
       if (won && age > HOLD + 1.4) { loop = 0; film?.stop(); return; } loop = requestAnimationFrame(tick);
     }
-    function settle() { const r = verdict(mode(), count(), game); if (!r) return; won = r; going = false; age = 0; view.paper = null; if (!given && !film && mode() !== 'order') out.push(...r.map(name)); show(); }
-    function make() { items = balls(list); if (items.length < 2) return; game = race(items, key); scout = race(items, key); won = null; going = false; fast = false; age = 0; rate = 1; tick.rest = 0; view.paper = null; }
+    // 부딪힌 세기만큼 소리를 낸다. 셈에는 손대지 않는다. 도착할 때마다 한 음씩 높아진다
+    function noise() { if (game.hit > 1.5) P.sound.hit(Math.min(1, game.hit / 14), 1100 + game.hit % 1 * 1300); game.hit = 0; if (game.order.length > heard) { heard = game.order.length; if (going) P.sound.step(heard + 4); } }
+    function settle() { const r = verdict(mode(), count(), game); if (!r) return; won = r; going = false; age = 0; view.paper = null; P.sound.win(); if (!film) P.confetti(view.parentNode, { from: [.5, .55] }); if (!given && !film && mode() !== 'order') out.push(...r.map(name)); show(); }
+    function make() { items = balls(list); if (items.length < 2) return; heard = 0; game = race(items, key); scout = race(items, key); won = null; going = false; fast = false; age = 0; rate = 1; tick.rest = 0; view.paper = null; }
     function roll(film = false) {
       if (items.length < 2) return; make(); going = true; if (!film) video = null;
       if (D.still() && !film) return skip(); show(); $('board').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); last = performance.now(); cancelAnimationFrame(loop); loop = requestAnimationFrame(tick);
@@ -246,16 +248,16 @@
       roll(true); film.draw(0); rec.start(1000);
     }
 
-    const form = document.querySelector('form');
+    const form = document.querySelector('form'), ent = D.entries({ max: MAX, share: true, tint: D.color, change: l => { list = l; before = null; out = []; fresh(); store(); } });
+    form.addEventListener('submit', e => e.preventDefault());
     form.addEventListener('input', e => {
-      if (e.target.id === 'names') { list = D.names(e.target.value, MAX); before = null; out = []; } else if (e.target.id !== 'mode' && e.target.id !== 'count') return;
+      if (e.target.id !== 'mode' && e.target.id !== 'count') return;
       fresh(); store();
     });
-    $('names').addEventListener('focus', () => { if (list === SAMPLE) $('names').select(); });
     $('roll').addEventListener('click', () => roll()); view.addEventListener('click', () => { if (!going && !won) roll(); });
     $('again').addEventListener('click', () => { if (!given) key = seed(); roll(); });
-    $('minus').addEventListener('click', () => { before ||= list; const gone = new Set(won); list = list.filter((_, i) => !gone.has(i)); $('names').value = list.join('\n'); key = seed(); fresh(); roll(); });
-    $('reset').addEventListener('click', () => { if (before) { list = before; before = null; $('names').value = list.join('\n'); } out = []; fresh(); });
+    $('minus').addEventListener('click', () => { before ||= list; const gone = new Set(won); list = list.filter((_, i) => !gone.has(i)); ent.set(list); key = seed(); fresh(); roll(); });
+    $('reset').addEventListener('click', () => { if (before) { list = before; before = null; ent.set(list); } out = []; fresh(); });
     $('fast').addEventListener('click', () => { fast = !fast; $('fast').setAttribute('aria-pressed', fast); }); $('skip').addEventListener('click', skip);
     $('edit').addEventListener('click', () => { given = false; D.forget(); key = seed(); load(); fresh(); });
     $('copy').addEventListener('click', e => { const m = mode(); D.copy(e.currentTarget, `핀볼 뽑기 결과 (${MODES[m]}, 모두 ${items.length}명)\n` + won.map((p, i) => `${m === 'last' ? '꼴찌' : m === 'nth' ? `${count()}등` : `${i + 1}등`}: ${name(p)}`).join('\n')); });
@@ -264,8 +266,8 @@
     $('film').addEventListener('click', e => { if (video) return D.file(e.currentTarget, video, video.name); try { record(); } catch (err) { film = null; if (going) skip(); sorry(); } });
     new ResizeObserver(() => { if (game && !going) paint(); }).observe(view);
 
-    function load() { const s = D.kept(KEY), ok = read({ ...s, s: [0, 0, 0, 0] }); list = ok ? ok.list : SAMPLE; $('mode').value = ok ? ok.mode : 'win'; $('count').value = ok ? ok.count : 1; $('names').value = list.join('\n'); }
-    D.setup(); load(); const got = read(D.given()); if (got) { list = got.list; $('mode').value = got.mode; $('count').value = got.count; $('names').value = list.join('\n'); if (got.old) D.forget(); else { given = true; key = got.seed; } }
+    function load() { const s = D.kept(KEY), ok = read({ ...s, s: [0, 0, 0, 0] }); list = ok ? ok.list : SAMPLE; $('mode').value = ok ? ok.mode : 'win'; $('count').value = ok ? ok.count : 1; ent.set(list); }
+    D.setup(); P.button(); load(); const got = read(D.given()); if (got) { list = got.list; $('mode').value = got.mode; $('count').value = got.count; ent.set(list); if (got.old) D.forget(); else { given = true; key = got.seed; } }
     fresh(); if (got) { note = given ? '받은 핀볼이에요. 굴리면 보낸 사람과 똑같이 나와요.' : '예전 링크라 그때 경기는 볼 수 없어요. 새로 굴려 주세요.'; show(); note = ''; }
   };
   root.Pinball = api;

@@ -29,6 +29,14 @@
 .ch-up button:hover{background:var(--ds-palette-board-300)}
 .ch-up button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
 .ch-up svg{display:block;width:100%;height:100%}
+.ch-list{position:relative;display:grid;grid-template-columns:32px repeat(2,minmax(0,1fr));align-items:center;max-height:232px;overflow-y:auto;font-size:var(--ds-type-label);font-variant-numeric:tabular-nums}
+.ch-list>span{color:var(--ds-text-mute);font-size:var(--ds-type-small)}
+.ch-list button{display:flex;align-items:center;gap:var(--ds-space-2);min-width:0;height:36px;padding:0 var(--ds-space-8);border:0;border-radius:var(--ds-radius-inner);background:none;color:var(--ds-text);font:inherit;cursor:pointer}
+.ch-list button:hover{background:var(--ds-fill)}
+.ch-list button.is-now{background:var(--ds-on);color:var(--ds-on-text);font-weight:var(--ds-weight-strong)}
+.ch-list button:focus-visible{outline:none;box-shadow:var(--ds-focus-in)}
+.ch-list svg{flex:none;width:18px;height:20px}
+.ch-notes .ds-button{margin:var(--ds-space-8) calc(var(--ds-space-16)*-1) 0}
 @media (max-width:767px){
   .ch-took svg{width:18px;height:20px}
 }

@@ -39,7 +39,7 @@
     return { target: new M.StreamTarget(writable, { chunked: true }), blob: type => new Blob(list.map((b, i) => b instanceof Blob ? b : (b || new Uint8Array(P)).subarray(0, Math.min(P, end - i * P))), { type }) };
   }
   // 여러 파일 줄과 진행 막대. run(it, tell, stop)이 { blob, ext, say }를 돌려준다
-  function queue({ need, tail, run, look, ready }) {
+  function queue({ need, open: opener = f => open(f, need), limit = 20, tail, run, look, ready }) {
     const items = []; let busy = false, stop = null, wake = null; const say = t => { $('status').textContent = t; };
     const link = it => it.url ||= URL.createObjectURL(it.out.blob);
     function row(it) {
@@ -47,14 +47,16 @@
     }
     function info(it) { it.li.querySelector('.file-info').textContent = it.on ? it.say || '' : it.bad || (it.out ? it.out.say : look(it)); it.li.classList.toggle('is-bad', !!it.bad); }
     // 시간을 잘못 적으면 누르기 전에 바로 알린다
-    function when() { const s = items.map(i => span($('from').value, $('to').value, i.sec)), bad = s.find(x => x.bad); $('span-say').textContent = bad ? bad.bad : items.length === 1 && s[0].cut ? `${clock(s[0].b - s[0].a)} 길이로 저장해요.` : ''; ['from', 'to'].forEach(k => $(k).setAttribute('aria-invalid', !!bad)); }
+    function when() { const s = items.filter(i => i.sec > 0).map(i => span($('from').value, $('to').value, i.sec)), bad = s.find(x => x.bad); $('span-say').textContent = bad ? bad.bad : items.length === 1 && s[0]?.cut ? `${clock(s[0].b - s[0].a)} 길이로 저장해요.` : ''; ['from', 'to'].forEach(k => $(k).setAttribute('aria-invalid', !!bad)); }
     function paint() {
       $('list').replaceChildren(...items.map(row)); const done = items.filter(i => i.out), one = items.length === 1 ? items[0] : null; $('go').disabled = busy || !items.some(i => !i.dead); $('go').hidden = busy || items.length > 0 && items.every(i => i.out || i.bad); $('stop').hidden = !busy; $('all').hidden = busy || done.length < 2; $('all').lastChild.textContent = `${done.length}개 모두 저장 (ZIP)`;
-      $('get').hidden = busy || done.length !== 1 || items.length !== 1; $('sum').textContent = items.length > 1 ? `파일 ${items.length}개` : ''; const p = $('play'); p.hidden = !one || busy; if (one) p.classList.toggle('is-sound', !one.v); if (one && !busy) { const src = one.out ? link(one) : one.raw ||= URL.createObjectURL(one.file); if (p.getAttribute('src') !== src) p.src = src; } else p.pause(); $('here').hidden = !one || busy; when(); ready?.(items, busy);
+      $('get').hidden = busy || done.length !== 1 || items.length !== 1; $('sum').textContent = items.length > 1 ? `파일 ${items.length}개` : ''; const p = $('play'); p.hidden = !one || busy || !!(one.out ? one.out.blind : one.blind); if (one) p.classList.toggle('is-sound', !!one.a && !one.v); if (one && !busy) { const src = one.out ? link(one) : one.raw ||= URL.createObjectURL(one.file); if (p.getAttribute('src') !== src) p.src = src; } else p.pause?.(); if ($('here')) { $('here').hidden = p.hidden; when(); } ready?.(items, busy);
     }
+    // 브라우저가 못 보여 주는 형식이면 미리 보기를 감춘다. 바꾸는 것은 된다
+    $('play').addEventListener('error', () => { const it = items[0]; if (it) (it.out || it).blind = true; $('play').hidden = true; if ($('here')) $('here').hidden = true; });
     I.drop(async files => {
       if (busy) return; busy = true; $('errs').replaceChildren(); $('go').disabled = true;
-      for (const f of files) { say('파일 여는 중'); try { if (items.length >= 20) throw new Say('한 번에 20개까지 넣을 수 있어요.'); items.push(await open(f, need)); } catch (e) { $('errs').append(I.banner(f.name + ': ' + (e instanceof Say ? e.message : '파일을 열지 못했어요.'))); } }
+      for (const f of files) { say('파일 여는 중'); try { if (items.length >= limit) throw new Say(`한 번에 ${limit}개까지 넣을 수 있어요.`); items.push(await opener(f)); } catch (e) { $('errs').append(I.banner(f.name + ': ' + (e instanceof Say ? e.message : '파일을 열지 못했어요.'))); } }
       busy = false; say(''); paint();
     });
     const stale = () => { if (busy) return; items.forEach(i => { i.bad = ''; if (i.out) { if (i.url) URL.revokeObjectURL(i.url); i.out = i.url = null; } }); say(''); paint(); };
@@ -64,7 +66,7 @@
       for (const it of items) {
         if (halt) break; it.on = true; it.li.querySelector('.media-bar').hidden = false; const from = performance.now(), i = it.li.querySelector('.media-bar i');
         const tell = (p, note = '') => { const t = (performance.now() - from) / 1000, left = p > .03 && t > 2 ? t / p * (1 - p) : 0; i.style.width = p * 100 + '%'; it.say = `${Math.floor(p * 100)}%${left > 1 ? ` · ${clock(left)} 남음` : ''}${note}`; info(it); }; tell(0);
-        try { const r = await run(it, tell, f => { stop = f; }); it.out = { ...r, name: name(safeName(it.name.replace(/\.[^.]+$/, ''), '파일') + tail(), r.ext) }; }
+        try { const r = await run(it, tell, f => { stop = f; }); it.out = { at: $('from') ? span($('from').value, $('to').value, it.sec).a || 0 : 0, ...r, name: name(safeName(it.name.replace(/\.[^.]+$/, ''), '파일') + tail(), r.ext) }; }
         catch (e) { if (!halt) { it.bad = e instanceof Say ? e.message : '이 파일은 바꾸지 못했어요. 이 브라우저가 못 읽는 형식일 수 있어요. 크롬이나 엣지에서 다시 해 보세요.'; if (!(e instanceof Say)) console.warn(e); } }
         stop = null; it.on = false; info(it); it.li.querySelector('.media-bar').hidden = true;
       }
@@ -74,16 +76,17 @@
     });
     $('get').addEventListener('click', () => { const o = items[0].out; I.save(o.blob, o.name); });
     $('all').addEventListener('click', async () => { const ok = items.filter(i => i.out), n = ok.reduce((a, i) => a + i.out.blob.size, 0); if (n > 1.5e9) { say('합쳐서 1.5GB가 넘어요. 하나씩 저장해 주세요.'); return; } say('묶는 중'); try { const files = []; for (const i of ok) files.push({ name: i.out.name, bytes: new Uint8Array(await i.out.blob.arrayBuffer()) }); I.save(new Blob(zip(files), { type: 'application/zip' }), '도구팡.zip'); say(''); } catch (e) { say('묶지 못했어요. 하나씩 저장해 주세요.'); } });
-    ['from', 'to'].forEach(k => $(k).addEventListener('input', stale));
+    ['from', 'to'].forEach(k => $(k)?.addEventListener('input', stale));
     // 보던 곳을 시작이나 끝으로. 바꾼 결과를 보고 있었으면 원본의 시간으로 되돌려 적는다
-    $('here').querySelectorAll('[data-at]').forEach(b => b.addEventListener('click', () => { const p = $('play'), it = items[0]; if (!it || busy) return; const t = Math.min(it.sec, p.currentTime + (it.out ? it.out.at || 0 : 0)), d = Math.floor(t * 10) / 10; $(b.dataset.at).value = clock(Math.floor(d)) + (d % 1 ? '.' + Math.round(d % 1 * 10) : ''); const was = !!it.out; stale(); if (was) p.addEventListener('loadedmetadata', () => { p.currentTime = t; }, { once: true }); })); addEventListener('beforeunload', e => { if (busy) e.preventDefault(); });
+    $('here')?.querySelectorAll('[data-at]').forEach(b => b.addEventListener('click', () => { const p = $('play'), it = items[0]; if (!it || busy) return; const t = Math.min(it.sec, p.currentTime + (it.out ? it.out.at || 0 : 0)), d = Math.floor(t * 10) / 10; $(b.dataset.at).value = clock(Math.floor(d)) + (d % 1 ? '.' + Math.round(d % 1 * 10) : ''); const was = !!it.out; stale(); if (was) p.addEventListener('loadedmetadata', () => { p.currentTime = t; }, { once: true }); })); addEventListener('beforeunload', e => { if (busy) e.preventDefault(); });
     paint(); root.MediaUI = { items, get busy() { return busy; } }; return { stale, paint, items };
   }
   const part = it => { const s = span($('from').value, $('to').value, it.sec); if (s.bad) throw new Say(s.bad); return s; };
+  const blobOf = (b, type) => b instanceof Blob ? b.slice(0, b.size, type) : new Blob([b], { type });
   async function convert(M, o, tell, stop) {
     // 결과가 크면 메모리에 다 담지 않고 조각으로 나누어 담는다
     const big = o.big > 2e8 ? pages(M) : null, target = big ? big.target : new M.BufferTarget(), output = new M.Output({ format: o.format, target }), c = await M.Conversion.init({ input: o.input, output, video: o.video, audio: o.audio, showWarnings: false, ...(o.span.cut ? { trim: { start: o.span.a, end: o.span.b } } : {}) });
-    if (!c.isValid || o.keep && c.discardedTracks.some(d => d.track === o.keep)) throw Error('discarded ' + c.discardedTracks.map(d => d.reason)); let halted = false; stop(() => { halted = true; c.cancel(); }); c.onProgress = tell; await c.execute(); if (halted) throw Error('halt'); return big ? big.blob() : new Blob([target.buffer]);
+    if (!c.isValid || o.keep && c.discardedTracks.some(d => d.track === o.keep)) throw Error('discarded ' + c.discardedTracks.map(d => d.reason)); let halted = false; stop(() => { halted = true; c.cancel(); }); c.onProgress = p => tell(p); await c.execute(); if (halted) throw Error('halt'); return big ? big.blob() : target.buffer;
   }
 
   api.shrink = () => {
@@ -104,13 +107,13 @@
       if (p.least) throw new Say(`${clock(sec)} 길이는 ${size(bytes)}에 담을 수 없어요. ${Math.ceil(p.least / 1e6)}MB 이상으로 하거나 짧게 잘라 주세요.`);
       let buf, aim = Math.min(bytes, (p.video + sound) * sec / 8 / .965);
       for (let n = 0; n < 4; n++) {
-        buf = await convert(M, { input: it.input, format: new M.Mp4OutputFormat({ fastStart: bytes > 2e8 ? false : 'in-memory' }), big: bytes, span: s, keep: it.v, video: { codec: 'avc', width: p.w, height: p.h, fit: 'fill', quality: new M.Quality({ bitrate: p.video }), forceTranscode: true, ...(p.fps < it.fps - 1 ? { frameRate: p.fps } : {}) }, audio: keepSound ? { discard: true } : copy ? {} : { codec: 'aac', quality: new M.Quality({ bitrate: Math.round(sound / 1000) * 1000 }), forceTranscode: true, ...(sound < 65000 ? { numberOfChannels: 1 } : {}) } }, v => tell(v, n ? ' · 용량에 다시 맞추는 중' : ''), stop);
+        buf = blobOf(await convert(M, { input: it.input, format: new M.Mp4OutputFormat({ fastStart: bytes > 2e8 ? false : 'in-memory' }), big: bytes, span: s, keep: it.v, video: { codec: 'avc', width: p.w, height: p.h, fit: 'fill', quality: new M.Quality({ bitrate: p.video }), forceTranscode: true, ...(p.fps < it.fps - 1 ? { frameRate: p.fps } : {}) }, audio: keepSound ? { discard: true } : copy ? {} : { codec: 'aac', quality: new M.Quality({ bitrate: Math.round(sound / 1000) * 1000 }), forceTranscode: true, ...(sound < 65000 ? { numberOfChannels: 1 } : {}) } }, v => tell(v, n ? ' · 용량에 다시 맞추는 중' : ''), stop), 'video/mp4');
         if (buf.size <= bytes || n === 3) break;
         // 조금 넘쳤으면 그만큼 낮춘다. 많이 넘쳤으면 이 화면 크기로는 더 못 줄이는 영상(밤에 찍어 거친 것)이라 용량은 두고 화면을 한 단계 줄인다
         const now = Math.min(p.w, p.h); if (buf.size > bytes * 1.2 && now > 240) top = LINES.find(v => v < now); else aim *= bytes / buf.size * .95; const next = fit(aim); if (next.least) break; p = next;
       }
-      const blob = buf.slice(0, buf.size, 'video/mp4'), over = blob.size > bytes; if (over && blob.size >= it.file.size && !s.cut) throw new Say('이 영상은 이미 많이 줄어 있어서 더 줄이지 못했어요.');
-      return { blob, at: s.a, ext: '.mp4', say: `${size(it.file.size)} → ${size(blob.size)} · ${p.w} × ${p.h}${over ? ' · 목표보다 조금 커요' : ''}` };
+      const blob = buf, over = blob.size > bytes; if (over && blob.size >= it.file.size && !s.cut) throw new Say('이 영상은 이미 많이 줄어 있어서 더 줄이지 못했어요.');
+      return { blob, ext: '.mp4', say: `${size(it.file.size)} → ${size(blob.size)} · ${p.w} × ${p.h}${over ? ' · 목표보다 조금 커요' : ''}` };
     } });
     ['mb', 'mute'].forEach(k => $(k).addEventListener(k === 'mb' ? 'input' : 'change', q.stale)); document.querySelectorAll('[data-for=mb]').forEach(b => b.addEventListener('click', () => setTimeout(q.stale)));
   };
@@ -129,9 +132,11 @@
         const codec = way === 'mp3' ? 'mp3' : 'pcm-s16', format = way === 'mp3' ? new M.Mp3OutputFormat() : new M.WavOutputFormat(); [ext, type] = way === 'mp3' ? ['.mp3', 'audio/mpeg'] : ['.wav', 'audio/wav']; if (way === 'mp3') await mp3();
         buf = can ? await convert(M, { input: it.input, format, big: (way === 'mp3' ? rate : 1536000) * (s.b - s.a) / 8, span: s, keep: it.a, video: { discard: true }, audio: { codec, numberOfChannels: Math.min(2, await it.a.getNumberOfChannels()), forceTranscode: true, ...(way === 'mp3' ? { quality: new M.Quality({ bitrate: rate }) } : {}) } }, tell, stop) : await byWeb(M, it, s, format, codec, way === 'mp3' ? rate : 0, tell);
       }
-      const blob = buf.slice(0, buf.size, type); return { blob, at: s.a, ext, say: `${ext.slice(1).toUpperCase()} · ${size(blob.size)} · ${clock(s.b - s.a)}` };
+      const blob = blobOf(buf, type); return { blob, ext, say: `${ext.slice(1).toUpperCase()} · ${size(blob.size)} · ${clock(s.b - s.a)}` };
     }, ready: () => { const k = $('kind').value; $('rate-box').hidden = k !== 'mp3'; $('go').textContent = { mp3: 'MP3로 저장', wav: 'WAV로 저장', same: '소리만 저장' }[k]; } });
     ['kind', 'rate'].forEach(k => $(k).addEventListener('input', q.stale));
   };
+  // 파일 변환기(convert.js)가 함께 쓴다
+  api.kit = { queue, open, convert, part, bunny, mp3, clock, span };
   api.inside = { bunny, open, pages }; root.Media = api;
 })(globalThis);

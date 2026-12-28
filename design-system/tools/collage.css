@@ -1,0 +1,15 @@
+/* 사진 합치기: 순서 번호, 끌어서 옮기기, 칸 배치 고르기 */
+.join-plans{display:flex;gap:var(--ds-space-8);overflow-x:auto;padding:var(--ds-space-4)}
+.join-plan{flex:none;display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill-hover);cursor:pointer}
+.join-plan canvas{max-width:32px;max-height:32px}
+.join-plan:hover{background:var(--ds-fill-press)}
+.join-plan[aria-pressed=true]{background:var(--ds-picked)}
+.join-plan:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.cut-pic{position:relative}
+.cut-pic.is-drag{z-index:1;box-shadow:var(--ds-shadow-float);cursor:grabbing}
+.cut-pic:not(.is-drag){transition:transform .16s ease}
+.join-no{position:absolute;top:var(--ds-space-4);left:var(--ds-space-4);min-width:20px;padding-inline:var(--ds-space-4);border-radius:var(--ds-radius-tag);background:var(--ds-veil);font-size:var(--ds-type-tiny);font-style:normal;font-weight:var(--ds-weight-strong);line-height:20px;text-align:center;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.cut-pic:not(.is-drag){transition:none}}
+.cut-view.is-long{width:min(100%,400px);max-height:none}
+.cut-view.is-wide{max-width:none;max-height:none;height:320px}
+@media (min-width:768px) and (max-width:1023px){.result:has(#grid-box) [data-seg=way]{grid-template-columns:repeat(2,minmax(0,1fr))}}
