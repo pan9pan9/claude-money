@@ -1,0 +1,46 @@
+// 학점 계산기. 셈은 site/gpa.js, 화면은 site/gpa-ui.js, 엑셀은 site/gpa-xlsx.js
+const G = require('../site/gpa.js');
+module.exports = {
+  tool: ['/gpa-calculator', '학점 계산기', '학기별 평점과 목표 평점까지', '계산기', 'gpa', '학점 계산기 4.5 4.3 4.0 만점 평점 평균 에타 에브리타임 엑셀 백분율 백분위 환산 마이너스 재수강 전공 평점 gpa 대학교 성적 계산 목표 학점 변환'],
+  art: 'certificate', changed: '2026-12-28', before: '대진표', order: 1,
+  check: [
+    ['내 성적 넣기', `document.getElementById('gpa-new').click();await T.until(()=>document.querySelectorAll('#gpa-rows li').length===6);const r=document.querySelectorAll('#gpa-rows li');[['컴퓨터구조와 운영체제 실습','4','B+'],['미적분학 1','3','F'],['채플','0.5','P']].forEach(([n,c,g],i)=>{const[a,b,d]=r[i].querySelectorAll('input,select');a.value=n;b.value=c;d.value=g;[a,b,d].forEach(e=>e.dispatchEvent(new Event('input',{bubbles:true})))});r[0].querySelector('[data-k=m]').click()`],
+    ['평점만 넣은 학기', `document.getElementById('gpa-add').click();document.querySelector('[data-mode=sum]').click();[['sum-gpa','3.52'],['sum-credit','60']].forEach(([i,v])=>T.type(i,v));T.type('goal','4.2')`],
+    ['성적표 붙여넣기', `document.getElementById('gpa-paste').click();T.type('gpa-text','2025학년도 1학기\\n전공필수\\t자료구조\\t3\\tA+\\n교양\\t영어회화\\t2\\tB0\\n2025학년도 2학기\\n전공필수\\t알고리즘\\t3\\tA0\\n알 수 없는 줄 1')`],
+    ['붙여 넣은 뒤와 접은 칸', `document.getElementById('gpa-put').click();document.querySelector('.gpa .opts').open=true;const r=document.querySelectorAll('#gpa-rows li');r[r.length-1].querySelector('[data-k=r]').click();await T.until(()=>document.querySelectorAll('#gpa-trend circle').length>2)`]
+  ],
+  build({ page, field, fold, select, check, icon, opts }) {
+    const unit = (id, label, u, attrs, hint = '') => field(id, label, `<span class="unit"><input class="ds-input ds-input--large" id="${id}" type="text" inputmode="decimal" autocomplete="off" ${attrs}><span id="u-${id}">${u}</span></span>`, hint);
+    const table = ['A+', 'A0', 'A-', 'B+', 'B0', 'B-', 'C+', 'C0', 'C-', 'D+', 'D0', 'D-', 'F'].map(g => `<tr><td>${g}</td>${['4.5', '4.3', '4.0'].map(s => { const p = G.SCALES[s].points[g]; return `<td>${p === undefined ? '없음' : (p / 100).toFixed(1)}</td>`; }).join('')}</tr>`).join('');
+    const change = [430, 400, 370, 350, 330, 300, 270, 250].map(p => `<tr><td>${G.say(p)}</td><td>${G.percent('ajou', p).toFixed(1)}</td><td>${G.percent('pusan45', p)}</td><td>${G.percent('snu', p).toFixed(1)}</td><td>${G.percent('ewha', p).toFixed(1)}</td></tr>`).join('');
+    page('gpa-calculator.html', '학점 계산기 4.5·4.3·4.0 - 전공 평점, 목표 학점, 백분율 환산', '과목과 성적을 넣으면 학기별 평점, 전체 평점, 전공 평점이 바로 나와요. 목표 평점까지 남은 학점에서 몇 점이 필요한지, A+가 몇 개 있어야 하는지도 알려 드려요. 성적표 붙여넣기, 재수강, 백분율 환산, 엑셀 저장까지 무료예요.', `<form class="gpa"><div class="calc is-wide"><div class="panel stack">
+<div class="gpa-demo" id="gpa-demo"><p><strong>예시 성적이에요</strong></p><button type="button" class="ds-button ds-button--medium ds-button--primary" id="gpa-new">내 성적 넣기</button></div>
+${select('scale', '몇 점 만점인가요?', '<option value="4.5">4.5</option><option value="4.3">4.3</option><option value="4.0">4.0</option>')}
+<div class="gpa-terms" role="group" aria-label="학기"><div class="seg is-wrap" id="gpa-terms"></div><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="gpa-add">${icon('plus')}학기 추가</button></div>
+<div class="gpa-term"><div class="gpa-head"><input class="ds-input" id="gpa-name" type="text" maxlength="20" autocomplete="off" aria-label="학기 이름"><div class="seg" role="group" aria-label="넣는 방법" style="--n:2"><button type="button" data-mode="rows">과목마다</button><button type="button" data-mode="sum">평점만</button></div></div>
+<div id="gpa-each"><div class="gpa-cols" aria-hidden="true"><span>과목</span><span>학점</span><span>성적</span></div><ul class="gpa-rows" id="gpa-rows"></ul>
+<div class="gpa-acts"><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="gpa-more">${icon('plus')}과목 추가</button><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="gpa-paste">${icon('copy')}성적표 붙여넣기</button></div></div>
+<div class="gpa-sum" id="gpa-sum" hidden>${unit('sum-gpa', '평점', '/ 4.5', 'data-sum="gpa" maxlength="5"')}${unit('sum-credit', '들은 학점', '학점', 'data-sum="credit" maxlength="5"')}${unit('sum-mgpa', '전공 평점 (선택)', '/ 4.5', 'data-sum="mgpa" maxlength="5"')}${unit('sum-mcredit', '전공 학점 (선택)', '학점', 'data-sum="mcredit" maxlength="5"')}</div>
+<div class="gpa-end"><button type="button" class="ds-button ds-button--small ds-button--ghost" id="gpa-del">이 학기 지우기</button><button type="button" class="ds-button ds-button--small ds-button--ghost" id="gpa-clear">모두 지우고 새로 넣기</button></div></div>
+${opts('우리 학교 방식으로 바꾸기 (A- 점수, F, 반올림)', `${select('how', '소수 셋째 자리', '<option value="near">반올림</option><option value="cut">버림</option>')}${check('skipf', 'F 받은 과목은 평균에서 빼기')}<div><p class="ds-field-label">등급별 점수</p><p class="hint">학교와 다르면 고치세요. 비워 두면 그 등급은 목록에서 빠져요.</p><div class="gpa-points" id="gpa-points"></div></div>`)}
+<p class="peek" id="peek" aria-hidden="true"></p></div>
+<section class="panel result is-sticky" aria-label="평점"><div id="r" aria-live="polite"></div><div class="gpa-trend" id="gpa-trend"></div>
+<div class="gpa-pct" id="gpa-pct"><label class="ds-field-label" for="pct">백분율로 바꾸면</label><strong id="pct-v"></strong><span class="ds-select-wrap"><select class="ds-input ds-select" id="pct"></select>${icon('down', 'small', 'ds-select-icon')}</span></div>
+<button type="button" class="ds-button ds-button--large ds-button--secondary keep" id="excel">${icon('save')}엑셀로 저장</button><p class="hint" id="made" role="status"></p></section></div>
+<section class="gpa-goal" aria-labelledby="goal-title"><h2 id="goal-title">목표 평점이 되려면?</h2><div class="calc"><div class="panel stack">${unit('goal', '졸업할 때 목표 평점', '/ 4.5', 'maxlength="5"')}${unit('rest', '앞으로 들을 학점', '학점', 'maxlength="5"', `<div class="chips">${[18, 36, 54, 72].map(n => `<button type="button" class="ds-button ds-button--small ds-button--secondary" data-for="rest" data-value="${n}">${n}학점</button>`).join('')}</div>`)}</div><div class="result" id="need" aria-live="polite"></div></div></section></form>
+<dialog class="signer gpa-dialog" id="gpa-dialog" aria-labelledby="gpa-dialog-title"><p class="panel-title" id="gpa-dialog-title">성적표 붙여넣기</p><p class="hint">학교 포털의 성적 조회 화면에서 표를 끌어 복사한 뒤 그대로 넣으세요. 여러 학기를 한꺼번에 넣어도 돼요.</p><textarea class="ds-input ds-input--large" id="gpa-text" rows="8" autocomplete="off" spellcheck="false" aria-label="복사한 성적표" placeholder="2026학년도 1학기&#10;전공필수  자료구조  3  A+&#10;교양  영어회화  2  B0"></textarea><p class="paste-say" id="gpa-say" role="status"></p><div class="kdk-save"><button type="button" class="ds-button ds-button--large ds-button--primary" id="gpa-put" disabled>넣기</button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="gpa-close">닫기</button></div></dialog>
+<div class="prose is-num"><h2>4.5, 4.3, 4.0 만점의 등급별 점수</h2><table><thead><tr><th scope="col">등급</th><th scope="col">4.5 만점</th><th scope="col">4.3 만점</th><th scope="col">4.0 만점</th></tr></thead><tbody>${table}</tbody></table>
+<h2>학점 백분율 환산표</h2><p class="hint">학교마다 환산하는 식이 달라요. 학교가 공개한 기준 네 가지로 계산했어요. 표에 없는 학교라면 성적증명서에 적힌 백분율을 쓰세요.</p><table><thead><tr><th scope="col">평점</th><th scope="col">아주대<br>4.5 만점</th><th scope="col">부산대<br>4.5 만점</th><th scope="col">서울대<br>4.3 만점</th><th scope="col">이화여대<br>4.3 만점</th></tr></thead><tbody>${change}</tbody></table></div>
+<div class="prose">${fold(`<h2>학점 평균은 어떻게 계산하나요?</h2><p>과목마다 '점수 × 학점'을 구해 모두 더하고, 학점의 합으로 나눠요. 4.5 만점에서 3학점 A+와 2학점 B0를 받았다면 (4.5×3 + 3.0×2) ÷ 5 = 3.90이에요. 점수만 더해서 나눈 3.75와는 달라요.</p>
+<h2>P 과목과 F는 어떻게 들어가나요?</h2><p>P는 이수 학점에만 들어가고 평점에는 들어가지 않아요. F는 0점으로 평점에 들어가고 이수 학점에는 빠져요. 3학점 A0와 3학점 F를 받으면 평점은 2.00이에요. F를 평균에서 빼는 학교라면 '우리 학교 방식으로 바꾸기'에서 고르세요.</p>
+<h2>재수강한 과목은 어떻게 넣나요?</h2><p>예전 학기에 받은 성적은 그대로 두고, 다시 들은 학기의 같은 과목에서 '재수강'을 누르세요. 과목 이름이 같으면 예전 성적을 전체 평점에서 빼요. 재수강하면 받을 수 있는 성적을 A0나 B+까지로 정한 학교도 있으니 학칙을 확인하세요.</p>
+<h2>지난 학기 과목을 다 넣어야 하나요?</h2><p>아니요. 학기를 추가하고 '평점만'을 고른 뒤, 지금까지의 평점과 들은 학점을 넣으면 돼요. 예를 들어 3.52와 60학점만 넣고 이번 학기 과목을 더하면 전체 평점이 나와요.</p>
+<h2>A-가 있는 4.5 만점 학교는요?</h2><p>'우리 학교 방식으로 바꾸기'에서 A-, B- 칸에 학교에서 쓰는 점수를 넣으면 성적 목록에 나와요. A0가 4.3처럼 다른 학교도 숫자만 고치면 돼요.</p>
+<h2>4.5 만점 학점을 4.3이나 4.0으로 바꿀 수 있나요?</h2><p>성적은 그대로 두고 만점만 바꿔 누르면 그 학교의 등급표로 다시 계산해요. 평점 숫자만 비율로 바꾸면 4.5 만점의 3.60은 4.3 만점의 3.44예요(3.60 ÷ 4.5 × 4.3). 회사나 대학원이 정한 방법이 있으면 그 방법을 따르세요.</p>
+<h2>백분율이 왜 학교마다 다른가요?</h2><p>환산하는 식을 학교가 정해서 그래요. 같은 평점 3.70도 서울대 기준은 94.0점, 이화여대 표는 94.8점이에요. 4.5 만점인 아주대 기준은 92.0점이에요. 그냥 만점으로 나누면 훨씬 낮은 82.2점이 나와요. 지원서에는 내 학교 성적증명서의 숫자를 쓰는 것이 가장 안전해요.</p>
+<h2>에타 학점 계산기와 무엇이 다른가요?</h2><p>로그인하지 않고 쓸 수 있고, 성적표를 표째 붙여 넣을 수 있어요. 목표 평점까지 A+가 몇 개 필요한지 알려 주고, 수식이 든 엑셀로 저장해요.</p>
+<h2>넣은 성적이 저장되나요?</h2><p>이 브라우저에만 남아서 다음에 이어서 쓸 수 있어요. 도구팡 서버로 보내지 않아요. 여럿이 쓰는 컴퓨터라면 다 쓴 뒤 '모두 지우고 새로 넣기'를 누르세요.</p>
+<p class="note">백분율 기준은 <a href="https://www.ajou.ac.kr/kr/bachelor/class-grade.do">아주대 성적평가 안내</a>, <a href="https://go.pusan.ac.kr/down/mojib/RF(0)_251001164510.pdf">부산대 2026학년도 경영대학원 모집요강의 환산 기준표</a>, <a href="https://cse.snu.ac.kr/ko/community/notice/21938">서울대 2023년 환산식 변경 안내</a>, <a href="https://www.ewha.ac.kr/_res/ewha/etc/grade-100.pdf">이화여대 환산기준표(2023년 8월 31일)</a>를 2026년 12월 28일에 확인했어요. 도구팡은 이 학교들, 에브리타임과 관계가 없어요.</p>`)}</div>`,
+    `const run=GpaUI.app(${JSON.stringify({ close: icon('close', 'small') })});`, '<script src="/gpa.js"></script><script src="/gpa-ui.js"></script>');
+  }
+};

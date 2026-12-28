@@ -1,0 +1,31 @@
+/* 단위 변환기: 답의 줄이 모두 넣는 칸, 가로×세로 */
+.unit-label{margin-bottom:var(--ds-gap-label)}
+.unit-tool .seg.is-wrap button{min-width:0}
+.unit-big small{margin-left:var(--ds-space-8);font-size:var(--ds-type-section);font-weight:var(--ds-weight-strong);letter-spacing:0}
+.unit-big.is-long{font-size:var(--ds-type-title)}
+.unit-big.is-huge{font-size:var(--ds-type-section)}
+#unit-copy{margin-top:var(--ds-space-16)}
+.unit-tool .unit-hint{margin-top:var(--ds-space-24)}
+.unit-rows{margin-top:var(--ds-space-4);padding:0;list-style:none}
+/* 숫자 칸은 숫자 길이(--n)만큼 넓어지고, 이름과 한 줄에 못 들어가면 다음 줄로 내려간다. 숫자는 자르지 않는다 */
+.unit-rows li{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--ds-space-4);border-bottom:var(--ds-hair) solid var(--ds-line)}
+.unit-rows li>div{display:flex;align-items:center;gap:var(--ds-space-4);max-width:100%;margin-left:auto}
+.unit-rows li:last-child{border-bottom:0}
+.unit-rows label{flex:1 1 auto;max-width:100%;padding-block:var(--ds-space-8);font-size:var(--ds-type-label);line-height:var(--ds-line-title);color:var(--ds-text-sub)}
+.unit-rows input{flex:none;width:calc(var(--n)*1ch + var(--ds-space-24));min-width:96px;max-width:calc(100% - 64px);height:48px;padding:0 var(--ds-space-8);border:0;border-radius:var(--ds-radius-inner);background:none;color:inherit;font:inherit;font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums;text-align:right}
+.unit-rows input:hover{background:var(--ds-fill-hover)}
+.unit-rows input:focus{outline:none;background:var(--ds-surface);box-shadow:var(--ds-focus-in)}
+.unit-rows input.is-long{padding-inline:var(--ds-space-4);font-size:var(--ds-type-small)}
+.unit-rows span{flex:none;width:60px;font-size:var(--ds-type-label);color:var(--ds-text-mute);white-space:nowrap}
+.unit-rows .is-from :is(label,input,span){color:var(--ds-text-brand)}
+.unit-rows .is-from label{font-weight:var(--ds-weight-strong)}
+.unit-more{margin-top:var(--ds-space-8);margin-left:calc(-1*var(--ds-space-16))}
+.unit-rooms{display:grid;gap:var(--ds-space-16);padding:0;list-style:none}
+.unit-rooms li{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr) 44px;gap:var(--ds-space-4) var(--ds-space-8);align-items:center}
+.unit-rooms label:nth-of-type(2){grid-column:3/-1}
+.unit-rooms li>span{text-align:center;color:var(--ds-text-mute)}
+.unit-rooms .ds-button{height:var(--ds-control-medium);padding:0}
+@media (max-width:767px){
+  .unit-rows input{max-width:calc(100% - 56px)}
+  .unit-rows span{width:52px}
+}
