@@ -1155,7 +1155,7 @@ button.cup-game.is-now:hover{background:var(--ds-palette-brand-300)}
 /* 사직서. 종이에 바로 쓰는 모양은 paper.css. 편지처럼 가운데가 비고 받는 사람은 맨 아래에 놓인다 */
 .is-resign{--cv-title:calc(var(--pt)*34);--cv-say:calc(var(--pt)*14.5);--cv-cell:calc(var(--pt)*12);--cv-label:calc(var(--pt)*10);--cv-to:calc(var(--pt)*17);--line:var(--ds-palette-gray-900);display:flex;flex-direction:column;padding:calc(var(--u)*26) calc(var(--u)*28) calc(var(--u)*30);letter-spacing:-.01em}
 .is-resign.is-serif{font-family:"Nanum Myeongjo",serif;letter-spacing:-.02em;word-spacing:var(--gap-word,0)}
-.rs-title{margin-top:calc(var(--u)*18);padding-left:.42em;font-size:var(--cv-title);font-weight:700;line-height:1.2;letter-spacing:.42em;text-align:center}
+.rs-title{margin-top:calc(var(--u)*18);text-indent:.42em;font-size:var(--cv-title);font-weight:700;line-height:1.2;letter-spacing:.42em;text-align:center}
 .rs-box~.rs-title{margin-top:calc(var(--u)*27)}
 .rs-box~.rs-table{margin-top:calc(var(--u)*13)}
 .rs-k{font-size:var(--cv-label);color:var(--sub)}
@@ -1216,7 +1216,7 @@ button.cup-game.is-now:hover{background:var(--ds-palette-brand-300)}
   .cv-main .rs-by{gap:var(--ds-space-16);padding-right:var(--ds-space-8)}
   .cv-main .rs-mark{min-width:96px}
   .cv-main .rs-mark.is-on{width:112px}
-  .cv-main .rs-sign-x{right:calc(var(--ds-space-8)*-1)}
+  .cv-main .rs-sign-x{right:calc(var(--ds-space-16)*-1);top:calc(var(--ds-space-32)*-1);width:40px;height:40px}
   .cv-main .rs-box~:is(.rs-title,.rs-table){margin-top:var(--ds-space-32)}
   .cv-main .rs-mark .cv-img{width:110px;height:56px}
   .cv-main .rs-sign{min-height:40px}
