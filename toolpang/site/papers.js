@@ -16,14 +16,15 @@
     if (s.startsWith('\x89PNG')) return 'image';
     if (s.startsWith('RIFF') && s.slice(8, 12) === 'WEBP') return 'image';
     if (s.startsWith('GIF8') || s.startsWith('BM')) return 'image';
+    if (s.slice(4, 8) === 'ftyp' && /^avi[fs]/.test(s.slice(8, 12))) return 'image';
     if (s.slice(4, 8) === 'ftyp' && /^(heic|heix|hevc|heim|heis|mif1|msf1)/.test(s.slice(8, 12))) return 'heic';
     if (ext === 'hwp' || ext === 'hwpx' || s.includes('application/hwp+zip')) return 'hwp';
     if (/^(docx?|xlsx?|pptx?)$/.test(ext)) return 'office';
     return 'unknown';
   }
   const size = n => n >= 1e6 ? (Math.round(n / 1e5) / 10) + 'MB' : Math.max(1, Math.round(n / 1000)) + 'KB';
-  // 이름에 쓸 수 없는 글자를 뺀다
-  const safeName = (s, fallback) => (s.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\.(pdf|jpe?g)$/i, '').trim().slice(0, 80) || fallback);
+  // 이름에 쓸 수 없는 글자를 뺀다. 맥에서 온 이름은 한글이 자음과 모음으로 풀려 있어 다시 붙인다
+  const safeName = (s, fallback) => (s.normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\.(pdf|jpe?g)$/i, '').trim().slice(0, 80) || fallback);
   // 앞 단계일수록 선명하다. pdf: 0이면 원본 그대로, 숫자면 그 해상도의 그림으로 바꾼다
   const STEPS = [
     { max: 2400, q: .86, pdf: 0 }, { max: 1900, q: .78, pdf: 0 }, { max: 1500, q: .7, pdf: 0 }, { max: 1200, q: .62, pdf: 0 },
@@ -313,7 +314,8 @@
   const box = (mode, f) => new Promise((ok, no) => { const r = indexedDB.open('toolpang-give', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onerror = () => no(r.error); r.onsuccess = () => { const db = r.result, t = db.transaction('f', mode), q = f(t.objectStore('f')); t.oncomplete = () => { db.close(); ok(q?.result); }; t.onerror = t.onabort = () => { db.close(); no(t.error); }; }; });
   // 탭 여러 개가 한꺼번에 넘겨도 섞이지 않게 열쇠를 따로 쓴다. 열쇠 앞은 넣은 시각이고, 찾아가지 않은 것은 10분이 지나면 다음에 쓸 때 지운다
   const old = s => s.delete(IDBKeyRange.upperBound(String(Date.now() - 6e5))), give = async files => { const key = Date.now() + '-' + Math.random().toString(36).slice(2, 8); await box('readwrite', s => { old(s); s.put(files, key); }); return '#given=' + key; }, taken = key => box('readwrite', s => { const q = s.get(key); s.delete(key); old(s); return q; });
-  function drop(onFiles) {
+  // 붙여넣기를 따로 다루는 편집기는 paste를 false로
+  function drop(onFiles, paste = true) {
     const zone = $('drop'), input = $('file');
     // 도구 화면: 파일을 넣으면 올리는 곳은 한 줄로 줄고 설정이 나온다. 다 되면 결과가 보이게 옮긴다
     const calc = zone.closest('.calc'), got = onFiles; if (calc) { onFiles = f => { if (f.length) calc.classList.add('is-on'); return got(f); }; if ($('done')) new MutationObserver(() => { if (!$('done').hidden) $('done').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }).observe($('done'), { attributeFilter: ['hidden'] }); }
@@ -327,6 +329,11 @@
     root.launchQueue?.setConsumer(async p => { const files = await Promise.all((p.files || []).map(h => h.getFile())); if (files.length) onFiles(files); });
     if (location.hash.startsWith('#given=')) { const key = location.hash.slice(7); history.replaceState(null, '', location.pathname); taken(key).then(f => f?.length && onFiles(f)).catch(() => {}); }
     document.addEventListener('drop', e => { over(false); if (e.dataTransfer.files.length) onFiles([...e.dataTransfer.files]); });
+    // 화면 캡처나 복사한 파일을 Ctrl+V로. 글을 쓰는 중이거나 창이 떠 있으면 건드리지 않는다
+    if (paste) document.addEventListener('paste', e => {
+      const f = [...e.clipboardData?.files || []], at = document.activeElement; if (!f.length || e.defaultPrevented || document.querySelector('dialog[open]') || at?.isContentEditable || at?.matches('textarea, input:not([type=file], [type=checkbox], [type=radio], [type=range], [type=color], [type=button])')) return;
+      e.preventDefault(); onFiles(f.map(x => x.name === 'image.png' ? new File([x], '붙여넣은 그림.png', { type: x.type }) : x));
+    });
   }
   // 편집기의 글자 크기 단추. 10.5에서 늘리면 11, 줄이면 10이 된다. 직접 친 것과 같게 알린다
   function sizer() { document.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => { const e = $('size'), v = Number(e.value) || 10; e.value = Math.max(+e.min, Math.min(+e.max, b.dataset.size > 0 ? Math.floor(v) + 1 : Math.ceil(v) - 1)); e.dispatchEvent(new Event('change', { bubbles: true })); })); }
@@ -361,7 +368,7 @@
       $('go').disabled = busy || !items.length; label();
       const pages = items.reduce((a, b) => a + b.pages, 0);
       $('sum').textContent = items.length ? `파일 ${items.length}개 · ${pages}쪽` : '파일을 넣어 주세요';
-      $('errs').replaceChildren(...errors.map(t => { const d = document.createElement('div'), p = document.createElement('p'); d.className = 'ds-banner'; p.className = 'ds-banner__message'; p.textContent = t; d.append(p); return d; }));
+      $('errs').replaceChildren(...errors.map(banner));
     }
     async function act(what, i) {
       if (busy) return;
@@ -414,7 +421,8 @@
   };
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-  const banner = t => { const d = el('div', 'ds-banner'); d.append(el('p', 'ds-banner__message', t)); return d; };
+  // 안내 글에 나온 비밀번호 도구는 링크로 만든다. 넣어 둔 파일이 사라지지 않게 새 창으로 연다
+  const LOCK = 'PDF 비밀번호 해제·설정', banner = t => { const d = el('div', 'ds-banner'), p = el('p', 'ds-banner__message'), at = t.lastIndexOf(LOCK); d.append(p); if (at < 0) p.textContent = t; else { const a = el('a', '', LOCK); a.href = '/pdf-password'; a.target = '_blank'; a.rel = 'noopener'; p.append(t.slice(0, at), a, t.slice(at + LOCK.length)); } return d; };
   const why = e => e instanceof Say ? e.message : '파일을 열지 못했어요. 다른 파일로 다시 해 주세요.';
   const stem = name => safeName(name.replace(/\.[^.]+$/, ''), '문서');
   // 휴대폰이 그릴 수 있는 크기를 넘지 않게 한다

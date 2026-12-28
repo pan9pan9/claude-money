@@ -100,7 +100,7 @@ const ICONS = {
   mark: '<path d="m9 11-5 5v3h5l3-3"/><path d="m9 11 8-8 4 4-9 9z"/><path d="M14 21h7"/>', hide: '<rect x="3" y="7" width="18" height="10" rx="1" fill="currentColor"/>',
   pen: '<path d="M17 3a2.800 2.800 0 1 1 4 4L7.500 20.500 2 22l1.500-5.500z"/><path d="m15 5 4 4"/>', sign: '<path d="M3 16c3-8 6-12 7-9s-4 9-2 9 3-5 5-5 0 4 2 4 2-1 5-1"/><path d="M3 21h18"/>',
   picture: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m21 16-5-5L6 20"/>',
-  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>', redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>', minus: '<path d="M5 12h14"/>', trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 13h10l1-13"/>',
+  sort: '<path d="M4 7h10M4 12h7M4 17h4"/><path d="M18 6v12"/><path d="m15 15 3 3 3-3"/>', undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>', redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>', minus: '<path d="M5 12h14"/>', trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 13h10l1-13"/>',
   clock: '<path d="M16 14v2.2l1.6 1"/><path d="M16 2v4"/><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M3 10h5"/><path d="M8 2v4"/><circle cx="16" cy="16" r="6"/>',
   up: '<path d="m18 15-6-6-6 6"/>',
   turn: '<path d="M21 12a9 9 0 1 1-9-9c2.520 0 4.930 1 6.740 2.740L21 8"/><path d="M21 3v5h-5"/>',
@@ -357,7 +357,7 @@ page('hwp-to-pdf.html', '한글파일 PDF 변환 무료 - 한글 PDF로 바꾸�
 const LIMITS = on => [[0, '제한 없음'], [3, '3MB'], [5, '5MB'], [10, '10MB'], [20, '20MB'], ['own', '직접 입력']].map(([v, t]) => `<option value="${v}"${v === on ? ' selected' : ''}>${t}</option>`).join('');
 // 쪽 번호의 자리와 모양(page-mark.js). 합치기와 편집이 함께 쓴다
 const NUMBERS = id => select(id + '-at', '번호 자리', [['bc', '아래 가운데'], ['br', '아래 오른쪽'], ['bo', '아래 바깥쪽 (양면)'], ['tc', '위 가운데'], ['tr', '위 오른쪽'], ['to', '위 바깥쪽 (양면)']].map(([v, t]) => `<option value="${v}">${t}</option>`).join('')).replace(' is-list', ' is-wrap') + select(id + '-form', '번호 모양', '<option value="n">1</option><option value="dash">- 1 -</option><option value="of">1 / 10</option>') + check(id + '-skip', '첫 쪽(표지)은 빼기');
-page('pdf-merge.html', 'PDF 합치기 무료 - 사진 JPG·한글파일 병합, 용량 줄이기', 'PDF, 사진(JPG), 한글파일을 한 번에 넣어 하나의 PDF로 합쳐요. 5MB, 10MB처럼 제출 용량에 맞춰 줄이고, 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('한글 파일, PDF, 사진을', DOCS, true, 'files')}<div class="merge-body"><div class="merge-head" id="views" hidden><div class="seg" role="group" aria-label="보기" style="--n:2"><button type="button" data-view="file" aria-pressed="true">파일로 보기</button><button type="button" data-view="page" aria-pressed="false">쪽으로 보기</button></div>${small('undo-file', '되돌리기', 'undo', 'hidden')}</div>
+page('pdf-merge.html', 'PDF 합치기 무료 - 사진 JPG·한글파일 병합, 용량 줄이기', 'PDF, 사진(JPG), 한글파일을 한 번에 넣어 하나의 PDF로 합쳐요. 5MB, 10MB처럼 제출 용량에 맞춰 줄이고, 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('한글 파일, PDF, 사진을', DOCS, true, 'files')}<div class="merge-body"><div class="merge-head" id="views" hidden><div class="seg" role="group" aria-label="보기" style="--n:2"><button type="button" data-view="file" aria-pressed="true">파일로 보기</button><button type="button" data-view="page" aria-pressed="false">쪽으로 보기</button></div>${small('by-name', '이름순', 'sort', 'hidden')}${small('undo-file', '되돌리기', 'undo', 'hidden')}</div>
 <ul class="files" id="list"></ul><div id="board" hidden>${pageTools([['all', '모두 고르기', 'all'], ['up', '앞으로', 'left'], ['down', '뒤로', 'forward'], ['turn', '돌리기', 'turn'], ['drop', '빼기', 'close'], ['blank', '빈 쪽', 'page'], ['undo', '되돌리기', 'undo']])}<p class="page-say" id="grid-say"></p><ul class="pages" id="grid"></ul></div></div><div id="errs"></div></div>
 <section class="panel result stack is-sticky" aria-label="PDF 만들기"><p class="panel-title" id="sum"></p><div><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="go" disabled>합쳐서 저장</button><p id="status" role="status"></p></div>${sendable(saved())}${opts('용량 제한·쪽 번호·파일 이름', `${select('limit', '제출 용량 제한', LIMITS(10))}<div id="own" hidden>${number('mb', '용량 (MB)', 'inputmode="decimal" min="0.1" max="500" step="any" value="2"')}</div>
 <div class="checks">${check('num', '쪽 번호 넣기')}${check('duplex', '양면 인쇄용 빈 쪽 넣기')}</div><div class="stack" id="num-set" hidden>${NUMBERS('num')}</div>
@@ -369,6 +369,7 @@ ${select('fit', '사진 넣는 방법', '<option value="a4" selected>여백 두�
 <h2>용량은 어떻게 줄이나요?</h2><p>먼저 안에 든 사진의 화질만 낮추고 글자는 그대로 둬요. 그래도 크면 PDF 쪽을 그림으로 바꿔 줄여요. 이때는 글자를 선택할 수 없어서 알려드려요.</p>
 <h2>필요한 쪽만 골라서 합칠 수 있나요?</h2><p>네. 파일 옆의 '쪽 고르기'를 누르고 쓸 쪽을 고르세요. 1-3, 5처럼 번호로 써도 돼요.</p>
 <h2>쪽 순서도 바꿀 수 있나요?</h2><p>네. '쪽으로 보기'에서 쪽을 끌어 옮기세요. 휴대폰에서는 잠깐 누르고 있으면 끌려요. 돌리기와 빼기도 여기서 해요.</p>
+<h2>채워 넣은 신청서나 책갈피도 그대로 합쳐지나요?</h2><p>칸에 채운 글자, 책갈피, 차례 링크는 그대로 남아요. 다만 합친 파일에서는 칸을 눌러 새로 채울 수 없으니 먼저 다 채우고 합치세요.</p>
 <h2>한글 파일도 되나요?</h2><p>네. hwp와 hwpx를 그대로 넣으면 PDF로 바꿔서 합쳐요. 글꼴이 조금 달라 보일 수 있으니 완성된 파일을 확인하세요.</p>
 <h2>양면으로 인쇄할 때 다음 파일이 뒷면에 찍히지 않게 하려면요?</h2><p>'양면 인쇄용 빈 쪽 넣기'를 켜세요. 홀수 쪽으로 끝난 파일 뒤에 빈 쪽을 넣어 다음 파일이 새 종이에서 시작해요.</p>
 <h2>아이폰 사진도 되나요?</h2><p>네. HEIC 사진도 바로 넣으면 돼요.</p>
@@ -694,7 +695,8 @@ ${pageGo}
 <h2>돌린 방향 그대로 저장되나요?</h2><p>네. 쪽을 고르고 '돌리기'를 누른 뒤 저장하면 다음에 열어도 그 방향으로 보여요.</p>
 <h2>1~3쪽, 4~7쪽처럼 원하는 묶음으로 나눌 수 있나요?</h2><p>네. '쪽 번호로 고르기'를 펼치고 1-3, 4-7이라고 쓰면 '묶음마다 따로 저장'이 나와요.</p>
 <h2>쪽 순서는 어떻게 바꾸나요?</h2><p>쪽을 끌어서 옮기세요. 휴대폰에서는 잠깐 누르고 있으면 끌려요. 여러 쪽을 골라 두면 함께 움직여요.</p>
-<h2>화질이 나빠지나요?</h2><p>아니요. 원래 쪽을 그대로 옮겨서 글자와 그림이 똑같아요. 일부 보호된 PDF만 그림으로 바뀌고, 그때는 알려 드려요.</p>
+<h2>화질이 나빠지나요?</h2><p>아니요. 원래 쪽을 그대로 옮겨서 글자와 그림이 똑같아요. 일부 PDF만 그림으로 바뀌고, 그때는 알려 드려요.</p>
+<h2>지운 쪽의 내용이 파일 안에 남나요?</h2><p>아니요. 고르지 않은 쪽의 글자와 그림, 서식 칸에 적은 값까지 파일에서 빼요. 남은 쪽의 서식 칸은 적은 글자 그대로 보이지만, 눌러서 새로 채울 수는 없어요.</p>
 <h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 처리해요.</p>
 <h2>나눈 PDF를 다시 합칠 수 있나요?</h2><p>네. <a href="/pdf-merge">PDF 합치기</a>에 넣으면 돼요.</p>`)}</div>`, `const run=()=>{};Papers.split();`, '<script src="/papers.js"></script><script src="/pages.js"></script><script src="/split.js"></script>');
 const tool = (t, label, i) => `<button type="button" class="ds-button ds-button--ghost tool-btn" data-tool="${t}" aria-pressed="false">${icon(i, 'medium')}<span>${label}</span></button>`;

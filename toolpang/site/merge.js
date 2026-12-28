@@ -15,7 +15,10 @@
     }
     return out;
   }
-  const api = { runs, duplex, choose };
+  // 파일 이름순. 1, 2, 10처럼 숫자는 수로 센다. 빈 쪽은 바로 앞 파일을 따라간다
+  const order = new Intl.Collator('ko', { numeric: true }).compare;
+  function byName(pages) { const sets = []; for (const r of runs(pages)) if (r.it || !sets.length) sets.push({ name: r.it ? r.it.name.normalize('NFC').replace(/\.[^.]+$/, '') : '', pages: [...r.pages] }); else sets.at(-1).pages.push(...r.pages); return sets.sort((a, b) => order(a.name, b.name)).flatMap(s => s.pages); }
+  const api = { runs, duplex, choose, byName };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   const P = root.Papers, { open, shot, pdfLib, mover, crop, drop, save, stem, banner, why, encode, jpeg, el, free, shrink } = P.inside, { sorter, board, follow, sender, blank, thumb } = root.Pages, $ = id => document.getElementById(id);
@@ -54,7 +57,7 @@
   async function make(pages, set, limit, tell) {
     let r = await build(pages, set, null, (a, b) => tell(`PDF 만드는 중 ${a}/${b}`)), best = r; if (!limit || r.blob.size <= limit) return best;
     const data = new Uint8Array(await r.blob.arrayBuffer());
-    for (const s of TIGHT) { const b = await shrink(data, s, (a, n) => tell(`사진 줄이는 중 ${a}/${n}`)); if (b.size < best.blob.size) best = { ...r, blob: b }; if (best.blob.size <= limit) return best; }
+    for (const s of TIGHT) { const b = await shrink(data, s, (a, n) => tell(`사진 줄이는 중 ${a}/${n}`)); if (b.size < best.blob.size) best = { ...r, blob: b, less: true }; if (best.blob.size <= limit) return best; }
     if (pages.some(p => p.it && !p.it.photo)) for (const s of P.STEPS.filter(s => s.pdf)) {
       let f = await build(pages, set, s, (a, b) => tell(`쪽을 그림으로 바꾸는 중 ${a}/${b}`)); if (f.blob.size > limit) f = { ...f, blob: await shrink(new Uint8Array(await f.blob.arrayBuffer()), { max: s.max, q: s.q }, () => {}) };
       if (f.blob.size < best.blob.size) best = f; if (best.blob.size <= limit) break;
@@ -90,7 +93,7 @@
       const files = new Set(pages.map(p => p.it).filter(Boolean)).size, total = $('duplex').checked ? duplex(pages, () => ({})).length : pages.length;
       $('views').hidden = !pages.length; $('list').hidden = view !== 'file'; $('board').hidden = view !== 'page' || !pages.length; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
       if (view === 'file') rows(); else grid.set(pages); tools();
-      $('go').textContent = files > 1 ? '합쳐서 저장' : 'PDF로 저장'; $('go').disabled = busy || !pages.length; $('sum').textContent = pages.length ? `파일 ${files}개 · ${total}쪽` : '파일을 넣어 주세요'; $('undo-file').hidden = view !== 'file' || !back.length || busy;
+      $('go').textContent = files > 1 ? '합쳐서 저장' : 'PDF로 저장'; $('go').disabled = busy || !pages.length; $('sum').textContent = pages.length ? `파일 ${files}개 · ${total}쪽` : '파일을 넣어 주세요'; $('undo-file').hidden = view !== 'file' || !back.length || busy; const by = $('by-name'); if (by) { by.hidden = view !== 'file' || files < 2 || busy; by.disabled = !by.hidden && byName(pages).every((p, i) => p === pages[i]); }
       const v = $('limit').value; $('opt-say').textContent = [v === '0' ? '용량 제한' : v === 'own' ? '용량 직접 정함' : v + 'MB 아래로 맞춤', $('num').checked ? '쪽 번호 넣음' : '쪽 번호', '파일 이름'].join('·');
       $('errs').replaceChildren(...errs.map(banner)); bar(`모두 ${total}쪽`, $('go'));
     }
@@ -121,7 +124,7 @@
       if (d === 'all') grid.all(); if (d === 'undo') undo(); if (d === 'up' || d === 'down') put(root.Pages.shift(pages, on, d === 'up' ? -1 : 1)); if (d === 'turn') put(pages.map(p => on(p) ? { ...p, rot: (p.rot + 90) % 360 } : p)); if (d === 'drop') put(pages.filter(p => !on(p)));
       if (d === 'blank') { const at = pages.findLastIndex(on), i = at < 0 ? pages.length : at + 1; sizeOf(pages[i - 1]).then(s => { const p = blank(s); put([...pages.slice(0, i), p, ...pages.slice(i)]); grid.card(p.id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); }
     }));
-    $('undo-file').addEventListener('click', undo);
+    $('undo-file').addEventListener('click', undo); $('by-name')?.addEventListener('click', () => { if (!busy) put(byName(pages)); });
     document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !$('picker').open && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) && back.length) { e.preventDefault(); undo(); } });
     // 빈 쪽은 바로 앞쪽과 같은 크기로
     async function sizeOf(p) { if (!p) return [595.28, 841.89]; if (p.blank) return p.rot % 180 ? [p.blank[1], p.blank[0]] : p.blank; if (p.it.photo) { const side = p.rot % 180, t = p.it.thumb, a = sheet(side ? t.height : t.width, side ? t.width : t.height, $('fit').value); return [a.W, a.H]; } const v = (await p.it.doc.getPage(p.n)).getViewport({ scale: 1 }); return p.rot % 180 ? [v.height, v.width] : [v.width, v.height]; }
@@ -144,8 +147,8 @@
       try {
         let list = pages; if ($('duplex').checked) { list = duplex(pages, p => ({ ...blank(null), like: p })); for (const p of list) if (p.like) { p.blank = await sizeOf(p.like); delete p.like; } }
         made = await make(list, { num: num(), fit: $('fit').value }, mb * 1e6, status); const before = [...new Set(pages.map(p => p.it).filter(Boolean))].reduce((a, i) => a + i.bytes, 0), over = mb && made.blob.size > mb * 1e6;
-        $('out').textContent = P.size(made.blob.size); $('detail').textContent = `${list.length}쪽 · 원래 ${P.size(before)}`; $('note').hidden = !(over || made.pics);
-        $('note').firstElementChild.textContent = over ? `${mb}MB보다 작게 줄이지 못했어요. 파일을 나눠서 만들어 주세요.` : `${made.pics}쪽은 그림으로 바꿨어요. 그 쪽은 글자를 선택하거나 검색할 수 없으니 작은 글자가 잘 보이는지 확인하세요.`;
+        $('out').textContent = P.size(made.blob.size); $('detail').textContent = `${list.length}쪽 · 원래 ${P.size(before)}`; $('note').hidden = !(over || made.pics || made.less);
+        $('note').firstElementChild.textContent = over ? `${mb}MB보다 작게 줄이지 못했어요. 파일을 나눠서 만들어 주세요.` : [made.less && `${mb}MB 아래로 맞추려고 사진 화질을 낮췄어요. 원래 화질이 필요하면 '용량 제한'을 '제한 없음'으로 바꾸고 다시 저장하세요.`, made.pics && `${made.pics}쪽은 그림으로 바꿨어요. 그 쪽은 글자를 선택하거나 검색할 수 없으니 작은 글자가 잘 보이는지 확인하세요.`].filter(Boolean).join(' ');
         $('done').hidden = false; $('go').hidden = true; status(''); show(); $('get').click();
       } catch (e) { console.error(e); stale(); status('PDF를 만들지 못했어요. 파일 수를 줄여 다시 해 주세요.'); }
       busy = false; paint();

@@ -447,7 +447,7 @@
       // 만든 사람이 고치지 못하게 잠근 배포용 문서는 풀지 않고 보기만 한다
       const type2 = d.getSourceFormat() === 'hwpx' ? 'hwpx' : 'hwp'; if (J(d.convertToEditable()).converted) { d.free(); return { doc: pw === null ? new Doc(bytes) : Doc.openWithPassword(bytes, pw), type: type2, pw, locked: true }; }
       return { doc: d, type: type2, pw };
-    }); });
+    }); }, false);
     $('blank').addEventListener('click', () => { if (!opening) empty(); });
 
     // ---- 저장 ----

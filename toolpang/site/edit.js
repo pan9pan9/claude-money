@@ -309,7 +309,7 @@
         places = null; stamp = null; under = null; sheets = views.map((v, i) => sheet(i + 1, v)); $('view').replaceChildren(...sheets.map(s => s.box)); status(''); $('doc-name').textContent = it.name; lay(); choose('move'); status('위에서 도구를 고르고 종이를 누르세요');
       } catch (e) { status(''); $('errs').replaceChildren(banner(files[0].name + ': ' + why(e))); }
       busy = false; tools();
-    });
+    }, false);
     new ResizeObserver(() => lay()).observe($('view'));
 
     // ---- 저장 ----
