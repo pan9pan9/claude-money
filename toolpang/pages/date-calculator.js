@@ -36,7 +36,7 @@ module.exports = {
 <h2>음력 생일이 윤달이거나 30일이면 어떻게 하나요?</h2><p>그해에 윤달이 없으면 보통 달로, 그달이 29일까지면 29일로 알려 줘요. 이런 해는 따로 표시해요. 집안마다 다르게 챙기기도 해요.</p>
 <h2>띠는 언제 바뀌나요?</h2><p>이 계산기는 설날을 기준으로 봐요. 1990년 1월 26일생까지는 뱀띠, 설날인 1월 27일생부터 말띠예요. 사주에서는 입춘을 기준으로 보기도 해요.</p>
 <h2>저장한 디데이는 어디에 있나요?</h2><p>지금 쓰는 브라우저에만 있어요. 방문 기록을 지우면 사라질 수 있으니 '내 달력에 넣기'로 쓰던 달력에도 넣어 두세요.</p>
-<p class="note">공휴일(2024~2028년)과 음력은 <a href="https://astro.kasi.re.kr/life/post/calendarData">한국천문연구원 달력자료</a>를 2026년 12월 28일에 확인했어요. 임시공휴일이 새로 정해지면 달라질 수 있어요. 음력은 1912년부터 2050년까지 바꿔요.</p>`)}</div>`,
+<p class="note">공휴일(2024~2028년)과 음력은 <a href="https://astro.kasi.re.kr/life/post/calendarData">한국천문연구원 달력자료</a>, 임시공휴일과 선거일은 정부 발표로 2026년 12월 28일에 확인했어요. 임시공휴일이 새로 정해지면 달라질 수 있어요. 음력은 1912년부터 2050년까지 바꿔요.</p>`)}</div>`,
     `Object.entries(${JSON.stringify(Object.fromEntries(Object.entries(C.YEARS).map(([y, v]) => [y, v.off])))}).forEach(([y,o])=>Dates.more(y,o));const run=DateUI.app(${JSON.stringify({ close: icon('close', 'small') })},{row,rows,main,warn,bad,safe:${'t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";")'}});`, '<script src="/date.js"></script><script src="/date-ui.js"></script>');
   }
 };
