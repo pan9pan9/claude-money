@@ -19,6 +19,7 @@ const TOOLS = [
   ['/pdf-compress', 'PDF 용량 줄이기', '글자는 그대로 두고 사진만 줄이기', 'PDF·한글파일', 'zip', 'pdf 압축 크기 줄이기 용량 축소 10mb 5mb 메일 첨부 제출 스캔 hwp 한글'],
   ['/pdf-split', 'PDF 나누기·페이지 정리', '쪽을 골라 나누고 지우고 순서 바꾸기', 'PDF·한글파일', 'split', 'pdf 분할 추출 페이지 삭제 회전 순서 바꾸기 자르기 쪼개기 분리'],
   ['/pdf-password', 'PDF 비밀번호 해제·설정', '아는 비밀번호로 풀거나 새로 걸기', 'PDF·한글파일', 'locked', 'pdf 비밀번호 풀기 없애기 제거 삭제 암호 잠금 해제 설정 걸기 암호화 보안 모바일 아이폰 명세서 급여명세서'],
+  ['/pdf-to-word', 'PDF 워드 변환', '표와 문단을 살려 고칠 수 있는 파일로', 'PDF·한글파일', 'word', 'pdf word docx doc 문서 변환기 워드로 바꾸기 편집 수정 텍스트 추출 글자 표 피디에프'],
   ['/pdf-to-jpg', 'PDF JPG 변환', 'PDF와 한글 파일을 그림으로', 'PDF·한글파일', 'image', 'pdf 이미지 png 사진 그림 변환 고화질 캡처 hwp hwpx 한글'],
   ['/salary', '2027 연봉 실수령액 계산기', '연봉이나 월급을 넣으면 통장에 들어오는 돈', '급여·세금', 'pay', '실수령액 계산기 연봉 월급 세후 세전 실수령 급여 4대보험 국민연금 건강보험 장기요양 고용보험 소득세 간이세액표 공제 연봉표 최저임금'],
   ['/year-end-tax', '연말정산 계산기 2026년 귀속', '카드·월세·의료비를 넣으면 돌려받을 돈', '급여·세금', 'back', '2027 연말정산 환급금 미리보기 모의계산 홈택스 국세청 간소화 13월의 월급 소득공제 세액공제 신용카드 체크카드 의료비 교육비 월세 연금저축 irp 부양가족 인적공제 기부금 고향사랑 결정세액 총급여 엑셀 양식 자동계산'],
@@ -99,6 +100,7 @@ const ART = {
   edit: 'clipboard_text_edit',
   image: 'image',
   locked: 'document_lock',
+  word: 'document',
   count: 'text_edit_style',
   photo: 'camera',
   cut: 'scan_person',
@@ -304,6 +306,18 @@ page('pdf-password.html', 'PDF 비밀번호 해제·설정 무료 - 휴대폰에
 <h2>전자서명이 있는 PDF는요?</h2><p>비밀번호를 걸거나 풀면 서명 확인이 깨질 수 있어요. 원본을 내야 하는 곳에는 원본을 내세요.</p>
 <h2>한글 파일 비밀번호도 풀 수 있나요?</h2><p>네. <a href="/hwp-edit">한글파일 편집·서명</a>에서 비밀번호를 넣고 열어 저장하세요.</p>`)}
 <p class="note">비밀번호를 걸고 푸는 데 오픈소스 qpdf(Apache-2.0)를 써요.</p></div>`, `const run=()=>{};Papers.password();`, '<script src="/papers.js"></script><script src="/password.js"></script>');
+page('pdf-to-word.html', 'PDF 워드 변환 무료 - 표와 문단을 살려 word(docx)로', 'PDF를 고칠 수 있는 워드 파일로 무료로 바꿔요. 표는 진짜 표로, 문단은 한 줄씩 끊기지 않게 넣어요. 여러 파일을 한 번에 바꾸고, 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF를', '.pdf,application/pdf', true, 'word')}<ul class="files" id="list"></ul><div id="errs"></div></div>
+<section class="panel result stack is-sticky" aria-label="워드 변환"><p class="panel-title" id="hint">PDF를 넣으면 바로 바꿔요</p><p id="status" role="status"></p>${done('바꾼 파일')}</section></form>
+<template id="row"><li class="file"><span class="file-pic"></span><span class="file-body"><strong></strong><span class="file-info"></span></span><span class="file-acts">${act('get', '저장', 'save')}${act('del', '빼기', 'close')}</span></li></template>
+<div class="prose">${fold(`<h2>표와 그림도 그대로 들어가나요?</h2><p>줄이 그어진 표는 칸을 고칠 수 있는 표로, 사진과 그래프는 그림으로 들어가요. 문단, 두 단, 머리글, 쪽 번호도 옮겨요. 모양이 복잡한 PDF는 줄이나 간격이 조금 달라질 수 있으니 저장한 뒤 원본과 비교해 보세요.</p>
+<h2>스캔한 PDF도 되나요?</h2><p>아니요. 종이를 스캔했거나 사진으로 만든 PDF에는 글자 정보가 없어서 바꿀 수 없어요. PDF에서 글자를 마우스로 끌어 골라지면 바꿀 수 있는 파일이에요. 여러 쪽 가운데 몇 쪽만 스캔이면 그 쪽은 그림으로 넣어요.</p>
+<h2>글꼴이 왜 달라졌나요?</h2><p>고딕은 맑은 고딕, 명조는 바탕으로 바꿔 넣어요. 글자 크기, 굵기, 색은 원본을 따라요.</p>
+<h2>띄어쓰기가 틀릴 수도 있나요?</h2><p>네. PDF에는 줄 끝에서 띄어 썼는지가 남지 않아요. 앞뒤 글자를 보고 맞춰 이어 붙이기 때문에 가끔 틀릴 수 있어요. 중요한 서류는 한 번 읽어 보세요.</p>
+<h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 바꿔요.</p>
+<h2>휴대폰에서도 되나요?</h2><p>네. 아이폰과 갤럭시의 인터넷 브라우저에서 바로 바꿀 수 있어요.</p>
+<h2>비밀번호가 걸린 PDF는요?</h2><p>비밀번호를 알면 <a href="/pdf-password">PDF 비밀번호 해제·설정</a>에서 풀고 넣으세요. 복사를 막아 둔 PDF는 바꾸지 않아요.</p>
+<h2>글자 몇 개만 고치려면 어떻게 하나요?</h2><p>워드로 바꾸지 않고 <a href="/pdf-edit">PDF 편집·서명</a>에서 바로 고칠 수 있어요.</p>`)}
+<p class="note">PDF를 읽는 데 오픈소스 pdf.js(Apache-2.0)를 써요. Word는 Microsoft의 등록 상표이고, 도구팡은 Microsoft와 관계가 없어요.</p></div>`, `const run=()=>{};Papers.word();`, '<script src="/papers.js"></script><script src="/pdf-gap.js"></script><script src="/pdf-word.js"></script><script src="/pdf-docx.js"></script><script src="/pdf-to-word.js"></script>');
 page('hwpx-to-hwp.html', 'HWPX HWP 변환 무료 - 한글파일 hwpx to hwp, 여러 개 한 번에', '열리지 않는 한글파일 hwpx를 hwp로, hwp를 hwpx로 무료로 바꿔요. 한컴오피스 설치나 가입 없이 여러 파일을 한 번에 넣으세요. 파일을 서버에 올리지 않고, 바꾼 뒤 글과 쪽수가 같은지도 확인해요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('한글 파일을', '.hwp,.hwpx', true, 'swap')}<ul class="files" id="list"></ul><div id="errs"></div></div>
 <section class="panel result stack is-sticky" aria-label="변환">${select('to', '어떤 파일로 바꿀까요?', '<option value="hwp">hwp</option><option value="hwpx">hwpx</option>')}<p id="status" role="status"></p>${done('바꾼 파일')}</section></form>
 <template id="row"><li class="file"><span class="file-pic"></span><span class="file-body"><strong></strong><span class="file-info"></span></span><span class="file-acts">${act('get', '저장', 'save')}${act('del', '빼기', 'close')}</span></li></template>
@@ -988,7 +1002,7 @@ say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('n
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 // 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
-const CHANGED = { '/chess': '2026-12-28', '/sudoku': '2026-12-28', '/pdf-password': '2026-12-28', '/video-to-mp3': '2026-12-28', '/video-compress': '2026-12-28', '/photo-merge': '2026-12-28', '/remove-background': '2026-12-28', '/omok': '2026-12-28', '/power-of-attorney': '2026-12-28', '/resume': '2026-12-28', '/resignation': '2026-12-28', '/': '2026-12-28', '/annual-leave': '2026-12-27', '/tournament': '2026-12-28', '/double-elimination': '2026-12-28', '/league': '2026-12-28', '/group-stage': '2026-12-28', '/badminton': '2026-12-28', '/kdk': '2026-12-28', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-28', '/calendar': '2026-12-26', '/salary': '2026-12-28', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-28' };
+const CHANGED = { '/chess': '2026-12-28', '/sudoku': '2026-12-28', '/pdf-to-word': '2026-12-28', '/pdf-password': '2026-12-28', '/video-to-mp3': '2026-12-28', '/video-compress': '2026-12-28', '/photo-merge': '2026-12-28', '/remove-background': '2026-12-28', '/omok': '2026-12-28', '/power-of-attorney': '2026-12-28', '/resume': '2026-12-28', '/resignation': '2026-12-28', '/': '2026-12-28', '/annual-leave': '2026-12-27', '/tournament': '2026-12-28', '/double-elimination': '2026-12-28', '/league': '2026-12-28', '/group-stage': '2026-12-28', '/badminton': '2026-12-28', '/kdk': '2026-12-28', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-28', '/calendar': '2026-12-26', '/salary': '2026-12-28', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-28' };
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || '2026-12-23'}</lastmod></url>`).join('\n')}
