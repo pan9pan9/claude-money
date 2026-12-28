@@ -155,7 +155,7 @@ const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js
   const seo = file === '404.html' ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${BASE}${url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="${NAME}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${BASE}${url}"><meta property="og:image" content="${BASE}/og/${tool ? url.slice(1) : 'home'}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` + (tool ? `
 <script type="application/ld+json">${esc({ '@context': 'https://schema.org', '@type': 'WebApplication', name: title, description: desc, url: BASE + url, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', inLanguage: 'ko', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' } })}</script>` : '') + (home ? `
-<script type="application/ld+json">${esc({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: ['도구팡 무료 도구', 'tool.pangpang.me'], url: BASE + '/', inLanguage: 'ko' })}</script>` : '');
+<script type="application/ld+json">${esc({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: ['도구팡 무료 도구'], url: BASE + '/', inLanguage: 'ko' })}</script>` : '');
   // 도구는 위, 설명글은 아래 왼쪽, 다른 도구는 아래 오른쪽. 설명글은 첫 .prose부터다
   const at = tool ? body.indexOf('<div class="prose') : -1; if (tool && at < 0) throw new Error(file + ': 설명글(.prose)이 없어요');
   const far = t => Math.abs(GROUPS.indexOf(t[3]) - GROUPS.indexOf(tool[3])); // 같은 묶음 먼저, 그다음 옆 묶음
