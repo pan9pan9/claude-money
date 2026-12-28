@@ -74,6 +74,9 @@ const FILES = {
 };
 // 9MB 엔진을 받는 것은 --only hwp-edit로 부를 때만 본다
 if (ONLY.includes('hwp-edit')) FILES['hwp-edit'] = [['새 문서', `await T.until(()=>!document.body.innerText.includes('준비하는 중'),40000);T.click('blank');await T.until(()=>!T.see('invite')&&!document.querySelector('[data-do=sign]').disabled,20000);T.paper()`], ['커서', `${CARET}`], ['찾기', `document.querySelector('[data-do=find]').click();await T.until(()=>T.see('p-find'))`], ['서명 창', `document.querySelector('[data-do=sign]').click();await T.until(()=>document.getElementById('signer').open)`]];
+// pages/이름.js로 만든 도구는 그 파일의 check에 적는다
+import { createRequire } from 'node:module';
+{ const need = createRequire(import.meta.url), at = path.join(SITE, '../pages'); for (const f of fs.existsSync(at) ? fs.readdirSync(at) : []) { const m = need(path.join(at, f)); if (m.check) FILES[m.tool[0].slice(1)] ??= m.check; } }
 const STATES = { ...FILES, '*': [['접은 설명 펼침', `document.querySelectorAll('details').forEach(d=>d.open=true)`]] };
 
 /** 쪽 안에서 도는 검사. 깨진 것을 [종류, 어디, 얼마] 목록으로 돌려준다 */

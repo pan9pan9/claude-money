@@ -58,6 +58,9 @@ const TOOLS = [
   ['/nutrition-label-check', '영양성분표시 의무대상 확인', '내 식품이 대상인지, 언제부터인지 확인', '가게·부업', 'nutrition', '영양표시 식품 표시사항 칼로리 떡 소스 김치'],
   ['/allergy-label', '알레르기 표시 문구 만들기', '원재료에서 알레르기 표시 대상 찾기', '가게·부업', 'alert', '알러지 알레르겐 식품 표시사항 원재료 함유'],
 ];
+// 새 도구는 pages/이름.js 하나로 만든다. 도구 줄, 그림, 바뀐 날, 화면 검사, 쪽이 그 안에 다 있다(README의 '새 도구 만들기')
+const MORE = fs.readdirSync(path.join(__dirname, 'pages')).filter(f => f.endsWith('.js')).sort().map(f => require('./pages/' + f));
+for (const m of [...MORE].sort((a, b) => (a.order || 0) - (b.order || 0))) { const at = TOOLS.findLastIndex(t => t[3] === m.tool[3]), next = TOOLS.findIndex(t => t[3] === m.before); TOOLS.splice(at >= 0 ? at + 1 : next >= 0 ? next : TOOLS.length, 0, m.tool); }
 const ICONS = {
   next: '<path d="m12 5 7 7-7 7"/><path d="M5 12h14"/>',
   star: '<path d="m12 3 2.800 5.700 6.200.900-4.500 4.400 1.100 6.200L12 17.300l-5.600 2.900 1.100-6.200L3 9.600l6.200-.900z"/>',
@@ -138,6 +141,7 @@ const ART = {
   receipt: 'mic',
   clock: 'clock_alarm',
 };
+for (const m of MORE) ART[m.tool[4]] ??= m.art;
 // 도구 한 칸. find는 첫 화면에서 찾을 때 쓰는 말을 붙인다
 const art = (n, cls = '', size = 32) => { if (!ART[n]) throw new Error('도구 그림 없음: ' + n); return `<img class="tool-icon${cls}" src="/i/${ART[n]}.svg" width="${size}" height="${size}" alt="">`; };
 const link = (t, find = false) => `<li${find ? ` data-s="${[t[1], t[2], t[3].includes('·') ? '' : t[3], t[5]].join(' ').replace(/\s/g, '').toLowerCase()}"` : ''}><a class="tool" href="${t[0]}">${art(t[4])}<span class="tool-body"><strong>${t[1].replaceAll('·', '\u2060·<wbr>')}</strong></span></a></li>`;
@@ -195,7 +199,7 @@ const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js
   const far = t => Math.abs(GROUPS.indexOf(t[3]) - GROUPS.indexOf(tool[3])); // 같은 묶음 먼저, 그다음 옆 묶음
   const side = () => `<aside class="side"><h2>다른 도구</h2><ul class="tools">${TOOLS.filter(t => t !== tool).sort((a, b) => far(a) - far(b)).slice(0, 5).map(t => link(t)).join('')}</ul></aside>`;
   const head = `<h1>${tool ? tool[1] : title}</h1>${tool ? `<button type="button" class="ds-button ds-button--ghost star" id="star" data-url="${url}" aria-pressed="false" title="즐겨찾기" aria-label="즐겨찾기">${icon('star', 'medium')}</button>` : ''}`;
-  const main = home ? body : tool ? `<div class="wrap"><div class="page-head${/-edit$|^\/(resume|resignation|power-of-attorney|cover-letter|quotation|iou|omok|sudoku|chess)$/.test(url) || SHARED.includes(url) ? ' is-app' : ''}">${head}</div>${body.slice(0, at)}<div class="below"><div>${body.slice(at)}</div>${side()}</div></div>`
+  const main = home ? body : tool ? `<div class="wrap"><div class="page-head${/-edit$|^\/(resume|resignation|power-of-attorney|cover-letter|quotation|iou|omok|sudoku|chess)$/.test(url) || SHARED.includes(url) || MORE.some(m => m.app && m.tool[0] === url) ? ' is-app' : ''}">${head}</div>${body.slice(0, at)}<div class="below"><div>${body.slice(at)}</div>${side()}</div></div>`
     : `<div class="wrap"><div class="page-head is-read-head">${head}</div><div class="prose is-read">${body}</div></div>`;
   fs.writeFileSync(path.join(__dirname, 'site', file), `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">${MOVED}${SHARED.includes(url) ? GIVEN : ''}<meta name="viewport" content="width=device-width,initial-scale=1">${home ? '\n<meta name="google-site-verification" content="a7QVqE_ehbyUNJhFDichtT2tL5zk9As3MV9b3iSi0ps">\n<meta name="google-site-verification" content="_gDxZUg4k4iXl9OYR-gLVED8PVmUqQBIxtKONZ79Osc">\n<meta name="naver-site-verification" content="e8317d4afae44a7d8b4a10418da02138140e1a2c" />' : ''}
@@ -1026,12 +1030,13 @@ page('privacy.html', '개인정보처리방침', '도구팡이 다루는 정보�
 try{if(new URLSearchParams(location.search).get('count')==='off'){localStorage.setItem('nocount','1');history.replaceState(null,'','/privacy#count');$('count').scrollIntoView()}box.checked=!!localStorage.getItem('nocount')}catch(e){}
 say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('nocount','1'):localStorage.removeItem('nocount')}catch(e){box.checked=false}say()});`, '');
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
+for (const m of MORE) m.build({ page, calc, field, number, select, count, check, fold, icon, art, dropzone, safe, opts, saved, link, colorPicker, esc, TOOLS });
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 // 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
 const CHANGED = { '/cover-letter': '2026-12-28', '/quotation': '2026-12-28', '/iou': '2026-12-28', '/typing': '2026-12-28', '/chess': '2026-12-28', '/sudoku': '2026-12-28', '/pdf-to-word': '2026-12-28', '/pdf-password': '2026-12-28', '/video-to-mp3': '2026-12-28', '/video-compress': '2026-12-28', '/photo-merge': '2026-12-28', '/remove-background': '2026-12-28', '/omok': '2026-12-28', '/power-of-attorney': '2026-12-28', '/resume': '2026-12-28', '/resignation': '2026-12-28', '/': '2026-12-28', '/annual-leave': '2026-12-27', '/tournament': '2026-12-28', '/double-elimination': '2026-12-28', '/league': '2026-12-28', '/group-stage': '2026-12-28', '/badminton': '2026-12-28', '/kdk': '2026-12-28', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-28', '/calendar': '2026-12-26', '/salary': '2026-12-28', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-28', '/pdf-merge': '2026-12-28', '/pdf-compress': '2026-12-28', '/pdf-split': '2026-12-28', '/pdf-to-jpg': '2026-12-28', '/photo-resize': '2026-12-28', '/about': '2026-12-26', '/privacy': '2026-12-28' };
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || '2026-12-23'}</lastmod></url>`).join('\n')}
+${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || MORE.find(m => m.tool[0] === u)?.changed || '2026-12-23'}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 fs.writeFileSync(path.join(__dirname, 'site', 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${BASE}/sitemap.xml\n`);

@@ -111,6 +111,14 @@
 - 네이버·빙에 알리기: 하루에 한 번, 그날 만들 것을 다 공개한 뒤 `node skills/indexnow.mjs`. 바뀐 쪽만 보낸다. `site/`의 32글자 txt는 이때 쓰는 확인 파일이라 지우지 않는다.
 - 앱 설치(2026-12-23): `app.webmanifest`는 `build.js`가 만든다. 컴퓨터의 크롬·엣지에서 설치하면 hwp·hwpx는 `/hwp-edit`, pdf는 `/pdf-edit`가 연다(`papers.js`의 `launchQueue`). 실제 설치 뒤 두 번 눌러 여는 것은 확인 못 했다.
 
+## 새 도구 만들기: pages/이름.js 하나 (2026-12-28)
+여러 세션이 `build.js`를 함께 고치면 자꾸 부딪혀서, 새 도구는 `pages/이름.js` 파일 하나로 만든다. `build.js`가 저절로 읽는다.
+- `tool`: `['/주소', '이름', '한 줄 설명', '묶음', '그림 이름', '찾는 말']`. `art`: `site/i/`의 파일 이름. `changed`: 바뀐 날.
+- `before`: 묶음이 새것일 때 어느 묶음 앞에 놓을지. `order`: 같은 묶음 안 순서. `app: true`: 제목을 작게(판이나 큰 화면을 쓰는 도구).
+- `check`: `[['이름', '눌러 볼 코드'], …]`. `ui-check.mjs`가 읽는다.
+- `build(k)`: `k.page(파일, 제목, 설명, 본문, 코드, 라이브러리)`를 부른다. `k`에 `calc`, `number`, `select` 같은 부품이 다 들어 있다.
+- 셈은 `site/이름.js`(IIFE + `module.exports`), 검사는 `test-이름.js`(저절로 돌아간다), 모양은 `design-system/tools/이름.css`.
+
 ## 사진과 동영상 (2026-12-28)
 - 배경 지우기: `matte.js`(순수 계산), `cutout-worker.js`(모델 받기와 실행), `cutout.js`(화면). 모델은 `onnx-community/ormbg-ONNX`(Apache-2.0)를 커밋 번호로 못 박아 Hugging Face에서 받고 브라우저의 `toolpang-cutout-1`에 둔다. 컴퓨터의 WebGPU면 88MB로 한 장 0.1초쯤, 아니면 44MB로 6.5초쯤(맥에서 잰 값). 사물과 얼굴이 뚫려서 modnet은 뺐다.
 - 사진 합치기: `collage.js`. `overlap`이 이어진 캡처의 겹친 줄과 위아래 고정된 줄(시계, 입력 칸)을 찾는다.
