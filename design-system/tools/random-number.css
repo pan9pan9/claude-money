@@ -1,0 +1,48 @@
+/* 랜덤 숫자 뽑기. 판과 단추 줄은 draw.css를 함께 쓴다 */
+.num-drum{display:block;width:100%;height:clamp(280px,44vh,420px);cursor:pointer}
+.num-got{--size:44px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:var(--ds-space-8);min-height:160px}
+.num-got[data-size="1"]{--size:152px}
+.num-got[data-size="2"]{--size:112px;gap:var(--ds-space-16)}
+.num-got[data-size="3"]{--size:88px;gap:var(--ds-space-12)}
+.num-got[data-size="4"]{--size:68px}
+.num-got[data-size="5"]{--size:52px}
+/* 다섯 자리부터는 옆으로 긴 알약이 된다 */
+.num-ball{--font:calc(var(--size)*.46);display:inline-grid;place-items:center;height:var(--size);min-width:var(--size);padding-inline:calc(var(--size)*.2);border-radius:var(--ds-radius-full);background:var(--c);color:var(--ds-picked-text);font-size:var(--font);font-weight:var(--ds-weight-title);line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.num-ball.is-empty{background:var(--ds-fill);color:var(--ds-palette-gray-400)}
+.num-board .draw-acts{margin-top:var(--ds-space-8)}
+.num-board #go{min-width:180px}
+.num-old{text-align:center;color:var(--ds-text-sub)}
+.num-old p{font-size:var(--ds-type-label);line-height:var(--ds-line-ui)}
+.num-old ol{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--ds-space-4) var(--ds-space-16);max-height:168px;overflow:auto;margin-top:var(--ds-space-8);padding:0;list-style:none;font-size:var(--ds-type-strong);font-weight:var(--ds-weight-strong);line-height:var(--ds-line-ui);font-variant-numeric:tabular-nums}
+.num-range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:var(--ds-space-8)}
+.num-range>span{line-height:var(--ds-control-large);color:var(--ds-text-mute)}
+.num-range .ds-input,.num-set #n{font-size:var(--ds-type-large);font-weight:var(--ds-weight-strong)}
+.num-lock{overflow:hidden}
+.num-board.is-full{position:fixed;inset:0;z-index:var(--ds-z-overlay);overflow:auto;grid-template-rows:auto minmax(200px,1fr) auto auto auto;padding:var(--ds-space-16) var(--ds-space-32) var(--ds-space-32);background:var(--ds-surface)}
+.is-full .num-drum{height:100%;min-height:200px}
+.is-full .draw-say{font-size:var(--ds-type-section)}
+.is-full .num-got{min-height:26vh}
+.is-full .num-got[data-size="1"]{--size:min(26vh,60vw)}
+.is-full .num-got[data-size="2"]{--size:min(20vh,26vw)}
+.is-full .num-got[data-size="3"]{--size:min(16vh,20vw)}
+.is-full .num-got[data-size="4"]{--size:min(11vh,14vw)}
+@media (min-width:768px) and (max-width:1023px){
+  .num-set{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:767px){
+  .num-drum{height:260px}
+  .num-got{min-height:120px}
+  .num-got[data-size="1"]{--size:120px}
+  .num-got[data-size="2"]{--size:92px;gap:var(--ds-space-8)}
+  .num-got[data-size="3"]{--size:72px}
+  .num-got[data-size="4"]{--size:56px}
+  .num-got[data-size="5"]{--size:44px}
+  .num-board.is-full{padding-inline:var(--ds-space-16)}
+}
+@media (max-height:500px){
+  .num-board.is-full{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding-block:var(--ds-space-8)}
+  .is-full .cal-top,.is-full .draw-acts{grid-column:1/-1}
+  .is-full .draw-acts{display:flex}
+  .is-full .num-old{display:none}
+  .is-full .num-drum{min-height:0}
+}
