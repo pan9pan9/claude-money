@@ -31,7 +31,11 @@
 .rail,.trail{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .rail{stroke:var(--ds-palette-brand-200);stroke-width:4}
 .trail{stroke-width:5}
-.dot-go{stroke:var(--ds-palette-gray-0);stroke-width:3}
+.dot-go circle{stroke:var(--ds-palette-gray-0);stroke-width:3}
+.dot-go text{fill:var(--ds-palette-gray-0);font-size:var(--ds-type-small);font-weight:var(--ds-weight-title)}
+.is-draw .rows .is-win dd{color:var(--ds-text-brand);font-size:var(--ds-type-section);font-weight:var(--ds-weight-title);letter-spacing:-.02em}
+.is-draw .rows .is-win dt{color:var(--ds-palette-accent-700);font-weight:var(--ds-weight-strong)}
+.cal-end{display:flex;margin-left:auto}
 .ladder-cover{position:absolute;inset:44px 0 auto;height:var(--h);display:grid;place-items:center;border-radius:var(--ds-radius-control);background:var(--ds-veil)}
 .is-on .ladder-cover{display:none}
 .ladder-cover .ds-button{height:56px;padding-inline:var(--ds-space-32);font-size:var(--ds-type-large)}

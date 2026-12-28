@@ -532,7 +532,7 @@ ${PRIVATE}`)}</div>`, `const run=()=>{};Badminton.start();`, MATCH + '<script sr
 <h2>배드민턴이나 탁구에도 쓸 수 있나요?</h2><p>대진은 어떤 복식 경기에도 쓸 수 있어요. 점수는 7까지 넣을 수 있어서, 21점 경기는 이긴 세트 수를 넣으세요.</p>
 <h2>넣은 이름이 서버에 저장되나요?</h2><p>아니요. 명단과 점수는 지금 쓰는 브라우저에만 남아요. 링크에는 이름과 점수가 들어 있으니 함께하는 사람에게만 보내세요.</p>`)}</div>`, `const run=()=>{};Kdk.start();`, '<script src="/draw.js"></script><script src="/match.js"></script><script src="/match-ui.js"></script><script src="/kdk.js"></script>'); }
   page('ladder.html', '사다리타기 - 이름 넣고 바로 시작, 링크 공유 무료', '이름을 붙여 넣으면 사다리가 바로 나와요. 당첨 뽑기, 순서 정하기, 팀 나누기를 30명까지 할 수 있어요. 어느 자리에 서도 확률이 같고, 같은 사다리를 링크로 친구에게 보낼 수 있어요. 설치와 가입 없이 무료예요.', `<form class="cal is-draw"><section class="panel board" id="board" aria-label="사다리">
-<div class="cal-top">${count('people', '인원', 30, 4, 2)}${full}</div>
+<div class="cal-top">${count('people', '인원', 30, 4, 2)}<span class="cal-end">${soundBtn}${full}</span></div>
 <div class="ladder-box"><div class="ladder" id="ladder" style="--n:4"><div class="ladder-row" id="tops"></div><svg class="ladder-lines" id="lines" aria-hidden="true"></svg><div class="ladder-row" id="ends"></div></div>
 <div class="ladder-cover"><button type="button" class="ds-button ds-button--large ds-button--primary" id="start">사다리 타기</button></div></div>
 <p class="draw-say" id="say" role="status"></p><dl class="rows" id="list" hidden></dl>
@@ -547,7 +547,7 @@ ${select('mode', '무엇을 할까요?', '<option value="win">당첨 뽑기</opt
 <h2>몇 명까지 할 수 있나요?</h2><p>2명부터 30명까지예요. 이름이 많으면 사다리를 옆으로 밀어서 볼 수 있고, 다 내려가면 결과가 표로 나와요.</p>
 <h2>팀은 어떻게 나누나요?</h2><p>'팀 나누기'를 고르고 팀 수를 정하세요. 7명을 2팀으로 나누면 4명과 3명이 돼요.</p>
 <h2>결과를 내 마음대로 쓸 수 있나요?</h2><p>네. 사다리 아래 칸을 눌러 바로 쓰거나 '직접 쓰기'에 여러 줄을 붙여 넣으세요. 예: 청소, 설거지, 통과.</p>
-<h2>넣은 이름이 서버에 저장되나요?</h2><p>아니요. 사다리는 지금 쓰는 기기 안에서 만들어요. 마지막에 쓴 이름은 다음에 다시 쓰도록 이 브라우저에만 남아요. 링크에는 이름과 결과가 들어 있으니 함께하는 사람에게만 보내세요.</p>`)}</div>`, `const run=()=>{};Ladder.start();`, '<script src="/draw.js"></script><script src="/ladder.js"></script>');
+<h2>넣은 이름이 서버에 저장되나요?</h2><p>아니요. 사다리는 지금 쓰는 기기 안에서 만들어요. 마지막에 쓴 이름은 다음에 다시 쓰도록 이 브라우저에만 남아요. 링크에는 이름과 결과가 들어 있으니 함께하는 사람에게만 보내세요.</p>`)}</div>`, `const run=()=>{};Ladder.start();`, '<script src="/party.js"></script><script src="/draw.js"></script><script src="/ladder.js"></script>');
   page('wheel.html', '돌림판 돌리기 - 룰렛 만들기, 랜덤 뽑기 무료', '항목을 넣고 돌리면 하나가 뽑혀요. 점심 메뉴, 발표자, 경품 추첨에 쓰세요. 100개까지 넣고 칸 크기도 바꿀 수 있어요. 나온 항목을 빼고 이어서 돌리거나, 만든 돌림판을 링크로 보낼 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw"><section class="panel board" id="board" aria-label="돌림판">
 <div class="cal-top"><input class="wheel-title" id="title" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="제목 쓰기" aria-label="돌림판 제목">${soundBtn}${full}</div>
 <div class="wheel-box"><div class="wheel-disc"><canvas id="face" aria-hidden="true"></canvas></div><svg class="wheel-pin" id="pin" viewBox="-3 -1 46 58" aria-hidden="true"><path d="M20 2C30 2 37 9 37 18.500 37 29 26 38 20 54 14 38 3 29 3 18.500 3 9 10 2 20 2Z"/><circle cx="20" cy="18.500" r="6"/></svg><button type="button" class="wheel-go" id="spin">돌리기</button>
@@ -569,12 +569,12 @@ ${entries('항목', '김치찌개&#10;돈가스&#10;초밥', '칸 크기를 다�
 <h2>수업이나 방송에서 크게 띄울 수 있나요?</h2><p>네. 컴퓨터에서 '크게 보기'를 누르면 돌림판이 화면에 가득 차요. 소리는 스피커 그림을 눌러 끌 수 있어요.</p>
 <h2>넣은 항목이 서버에 저장되나요?</h2><p>아니요. 항목과 저장한 돌림판은 이 브라우저에만 남아요. 링크에는 항목이 들어 있으니 이름을 넣었다면 함께하는 사람에게만 보내세요.</p>`)}</div>`, `const run=()=>{};Wheel.start();`, '<script src="/party.js"></script><script src="/draw.js"></script><script src="/wheel.js"></script>');
   page('pinball.html', '핀볼 뽑기 - 이름 넣고 구슬 굴리기, 핀볼 룰렛 추첨 무료', '이름을 넣고 굴리면 구슬이 핀볼 코스를 내려가요. 1등 뽑기, 꼴찌 뽑기, 순서 정하기를 구슬 300개까지 할 수 있어요. 출발 자리를 고르게 섞어 확률이 같고, 같은 경기를 링크나 영상으로 남길 수 있어요. 설치와 가입 없이 무료예요.', `<form class="cal is-draw"><section class="panel board" id="board" aria-label="핀볼">
-<div class="cal-top"><p class="draw-say" id="say" role="status"></p>${full}</div>
+<div class="cal-top"><p class="draw-say" id="say" role="status"></p>${soundBtn}${full}</div>
 <div class="pin-box"><canvas id="view" aria-hidden="true"></canvas><button type="button" class="ds-button ds-button--large ds-button--primary" id="roll">굴리기</button></div>
 <ol class="seen" id="list" hidden></ol>
 <div class="draw-acts" id="run" hidden>${act('fast', '빨리 감기', 'fast', 'secondary', 'aria-pressed="false"')}${act('skip', '결과 바로 보기', 'skip')}</div>
 <div class="draw-acts" id="acts" hidden>${act('again', '다시 굴리기', 'roll', 'primary')}${act('minus', '당첨자 빼고 굴리기', 'minus')}${act('film', '영상 만들기', 'film')}${act('image', '이미지 저장', 'save')}${act('copy', '결과 복사', 'copy')}${act('link', '링크 보내기', 'send')}${act('edit', '새로 뽑기', 'pen', 'secondary', 'hidden')}</div></section>
-<div class="panel stack" id="settings">${names('이름', '줄을 바꾸거나 쉼표로 나눠요. <b>지민*2</b>처럼 쓰면 구슬이 2개예요.', 7)}
+<div class="panel stack" id="settings">${entries('이름', '지민&#10;서준&#10;하은', '구슬 수를 다르게')}
 ${select('mode', '무엇을 뽑을까요?', '<option value="win">1등 뽑기</option><option value="last">꼴찌 뽑기</option><option value="order">순서 정하기</option><option value="nth">등수 고르기</option>')}
 <div id="box-count">${count('count', '당첨 인원', 7, 1, 1)}</div>
 <div id="box-seen" hidden><div class="ds-field-label-row"><span class="ds-field-label">뽑힌 순서</span></div><ol class="seen" id="seen"></ol><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="reset">${icon('undo', 'small')}<span data-t>기록 지우기</span></button></div></div></form>
@@ -583,8 +583,8 @@ ${select('mode', '무엇을 뽑을까요?', '<option value="win">1등 뽑기</op
 <h2>영상으로 녹화할 수 있나요?</h2><p>네. 다 굴러간 뒤 '영상 만들기'를 누르면 같은 경기가 한 번 더 굴러가면서 세로 영상으로 녹화돼요. 끝나면 '영상 저장'을 누르세요. 녹화는 지금 쓰는 기기 안에서만 해요.</p>
 <h2>친구도 같은 경기를 볼 수 있나요?</h2><p>네. '링크 보내기'로 받은 주소를 열고 굴리면 구슬이 똑같이 움직이고 결과도 같아요. 아이폰과 갤럭시처럼 기기가 달라도 같아요.</p>
 <h2>경품 추첨에서 여러 명을 뽑으려면 어떻게 하나요?</h2><p>한꺼번에 뽑으려면 '당첨 인원'을 늘리세요. 한 명씩 뽑으려면 '당첨자 빼고 굴리기'를 누르세요. 뽑힌 사람은 빠지고 '뽑힌 순서'에 차례로 적혀요.</p>
-<h2>한 사람에게 구슬을 여러 개 줄 수 있나요?</h2><p>네. '지민*3'처럼 쓰면 지민의 구슬이 3개가 돼서 1등이 될 확률이 3배예요. 구슬이 여러 개여도 등수는 사람마다 하나예요. 1등 뽑기는 가장 먼저 들어온 구슬, 꼴찌 뽑기는 가장 늦게 들어온 구슬로 정해요.</p>
-<h2>넣은 이름이 서버에 저장되나요?</h2><p>아니요. 마지막에 쓴 이름은 이 브라우저에만 남아요. 링크와 영상에는 이름이 들어 있으니 함께하는 사람에게만 보내세요.</p>`)}</div>`, `const run=()=>{};Pinball.start();`, '<script src="/draw.js"></script><script src="/pinball.js"></script>');
+<h2>한 사람에게 구슬을 여러 개 줄 수 있나요?</h2><p>네. '구슬 수를 다르게'를 켜고 숫자를 올리세요. 지민을 3으로 올리면 구슬이 3개가 돼서 1등이 될 확률이 3배예요. 구슬이 여러 개여도 등수는 사람마다 하나예요. 1등 뽑기는 가장 먼저 들어온 구슬, 꼴찌 뽑기는 가장 늦게 들어온 구슬로 정해요.</p>
+<h2>넣은 이름이 서버에 저장되나요?</h2><p>아니요. 마지막에 쓴 이름은 이 브라우저에만 남아요. 링크와 영상에는 이름이 들어 있으니 함께하는 사람에게만 보내세요.</p>`)}</div>`, `const run=()=>{};Pinball.start();`, '<script src="/party.js"></script><script src="/draw.js"></script><script src="/pinball.js"></script>');
 }
 const range = after => field('pages', '쪽 번호' + after, '<input class="ds-input ds-input--large" id="pages" type="text" inputmode="text" autocomplete="off" placeholder="예: 1-3, 5">');
 page('pdf-split.html', 'PDF 나누기 무료 - 분할, 페이지 삭제, 순서 바꾸기, 회전', 'PDF에서 필요한 쪽만 빼내고 필요 없는 쪽은 지워요. 순서 바꾸기, 회전, 한 쪽씩 나누기도 횟수 제한 없이 무료예요. 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF나 한글 파일을', '.pdf,.hwp,.hwpx,application/pdf', false, 'split')}<div id="errs"></div><div><p class="crop-info" id="name"></p><ul class="pages" id="grid"></ul></div></div>
