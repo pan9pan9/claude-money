@@ -2,7 +2,7 @@
 const UnitUI = (() => {
   const $ = id => document.getElementById(id), U = Unit.U, SHOW = 7;
   const FIRST = { area: [25, 'py'], length: [55, 'inch'], weight: [10, 'lb'], volume: [1, 'gal'], temp: [100, 'f'], speed: [60, 'mph'], data: [512, 'gb'], press: [35, 'psi'], fuel: [30, 'mpg'], time: [36, 'h'], energy: [2000, 'kcal'], power: [150, 'ps'] };
-  const trim = (v, n) => Unit.show(v, n), cell = v => { const t = trim(v, 6); if (t.length < 14) return t; const [m, e] = v.toExponential(4).split('e'); return `${Number(m)}e${Number(e)}`; }, sign = id => U[id].sign, glue = id => /^[가-힣°]/.test(sign(id)) || id === 'm2' ? '' : ' ', say = (v, id, n) => trim(v, n) + glue(id) + sign(id);
+  const trim = (v, n) => Unit.show(v, n), sign = id => U[id].sign, glue = id => /^[가-힣°]/.test(sign(id)) || id === 'm2' ? '' : ' ', say = (v, id, n) => trim(v, n) + glue(id) + sign(id);
 
   function app(ICON) {
     let S = { v: 25, u: 'py', to: null, size: null, sum: null }, open = false, rooms = [['320', '450']], drawn = null;
@@ -13,15 +13,15 @@ const UnitUI = (() => {
       if (U[u].group === 'time') { const s = Math.round(Unit.convert(a, u, 's')); if (s >= 90 && s < 864e5) { const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), r = s % 60; return [d && d + '일', h && h + '시간', m && m + '분', r && r + '초'].filter(Boolean).join(' '); } }
       return ''; };
     function rows() {
-      const g = group(), ids = Object.keys(Unit.GROUPS[g].units); if (drawn !== g) { drawn = g; open = false; $('unit-rows').innerHTML = ids.map(id => `<li data-u="${id}"><label for="u-${id}">${U[id].name}</label><input id="u-${id}" type="text" inputmode="${Unit.GROUPS[g].signed ? 'text' : 'decimal'}" autocomplete="off" maxlength="26"><span aria-hidden="true">${sign(id)}</span></li>`).join(''); }
+      const g = group(), ids = Object.keys(Unit.GROUPS[g].units); if (drawn !== g) { drawn = g; open = false; $('unit-rows').innerHTML = ids.map(id => `<li data-u="${id}"><label for="u-${id}">${U[id].name}</label><div><input id="u-${id}" type="text" inputmode="${Unit.GROUPS[g].signed ? 'text' : 'decimal'}" autocomplete="off" maxlength="26"><span aria-hidden="true">${sign(id)}</span></div></li>`).join(''); }
       const to = S.to || Unit.pair(S.u), more = document.querySelector('[data-more]'); let hid = 0;
-      ids.forEach((id, i) => { const li = document.querySelector(`[data-u="${id}"]`), e = li.querySelector('input'); li.classList.toggle('is-from', id === S.u); li.hidden = !open && i >= SHOW && id !== S.u && id !== to; if (li.hidden) hid++; if (e !== document.activeElement) e.value = cell(Unit.convert(S.v, S.u, id)); });
+      ids.forEach((id, i) => { const li = document.querySelector(`[data-u="${id}"]`), e = li.querySelector('input'); li.classList.toggle('is-from', id === S.u); li.hidden = !open && i >= SHOW && id !== S.u && id !== to; if (li.hidden) hid++; if (e !== document.activeElement) e.value = trim(Unit.convert(S.v, S.u, id)); e.style.setProperty('--n', e.value.length); e.classList.toggle('is-long', e.value.length > 15); });
       more.hidden = !hid && !open; more.textContent = open ? '단위 접기' : `단위 ${hid}개 더 보기`; more.setAttribute('aria-expanded', open);
     }
     function draw() {
       const to = S.to || Unit.pair(S.u), v = Unit.convert(S.v, S.u, to), from = S.size ? S.size : S.sum ? S.sum.map(([n, u]) => trim(n) + (u ? sign(u) : '')).join(' ') : say(S.v, S.u), small = also(S.v, S.u);
       const text = `${from} = ${say(v, to, 6)}`, long = trim(v, 6).length + sign(to).length > 11;
-      $('unit-out').hidden = false; $('r').innerHTML = `<p class="result-label">${from}</p><p class="result-value unit-big${long ? ' is-long' : ''}">${trim(v, 6)}<small>${sign(to)}</small></p>${small ? `<p class="diff">${small}</p>` : ''}${S.size && to === 'py' ? `<p class="diff">${say(S.v, 'm2', 6)}</p>` : ''}<button type="button" class="ds-button ds-button--small ds-button--secondary" id="unit-copy">복사</button>`;
+      $('unit-out').hidden = false; $('r').innerHTML = `<p class="result-label">${from}</p><p class="result-value unit-big${trim(v, 6).length > 14 ? ' is-huge' : long ? ' is-long' : ''}">${trim(v, 6)}<small>${sign(to)}</small></p>${small ? `<p class="diff">${small}</p>` : ''}${S.size && to === 'py' ? `<p class="diff">${say(S.v, 'm2', 6)}</p>` : ''}<button type="button" class="ds-button ds-button--small ds-button--secondary" id="unit-copy">복사</button>`;
       copyBtn($('unit-copy'), text); $('peek').innerHTML = `${from} <strong>${trim(v, 6)}${glue(to)}${sign(to)}</strong>`;
       document.querySelectorAll('#unit-groups button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === group())); $('unit-rooms').hidden = group() !== 'area'; rows();
     }

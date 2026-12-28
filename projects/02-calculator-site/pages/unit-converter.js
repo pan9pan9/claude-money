@@ -4,6 +4,8 @@ module.exports = {
   tool: ['/unit-converter', '단위 변환기', '평, 인치, 파운드를 한 번에', '계산기', 'unit', '단위 변환 평수 계산기 평 제곱미터 m2 ㎡ 제곱미터 평 환산 가로 세로 전용면적 인치 cm 피트 파운드 kg 온스 g 갤런 리터 화씨 섭씨 마일 km 길이 무게 부피 넓이 온도 속도 압력 psi bar 연비 mpg 용량 mb gb 근 돈 되 컵 ml 환산표 unit converter'],
   art: 'data_scatter', changed: '2026-12-28', before: '대진표', order: 2,
   check: [
+    // 모든 종류의 모든 단위 칸에서 숫자 끝이 가려지지 않는지 잰다
+    ['모든 단위의 긴 숫자', `const cut=[];for(const g of document.querySelectorAll('[data-g]')){g.click();const m=document.querySelector('[data-more]');if(!m.hidden&&m.getAttribute('aria-expanded')==='false')m.click();const L=[...document.querySelectorAll('#unit-rows input')];for(const from of L)for(const v of ['1','0.0123457','25','1234567.89','987654321.12']){from.value=v;from.dispatchEvent(new Event('input',{bubbles:true}));for(const e of L)if(e.checkVisibility()&&e.scrollWidth>e.clientWidth)cut.push(e.id+' '+e.value+' '+(e.scrollWidth-e.clientWidth)+'px')}}document.querySelector('[data-g=area]').click();if(cut.length)throw Error(cut.length+'칸 잘림: '+cut.slice(0,4).join(', '))`],
     ['인치로 쓴 키', `T.type('unit-q','5ft 7in')`],
     ['가로 세로', `T.type('unit-q','3.2m x 4.5m');document.getElementById('unit-add').click();T.type('w1','280');T.type('h1','360');document.querySelector('[data-more]').click()`],
     ['긴 이름과 큰 수', `T.type('unit-q','1500000 제곱마일 제곱센티미터')`],
