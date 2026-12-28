@@ -38,8 +38,8 @@
 .tm-digits{--size:min(calc(100cqi/var(--len,3)),260px);font-size:var(--size);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tm-digits i{position:relative;top:-.07em;font-style:normal}
 .tm-digits small{--tiny:.5em;font-size:var(--tiny);opacity:.7}
-#type{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;opacity:0;font-size:var(--ds-type-body);cursor:text}
-#type:disabled{pointer-events:none}
+.tm-read #type{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;opacity:0;font-size:var(--ds-type-body);cursor:text}
+.tm-read #type:disabled{pointer-events:none}
 .is-typing .tm-digits{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.08em;text-decoration-color:var(--ds-palette-accent-500)}
 .tm-sub{font-size:var(--ds-type-strong);font-weight:var(--ds-weight-name);line-height:var(--ds-line-ui);color:var(--sub);font-variant-numeric:tabular-nums}
 .tm-quick{justify-content:center;margin-top:var(--ds-space-8);order:2;max-width:480px}

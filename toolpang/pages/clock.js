@@ -1,6 +1,7 @@
 // 현재 시간 시계. 셈은 site/clock.js, 화면은 site/clock-ui.js, 음력은 date.js
 module.exports = {
   tool: ['/clock', '현재 시간 시계', '초까지 큰 글씨로 보기', '시계·소리', 'nowclock', '현재 시간 초 단위 시계 지금 몇 시 한국 시간 디지털 시계 아날로그 시계 전체화면 시계 큰 시계 온라인 시계 시험 시계 교실 수업 서버 시간 표준시 clock'],
+  near: ['/world-clock', '/timer', '/metronome', '/date-calculator', '/calendar'],
   art: 'history', changed: '2026-12-29', order: 2, app: true,
   check: [
     ['0.1초와 오전·오후', `document.querySelector('[data-seg=sec] [data-v=tenth]').click();document.querySelector('.opts').open=true;T.click('half');T.type('memo','1교시 국어 오전 9:00부터 9:50까지');await T.until(()=>/^오[전후]\\d{1,2}:\\d\\d:\\d\\d\\.\\d$/.test(document.getElementById('digits').textContent)&&T.see('note'))`],

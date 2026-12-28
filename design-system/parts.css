@@ -26,7 +26,7 @@
 .drop input,.opener input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .ask{display:grid;justify-items:center;gap:var(--ds-space-24)}
 .lead{text-wrap:balance;font-size:var(--ds-type-section);font-weight:var(--ds-weight-title);line-height:var(--ds-line-title);letter-spacing:-.02em}
-.by-touch{display:none}
+@media not all and (pointer:coarse){.by-touch{display:none}}
 .safe{display:inline-flex;align-items:center;gap:var(--ds-space-4);font-size:var(--ds-type-small);line-height:var(--ds-line-ui);color:var(--ds-text-mute)}
 .safe .ds-system-icon{width:16px;height:16px}
 .more{display:none;align-items:center;gap:var(--ds-space-8)}
@@ -105,6 +105,12 @@
 .names-list label span{flex:none;width:28px;font-size:var(--ds-type-small);color:var(--ds-text-mute);font-variant-numeric:tabular-nums}
 .names-list input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:none;background:none;color:inherit;font:inherit;font-weight:var(--ds-weight-strong)}
 .names-list input::placeholder{font-weight:var(--ds-weight-body);color:var(--ds-text-mute);opacity:1}
+/* 고치고 있는 칸에만 나오는 빼기 단추 */
+.names-off{display:none;flex:none;place-items:center;width:40px;height:44px;margin-right:calc(-1*var(--ds-space-12));padding:0;border:0;border-radius:var(--ds-radius-control);background:none;color:var(--ds-text-mute);cursor:pointer}
+.names-off svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.names-list label:is(:focus-within,:hover) .names-off{display:grid}
+.names-off:hover{color:var(--ds-text)}
+.names-off:focus-visible{outline:none;box-shadow:var(--ds-focus)}
 #names-rest{width:100%;margin-top:var(--ds-space-8)}
 .names .hint:empty,.paste-say:empty{display:none}
 #paste textarea{margin-top:var(--ds-space-16)}

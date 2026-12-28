@@ -6,10 +6,22 @@
   const score = r => r && r.length > 1 ? `${r[1]} : ${r[2]}` : '';
   const ro = n => /[036]$/.test(String(n)) ? '으로' : '로';
 
+  // 화면 아래에 잠깐 뜨는 알림. back이 있으면 되돌리기 단추가 붙는다
+  let bar = null, hush = 0; const quiet = () => { clearTimeout(hush); if (bar) bar.hidden = true; };
+  function note(text, back) {
+    if (!bar) { bar = el('div', 'match-note'); bar.setAttribute('role', 'status'); document.body.append(bar); } bar.replaceChildren(el('span', '', text)); if (back) { const b = el('button', '', '되돌리기'); b.type = 'button'; b.addEventListener('click', () => { quiet(); back(); }); bar.append(b); }
+    bar.hidden = false; clearTimeout(hush); hush = setTimeout(quiet, back ? 7000 : 3500);
+  }
+  // 바꾸기 전 모습을 쌓아 두고 하나씩 되돌린다. get() 지금 모습, put(모습) 그 모습으로. 쪽을 닫으면 사라진다
+  function past(get, put) {
+    const list = [], paint = () => { $('undo-last').hidden = !list.length; }, back = () => { if (!list.length) return; put(list.pop()); paint(); note('되돌렸어요'); };
+    $('undo-last').addEventListener('click', back); return { keep(say) { list.push(get()); if (list.length > 60) list.shift(); paint(); note(say, back); }, say: t => note(t, back), clear() { list.length = 0; paint(); quiet(); } };
+  }
+
   // 결과 넣는 창. o: { title, names: [이름, 이름], draw: 비길 수 있는지, result, save(결과 | null) }
   let now = null, won = null;
   function pad(o) {
-    now = o; won = o.result ? o.result[0] : null; $('pad-title').textContent = o.title; $('pad-draw').hidden = !o.draw; $('pad-clear').hidden = !o.result;
+    quiet(); now = o; won = o.result ? o.result[0] : null; $('pad-title').textContent = o.title; $('pad-draw').hidden = !o.draw; $('pad-clear').hidden = !o.result;
     [0, 1].forEach(k => { $('pad-n' + k).textContent = o.names[k]; $('pad-s' + k).value = o.result?.length > 1 ? o.result[k + 1] : ''; $('pad-s' + k).setAttribute('aria-label', `${o.names[k]} 점수`); }); keys(); $('pad').showModal(); $('pad-title').focus();
   }
   const points = () => [0, 1].map(k => $('pad-s' + k).value.trim()).map(s => s === '' ? null : Number(s));
@@ -56,7 +68,7 @@
   const short = (p, c) => !p.title ? c.title : c.title === p.title ? p.columns.length > 1 ? '1차전' : '' : c.title.replace(/^\S+ (?=\d)/, '');
   // 맨 끝 칸: 우승이거나, 승자조와 패자조에서 결승으로 가는 자리
   const last = (columns, v) => { const c = columns.at(-1); return c?.ids.length === 1 ? c.ids[0] : null; };
-  const STEP = 104, CARD = 80, FOOT = 24;
+  const STEP = 104, CARD = 80, FOOT = 24, seen = [];
   // 대진 그림. parts: [{ title, columns: [{ title, ids, note }], goal: 맨 끝 칸의 이름, cup: 우승 자리인지 }]
   function bracket(box, { v, names, no, parts, me = -1, open }) {
     // 결과를 넣고 다시 그려도 보던 자리와 누른 칸을 지킨다
@@ -76,7 +88,8 @@
     }
     lines(box, v, me); const rolls = [...box.querySelectorAll('.cup-roll')]; rolls.forEach((e, i) => { e.scrollLeft = was[i] || 0; }); if (held) box.querySelector(`button[data-id="${held}"]`)?.focus({ preventScroll: true });
     // 처음 열었을 때, 좁은 화면이면 지금 할 경기가 있는 라운드부터 보인다
-    if (!was.length) rolls.forEach(e => { const c = e.querySelector('.is-now')?.closest('.cup-col'); if (c && c !== e.querySelector('.cup-col')) e.scrollLeft = c.offsetLeft - 24; }); return box;
+    // 보던 라운드가 모두 끝나면 다음 라운드로 밀어 준다
+    rolls.forEach((e, i) => { const c = e.querySelector('.is-now')?.closest('.cup-col'), at = c ? [...e.querySelectorAll('.cup-col')].indexOf(c) : -1, old = seen[i]; seen[i] = at; if (!was.length) { if (at > 0) e.scrollLeft = c.offsetLeft - 24; } else if (me < 0 && old >= 0 && at > old) e.scrollTo({ left: c.offsetLeft - 24, behavior: D.still() ? 'auto' : 'smooth' }); }); return box;
   }
   // 이긴 팀이 올라가는 길을 선으로 잇는다. 이긴 팀의 줄에서 나와 다음 경기의 그 자리로 들어간다
   function lines(box, v, me = Number(box.dataset.me ?? -1)) {
@@ -94,8 +107,10 @@
   // 진행 막대. list: [{ title, all, done, go }]. 누르면 그 라운드로 간다. 너무 많으면 막대 하나로
   function steps(box, list) {
     const all = list.reduce((n, s) => n + s.all, 0), done = list.reduce((n, s) => n + s.done, 0), bar = (a, b) => { const e = el('i'), f = el('i'); f.style.width = (b ? a / b * 100 : 0) + '%'; e.append(f); return e; }, now = list.findIndex(s => s.done < s.all);
-    box.classList.toggle('is-one', list.length > 12 || list.length < 2); if (list.length > 12 || list.length < 2) return box.replaceChildren(bar(done, all));
+    const one = list.length > 40 || list.length < 2; box.classList.toggle('is-one', one); if (one) return box.replaceChildren(bar(done, all));
     box.replaceChildren(...list.map((s, i) => { const b = el('button', i === now ? 'is-now' : s.done === s.all ? 'is-done' : ''); b.type = 'button'; b.append(bar(s.done, s.all), el('span', '', s.title)); b.setAttribute('aria-label', `${s.name || s.title}, ${s.all}경기 중 ${s.done}경기 끝`); b.addEventListener('click', s.go); return b; }));
+    // 라운드가 많아 옆으로 넘치면 지금 라운드가 보이게 민다
+    const on = box.children[now]; if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - box.clientWidth / 2 + on.offsetWidth / 2;
   }
   const slide = e => e?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start' });
   // 대진 그림의 라운드마다 막대 하나. 승자조와 패자조처럼 묶음이 있으면 묶음마다 하나
@@ -201,20 +216,45 @@
     const store = () => given ? history.replaceState({ made: D.pack(o.pack(live)), me }, '') : D.keep(o.key, { names: crew.names, n: crew.n, picks: picks(), made, spot, live: live && o.pack(live), me });
     const crew = D.roster({ min: o.min, max: o.max, unit: o.unit, people: o.people || (t => M.people(t, o.team)), part: o.part, extra: o.extra, change: () => { roster(); store(); } });
     // 지금 이름을 대진의 자리 순서로
-    const seated = l => live && spot?.length === l.length ? spot.map(i => l[i]) : l;
-    function roster() { const l = crew.all, n = l.length, p = picks(); o.settle?.(n, p); const no = o.check?.(l, p) || ''; $('make').disabled = !!no; $('sum').textContent = no || o.sum(n, p, l); }
-    const ui = { get n() { return crew.n; }, get live() { return live; }, get me() { return me; }, get given() { return given; }, get made() { return made; }, set(next) { live = next; if (!given) write(live); store(); ui.show(); }, show() { fill(); o.show(live, ui); }, start: fresh => start(fresh) };
+    const seated = l => live && spot?.length === l.length ? spot.map(i => l[i]) : l, count = l => l ? l.res.filter(Boolean).length : 0;
+    // 대진표를 만들 때의 이름 칸과 고른 것
+    const origin = () => { if (o.lines) return o.lines(live); const l = [...live.names]; if (spot) spot.forEach((k, i) => { l[k] = live.names[i]; }); return l; }, same = () => !!live && crew.all.join('\n') === origin().join('\n') && o.opts.every(k => !made || made[k] === $(k).value);
+    // 지금 이름 칸대로 고치면 결과가 얼마나 남는지. 새로 짜야 하면 null. { make() → 새 live, lost: 지워지는 결과 수, to: 앞 번호 → 새 번호, say }
+    function plan() {
+      if (!live || given || !made) return null; const p = picks(), l = crew.all, now = seated(l), stay = o.opts.every(k => made[k] === p[k] || o.free?.includes(k));
+      if (stay && (o.same ? o.same(live, now) : M.renamed(live.names, now))) { const next = o.build(now, p, live); return { make: () => next, next, lost: count(live) - count(next), spot, say: '' }; }
+      const c = o.carry?.(live, l, p, { made, stay, spot }); return c && { make: () => c.live, next: c.live, lost: count(live) - count(c.live), ...c };
+    }
+    function roster() {
+      const l = crew.all, n = l.length, p = picks(); o.settle?.(n, p); const no = o.check?.(l, p) || '', keep = no ? null : plan(), had = count(live), back = same(); $('make').disabled = !!no; $('sum').textContent = no || keep?.sum || o.sum(n, p, l, keep?.next);
+      $('make').textContent = !live ? '대진표 만들기' : back ? '보던 대진표로' : keep || no ? '바꾼 대로 고치기' : '새 대진표 만들기'; $('back').hidden = !live || back;
+      $('keep-say').textContent = no || !live || back ? '' : [keep ? had ? keep.lost ? `넣은 결과 ${had}개 중 ${keep.lost}개가 지워져요.` : `넣은 결과 ${had}개는 그대로 남아요.` : '' : had ? `처음부터 다시 짜서 넣은 결과 ${had}개가 지워져요.` : '', keep?.say || (keep ? '' : o.why?.(live, l) || '')].filter(Boolean).join(' ');
+    }
+    const shot = () => ({ live, made, spot, me, names: origin(), picks: made || picks() });
+    const log = past(shot, x => { ({ live, made, spot, me } = x); if (!given) { Object.entries(x.picks).forEach(([k, v]) => seg(k, v)); crew.set(x.names); } store(); view(true); });
+    const ui = { get n() { return crew.n; }, get live() { return live; }, get me() { return me; }, get given() { return given; }, get made() { return made; }, set(next, say = '바꿨어요') { log.keep(say); live = next; if (!given) write(live); store(); ui.show(); }, wipe, show() { fill(); o.show(live, ui); $('take').hidden = !given; $('to-rank').hidden = !$('rank-box') || $('rank-box').hidden; if ($('wipe')) $('wipe').hidden = given || !live.res.some(Boolean) || !!$('again-draw') && !$('again-draw').hidden; }, start: fresh => start(fresh) };
     function fill() { const e = $('me'); if (!e) return; e.replaceChildren(new Option(me < 0 ? o.pick : '전체 보기', ''), ...live.names.map((s, i) => new Option(s, i))); e.value = me < 0 ? '' : me; }
-    function view(play) { $('play').hidden = !play; form.hidden = play; if (play) { $('edit').querySelector('[data-t]').textContent = given ? '새 대진표' : '명단 고치기'; ui.show(); } else roster(); }
+    function view(play) { $('play').hidden = !play; form.hidden = play; quiet(); if (play) { $('edit').querySelector('[data-t]').textContent = given ? '새 대진표' : '명단 고치기'; ui.show(); } else roster(); }
     const write = l => { if (o.lines) crew.set(o.lines(l)); };
     form.addEventListener('submit', e => e.preventDefault()); form.addEventListener('input', e => { if (o.opts.includes(e.target.id)) { crew.paint(); roster(); store(); } });
-    // fresh면 다시 뽑는다. 이름만 고친 것이면 결과를 남긴다
+    // fresh면 다시 뽑는다. 이름만 고쳤거나 결과를 옮길 수 있으면 남긴다
     const start = fresh => {
-      const p = picks(), l = crew.all, now = seated(l), keep = !fresh && live && made && o.opts.every(k => made[k] === p[k] || o.free?.includes(k)) && (o.same ? o.same(live, now) : M.renamed(live.names, now)); if (!keep && live?.res.some(Boolean) && !confirm('넣은 결과가 지워져요. 대진표를 새로 만들까요?')) return; if (!keep) me = -1;
-      live = o.build(keep ? now : l, p, keep ? live : null); made = p; if (!keep) { spot = o.lines ? null : live.names.map(s => l.indexOf(s)); if (spot?.includes(-1)) spot = null; } write(live); store(); view(true); scrollTo({ top: 0 });
+      if (!fresh && same()) { view(true); return scrollTo({ top: 0 }); }
+      const p = picks(), l = crew.all, keep = fresh ? null : plan(), had = count(live); if (had && (!keep || keep.lost) && !confirm(keep ? `넣은 결과 ${had}개 중 ${keep.lost}개가 지워져요. 고칠까요?` : `넣은 결과 ${had}개가 지워져요. 대진표를 새로 만들까요?`)) return;
+      const was = !!live, next = keep ? keep.make() : o.build(l, p, null); if (was) log.keep(keep ? '명단을 고쳤어요' : '새로 짰어요');
+      if (!keep) me = -1; else if (keep.to && me >= 0) me = keep.to[me]; live = next; made = p; if (!keep || !('spot' in keep)) { spot = o.lines ? null : live.names.map(s => l.indexOf(s)); if (spot?.includes(-1)) spot = null; }
+      const say = was && (keep ? '명단을 고쳤어요' : '새로 짰어요'); write(live); store(); view(true); if (say) log.say(say); scrollTo({ top: 0 });
     };
-    $('make').addEventListener('click', () => start(false));
-    $('edit').addEventListener('click', () => { if (given) { given = false; D.forget(); load(); } view(false); scrollTo({ top: 0 }); });
+    // 대진은 두고 결과만 모두 지운다
+    function wipe() { if (!confirm(`넣은 결과 ${count(live)}개를 모두 지울까요?`)) return; ui.set({ ...live, res: live.res.map(() => null) }, '결과를 모두 지웠어요'); scrollTo({ top: 0 }); }
+    $('wipe')?.addEventListener('click', wipe); $('make').addEventListener('click', () => start(false)); $('back').addEventListener('click', () => { Object.entries(made || {}).forEach(([k, v]) => seg(k, v)); crew.set(origin()); store(); view(true); scrollTo({ top: 0 }); });
+    $('to-rank').addEventListener('click', () => $('rank-box').scrollIntoView({ behavior: D.still() ? 'auto' : 'smooth', block: 'start' }));
+    $('edit').addEventListener('click', () => { if (given) { given = false; D.forget(); log.clear(); load(); } view(false); scrollTo({ top: 0 }); });
+    // 받은 대진표를 내 것으로. 다른 기기에서 이어서 쓸 때
+    $('take').addEventListener('click', () => {
+      const s = D.kept(o.key), mine = s?.live ? o.read(s.live) : null; if (count(mine) && !confirm('이 기기에서 쓰던 대진표가 지워져요. 받은 대진표로 바꿀까요?')) return;
+      given = false; D.forget(); log.clear(); made = { ...picks(), ...o.picks(live) }; spot = null; Object.entries(made).forEach(([k, v]) => seg(k, v)); made = picks(); crew.set(origin()); store(); view(true); note('이 기기에 저장했어요. 다음에 열면 이어져요.');
+    });
     $('me')?.addEventListener('change', () => { me = $('me').value === '' ? -1 : Number($('me').value); store(); ui.show(); });
     $('link').addEventListener('click', e => D.link(e.currentTarget, o.title, o.pack(live)));
     const whose = v => Number.isInteger(v) && v >= 0 && live && v < live.names.length ? v : -1;
@@ -230,5 +270,5 @@
     return ui;
   }
 
-  root.MatchUI = { $, el, seg, score, pad, order, seat, place, shown, bracket, lines, rounds, steps, turns, strip, picture, games, table, cross, paper, HEAD, line, app };
+  root.MatchUI = { $, el, seg, score, note, past, quiet, pad, order, seat, place, shown, bracket, lines, rounds, steps, turns, strip, picture, games, table, cross, paper, HEAD, line, app };
 })(globalThis);

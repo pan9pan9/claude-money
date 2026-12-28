@@ -23,15 +23,29 @@
     // 아직 자리가 정해지지 않은 경기에 결과가 있으면 받지 않는다
     return M.resolve(list, l.res).every((m, i) => !l.res[i] || m.result) ? l : null;
   }
+  // 늦게 온 팀을 부전승 자리에 앉힌다. 다른 팀의 자리와 경기 번호는 그대로다. → { live, to: 앞 번호 → 새 번호 }. 빈자리가 없으면 null
+  // 부전승으로 올라간 팀이 다음 경기를 이미 했으면 그 결과는 지워진다
+  function join(kind, l, more) {
+    const was = l.names.length, n = was + more.length; if (n > KIND[kind].max || M.full(n) !== M.full(was)) return null; let names = [...l.names, ...more], to = M.range(was);
+    if (!l.seed) { const old = M.seats(was, false), late = [...more]; names = []; to = []; M.seats(n, false).forEach((x, i) => { if (x === null) return; if (old[i] === null) names[x] = late.shift(); else { names[x] = l.names[old[i]]; to[old[i]] = x; } }); }
+    const next = { ...l, names }, list = make(kind, next), res = list.map((_, i) => l.res[i] || null), old = M.resolve(make(kind, l), l.res), now = w => w == null ? w : to[w];
+    for (const m of list) if (res[m.id]) { const v = M.resolve(list, res)[m.id]; if (v.a == null || v.b == null || v.a !== now(old[m.id].a) || v.b !== now(old[m.id].b)) res[m.id] = null; } return { live: { ...next, res }, to };
+  }
+  // 고친 명단에 앞 명단이 모두 있으면 결과를 남긴다. 적은 순서로 짠 대진표는 순서가 바뀌면 자리도 바뀌므로 새로 짠다
+  function carry(kind, l, list, mode, spot) {
+    const slot = spot?.length === l.names.length ? spot : M.range(l.names.length), t = M.trace(l.names, list, slot); if (!t || t.to.includes(-1)) return null;
+    if (mode !== 'mix') { const row = M.range(l.names.length).sort((a, b) => slot[a] - slot[b]).map(i => t.to[i]); if (row.some((x, i) => i && x < row[i - 1]) || l.seed && t.more.some(x => x < row.at(-1))) return null; }
+    const same = { ...l, names: t.to.map(i => list[i]) }; if (!t.more.length) return { live: same, to: M.range(l.names.length), say: '' }; const got = join(kind, same, t.more.map(i => list[i])); return got && { ...got, say: `새 팀은 부전승 자리에 들어가요.` };
+  }
   const pack = (kind, l) => ({ n: l.names, m: +l.seed, x: +!!(kind === 'single' ? l.third : l.again), r: l.res.map(r => r || 0) });
-  const api = { KIND, make, layout, places, read, pack };
+  const api = { KIND, make, layout, places, read, pack, join, carry };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   api.start = kind => {
     const U = root.MatchUI, F = root.Forms, D = root.Draw, { $ } = U, K = KIND[kind], extra = K.opts[1]; let list, v, ord, parts;
     const where = id => { const c = parts.flatMap(p => p.columns).find(k => k.ids.includes(id)); return c.title; }, total = n => kind === 'single' ? n - 1 : n * 2 - 2;
     const open = id => U.pad({ title: `${where(id)}, ${ord.no[id]}경기`, names: [v[id].a, v[id].b].map(i => ui.live.names[i]), result: v[id].result, save: r => {
-      const next = M.change(list, ui.live.res, id, r), gone = M.lost(ui.live.res, next, id); if (gone && !confirm(`이긴 쪽이 바뀌면 뒤 경기 ${gone}개의 결과가 지워져요. 바꿀까요?`)) return; ui.set({ ...ui.live, res: next }); } });
+      const next = M.change(list, ui.live.res, id, r), gone = M.lost(ui.live.res, next, id); if (gone && !confirm(`이긴 쪽이 바뀌면 뒤 경기 ${gone}개의 결과가 지워져요. 바꿀까요?`)) return; ui.set({ ...ui.live, res: next }, r ? `${ord.no[id]}경기 결과를 넣었어요` : `${ord.no[id]}경기 결과를 지웠어요`); } });
     function show(l) {
       list = make(kind, l); v = M.resolve(list, l.res); ord = U.order(list); parts = layout(kind, list, v); const ids = ord.ids.filter(id => !v[id].off), done = ids.filter(id => v[id].result), rank = places(kind, list, v), me = ui.me;
       const must = ids.filter(id => v[id].again === undefined || v[id].a !== undefined); $('left').textContent = rank.length && done.length === must.length ? '모두 끝났어요' : done.length ? `${must.length}경기 중 ${done.length}경기 끝` : `${l.names.length}팀, 모두 ${must.length}경기`;
@@ -49,17 +63,20 @@
     const ui = U.app({
       ...K, min: kind === 'single' ? 2 : 3, team: true, unit: '팀', pick: '우리 팀 고르기',
       sum: (n, p) => { const bye = M.full(n) - n; return `모두 ${total(n) + (kind === 'single' && p.third === '1' && n > 3 ? 1 : 0)}경기${kind === 'double' && p.again === '1' ? ', 많으면 1경기 더' : ''}${bye ? `. 부전승 ${bye}팀` : ''}`; },
-      build: (list, p, keep) => { const names = keep || p.mode !== 'mix' || list.every(M.blank) ? list : D.shuffle(list), l = { names, seed: p.mode === 'seed', [extra]: p[extra] === '1' }; return { ...l, res: keep ? keep.res : Array(make(kind, l).length).fill(null) }; },
+      build: (list, p, keep) => { const names = keep || p.mode !== 'mix' || list.every(M.blank) ? list : D.shuffle(list), l = { names, seed: p.mode === 'seed', [extra]: p[extra] === '1' }; return { ...l, res: make(kind, l).map((_, i) => keep?.res[i] || null) }; }, free: [extra],
+      carry: (l, list, p, { stay, spot }) => stay ? carry(kind, { ...l, [extra]: p[extra] === '1', res: make(kind, { ...l, [extra]: p[extra] === '1' }).map((_, i) => l.res[i] || null) }, list, p.mode, spot) : null,
+      why: (l, list) => list.length > l.names.length && M.full(list.length) !== M.full(l.names.length) ? '부전승 자리가 없어서 새 팀을 끼워 넣을 수 없어요.' : list.length < l.names.length ? '안 온 팀이 있으면 명단은 두고, 그 경기에서 남은 팀을 이긴 쪽으로 눌러 주세요.' : '',
+      picks: l => ({ mode: l.seed ? 'seed' : 'order', [extra]: l[extra] ? '1' : '0' }),
       settle: (n, p) => { $('mode-hint').textContent = { mix: '만들 때 자리를 뽑아요.', order: '적은 순서대로 두 팀씩 붙어요.', seed: '잘하는 팀부터 적어 주세요. 1번과 2번은 결승에서야 만나요.' }[p.mode]; },
       read: o => read(kind, o), pack: l => pack(kind, l), show });
     ui.begin();
     $('image').addEventListener('click', async e => { const b = e.currentTarget, r = places(kind, list, v); D.image(b, await U.picture({ ...what(), title: name(), lead: r.length ? `우승 ${ui.live.names[r[0][1]]}` : '' }), name() + '.png'); });
     $('copy').addEventListener('click', e => D.copy(e.currentTarget, text())); $('excel').addEventListener('click', e => F.saveXlsx(e.currentTarget, name(), () => F.xlsx(F.cup({ ...what(), title: name(), seat })))); $('hwp').addEventListener('click', e => F.saveHwp(e.currentTarget, name(), () => F.cup({ ...what(), title: name(), seat })));
-    $('again-draw').addEventListener('click', () => ui.start(true)); new ResizeObserver(() => { if (v && !$('play').hidden) U.lines($('cup'), v); }).observe($('cup')); document.fonts?.ready.then(() => { if (v) U.lines($('cup'), v); });
+    $('print').addEventListener('click', () => F.print(F.cup({ ...what(), title: name(), seat }))); $('again-draw').addEventListener('click', () => ui.start(true)); new ResizeObserver(() => { if (v && !$('play').hidden) U.lines($('cup'), v); }).observe($('cup')); document.fonts?.ready.then(() => { if (v) U.lines($('cup'), v); });
 
     // 이름이 없는 빈 양식
     const empty = () => { const n = ui.n, list = kind === 'single' ? M.single(n) : M.double(n), v = M.resolve(list, []); return { v, names: Array(n).fill(''), no: U.order(list).no, parts: layout(kind, list, v), title: kind === 'single' && n > 2 && M.full(n) === n ? `${n}강 대진표` : `${n}팀 ${K.title}` }; }, blank = () => { const e = empty(); return F.cup({ ...e, seat: (m, k, linked) => { const s = U.seat(m, k, e.names, e.no, e.v); return linked ? { text: '' } : s; } }); }, label = () => empty().title + ' 양식';
-    $('blank-excel').addEventListener('click', e => F.saveXlsx(e.currentTarget, label(), () => F.xlsx(blank()))); $('blank-hwp').addEventListener('click', e => F.saveHwp(e.currentTarget, label(), blank)); $('blank-image').addEventListener('click', async e => { const b = e.currentTarget, q = empty(); D.image(b, await U.picture(q), label() + '.png'); });
+    $('blank-print').addEventListener('click', () => F.print(blank())); $('blank-excel').addEventListener('click', e => F.saveXlsx(e.currentTarget, label(), () => F.xlsx(blank()))); $('blank-hwp').addEventListener('click', e => F.saveHwp(e.currentTarget, label(), blank)); $('blank-image').addEventListener('click', async e => { const b = e.currentTarget, q = empty(); D.image(b, await U.picture(q), label() + '.png'); });
   };
   root.Cup = api;
 })(globalThis);
