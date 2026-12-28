@@ -15,13 +15,13 @@
     };
     const tiny = '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>';
     const para = l => { const runs = l.runs.filter(Boolean), high = Math.max(...runs.map(r => r[1])) * fit * (l.space || 160) / 100, side = l.indent ? `<w:ind w:left="${tw(l.indent)}" w:hanging="${tw(l.indent)}"/>` : ''; return `<w:p><w:pPr><w:wordWrap w:val="1"/><w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/><w:spacing w:before="${tw(l.before || 0)}" w:after="0" w:line="${Math.round(high * 20)}" w:lineRule="atLeast"/>${side}<w:jc w:val="${l.align || 'left'}"/></w:pPr>${runs.map(run).join('')}</w:p>`; };
-    function table(cols, rows) {
+    function table(cols, rows, long = false) {
       // 칸은 왼쪽 위부터 차례로 센다. 합치면 뒤 칸의 번호가 당겨진다(한글파일과 같다)
       const cells = rows.flatMap((_, r) => cols.map((_, c) => ({ r, c, rs: 1, cs: 1, pad: {}, line: {}, low: 0, body: '', over: 0 }))); body.push(end => {
         const at = (r, c) => cells.find(x => r >= x.r && r < x.r + x.rs && c >= x.c && c < x.c + x.cs), wide = x => cols.slice(x.c, x.c + x.cs).reduce((a, b) => a + b, 0);
         const line = x => x ? `w:val="single" w:sz="${Math.max(4, Math.round(((x === true ? 1 : x.w ?? 1) * .055 + .045) * 22.7))}" w:space="0" w:color="${hex(x.c || '#cdd3dc')}"` : 'w:val="nil"';
         const cell = (x, r) => { const top = r === x.r, m = EDGES.map(([k, tag]) => `<w:${tag} w:w="${tw(tag === 'bottom' ? end ? 0 : Math.max(0, (x.pad.bottom || 0) - x.over) : x.pad[tag] || 0)}" w:type="dxa"/>`).join(''); return `<w:tc><w:tcPr><w:tcW w:w="${tw(wide(x))}" w:type="dxa"/>${x.cs > 1 ? `<w:gridSpan w:val="${x.cs}"/>` : ''}${x.rs > 1 ? `<w:vMerge${top ? ' w:val="restart"' : ''}/>` : ''}<w:tcBorders>${EDGES.map(([k, tag]) => `<w:${tag} ${line(x.line[k])}/>`).join('')}</w:tcBorders><w:tcMar>${m}</w:tcMar><w:vAlign w:val="${['top', 'center', 'bottom'][x.low]}"/></w:tcPr>${top && x.body || tiny}</w:tc>`; };
-        return `<w:tbl><w:tblPr><w:tblW w:w="${tw(cols.reduce((a, b) => a + b, 0))}" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(c => `<w:gridCol w:w="${tw(c)}"/>`).join('')}</w:tblGrid>${rows.map((h, r) => { let out = ''; for (let c = 0; c < cols.length;) { const x = at(r, c); out += cell(x, r); c = x.c + x.cs; } return `<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${tw(h)}" w:hRule="atLeast"/></w:trPr>${out}</w:tr>`; }).join('')}</w:tbl>`;
+        return `<w:tbl><w:tblPr><w:tblW w:w="${tw(cols.reduce((a, b) => a + b, 0))}" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(c => `<w:gridCol w:w="${tw(c)}"/>`).join('')}</w:tblGrid>${rows.map((h, r) => { let out = ''; for (let c = 0; c < cols.length;) { const x = at(r, c); out += cell(x, r); c = x.c + x.cs; } return `<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${tw(h)}" w:hRule="atLeast"/>${long && !r ? '<w:tblHeader/>' : ''}</w:trPr>${out}</w:tr>`; }).join('')}</w:tbl>`;
       });
       return {
         merge: (r1, c1, r2, c2) => { const x = cells.find(q => q.r === r1 && q.c === c1); x.rs = r2 - r1 + 1; x.cs = c2 - c1 + 1; for (let i = cells.length - 1; i >= 0; i--) { const q = cells[i]; if (q !== x && q.r >= r1 && q.r <= r2 && q.c >= c1 && q.c <= c2) cells.splice(i, 1); } },
@@ -33,7 +33,8 @@
       };
     }
     // 표가 이어지면 워드가 하나로 붙인다. 사이에 1pt짜리 빈 줄을 둔다. 맨 끝에도 있어야 한다
-    const next = () => body.push(() => tiny);
+    let held = false; const tie = x => x.replaceAll('<w:pPr>', '<w:pPr><w:keepNext/>'), keep = () => { const f = body.pop(); body.push(end => tie(f(end))); held = true; };
+    const fresh = () => body.push(() => '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr><w:r><w:br w:type="page"/></w:r></w:p>'), next = () => { const x = held ? tie(tiny) : tiny; held = false; body.push(() => x); }, flow = lines => body.push(() => lines.map(para).join(''));
     const done = () => {
       const doc = `${HEAD}<w:document xmlns:w="${W}" xmlns:r="${R}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body.map((f, i) => f(i === body.length - 1)).join('')}${tiny}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${tw(edge[0])}" w:right="${tw(edge[1])}" w:bottom="${tw(edge[2])}" w:left="${tw(edge[3])}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
       const files = {
@@ -47,7 +48,7 @@
       }; const enc = new TextEncoder(), list = Object.entries(files).map(([name, x]) => ({ name, bytes: enc.encode(x.startsWith('<?xml') ? x : HEAD + x) }));
       return [...list.slice(0, 3), { name: 'word/document.xml', bytes: enc.encode(doc) }, ...list.slice(3), ...media.map(({ name, bytes }) => ({ name, bytes }))];
     };
-    return { table, next, done };
+    return { table, next, flow, fresh, keep, done };
   }
   const api = { open, TYPE, FAINT: '#' + FAINT }; if (typeof module !== 'undefined') module.exports = api; else root.SheetDocx = api;
 })(globalThis);

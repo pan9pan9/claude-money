@@ -1,6 +1,6 @@
 // 워드 파일의 뼈대 검사: node test-docx.js (node test.js가 함께 돌린다). 2026-12-28에는 공식 규격(wml.xsd)으로도 검사해 통과했다
 const assert = require('assert/strict'), fs = require('fs'), D = require('./site/sheet-docx.js'), R = require('./site/resume.js'), resume = require('./site/resume-hwp.js');
-globalThis.Sheet = require('./site/sheet.js'); globalThis.SheetHwp = require('./site/sheet-hwp.js'); globalThis.Mandate = require('./site/mandate.js'); for (const f of ['resign', 'mandate']) (0, eval)(fs.readFileSync(`${__dirname}/site/${f}-hwp.js`, 'utf8'));
+globalThis.Sheet = require('./site/sheet.js'); globalThis.SheetHwp = require('./site/sheet-hwp.js'); for (const [k, f] of [['Mandate', 'mandate'], ['Cover', 'cover'], ['Quote', 'quote'], ['Iou', 'iou']]) globalThis[k] = require(`./site/${f}.js`); for (const f of ['resign', 'mandate', 'cover', 'quote', 'iou']) (0, eval)(fs.readFileSync(`${__dirname}/site/${f}-hwp.js`, 'utf8'));
 const read = (files, name) => new TextDecoder().decode(files.find(f => f.name === name).bytes), TAG = /<(\/?)([\w:]+)((?:\s+[\w:]+="[^"<]*")*)\s*(\/?)>/g;
 
 // 여닫는 짝이 맞고, 쓴 글의 꺾쇠가 그대로 들어가지 않는다
@@ -42,4 +42,11 @@ for (const fit of [0, 1, 2]) for (const who of ['me', 'firm']) for (const on of 
   const d = check(MandateHwp({ title: '' }, m({ ...all, fit, who, on }), false, D), `위임장 ${fit} ${who} ${on}`);
   assert.ok(d.includes('12가 &#60;3456&#62;') && d.includes('1. 이전등록 신청')); assert.equal(d.includes('이대표'), who === 'firm'); assert.equal(d.includes('구청 귀중'), on.length > 0); assert.equal(d.includes('주민등록번호'), on.length > 0); assert.equal(d.includes('2027년 1월 31일까지'), on.length > 0);
 }
+// 자기소개서, 견적서, 차용증: 빈 양식과 채운 것, 줄이기 단계마다
+const blank = o => check(o, '빈 양식'), many = (X, make, s, words) => { for (let fit = 0; fit < X.FITS.length; fit++) { const d = check(make({ title: '' }, X.read({ v: 1, ...s, fit }), false, D), words[0] + fit); for (const w of words) assert.ok(d.includes(w), w); } };
+assert.ok(blank(CoverHwp({ title: '' }, Cover.blank(), true, D)).includes('입사 후 포부')); many(Cover, CoverHwp, { co: '<오후>', qs: [{ q: '지원 동기', t: '첫 줄\n\n셋째 줄' }, { q: '직접 쓴 문항', t: '' }, { q: '성장 과정', t: '' }] }, ['&#60;오후&#62;', '셋째 줄', '직접 쓴 문항']); assert.ok(!check(CoverHwp({ title: '' }, Cover.read({ v: 1, qs: [{ q: '성장 과정', t: '' }, { q: '지원 동기', t: '글' }] }), false, D), '안 쓴 문항').includes('성장 과정'));
+assert.ok(blank(QuoteHwp({ title: '' }, Quote.blank(), true, D)).includes('공급가액')); const goods = { to: '오후상점', from: { co: '하늘디자인', ceo: '김하늘' }, items: [{ name: '로고', spec: '', qty: '2', price: '500,000' }, { name: '촬영', spec: 'A4', qty: '', price: '100,000' }] };
+many(Quote, QuoteHwp, { ...goods, sign: png, memo: '가\n나' }, ['일금 일백이십일만 원정', '₩1,210,000', '110,000', 'rImg1', '<w:tblHeader/>', '오후상점']); assert.ok(!check(QuoteHwp({ title: '' }, Quote.read({ v: 1, ...goods, vat: 'none', items: [goods.items[0]] }), false, D), '부가세 없음').includes('규격'));
+assert.ok(blank(IouHwp({ title: '' }, Iou.blank(), true, D)).includes('늦게 갚으면')); const loan = { amount: '1000만', rate: '5', lend: '2026년 12월 28일', due: '2027년 12월 28일', b: { name: '김하늘' }, sign: png }; many(Iou, IouHwp, loan, ['일금 일천만 원정', '10,499,992원', '갚는 표', '<w:br w:type="page"/>', '2027. 12. 28']);
+for (const o of [{ way: 'split', times: '24', even: 'all' }, { free: 'yes' }, { on: ['late', 'bank', 'more', 'rrn'], late: '12', bank: '하늘은행', more: '가\n나' }]) { const d = check(IouHwp({ title: '' }, Iou.read({ v: 1, ...loan, ...o }), false, D), '차용증 ' + JSON.stringify(o)); assert.equal(d.includes('갚는 표'), o.way === 'split'); assert.equal(d.includes('주민등록번호'), !!o.on); }
 console.log('워드 파일 검사 통과');

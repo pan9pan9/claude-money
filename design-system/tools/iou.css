@@ -1,0 +1,50 @@
+/* 차용증. 제목, 표, 서명 자리는 resign.css, 여백은 mandate.css와 함께 쓴다. 여기에는 다른 것만 적는다 */
+.is-iou{--cv-won:calc(var(--pt)*18);--cv-small:calc(var(--pt)*10)}
+.is-resign.is-mandate.is-iou{--cv-cell:calc(var(--pt)*11.5);padding-top:calc(var(--gap)*17);padding-bottom:calc(var(--gap)*14)}
+.iu-sum{position:relative;display:grid;grid-template-columns:calc(var(--u)*24) minmax(0,1fr) auto;align-items:baseline;column-gap:calc(var(--u)*2);margin-top:calc(var(--gap)*7);padding-block:calc(var(--gap)*3.2)}
+.iu-sum .cv-rule{left:0;width:100%}
+.iu-sum .cv-rule.t{top:0;height:max(1px,calc(var(--u)*.4));background:var(--ink)}
+.iu-sum .cv-rule.b{bottom:0}
+.iu-spell{font-size:var(--cv-cell);font-weight:700;line-height:1.5}
+.iu-won{font-size:var(--cv-won);font-weight:700;line-height:1.3;white-space:nowrap}
+.is-mandate.is-iou .rs-say{margin-top:calc(var(--gap)*5.5)}
+.is-mandate.is-iou .md-head{margin-top:calc(var(--gap)*6)}
+.is-mandate.is-iou .rs-row>div{min-height:calc(var(--gap)*8.6);padding-block:calc(var(--gap)*1.5)}
+.is-iou .rs-row[hidden]{display:none}
+.is-mandate.is-iou .rs-date{margin-top:calc(var(--gap)*9)}
+.is-mandate.is-iou .rs-by{margin-top:calc(var(--gap)*6)}
+.iu-line{line-height:1.6}
+.is-iou .iu-line .cv-v{white-space:pre-wrap}
+.iu-line.is-one>.cv-f{display:block}
+.iu-line.is-tall{min-height:calc(var(--u)*18)}
+.iu-line .cv-f{background:var(--ds-palette-brand-50);box-shadow:none}
+.iu-line .cv-f:is(:hover,:focus){background:var(--ds-palette-brand-100);box-shadow:none}
+.cv-help .is-bad{color:var(--ds-palette-red-600);font-weight:var(--ds-weight-name)}
+
+/* 갚는 표. 저장할 종이에서는 늘 새 쪽에서 시작한다 */
+.iu-plan:empty{display:none}
+.iu-plan{font-size:var(--cv-small)}
+.is-iou .iu-head{margin-top:calc(var(--u)*16);font-size:var(--cv-to);font-weight:700;line-height:1.4}
+.is-iou .iu-sub{margin-top:calc(var(--u)*1);color:var(--sub)}
+.iu-sub+.iu-tr{margin-top:calc(var(--u)*5)}
+.iu-tr{position:relative;display:grid;grid-template-columns:12fr 30fr 28fr 24fr 28fr 30fr;padding-block:calc(var(--u)*1.1);line-height:1.5}
+.iu-tr>span:nth-child(n+3){text-align:right}
+.iu-tr .cv-rule{left:0;bottom:0;width:100%}
+.iu-tr.is-head{color:var(--mute)}
+.iu-tr:is(.is-head,.is-end) .cv-rule,.iu-tr:has(+.is-end) .cv-rule{background:var(--ink)}
+.iu-tr.is-end{font-weight:700}
+.is-iou .iu-note{margin-top:calc(var(--u)*3);color:var(--mute);line-height:1.6}
+@media (max-width:767px){
+  .cv-main .is-iou{--cv-won:26px;--cv-small:14px}
+  .cv-main .is-resign.is-mandate.is-iou{--cv-cell:17px;padding:var(--ds-space-32) var(--ds-gutter) var(--ds-space-48)}
+  .cv-main .iu-sum{grid-template-columns:minmax(0,1fr);row-gap:var(--ds-space-4);margin-top:var(--ds-space-32);padding-block:var(--ds-space-16)}
+  .cv-main .iu-won{grid-row:2}
+  .cv-main .is-mandate.is-iou :is(.rs-say,.md-head,.rs-date,.rs-by){margin-top:var(--ds-space-32)}
+  .cv-main .is-iou .iu-head{margin-top:var(--ds-space-64)}
+  .cv-main .iu-tr{grid-template-columns:4fr 8fr 9fr;gap:var(--ds-space-2) var(--ds-space-8);padding-block:var(--ds-space-12)}
+  .cv-main .iu-tr.is-head{display:none}
+  .cv-main .iu-tr>span:is(:nth-child(3),:nth-child(4),:nth-child(6)){display:none}
+}
+.iu-ask{display:grid;gap:var(--ds-space-24)}
+.iu-ask>[hidden]{display:none}
+.iu-ask .cv-help{margin-top:0}

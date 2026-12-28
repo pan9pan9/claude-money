@@ -624,6 +624,42 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 .color-more>summary::-webkit-details-marker{display:none}
 .color-more[open]>summary{display:none}
 
+/* 자기소개서. 종이에 바로 쓰는 모양은 paper.css, 색 고르기는 resume.css */
+.is-cover{--cv-title:calc(var(--pt)*28);--cv-head:calc(var(--pt)*12);--cv-side:calc(var(--pt)*10.5)}
+.cl-title{font-size:var(--cv-title);font-weight:700;line-height:1.2;letter-spacing:-.035em}
+.cl-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*1.4) calc(var(--u)*8);margin-top:calc(var(--gap)*7);font-size:var(--cv-side);line-height:1.5}
+.cl-top>div{display:grid;grid-template-columns:calc(var(--u)*20) minmax(0,1fr)}
+.cl-top .cv-k{color:var(--mute)}
+.is-cover .cv-part{margin-top:calc(var(--gap)*9)}
+.is-cover .cv-part-head h2{flex:1;line-height:1.5}
+.is-cover .cl-text{line-height:1.75}
+.cl-text .cv-v,.cl-line{display:block}
+.cl-item.is-blank{min-height:calc(var(--u)*46)}
+.cl-item .cl-text .cv-f:empty{min-height:calc(var(--u)*14)}
+
+/* 글자 수. 종이에는 안 찍힌다 */
+.cl-count,.cl-more{font-family:var(--ds-font-family);font-size:var(--ds-type-small);line-height:var(--ds-line-ui);letter-spacing:0}
+.cl-count{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--ds-space-4) var(--ds-space-16);margin-top:var(--ds-space-8);color:var(--ds-text-sub);font-variant-numeric:tabular-nums}
+.cl-goal .cv-f{border-radius:var(--ds-radius-tag);box-shadow:none;color:var(--ds-text);font-weight:var(--ds-weight-strong)}
+.cl-goal .cv-f:empty::before{color:var(--ds-text-sub);font-weight:var(--ds-weight-name);text-decoration:underline;text-underline-offset:4px}
+.cl-n:empty{display:none}
+.cl-left.is-over{color:var(--ds-palette-red-600);font-weight:var(--ds-weight-strong)}
+.cl-copy,.cl-more{border:0;background:none;color:var(--ds-text);font-weight:var(--ds-weight-strong);cursor:pointer}
+.cl-copy{margin-left:auto;margin-right:calc(var(--ds-space-8)*-1);padding:var(--ds-space-4) var(--ds-space-8);border-radius:var(--ds-radius-inner);font:inherit;font-weight:var(--ds-weight-strong)}
+.cl-more{display:block;min-height:44px;margin:var(--ds-space-32) auto 0;padding-inline:var(--ds-space-16);border-radius:var(--ds-radius-control)}
+:is(.cl-copy,.cl-more):hover{background:var(--ds-fill)}
+:is(.cl-copy,.cl-more):focus-visible{outline:none;box-shadow:var(--ds-focus-in)}
+.cl-item:is(:hover,:focus-within)>.cv-acts{opacity:1;pointer-events:auto}
+@media (max-width:767px){
+  .cv-main .is-cover{--cv-title:32px;--cv-head:18px;--cv-side:16px}
+  .cv-main .cl-top{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-12);margin-top:var(--ds-space-24)}
+  .cv-main .cl-top>div{grid-template-columns:80px minmax(0,1fr)}
+  .cv-main .is-cover .cv-text{margin-top:var(--ds-space-12)}
+  .cv-main .cl-item .cl-text .cv-f:empty{min-height:72px}
+  .cv-main .cl-copy{min-height:40px}
+  .cv-main .cl-item:focus-within>.cv-acts{display:flex}
+}
+
 /* 사진 배경 지우기와 사진 합치기: 지운 곳이 바둑판으로 보이는 사진 자리, 여러 장 고르는 줄, 붓 */
 .cut-strip{display:flex;gap:var(--ds-space-8);overflow-x:auto;padding:var(--ds-space-4)}
 .cut-pic{flex:none;display:grid;place-items:center;width:64px;height:64px;padding:0;border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill);overflow:hidden;cursor:pointer}
@@ -933,6 +969,57 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
   .game-side{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){.gm-stone.is-new>circle{animation:none}}
+
+/* 차용증. 제목, 표, 서명 자리는 resign.css, 여백은 mandate.css와 함께 쓴다. 여기에는 다른 것만 적는다 */
+.is-iou{--cv-won:calc(var(--pt)*18);--cv-small:calc(var(--pt)*10)}
+.is-resign.is-mandate.is-iou{--cv-cell:calc(var(--pt)*11.5);padding-top:calc(var(--gap)*17);padding-bottom:calc(var(--gap)*14)}
+.iu-sum{position:relative;display:grid;grid-template-columns:calc(var(--u)*24) minmax(0,1fr) auto;align-items:baseline;column-gap:calc(var(--u)*2);margin-top:calc(var(--gap)*7);padding-block:calc(var(--gap)*3.2)}
+.iu-sum .cv-rule{left:0;width:100%}
+.iu-sum .cv-rule.t{top:0;height:max(1px,calc(var(--u)*.4));background:var(--ink)}
+.iu-sum .cv-rule.b{bottom:0}
+.iu-spell{font-size:var(--cv-cell);font-weight:700;line-height:1.5}
+.iu-won{font-size:var(--cv-won);font-weight:700;line-height:1.3;white-space:nowrap}
+.is-mandate.is-iou .rs-say{margin-top:calc(var(--gap)*5.5)}
+.is-mandate.is-iou .md-head{margin-top:calc(var(--gap)*6)}
+.is-mandate.is-iou .rs-row>div{min-height:calc(var(--gap)*8.6);padding-block:calc(var(--gap)*1.5)}
+.is-iou .rs-row[hidden]{display:none}
+.is-mandate.is-iou .rs-date{margin-top:calc(var(--gap)*9)}
+.is-mandate.is-iou .rs-by{margin-top:calc(var(--gap)*6)}
+.iu-line{line-height:1.6}
+.is-iou .iu-line .cv-v{white-space:pre-wrap}
+.iu-line.is-one>.cv-f{display:block}
+.iu-line.is-tall{min-height:calc(var(--u)*18)}
+.iu-line .cv-f{background:var(--ds-palette-brand-50);box-shadow:none}
+.iu-line .cv-f:is(:hover,:focus){background:var(--ds-palette-brand-100);box-shadow:none}
+.cv-help .is-bad{color:var(--ds-palette-red-600);font-weight:var(--ds-weight-name)}
+
+/* 갚는 표. 저장할 종이에서는 늘 새 쪽에서 시작한다 */
+.iu-plan:empty{display:none}
+.iu-plan{font-size:var(--cv-small)}
+.is-iou .iu-head{margin-top:calc(var(--u)*16);font-size:var(--cv-to);font-weight:700;line-height:1.4}
+.is-iou .iu-sub{margin-top:calc(var(--u)*1);color:var(--sub)}
+.iu-sub+.iu-tr{margin-top:calc(var(--u)*5)}
+.iu-tr{position:relative;display:grid;grid-template-columns:12fr 30fr 28fr 24fr 28fr 30fr;padding-block:calc(var(--u)*1.1);line-height:1.5}
+.iu-tr>span:nth-child(n+3){text-align:right}
+.iu-tr .cv-rule{left:0;bottom:0;width:100%}
+.iu-tr.is-head{color:var(--mute)}
+.iu-tr:is(.is-head,.is-end) .cv-rule,.iu-tr:has(+.is-end) .cv-rule{background:var(--ink)}
+.iu-tr.is-end{font-weight:700}
+.is-iou .iu-note{margin-top:calc(var(--u)*3);color:var(--mute);line-height:1.6}
+@media (max-width:767px){
+  .cv-main .is-iou{--cv-won:26px;--cv-small:14px}
+  .cv-main .is-resign.is-mandate.is-iou{--cv-cell:17px;padding:var(--ds-space-32) var(--ds-gutter) var(--ds-space-48)}
+  .cv-main .iu-sum{grid-template-columns:minmax(0,1fr);row-gap:var(--ds-space-4);margin-top:var(--ds-space-32);padding-block:var(--ds-space-16)}
+  .cv-main .iu-won{grid-row:2}
+  .cv-main .is-mandate.is-iou :is(.rs-say,.md-head,.rs-date,.rs-by){margin-top:var(--ds-space-32)}
+  .cv-main .is-iou .iu-head{margin-top:var(--ds-space-64)}
+  .cv-main .iu-tr{grid-template-columns:4fr 8fr 9fr;gap:var(--ds-space-2) var(--ds-space-8);padding-block:var(--ds-space-12)}
+  .cv-main .iu-tr.is-head{display:none}
+  .cv-main .iu-tr>span:is(:nth-child(3),:nth-child(4),:nth-child(6)){display:none}
+}
+.iu-ask{display:grid;gap:var(--ds-space-24)}
+.iu-ask>[hidden]{display:none}
+.iu-ask .cv-help{margin-top:0}
 
 /* KDK 대진표: 명단, 순위, 점수 넣기 창. 진행 막대와 코트 그림은 match.css */
 #setup[hidden],.kdk[hidden],.kdk [hidden],.kdk-found+[hidden],.kdk-save [hidden]{display:none}
@@ -1357,7 +1444,7 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
 }
 .cv-note{position:fixed;z-index:var(--ds-z-toast);left:50%;bottom:var(--ds-space-32);display:flex;align-items:center;gap:var(--ds-space-16);padding:var(--ds-space-12) var(--ds-space-24);border-radius:var(--ds-radius-control);background:var(--ds-palette-gray-900);color:var(--ds-surface);font-size:var(--ds-type-label);line-height:var(--ds-line-ui);box-shadow:var(--ds-shadow-float);transform:translateX(-50%)}
 .cv-note button{padding:var(--ds-space-4) 0;border:0;background:none;color:var(--ds-palette-accent-300);font:inherit;font-weight:var(--ds-weight-strong);cursor:pointer}
-@media (max-width:767px){.cv-note{bottom:88px;width:max-content;max-width:calc(100% - 32px)}}
+@media (max-width:767px){.cv-note{bottom:88px;width:max-content;max-width:calc(100% - 32px)}.cv-note button{flex:none;min-height:40px}}
 /* 하나만 고르는 묶음은 '+'를 붙이지 않는다 */
 .cv-parts.is-pick button::before{content:none}
 
@@ -1402,6 +1489,96 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
   .file-act{width:44px}
   .file-acts .file-act{min-width:56px}
   .crop{max-height:300px}
+}
+
+/* 견적서. 종이에 바로 쓰는 모양은 paper.css, 도장 자리는 resign.css. 칸을 두르지 않고 줄 사이 선으로만 나눈다 */
+.is-quote{--cv-title:calc(var(--pt)*30);--cv-label:calc(var(--pt)*9.5);--cv-who:calc(var(--pt)*16);--cv-sum:calc(var(--pt)*19);--cv-spell:calc(var(--pt)*12);--num:calc(var(--u)*30)}
+.qt-top{display:flex;align-items:flex-end;justify-content:space-between;gap:calc(var(--u)*8)}
+.qt-title{font-size:var(--cv-title);font-weight:700;line-height:1.15;letter-spacing:-.035em}
+.qt-meta .cv-v{white-space:pre-wrap}
+.qt-meta{display:grid;gap:calc(var(--u)*.6);line-height:1.5}
+.qt-meta>div,.qt-line{display:grid;grid-template-columns:calc(var(--u)*19) minmax(0,1fr);align-items:baseline}
+.qt-meta>div{grid-template-columns:calc(var(--u)*17) calc(var(--u)*36)}
+.is-quote .cv-k,.qt-k{font-size:var(--cv-label);color:var(--mute)}
+.qt-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*8);margin-top:calc(var(--gap)*11);line-height:1.5}
+.qt-two>div{display:grid;align-content:start;gap:calc(var(--gap)*1.4)}
+.qt-who{margin-bottom:calc(var(--gap)*1.2);font-size:var(--cv-who);font-weight:700;line-height:1.4}
+.qt-who>span:last-child{font-size:var(--cv-spell);font-weight:400;color:var(--sub)}
+.qt-ceo{display:flex;align-items:baseline;gap:calc(var(--u)*2)}
+/* 도장을 넣으면 줄을 높여 아래 주소를 가리지 않게 한다 */
+.qt-ceo:has(.is-on){align-items:center;min-height:calc(var(--u)*14)}
+.qt-ceo .rs-mark{min-width:calc(var(--u)*12)}
+.qt-ceo .rs-mark.is-on{width:calc(var(--u)*24)}
+.qt-ceo .rs-mark .cv-img{width:calc(var(--u)*24);height:calc(var(--u)*16)}
+.qt-ceo .rs-sign:not(.has-sign){background:var(--ds-fill);color:var(--ds-text)}
+.qt-ceo .rs-sign:not(.has-sign):hover{background:var(--ds-fill-hover)}
+.qt-ceo .rs-mark:not(.is-on):has(.rs-sign){min-width:84px}
+.qt-total{position:relative;display:grid;grid-template-columns:calc(var(--u)*24) minmax(0,1fr) auto;align-items:baseline;column-gap:calc(var(--u)*2);margin-top:calc(var(--gap)*11);padding-block:calc(var(--gap)*4.5)}
+.is-quote .cv-rule{left:0;width:100%}
+.is-quote .cv-rule.t{top:0;height:max(1px,calc(var(--u)*.45));background:var(--ink)}
+.is-quote .cv-rule:is(.m,.b){bottom:0}
+.qt-spell{font-size:var(--cv-spell);font-weight:600;line-height:1.5}
+.qt-sum{font-size:var(--cv-sum);font-weight:700;line-height:1.2;letter-spacing:-.02em;text-align:right;white-space:nowrap}
+.qt-tax{grid-column:2/-1;font-size:var(--cv-label);color:var(--mute);text-align:right}
+.qt-tax:empty{display:none}
+.qt-items{margin-top:calc(var(--gap)*7)}
+.qt-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*20) calc(var(--u)*28) var(--num);column-gap:calc(var(--u)*3);align-items:baseline;min-height:calc(var(--gap)*9.4);padding-block:calc(var(--gap)*2.1);line-height:1.5}
+.has-spec .qt-row{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) calc(var(--u)*16) calc(var(--u)*26) var(--num)}
+.qt-row.is-head{min-height:0;padding-block:0 calc(var(--u)*1.8);font-size:var(--cv-label);color:var(--mute)}
+.qt-row:is(.is-head,:last-child)>.cv-rule{background:var(--sub)}
+.qt-n{text-align:right}
+.qt-row>:is(.qt-n,.qt-w)>.cv-f{display:block;min-height:1.5em}
+.qt-row:is(:hover,:focus-within)>.cv-acts{opacity:1;pointer-events:auto}
+/* 줄을 옮기고 지우는 단추는 종이의 오른쪽 여백에 놓는다. 줄이 촘촘해서 위에 띄우면 윗줄을 가린다 */
+.qt-row>.cv-acts{top:50%;right:auto;left:calc(100% + var(--ds-space-2));padding:0;background:none;box-shadow:none;transform:translateY(-50%)}
+.qt-row>.cv-acts button{width:22px;height:32px;padding:0}
+.qt-more{display:block;min-height:40px;margin:var(--ds-space-4) 0 0 calc(var(--ds-space-12)*-1);padding-inline:var(--ds-space-12);border:0;border-radius:var(--ds-radius-control);background:none;color:var(--ds-text);font:600 var(--ds-type-small)/var(--ds-line-ui) var(--ds-font-family);letter-spacing:0;cursor:pointer}
+.qt-more:hover{background:var(--ds-fill)}
+.qt-more:focus-visible{outline:none;box-shadow:var(--ds-focus-in)}
+.qt-sums{display:grid;justify-content:end;gap:calc(var(--gap)*1.2);margin-top:calc(var(--gap)*5)}
+.qt-more~.qt-sums{margin-top:calc(var(--gap)*2)}
+.qt-sums>div{display:grid;grid-template-columns:calc(var(--u)*28) calc(var(--u)*36);line-height:1.5}
+.qt-sums>[hidden]{display:none}
+.qt-sums>div>span:first-child{color:var(--sub)}
+.qt-sums>.is-total,.qt-sums>.is-total>span:first-child{font-weight:700;color:var(--ink)}
+.qt-memo{margin-top:calc(var(--gap)*9)}
+.qt-memo .cv-text{margin-top:calc(var(--u)*1.4)}
+
+/* 엑셀이 있으면 저장 단추가 넷이다 */
+.cv-save.has-xlsx{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cv-save.has-xlsx .ds-button--secondary{padding-inline:0}
+@media (max-width:1023px){.cv-save.has-xlsx{grid-template-columns:2fr 1fr 1fr 1fr 1fr}}
+@media (max-width:767px){
+  .cv-main .is-quote{--cv-title:32px;--cv-label:14px;--cv-who:22px;--cv-sum:26px;--cv-spell:16px;--num:auto}
+  .cv-main .qt-top{display:grid;gap:var(--ds-space-16)}
+  .cv-main :is(.qt-meta>div,.qt-line){grid-template-columns:80px minmax(0,1fr)}
+  .cv-main .qt-meta{gap:var(--ds-space-12)}
+  .cv-main .qt-two{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-32);margin-top:var(--ds-space-32)}
+  .cv-main .qt-two>div{gap:var(--ds-space-12)}
+  .cv-main .qt-ceo .rs-mark{min-width:96px}
+  .cv-main .qt-total{grid-template-columns:minmax(0,1fr) auto;gap:var(--ds-space-4) var(--ds-space-12);margin-top:var(--ds-space-32);padding-block:var(--ds-space-16)}
+  .cv-main .qt-spell{grid-row:2;grid-column:1/-1}
+  .cv-main .qt-tax{grid-column:1/-1;text-align:left}
+  .cv-main .qt-items{margin-top:var(--ds-space-24)}
+  .cv-main .qt-row{grid-template-columns:4fr 6fr 7fr;gap:var(--ds-space-8) var(--ds-space-12);padding-block:var(--ds-space-16)}
+  .cv-main .qt-row.is-head{display:none}
+  .cv-main .qt-row .qt-w{grid-column:1/-1}
+  .cv-main .qt-row .qt-w:first-child{font-weight:600}
+  .cv-main .qt-row .qt-n{text-align:left}
+  .cv-main .qt-row .qt-n::before{content:attr(data-k);display:block;font-size:var(--ds-type-small);color:var(--mute)}
+  .cv-main .qt-row .qt-amount{text-align:right}
+  .cv-main .qt-row .cv-acts{grid-column:1/-1;transform:none}
+  .cv-main .qt-row .cv-acts button{width:44px;height:40px}
+  .cv-main .qt-ceo:has(.is-on){padding-bottom:var(--ds-space-48)}
+  .cv-main .qt-row:focus-within>.cv-acts{display:flex}
+  .cv-main .qt-sums{justify-content:stretch;gap:var(--ds-space-8);margin-top:var(--ds-space-16)}
+  .cv-main .qt-sums>div{grid-template-columns:minmax(0,1fr) auto}
+  .cv-main .qt-memo{margin-top:var(--ds-space-32)}
+  .cv-save.has-xlsx{grid-template-columns:repeat(3,auto) minmax(0,1fr)}
+  .cv-save.has-xlsx .ds-button{padding-inline:var(--ds-space-12)}
+  .cv-save.has-xlsx .is-main{order:3;padding-inline:var(--ds-space-8)}
+  .cv-save #xlsx{order:2;background:var(--ds-fill)}
+  .cv-save.has-xlsx #see{position:absolute;right:var(--ds-gutter);bottom:calc(100% + var(--ds-space-8));height:40px;border-radius:var(--ds-radius-full);background:var(--ds-surface);box-shadow:var(--ds-shadow-float)}
 }
 
 /* 사직서. 종이에 바로 쓰는 모양은 paper.css. 편지처럼 가운데가 비고 받는 사람은 맨 아래에 놓인다 */
