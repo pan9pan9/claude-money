@@ -60,7 +60,8 @@
   const api = { ext, label, ro, probe, recipe, bmp, ico, first, SOUND, FILM, MIME };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
-  const CDN = 'https://cdn.jsdelivr.net/npm/', $ = id => document.getElementById(id), I = root.Papers.inside, { size, zip, kind } = root.Papers, Say = I.Say, { queue, open, convert, carry, part, bunny, mp3, clock, span } = root.Media.kit;
+  const CDN = 'https://cdn.jsdelivr.net/npm/', $ = id => document.getElementById(id), I = root.Papers.inside, { size, zip, kind } = root.Papers, Say = I.Say, { queue, open, convert, carry, part, bunny, mp3, clock, span, away } = root.Media.kit;
+  const WANT = new URLSearchParams(location.search).get('to'); // 다른 쪽에서 바꿀 형식까지 정해 보냈을 때. 파일을 꺼내면서 주소가 짧아지니 먼저 읽어 둔다
   const once = f => { let p; return () => p ||= f().catch(e => { p = null; throw e; }); };
 
   // ---- ffmpeg. 처음 쓸 때 한 번 받는다(받는 크기 약 11MB) ----
@@ -110,7 +111,7 @@
     const set = (from, to) => { if (from !== undefined) { if (!has(src, from)) src.add(new Option(from === 'mix' ? '여러 형식' : label(from), from)); src.value = from; } if (to && has(dst, to)) dst.value = to; show(); after(); };
     src.addEventListener('change', () => { if (!mine || dst.value === src.value) dst.value = first(kind, src.value); show(); after(); }); dst.addEventListener('change', () => { mine = true; show(); after(); });
     document.querySelectorAll('[data-pair]').forEach(b => b.addEventListener('click', () => { const [f, t] = b.dataset.pair.split('-'); mine = true; set(f, t); }));
-    const h = /^#([a-z0-9]+)-([a-z0-9]+)$/.exec(location.hash); if (h && has(src, h[1]) && has(dst, h[2])) { mine = true; src.value = h[1]; dst.value = h[2]; } show();
+    const h = /^#([a-z0-9]+)-([a-z0-9]+)$/.exec(location.hash); if (h && has(src, h[1]) && has(dst, h[2])) { mine = true; src.value = h[1]; dst.value = h[2]; } else if (WANT && has(dst, WANT)) { mine = true; dst.value = WANT; } show();
     // 넣은 파일에 맞춘다. 고른 것과 같은 형식이면 가장 많이 찾는 짝으로 바꾼다
     let last = ''; const suit = items => { const all = [...new Set(items.map(i => i.ext))], from = all.length > 1 ? 'mix' : all[0]; if (!from || from === last) return; last = from; if (from === src.value) return; const to = mine && dst.value !== from ? undefined : first(kind, from); set(from, to); };
     return { ready(items, busy) { src.disabled = dst.disabled = busy; document.querySelectorAll('[data-pair]').forEach(b => { b.disabled = busy; }); if (!busy) suit(items); }, get to() { return dst.value; } };
@@ -183,7 +184,7 @@
     const { PDFDocument } = await I.pdfLib(), doc = await PDFDocument.create(); for (const c of list) { const f = flat(c), im = await doc.embedJpg(new Uint8Array(await (await I.jpeg(f, q)).arrayBuffer())), k = Math.min(.75, 14400 / Math.max(c.width, c.height)); doc.addPage([c.width * k, c.height * k]).drawImage(im, { x: 0, y: 0, width: c.width * k, height: c.height * k }); I.free(f); } return doc.save();
   }
   api.photo = () => {
-    let P; const q = queue({ open: async f => { if (!f.size) throw new Say('빈 파일이에요.'); return { file: f, name: f.name, ext: ext(f.name) }; }, limit: 100, tail: () => '', look: it => size(it.file.size), ready: (items, busy) => P?.ready(items, busy), run: async (it, tell, stop) => {
+    let P; const q = queue({ open: async f => { if (!f.size) throw new Say('빈 파일이에요.'); const e = ext(f.name); if (f.type.startsWith('video/') || FILM.includes(e) && !['gif', 'webp'].includes(e)) throw away('사진이 아니라 동영상이에요. 동영상 변환기에서 GIF나 MP4로 바꿀 수 있어요.', '/video-converter?to=gif', '동영상 변환기로 열기'); return { file: f, name: f.name, ext: e }; }, limit: 100, tail: () => '', look: it => size(it.file.size), ready: (items, busy) => P?.ready(items, busy), run: async (it, tell, stop) => {
       const to = P.to, quality = Number($('q').value), long = Number($('long').value), list = (await pages(it.file, it.ext, tell, stop)).map(c => { const k = long / Math.max(c.width, c.height); if (!long || k >= 1) return c; const s = paint(c, Math.max(1, Math.round(c.width * k)), Math.max(1, Math.round(c.height * k))); I.free(c); return s; }); if (!list.length) throw new Say('그림이 없는 파일이에요.'); const px = `${list[0].width} × ${list[0].height}`; let blob, e = '.' + to; tell(.5);
       if (to === 'pdf') blob = new Blob([await toPdf(list, quality)], { type: MIME.pdf });
       else { const made = []; for (const c of list) { const b = await shape(c, to, quality, tell, stop); made.push(b instanceof Blob ? b : new Blob([b], { type: MIME[to] })); } if (made.length === 1) blob = made[0]; else { e = '.zip'; blob = new Blob(zip(await Promise.all(made.map(async (b, i) => ({ name: `${String(i + 1).padStart(2, '0')}.${to}`, bytes: new Uint8Array(await b.arrayBuffer()) })))), { type: 'application/zip' }); } }

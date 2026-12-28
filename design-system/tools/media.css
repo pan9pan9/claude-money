@@ -11,3 +11,5 @@
 .media-play.is-sound{height:54px;background:none}
 .media-here{margin-top:var(--ds-space-8)}
 @media (max-width:767px){.file.is-media .file-acts{grid-column:auto}}
+/* 다른 도구로 파일을 들고 가는 단추 */
+#errs .ds-banner .ds-button{margin-top:var(--ds-space-12)}

@@ -2135,6 +2135,8 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
 .media-play.is-sound{height:54px;background:none}
 .media-here{margin-top:var(--ds-space-8)}
 @media (max-width:767px){.file.is-media .file-acts{grid-column:auto}}
+/* 다른 도구로 파일을 들고 가는 단추 */
+#errs .ds-banner .ds-button{margin-top:var(--ds-space-12)}
 
 /* 메트로놈. 막대 높이가 박의 세기, 주황이 지금 치는 박 */
 .mt{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--ds-gap-part);align-items:start}
