@@ -123,6 +123,18 @@
 - `build(k)`: `k.page(파일, 제목, 설명, 본문, 코드, 라이브러리)`를 부른다. `k`에 `calc`, `number`, `select` 같은 부품이 다 들어 있다.
 - 셈은 `site/이름.js`(IIFE + `module.exports`), 검사는 `test-이름.js`(저절로 돌아간다), 모양은 `design-system/tools/이름.css`.
 
+## PDF 한글 변환과 서명·도장 (2026-12-28)
+- `/pdf-to-hwp`: `pdf-to-word.js`의 `read`가 글·표·그림을 읽고, `pdf-hwpx.js`가 HWPX로 쓴다. hwp는 엔진(rhwp)이 다시 저장한다. 쪽수가 원본보다 늘면 줄 사이를 2·4·6%씩 줄여 다시 만든다.
+  - `version.xml`의 버전을 낮게 적으면 엔진이 여백을 절반으로 읽는다. 줄 나눔 값은 KEEP_WORD가 글자 단위, BREAK_WORD가 어절 단위다. 한글의 빈칸 폭은 글자 크기의 절반이다.
+  - 검사: 직접 만든 PDF 15개가 모두 쪽수와 글자 수까지 같았다. 진짜 한컴 한글에서 여는 확인은 못 했다. `test-hwpx.js`.
+- `/signature`: 셈은 `signature.js`(도장 칸 나누기 `cells`, 이름 줄 `sealText`), 펜은 `sign.js`의 `pad`와 `trim`을 PDF·한글 편집과 함께 쓴다. 글씨체는 OFL 것만 쓴다. `test-signature.js`.
+
+## 시계·소리와 랜덤 숫자 (2026-12-28)
+- `/timer`: 셈은 `timer.js`, 화면은 `timer-ui.js`, 소리는 `timer-sound.js`. 남은 시간은 끝나는 시각에서 빼서 셈하고, 알림은 오디오 시계에 미리 예약한다. 수능 시간표는 해마다 평가원 공고로 고친다. 2028학년도는 아직 안(案)이다. 저장: localStorage `timer`, `timer-pomo`.
+- `/metronome`: 셈은 `metronome.js`, 소리와 화면은 `metronome-ui.js`. 박자는 오디오 시계에 미리 예약하고, 깨우는 일은 Worker가 해서 가려진 탭에서도 이어진다. `ui-check`는 스크립트로 눌러 소리가 켜지지 않으니 "소리를 켜지 못했어요"가 보이는 것이 정상이다.
+- `/random-number`: 숫자만 뽑는다. 이름은 돌림판·사다리·핀볼이 한다. 결과를 먼저 뽑고 공은 보여 주기만 한다. 난수와 복사·저장은 `draw.js`. 저장: localStorage `random-number`. 범위나 중복 설정을 바꾸면 나온 번호를 비운다.
+- 그림 `metronome.svg`, `signature.svg`, `number_balls.svg`는 직접 그렸다. 나머지는 Fluent(MIT)다.
+
 ## 사진과 동영상 (2026-12-28)
 - 배경 지우기: `matte.js`(순수 계산), `cutout-worker.js`(모델 받기와 실행), `cutout.js`(화면). 모델은 `onnx-community/ormbg-ONNX`(Apache-2.0)를 커밋 번호로 못 박아 Hugging Face에서 받고 브라우저의 `toolpang-cutout-1`에 둔다. 컴퓨터의 WebGPU면 88MB로 한 장 0.1초쯤, 아니면 44MB로 6.5초쯤(맥에서 잰 값). 사물과 얼굴이 뚫려서 modnet은 뺐다.
 - 사진 합치기: `collage.js`. `overlap`이 이어진 캡처의 겹친 줄과 위아래 고정된 줄(시계, 입력 칸)을 찾는다.

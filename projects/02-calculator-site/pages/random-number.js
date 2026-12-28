@@ -1,7 +1,7 @@
 // 랜덤 숫자 뽑기. 셈과 화면은 site/random-number.js, 뽑기 공통은 site/draw.js
 module.exports = {
   tool: ['/random-number', '랜덤 숫자 뽑기', '범위를 정하고 공을 굴려 번호 뽑기', '뽑기', 'number', '랜덤 숫자 추첨기 공 뽑기 생성기 생성 룰렛 번호 추첨 번호 추첨기 프로그램 사이트 숫자 뽑기 숫자뽑기 번호 뽑기 발표 번호 출석번호 경품 행사 난수 중복 없이 제비뽑기 온라인'],
-  art: 'checkbox_person', changed: '2026-12-28', app: true,
+  art: 'number_balls', changed: '2026-12-28', app: true,
   check: [
     ['하나 뽑은 화면', "document.getElementById('go').click();await new Promise(r=>setTimeout(r,300));document.getElementById('go').click();await T.until(()=>!document.getElementById('reset').hidden&&document.querySelectorAll('.num-ball').length===1)"],
     ['이어서 여섯 개', "const n=document.getElementById('n');n.value=6;n.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('go').click();await new Promise(r=>setTimeout(r,300));document.getElementById('go').click();await T.until(()=>document.querySelectorAll('.num-ball').length===6&&!document.getElementById('reset').hidden)"],
