@@ -1,0 +1,28 @@
+/* 장기. 말은 여덟모, 초는 초록, 한은 빨강 */
+.is-janggi .game-main{max-width:max(320px,min(600px,calc((100vh - 330px)*.9)))}
+.is-janggi .game-board{aspect-ratio:9/10;overflow:hidden}
+.is-janggi .gm-dot{background:var(--ds-palette-felt-700)}
+.is-janggi .gm-dot.is-2{background:var(--ds-palette-red-600);box-shadow:none}
+.jg-body{fill:var(--ds-palette-accent-50);stroke:var(--ds-palette-board-600);stroke-width:.025}
+.jg-rim{fill:none;stroke:var(--ds-palette-board-300);stroke-width:.02}
+.jg-shade{fill:var(--ds-palette-board-600);opacity:.45}
+.jg-word{text-anchor:middle;font-family:var(--ds-font-family);font-weight:700}
+.jg-word.is-hanja{font-family:"Nanum Myeongjo","AppleMyungjo","Batang",serif}
+.jg-word.is-cho{fill:var(--ds-palette-felt-700)}
+.jg-word.is-han{fill:var(--ds-palette-red-600)}
+.jg-last{fill:var(--ds-palette-accent-500);opacity:.35}
+.jg-check{fill:var(--ds-palette-red-600);opacity:.35}
+.jg-hold{fill:none;stroke:var(--ds-palette-brand-600);stroke-width:.07}
+.jg-go{fill:var(--ds-palette-brand-600);opacity:.6}
+.jg-take{fill:none;stroke:var(--ds-palette-brand-600);stroke-width:.08;stroke-dasharray:.2 .1}
+.jg-score{display:flex;justify-content:center;gap:var(--ds-space-32);color:var(--ds-text-mute)}
+.jg-score[hidden]{display:none}
+.jg-score b{padding-left:var(--ds-space-4);font-size:var(--ds-type-strong);font-weight:var(--ds-weight-title);color:var(--ds-text);font-variant-numeric:tabular-nums}
+.jg-score .is-cho{color:var(--ds-palette-felt-700)}
+.jg-score .is-han{color:var(--ds-palette-red-600)}
+.jg-ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-8)}
+.jg-ways button{min-height:var(--ds-control-medium);padding:var(--ds-space-8);border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill);color:var(--ds-text);font:inherit;font-size:var(--ds-type-label);cursor:pointer}
+.jg-ways button:hover{background:var(--ds-fill-hover)}
+.jg-ways button[aria-pressed=true]{background:var(--ds-picked);color:var(--ds-picked-text)}
+.jg-ways button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+@media (max-width:767px){.is-janggi .game-acts:not(.is-look) .ds-button:not([data-up]) .ds-system-icon{display:none}.is-janggi .game-acts:not(.is-look) .ds-button{padding-inline:var(--ds-space-4)}.is-janggi .game-main{max-width:min(100%,calc((100svh - 250px)*.9))}.is-janggi .game-board{margin-inline:0}}

@@ -23,6 +23,12 @@
   --ds-palette-board-100: #f1dfbf;
   --ds-palette-board-300: #cfa673;
   --ds-palette-board-600: #8d6d42;
+  /* 놀이의 색: felt는 오델로 판과 잎, 장기의 초. apple은 사과게임 */
+  --ds-palette-felt-100: #dcefe4;
+  --ds-palette-felt-500: #2f8f63;
+  --ds-palette-felt-700: #1d6b48;
+  --ds-palette-apple-500: #d63f36;
+  --ds-palette-apple-300: #f08a80;
 
   /* 빨강은 오류. 회색은 바탕·글씨·선이고 남색과 어울리게 살짝 차갑다. 글씨는 500부터 쓴다(흰 바탕 대비 4.5 이상). */
   --ds-palette-red-600: #b83232;

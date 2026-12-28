@@ -1,0 +1,60 @@
+/* 요트다이스. 주사위는 여섯 면을 붙인 정육면체를 돌린다 */
+.is-yacht .game-main{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--ds-space-32);align-items:start;max-width:none}
+.yc-play{position:sticky;top:var(--ds-space-24);display:grid;gap:var(--ds-space-24);padding-top:var(--ds-space-48)}
+.yc-play .game-now{min-height:56px}
+.yc-play .draw-say{text-align:center;word-break:keep-all;text-wrap:balance}
+.yc-play>.ds-button{width:100%}
+.yc-play [hidden]{display:none}
+.yc-dice{--yc-size:52px;display:flex;justify-content:center;gap:var(--ds-space-8);padding-block:var(--ds-space-16)}
+.yc-die{display:grid;place-items:center;width:calc(var(--yc-size) + 8px);height:calc(var(--yc-size) + 8px);padding:0;border:0;border-radius:var(--ds-radius-control);background:none;perspective:320px;cursor:pointer;transition:transform .16s ease,background-color .16s ease}
+.yc-die:disabled{cursor:default}
+.yc-die:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.yc-die.is-held{background:var(--ds-palette-accent-300);transform:translateY(-12px)}
+.yc-cube{position:relative;display:block;width:var(--yc-size);height:var(--yc-size);transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.yc-face{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;width:var(--yc-size);height:var(--yc-size);padding:var(--ds-space-8);border-radius:var(--ds-radius-inner);background:var(--ds-surface);box-shadow:inset 0 0 0 1px var(--ds-palette-gray-300),inset 0 -4px 8px var(--ds-palette-gray-200);backface-visibility:hidden}
+.yc-face b{width:8px;height:8px;border-radius:var(--ds-radius-full);background:var(--ds-palette-gray-900)}
+.yc-face.is-1 b{width:14px;height:14px;background:var(--ds-palette-apple-500)}
+.yc-cube .is-1{transform:translateZ(calc(var(--yc-size)/2))}
+.yc-cube .is-2{transform:rotateY(90deg) translateZ(calc(var(--yc-size)/2))}
+.yc-cube .is-3{transform:rotateX(90deg) translateZ(calc(var(--yc-size)/2))}
+.yc-cube .is-4{transform:rotateX(-90deg) translateZ(calc(var(--yc-size)/2))}
+.yc-cube .is-5{transform:rotateY(-90deg) translateZ(calc(var(--yc-size)/2))}
+.yc-cube .is-6{transform:rotateY(180deg) translateZ(calc(var(--yc-size)/2))}
+.yc-die.is-empty .yc-cube{display:none}
+.yc-die.is-empty{background:var(--ds-fill)}
+.yc-pad{--yc-size:44px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--ds-space-8)}
+.yc-pad button{display:grid;place-items:center;min-height:56px;padding:0;border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill);cursor:pointer}
+.yc-pad button:hover{background:var(--ds-fill-hover)}
+.yc-pad button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.yc-pad .yc-face{position:static}
+.yc-card{width:100%;border-collapse:collapse;table-layout:fixed;font-size:var(--ds-type-label);line-height:var(--ds-line-title)}
+.yc-card tr{border-bottom:var(--ds-hair) solid var(--ds-line)}
+.yc-card :is(th,td){height:40px;padding:0;text-align:center;font-weight:var(--ds-weight-name);font-variant-numeric:tabular-nums;white-space:nowrap}
+.yc-card th:first-child{width:44%;text-align:left}
+.yc-card th span{display:block;color:var(--ds-text)}
+.yc-card th small{display:block;font-size:var(--ds-type-tiny);font-weight:var(--ds-weight-body);line-height:var(--ds-line-tight);color:var(--ds-text-mute)}
+.yc-card th.is-now{color:var(--ds-palette-accent-700);font-weight:var(--ds-weight-title)}
+.yc-card td{color:var(--ds-text);font-weight:var(--ds-weight-strong)}
+.yc-card td.is-now{background:var(--ds-palette-brand-50)}
+.yc-card td.is-zero{color:var(--ds-text-mute);font-weight:var(--ds-weight-body)}
+.yc-card td.is-last{background:var(--ds-palette-accent-100)}
+.yc-card td.is-maybe{color:var(--ds-text-mute);font-weight:var(--ds-weight-body)}
+.yc-card td button{width:100%;height:40px;padding:0;border:0;border-radius:var(--ds-radius-inner);background:none;color:var(--ds-text-mute);font:inherit;font-weight:var(--ds-weight-body);cursor:pointer}
+.yc-card td button.is-good{background:var(--ds-palette-brand-100);color:var(--ds-text-brand);font-weight:var(--ds-weight-title)}
+.yc-card td button:hover{background:var(--ds-picked);color:var(--ds-picked-text)}
+.yc-card td button:focus-visible{outline:none;box-shadow:var(--ds-focus-in)}
+.yc-card .is-sum :is(th,td){height:36px;color:var(--ds-text-mute);font-size:var(--ds-type-small)}
+.yc-card .is-sum .is-done{color:var(--ds-palette-accent-700)}
+.yc-card .is-all{border-bottom:0}
+.yc-card .is-all :is(th,td){height:48px;font-size:var(--ds-type-strong);font-weight:var(--ds-weight-title);color:var(--ds-text)}
+.is-yacht .game-side .ds-button{width:100%}
+@media (max-width:767px){
+  .is-yacht .game-main{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-12)}
+  .yc-dice{--yc-size:min(52px,calc((100vw - 72px)/5 - 8px))}
+  .yc-play{position:static;gap:var(--ds-space-8);padding-top:0}
+  .yc-play .game-now{min-height:40px}
+  .yc-card :is(th,td),.yc-card td button{height:36px}
+  .yc-card th small{display:none}
+  .yc-card .is-sum :is(th,td){height:32px}
+}
+@media (prefers-reduced-motion:reduce){.yc-die,.yc-cube{transition:none}}

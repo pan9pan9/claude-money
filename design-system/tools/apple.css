@@ -1,0 +1,35 @@
+/* 사과게임. 컴퓨터는 가로 17칸, 휴대폰은 세로 17칸 */
+.is-apple .game-main{max-width:max(320px,min(820px,calc((100vh - 300px)*1.7)))}
+.ap-head{display:grid;grid-template-columns:88px minmax(0,1fr) 88px;align-items:center;gap:var(--ds-space-8);min-height:48px}
+.ap-head .draw-say{text-align:center;font-size:var(--ds-type-strong);font-weight:var(--ds-weight-strong);line-height:var(--ds-line-ui);color:var(--ds-text);word-break:keep-all}
+.ap-score b{font-size:var(--ds-type-section);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);font-variant-numeric:tabular-nums}
+.ap-score span{padding-left:var(--ds-space-2);color:var(--ds-text-mute)}
+.ap-time{text-align:right;font-size:var(--ds-type-section);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);font-variant-numeric:tabular-nums}
+.ap-meter{height:6px;border-radius:var(--ds-radius-full);background:var(--ds-fill);overflow:hidden}
+.ap-meter i{display:block;width:100%;height:100%;border-radius:var(--ds-radius-full);background:var(--ds-palette-felt-500);transition:width .12s linear}
+.ap-meter.is-late i{background:var(--ds-palette-apple-500)}
+.is-apple :is(.ap-head,.ap-meter,.ap-board) [hidden],.ap-meter[hidden],.ap-time[hidden]{display:none}
+.is-apple .ap-board{position:relative;aspect-ratio:17/10;background:var(--ds-palette-felt-100)}
+.ap-board>.ds-button{position:absolute;inset:50% auto auto 50%;min-width:160px;transform:translate(-50%,-50%);box-shadow:var(--ds-shadow-press)}
+.ap-board svg{overflow:hidden;border-radius:var(--ds-radius-control)}
+.ap-board>.ds-button svg{overflow:visible;border-radius:0}
+.ap-body{fill:var(--ds-palette-apple-500)}
+.ap-leaf{fill:var(--ds-palette-felt-500)}
+.ap-stem{fill:none;stroke:var(--ds-palette-board-600);stroke-width:.06;stroke-linecap:round}
+.ap-shine{fill:var(--ds-palette-gray-0);opacity:.35}
+.ap-one text{fill:var(--ds-palette-gray-0);font-family:var(--ds-font-family);font-weight:700;text-anchor:middle}
+.ap-one.is-in .ap-body{fill:var(--ds-palette-brand-600)}
+.ap-one.is-gone{pointer-events:none}
+.ap-board.is-wait .ap-one{opacity:.55}
+.ap-pick{fill:var(--ds-palette-brand-600);fill-opacity:.1;stroke:var(--ds-palette-brand-600);stroke-width:.06}
+.ap-pick.is-ok{fill:var(--ds-palette-accent-500);fill-opacity:.2;stroke:var(--ds-palette-accent-500);stroke-width:.1}
+.ap-hint{fill:var(--ds-palette-accent-500);fill-opacity:.16;stroke:var(--ds-palette-accent-500);stroke-width:.1;stroke-dasharray:.24 .14}
+.ap-sum{position:absolute;z-index:2;min-width:44px;padding:var(--ds-space-4) var(--ds-space-12);border-radius:var(--ds-radius-full);background:var(--ds-palette-brand-600);color:var(--ds-palette-gray-0);font-size:var(--ds-type-strong);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);text-align:center;pointer-events:none;transform:translate(-50%,calc(-100% - 8px))}
+.ap-sum.is-ok{background:var(--ds-palette-accent-500);color:var(--ds-palette-gray-900)}
+.ap-sum.is-under{transform:translate(-50%,8px)}
+.is-apple .seg.is-list{margin-inline:0}
+@media (max-width:767px){
+  .is-apple .game-main{max-width:min(100%,calc((100svh - 190px)*.588))}
+  .ap-head{grid-template-columns:64px minmax(0,1fr) 64px}
+  .ap-head .draw-say{font-size:var(--ds-type-label)}
+}

@@ -1,0 +1,15 @@
+/* 오델로. 판과 돌 */
+.is-othello .game-main{max-width:max(320px,min(620px,calc(100vh - 330px)))}
+.is-othello .game-board{overflow:hidden;background:var(--ds-palette-felt-500)}
+.ot-grid{fill:none;stroke:var(--ds-palette-felt-700);stroke-width:.03}
+.ot-star{fill:var(--ds-palette-felt-700)}
+.ot-shade{fill:var(--ds-palette-gray-900);opacity:.28}
+.ot-stone>circle{transform-box:fill-box;transform-origin:center}
+.ot-stone.is-new>circle{animation:gm-put .22s cubic-bezier(.3,1.5,.5,1)}
+.ot-go{fill:var(--ds-palette-gray-900);opacity:.34}
+.ot-go.is-2{fill:var(--ds-palette-gray-0);opacity:.7}
+.ot-count{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--ds-space-12)}
+.ot-count b{min-width:32px;font-size:var(--ds-type-large);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);text-align:center;font-variant-numeric:tabular-nums}
+.ot-bar{display:block;height:10px;border-radius:var(--ds-radius-full);background:var(--ds-fill-hover);overflow:hidden}
+.ot-bar i{display:block;height:100%;background:var(--ds-palette-gray-900);transition:width .4s ease}
+@media (prefers-reduced-motion:reduce){.ot-stone.is-new>circle{animation:none}.ot-bar i{transition:none}}

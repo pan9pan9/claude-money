@@ -1,0 +1,58 @@
+// 요트다이스 화면. 점수와 컴퓨터 상대는 yacht.js, 함께 쓰는 것은 game.js와 party.js, 모양은 tools/yacht.css
+(root => {
+  const Y = typeof module !== 'undefined' ? require('./yacht.js') : root.Yacht, LEVEL = { easy: '쉬움', normal: '보통', hard: '어려움' }, whole = (n, a, z) => Number.isInteger(n) && n >= a && n <= z, UP = Y.KEYS.slice(0, 6), LOW = Y.KEYS.slice(6), HELP = { choice: '다섯 개 합', four: '같은 눈 4개, 다섯 개 합', full: '3개 + 2개, 다섯 개 합', small: '이어진 4개, 15점', large: '이어진 5개, 30점', yacht: '같은 눈 5개, 50점' };
+  const seats = s => s.vs === 'solo' ? 1 : s.vs === 'bot' ? 2 : s.n, blank = s => ({ cards: Array.from({ length: seats(s) }, () => ({})), turn: 0, dice: [], hold: [], left: 3 });
+  // 저장해 둔 것은 모양이 맞는 것만 받는다
+  function read(o) {
+    const s = { v: 1, vs: 'bot', n: 2, level: 'normal', how: 'roll', best: 0, game: null }; (typeof module !== 'undefined' ? require('./game.js') : root.Game).record.read(s, o && o.v === 1 ? o : null, Object.keys(LEVEL)); if (o && o.v === 1) {
+      if (['solo', 'bot', 'many'].includes(o.vs)) s.vs = o.vs; if (whole(o.n, 2, 6)) s.n = o.n; if (LEVEL[o.level]) s.level = o.level; if (o.how === 'real' && s.vs !== 'bot') s.how = 'real'; if (whole(o.best, 0, 400)) s.best = o.best;
+      const g = o.game, card = c => c && typeof c === 'object' && Object.entries(c).every(([k, v]) => Y.KEYS.includes(k) && whole(v, 0, 50)); if (g && Array.isArray(g.cards) && g.cards.length === seats(s) && g.cards.every(card) && whole(g.turn, 0, seats(s) - 1) && Array.isArray(g.dice) && [0, 5].includes(g.dice.length) && g.dice.every(d => whole(d, 1, 6)) && whole(g.left, 0, 3)) s.game = { cards: g.cards.map(c => ({ ...c })), turn: g.turn, dice: [...g.dice], hold: g.dice.map((_, i) => !!g.hold?.[i]), left: g.left };
+    } s.game ||= blank(s); return s;
+  }
+  if (typeof module !== 'undefined') { module.exports = { read }; return; }
+  function start() {
+    const { $, note } = root.Game, sound = root.Party.sound, disk = root.Game.store('toolpang-yacht', read), still = () => matchMedia('(prefers-reduced-motion:reduce)').matches, wait = ms => new Promise(r => setTimeout(r, ms)); let s = disk.load(), g = s.game, run = 0, rolling = false; const keep = () => disk.save(s), real = () => s.how === 'real';
+    const bot = () => s.vs === 'bot' && g.turn === 1, over = () => g.cards.every(c => Y.KEYS.every(k => c[k] !== undefined)), name = i => s.vs === 'solo' ? '점수' : s.vs === 'bot' ? ['나', '컴퓨터'][i] : `${i + 1}번`, mk = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+
+    // ---- 주사위 ----
+    // 정육면체 여섯 면을 붙여 놓고, 나온 눈이 앞으로 오게 돌린다
+    const DOTS = [[], [5], [1, 9], [1, 5, 9], [1, 3, 7, 9], [1, 3, 5, 7, 9], [1, 3, 4, 6, 7, 9]], TURN = [null, [0, 0], [0, -90], [-90, 0], [90, 0], [0, 90], [0, 180]], face = v => { const f = mk('i', `yc-face is-${v}`); for (const p of DOTS[v]) { const d = mk('b'); d.style.gridArea = `${Math.ceil(p / 3)}/${(p - 1) % 3 + 1}`; f.append(d); } return f; }, spin = [0, 1, 2, 3, 4].map(() => [0, 0]);
+    const cubes = [0, 1, 2, 3, 4].map(i => { const b = mk('button', 'yc-die'); b.type = 'button'; const c = mk('span', 'yc-cube'); c.append(...[1, 2, 3, 4, 5, 6].map(face)); b.append(c); b.addEventListener('click', () => press(i)); $('dice').append(b); return b; });
+    function turn(i, v, roll) { const c = cubes[i].firstChild, [x, y] = TURN[v]; if (roll) { const n = 2 + Math.floor(Math.random() * 2); spin[i] = [spin[i][0] + 360 * n, spin[i][1] + 360 * (Math.random() < .5 ? n : -n)]; } c.style.transitionDuration = roll && !still() ? `${620 + i * 70}ms` : '0ms'; c.style.transform = `rotateX(${spin[i][0] + x}deg) rotateY(${spin[i][1] + y}deg)`; }
+    function press(i) { if (rolling || bot() || over()) return; if (real()) { if (!g.dice.length && !pad.length) return; if (g.dice.length) pad = [...g.dice]; pad.splice(i, 1); g.dice = []; keep(); return paint(); } if (!g.dice.length || !g.left) return; g.hold[i] = !g.hold[i]; sound.hit(.25, g.hold[i] ? 1300 : 900); keep(); paint(); }
+    let pad = []; // 진짜 주사위에서 나온 눈을 하나씩 받는다
+    function enter(v) { if (over() || g.dice.length) return; pad.push(v); sound.hit(.3, 1100); if (pad.length === 5) { g.dice = pad; g.hold = [false, false, false, false, false]; g.left = 0; pad = []; keep(); } paint(); }
+    async function roll() {
+      if (rolling || !g.left || over()) return; rolling = true; const me = run; g.dice = Array.from({ length: 5 }, (_, i) => g.dice.length && g.hold[i] ? g.dice[i] : 1 + crypto.getRandomValues(new Uint32Array(1))[0] % 6); if (!g.hold.length) g.hold = [false, false, false, false, false]; g.left--; paint(true); if (!still()) { for (let k = 0; k < 7; k++) setTimeout(() => { if (me === run) sound.hit(.2 + Math.random() * .5, 900 + Math.random() * 900); }, k * 95); await wait(980); } if (me !== run) return; rolling = false; keep(); if (g.dice.every(d => d === g.dice[0]) && !still()) sound.good(); paint();
+    }
+    function write(k) {
+      if (rolling || !g.dice.length || g.cards[g.turn][k] !== undefined || over()) return; const was = JSON.stringify(g), v = Y.score(k, g.dice), who = bot() ? '컴퓨터가 ' : ''; g.cards[g.turn][k] = v; if (v === 50 || k === 'large' && v) sound.win(); else if (v) sound.place(); else sound.bad(); g.turn = (g.turn + 1) % g.cards.length; g.dice = []; g.hold = []; g.left = 3; pad = []; const end = over(); if (end) finish(); keep(); paint(); last = [k, who ? 1 : 0];
+      if (!who && !end) note(`${Y.NAME[k]}에 ${v}점을 적었어요`, () => { run++; rolling = false; g = s.game = JSON.parse(was); keep(); paint(); }); if (!end) play();
+    }
+    let last = null; const sums = () => g.cards.map(c => Y.total(c).all);
+    function finish() { const t = sums(); let win = false; if (s.vs === 'bot') { root.Game.record.add(s, t[0] === t[1] ? 2 : t[0] > t[1] ? 0 : 1); win = t[0] > t[1]; } else win = s.vs === 'many'; if (s.vs !== 'many' && t[0] > s.best) { s.best = t[0]; win = true; finish.top = true; } else finish.top = false; setTimeout(() => { if (win) { sound.win(); root.Party.confetti(document.querySelector('.game-main')); } else sound.lose(); }, 400); }
+    // 컴퓨터 차례. 사람이 볼 수 있게 천천히 한다
+    async function play() { if (!bot() || over()) return; const me = ++run, pace = still() ? 60 : 1; const slow = ms => wait(ms / pace); await slow(700); while (me === run) { if (!g.dice.length) { await roll(); if (me !== run) return; await slow(500); continue; } const a = Y.think(g.cards[1], g.dice, g.left, { level: s.level }); if (a.put) { await slow(500); if (me === run) write(a.put); return; } g.hold = g.dice.map((_, i) => a.hold.includes(i)); paint(); await slow(800); if (me !== run) return; await roll(); if (me !== run) return; await slow(500); } }
+
+    // ---- 점수판 ----
+    function table() {
+      const n = g.cards.length, now = !over() && g.dice.length && !rolling, rows = [], cell = (k, i) => { const v = g.cards[i][k], td = mk('td', i === g.turn && !over() ? 'is-now' : ''); if (v !== undefined) { td.textContent = v; if (!v) td.classList.add('is-zero'); if (last && last[0] === k && (g.turn + n - 1) % n === i) td.classList.add('is-last'); } else if (now && i === g.turn) { const p = Y.score(k, g.dice); if (bot()) { td.textContent = p; td.classList.add('is-maybe'); } else { const b = mk('button', p ? 'is-good' : '', p); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', `${Y.NAME[k]}에 ${p}점 적기`); b.addEventListener('click', () => write(k)); td.append(b); } } return td; };
+      const head = mk('tr'); head.append(mk('th', '', ''), ...g.cards.map((_, i) => mk('th', i === g.turn && !over() ? 'is-now' : '', name(i)))); if (n > 1) rows.push(head);
+      const line = k => { const tr = mk('tr'), th = mk('th'); th.append(mk('span', '', Y.NAME[k])); th.append(mk('small', '', UP.includes(k) ? `${k}의 합` : HELP[k])); tr.append(th, ...g.cards.map((_, i) => cell(k, i))); return tr; }, extra = mk('tr', 'is-sum'), all = mk('tr', 'is-all'); extra.append(mk('th', '', `${Y.NEED}점부터 +${Y.BONUS}`), ...g.cards.map(c => { const t = Y.total(c), done = t.up >= Y.NEED; return mk('td', done ? 'is-done' : '', done ? '+' + Y.BONUS : String(t.up)); })); all.append(mk('th', '', '모두'), ...sums().map(v => mk('td', '', v)));
+      rows.push(...UP.map(line), extra, ...LOW.map(line), all); $('card').replaceChildren(...rows); $('card').style.setProperty('--seats', n);
+    }
+    function paint(moving) {
+      const done = over(), dice = real() && !g.dice.length ? pad : g.dice; cubes.forEach((b, i) => { const v = dice[i]; b.classList.toggle('is-empty', !v); b.classList.toggle('is-held', !real() && !!g.hold[i] && !!g.dice.length); b.disabled = !v || rolling || done || bot() || !real() && !g.left; b.setAttribute('aria-pressed', !!g.hold[i]); b.setAttribute('aria-label', v ? `${i + 1}번 주사위 ${v}${g.hold[i] ? ', 남김' : ''}` : '아직 굴리지 않음'); if (v) turn(i, v, moving && !g.hold[i]); }); table(); say();
+    }
+    function say() {
+      const done = over(), t = sums(), me = s.vs === 'many' ? `${g.turn + 1}번 차례예요. ` : '', top = Math.max(...t), wins = t.flatMap((v, i) => v === top ? [i] : []); $('say').textContent = done ? s.vs === 'solo' ? finish.top ? `${t[0]}점, 새 최고 기록이에요!` : `${t[0]}점이에요` : wins.length > 1 ? `${top}점으로 비겼어요` : s.vs === 'bot' ? wins[0] ? `컴퓨터가 ${t[1] - t[0]}점 이겼어요` : `${t[0] - t[1]}점 차이로 이겼어요!` : `${wins[0] + 1}번이 이겼어요!` : bot() ? '컴퓨터 차례예요' : real() ? g.dice.length ? me + '점수판에서 적을 칸을 누르세요' : me + '나온 눈을 차례로 누르세요' : !g.dice.length ? me + '주사위를 굴리세요' : rolling ? '굴러가요' : g.left ? me + '남길 주사위를 누르고 다시 굴리세요' : me + '점수판에서 적을 칸을 누르세요';
+      $('say').classList.toggle('is-big', done); $('roll').hidden = done || real(); $('roll').disabled = rolling || bot() || !g.left || !!g.dice.length && g.hold.every(Boolean); $('roll').querySelector('[data-t]').textContent = g.left === 3 ? '굴리기' : g.left ? `다시 굴리기 (${g.left}번 남음)` : '다 굴렸어요'; $('pad').hidden = !real() || done || !!g.dice.length; $('again').classList.toggle('ds-button--primary', done); $('again').classList.toggle('ds-button--secondary', !done);
+      root.Game.record.show($('rec'), s, LEVEL); if (s.vs !== 'bot') $('rec').parentElement.hidden = true; $('for-bot').hidden = s.vs !== 'bot'; $('for-many').hidden = s.vs !== 'many'; $('for-how').hidden = s.vs === 'bot'; $('rec-solo').textContent = s.vs === 'solo' && s.best ? `최고 기록 ${s.best}점` : ''; mark(s);
+    }
+    const fresh = () => { run++; rolling = false; pad = []; last = null; g = s.game = blank(s); keep(); paint(); play(); }, begun = () => g.cards.some(c => Object.keys(c).length) && !over(), swap = f => { const was = JSON.stringify(s), had = begun(); f(); fresh(); if (had) note('새 판을 시작했어요', () => { run++; rolling = false; s = read(JSON.parse(was)); g = s.game; keep(); paint(); play(); }); };
+    const mark = root.Game.choices((k, v) => { if (k === 'n') v = Number(v); if (s[k] === v) return; if (k === 'level' && !over()) { s.level = v; keep(); return say(); } if (k === 'how') { s.how = v; pad = []; if (!rolling) { g.dice = []; g.hold = []; g.left = 3; } keep(); return paint(); } swap(() => { s[k] = v; if (s.vs === 'bot') s.how = 'roll'; }); });
+    $('roll').addEventListener('click', roll); $('again').addEventListener('click', () => swap(() => {})); $('pad').querySelectorAll('button').forEach((b, i) => { b.append(face(i + 1)); b.addEventListener('click', () => enter(i + 1)); });
+    root.Party.button(); paint(); play(); root.YachtUI.now = { get s() { return s; }, get g() { return g; }, get busy() { return rolling; }, roll, write, enter, set: v => { run++; rolling = false; s = read(v); g = s.game; paint(); play(); } };
+  }
+  root.YachtUI = { start };
+})(typeof self !== 'undefined' ? self : globalThis);

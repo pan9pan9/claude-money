@@ -1,0 +1,40 @@
+/* 솔리테어. --c가 카드 한 장의 너비다. 자리는 --x, --y(카드 너비가 1), 끄는 동안은 --dx, --dy */
+.is-klondike .game-main{max-width:max(320px,min(780px,calc((100vh - 270px)*1.08)))}
+.is-klondike .kd-board{aspect-ratio:auto;padding:var(--ds-space-16);background:var(--ds-palette-felt-700);container-type:inline-size;cursor:default}
+.kd-table{--c:calc(100cqw/7.6);position:relative;width:100%;height:calc(var(--c)*var(--h,7))}
+.kd-head{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-16);min-height:40px}
+.kd-head p{flex:none;min-width:72px;color:var(--ds-text-mute)}
+.kd-head p:last-child{text-align:right}
+.kd-head .draw-say{flex:1;text-align:center;font-weight:var(--ds-weight-strong);color:var(--ds-text);line-height:var(--ds-line-ui);word-break:keep-all;text-wrap:balance}
+.kd-head b{font-size:var(--ds-type-strong);font-weight:var(--ds-weight-title);color:var(--ds-text);font-variant-numeric:tabular-nums}
+:is(.kd-card,.kd-slot,.kd-ring){position:absolute;top:0;left:0;width:var(--c);height:calc(var(--c)*1.4);border-radius:calc(var(--c)*.09);transform:translate(calc(var(--c)*var(--x)),calc(var(--c)*var(--y)))}
+.kd-slot{background:var(--ds-palette-gray-900);opacity:.22}
+.is-klondike .kd-slot .kd-pip{top:50%;left:50%;width:46%;right:auto;transform:translate(-50%,-50%);fill:var(--ds-palette-gray-0)}
+.kd-slot.is-stock{cursor:pointer}
+.kd-slot.is-again{opacity:.5}
+.kd-slot.is-again::after{content:"";position:absolute;inset:50% auto auto 50%;width:44%;aspect-ratio:1;border-radius:var(--ds-radius-full);box-shadow:inset 0 0 0 3px var(--ds-palette-gray-0);transform:translate(-50%,-50%)}
+.kd-card{color:var(--ds-palette-gray-900);cursor:pointer;transform:translate(calc(var(--c)*var(--x) + var(--dx,0px)),calc(var(--c)*var(--y) + var(--dy,0px)));transition:transform .17s ease-out;will-change:transform;user-select:none;-webkit-user-select:none}
+.kd-card.is-red{color:var(--ds-palette-red-600)}
+.kd-card.is-drag{transition:none;cursor:grabbing}
+.kd-card.is-drag .kd-face{box-shadow:var(--ds-shadow-press)}
+:is(.kd-face,.kd-back){position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.kd-face{background:var(--ds-surface);box-shadow:inset 0 0 0 1px var(--ds-palette-gray-300)}
+.kd-back{background:var(--ds-palette-brand-600);box-shadow:inset 0 0 0 calc(var(--c)*.05) var(--ds-palette-gray-0),inset 0 0 0 calc(var(--c)*.05 + 1px) var(--ds-palette-gray-300)}
+.kd-back::after{content:"";position:absolute;inset:16% 22%;border-radius:calc(var(--c)*.05);background:var(--ds-palette-brand-500)}
+.kd-card.is-up .kd-back,.kd-card:not(.is-up) .kd-face{display:none}
+.kd-rank{position:absolute;top:calc(var(--c)*.05);left:calc(var(--c)*.09);font-size:calc(var(--c)*.36);font-weight:var(--ds-weight-title);line-height:1;letter-spacing:-.06em}
+.is-klondike .kd-pip{height:auto;position:absolute;top:calc(var(--c)*.08);right:calc(var(--c)*.09);width:calc(var(--c)*.27);fill:currentColor}
+.is-klondike .kd-mid{height:auto;position:absolute;bottom:calc(var(--c)*.16);left:50%;width:calc(var(--c)*.56);transform:translateX(-50%);fill:currentColor}
+.is-klondike .kd-mid.is-ace{width:calc(var(--c)*.7)}
+.kd-big{position:absolute;inset:auto 0 calc(var(--c)*.1);font-family:"Nanum Myeongjo","AppleMyungjo",serif;font-size:calc(var(--c)*.76);font-weight:700;line-height:1;text-align:center}
+.kd-card.is-under .kd-face>*,.kd-card.is-below :is(.kd-mid,.kd-big){visibility:hidden}
+.kd-ring{z-index:150;height:calc(var(--c)*var(--tall,1.4));box-shadow:0 0 0 3px var(--ds-palette-gray-0);pointer-events:none}
+.kd-ring.is-hint{box-shadow:0 0 0 4px var(--ds-palette-accent-500)}
+.kd-ring[hidden]{display:none}
+@media (max-width:767px){
+  .is-klondike .game-main{max-width:520px;margin-inline:auto}
+  .is-klondike .kd-board{padding:var(--ds-space-8)}
+  .kd-head p{min-width:52px;font-size:var(--ds-type-label)}
+  .kd-head .draw-say{font-size:var(--ds-type-label)}
+}
+@media (prefers-reduced-motion:reduce){.kd-card{transition:none}}
