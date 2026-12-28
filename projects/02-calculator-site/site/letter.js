@@ -4,13 +4,13 @@
   // 비었을 때 손으로 적을 줄. w는 mm
   const line = w => { const b = el('span', 'rs-line', rule()); b.style.setProperty('--w', w); return b; };
   // 서명 자리. 서명이 없으면 쓰는 화면에는 단추, 저장할 종이에는 (인)
-  function mark(s, edit, act) {
-    const m = el('span', 'rs-mark'); if (!s.sign) { m.append(edit ? button('rs-sign', '서명하기', act.sign) : el('span', 'rs-in', '(인)')); return m; }
-    const i = el('img', 'cv-img'); i.src = s.sign; i.alt = '서명'; m.classList.add('is-on'); m.append(i); if (edit) m.append(button('rs-sign has-sign', '서명 바꾸기', act.sign), button('rs-sign-x', '×', act.unsign, '서명 지우기')); return m;
+  function mark(s, edit, act, name = '서명') {
+    const m = el('span', 'rs-mark'); if (!s.sign) { m.append(edit ? button('rs-sign', name === '서명' ? '서명하기' : name + ' 넣기', act.sign) : el('span', 'rs-in', '(인)')); return m; }
+    const i = el('img', 'cv-img'); i.src = s.sign; i.alt = name; m.classList.add('is-on'); m.append(i); if (edit) m.append(button('rs-sign has-sign', name + ' 바꾸기', act.sign), button('rs-sign-x', '×', act.unsign, name + ' 지우기')); return m;
   }
-  let signer; const signing = ui => ({
+  let signer; const signing = (ui, name = '서명') => ({
     sign: () => { signer ||= root.Sign.mount(c => { const k = Math.min(1, 720 / c.width), o = document.createElement('canvas'); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k); const x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, o.width, o.height); ui.s.sign = o.toDataURL('image/png'); ui.draw(); ui.store(); }); signer.open(); },
-    unsign: () => { const was = JSON.stringify(ui.s); ui.s.sign = ''; ui.draw(); ui.store(); ui.back('서명을 지웠어요', was); },
+    unsign: () => { const was = JSON.stringify(ui.s); ui.s.sign = ''; ui.draw(); ui.store(); ui.back(name + '을 지웠어요', was); },
   });
   // 오른쪽의 고르는 단추 묶음. list: [[값, 이름]], again은 고른 뒤 다시 그릴 함수
   const pick = (ui, again) => (id, list, on, go) => $(id).replaceChildren(...list.map(([k, name]) => { const b = button('', name, () => { go(k); ui.draw(); again(ui); ui.store(); }); b.setAttribute('aria-pressed', on(k)); return b; }));

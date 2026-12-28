@@ -8,9 +8,9 @@ const ADSENSE = 'ca-pub-6716045273843042';
 const COUNT = `<script>try{if(location.hostname==='${new URL(BASE).hostname}'&&!localStorage.getItem('nocount')){const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"5076fffdf3044a98a0cee004a66419a9"}';document.body.append(s)}}catch(e){}</script>`;
 if (ADSENSE && !/^ca-pub-\d{16}$/.test(ADSENSE)) throw new Error('애드센스 게시자 ID 형식을 확인하세요');
 const TOOLS = [
-  ['/resume', '이력서 만들기', '종이에 바로 쓰고 PDF·한글·워드로', 'PDF·한글파일', 'resume', '이력서 양식 다운로드 무료 한글 hwp pdf word 워드 알바 이력서 경력 신입 자기소개서 사이트 작성 템플릿 입사지원서 cv resume'],
-  ['/resignation', '사직서 만들기', '사유와 날짜만 고르고 서명까지', 'PDF·한글파일', 'resign', '사직서 양식 다운로드 무료 한글 hwp word pdf 엑셀 퇴직원 퇴사 사유 예시 일신상의 사유 권고사직 이직 쓰는 법 문구 퇴사일 서명 도장 알바'],
-  ['/power-of-attorney', '위임장 만들기', '맡길 일만 고르고 서명까지', 'PDF·한글파일', 'mandate', '위임장 양식 다운로드 무료 한글 hwp word pdf 작성법 쓰는 법 예시 자동차 이전등록 명의이전 부동산 계약 등기 은행 법인 회사 대리인 위임인 수임인 인감 도장 서명 총회 수령'],
+  ['/resume', '이력서 만들기', '종이에 바로 쓰고 PDF·한글·워드로', '서식', 'resume', '이력서 양식 다운로드 무료 한글 hwp pdf word 워드 알바 이력서 경력 신입 자기소개서 사이트 작성 템플릿 입사지원서 cv resume'],
+  ['/resignation', '사직서 만들기', '사유와 날짜만 고르고 서명까지', '서식', 'resign', '사직서 양식 다운로드 무료 한글 hwp word pdf 엑셀 퇴직원 퇴사 사유 예시 일신상의 사유 권고사직 이직 쓰는 법 문구 퇴사일 서명 도장 알바'],
+  ['/power-of-attorney', '위임장 만들기', '맡길 일만 고르고 서명까지', '서식', 'mandate', '위임장 양식 다운로드 무료 한글 hwp word pdf 작성법 쓰는 법 예시 자동차 이전등록 명의이전 부동산 계약 등기 은행 법인 회사 대리인 위임인 수임인 인감 도장 서명 총회 수령'],
   ['/hwp-edit', '한글파일 편집·서명', '열어서 고치고 서명이나 도장 넣기', 'PDF·한글파일', 'write', '한글 뷰어 편집기 사인 싸인 도장 날인 신청서 동의서 계약서 hwp hwpx 수정 한글문서 한컴 작성 뷰어 열기 보기 새 문서 만들기 표 찾아 바꾸기 온라인 에디터 아래아한글'],
   ['/hwp-to-pdf', '한글파일 PDF 변환', 'hwp와 hwpx를 PDF로', 'PDF·한글파일', 'hwp', 'hwp hwpx pdf 한글문서 한컴 변환 뷰어 열기 보기 아래아한글'],
   ['/hwpx-to-hwp', 'HWPX HWP 변환', 'hwpx와 hwp를 서로 바꾸기', 'PDF·한글파일', 'swap', 'hwpx to hwp 한글 파일 확장자 변경 바꾸기 변환기 호환 안 열림 구버전 한컴 아래아한글'],
@@ -18,6 +18,7 @@ const TOOLS = [
   ['/pdf-edit', 'PDF 편집·서명', 'PDF에 글자와 서명을 넣고 고치기', 'PDF·한글파일', 'edit', 'pdf 편집기 수정 글자 넣기 텍스트 추가 고치기 서명 도장 형광펜 가리기 모자이크 체크 필기 작성 에디터'],
   ['/pdf-compress', 'PDF 용량 줄이기', '글자는 그대로 두고 사진만 줄이기', 'PDF·한글파일', 'zip', 'pdf 압축 크기 줄이기 용량 축소 10mb 5mb 메일 첨부 제출 스캔 hwp 한글'],
   ['/pdf-split', 'PDF 나누기·페이지 정리', '쪽을 골라 나누고 지우고 순서 바꾸기', 'PDF·한글파일', 'split', 'pdf 분할 추출 페이지 삭제 회전 순서 바꾸기 자르기 쪼개기 분리'],
+  ['/pdf-password', 'PDF 비밀번호 해제·설정', '아는 비밀번호로 풀거나 새로 걸기', 'PDF·한글파일', 'locked', 'pdf 비밀번호 풀기 없애기 제거 삭제 암호 잠금 해제 설정 걸기 암호화 보안 모바일 아이폰 명세서 급여명세서'],
   ['/pdf-to-jpg', 'PDF JPG 변환', 'PDF와 한글 파일을 그림으로', 'PDF·한글파일', 'image', 'pdf 이미지 png 사진 그림 변환 고화질 캡처 hwp hwpx 한글'],
   ['/salary', '2027 연봉 실수령액 계산기', '연봉이나 월급을 넣으면 통장에 들어오는 돈', '급여·세금', 'pay', '실수령액 계산기 연봉 월급 세후 세전 실수령 급여 4대보험 국민연금 건강보험 장기요양 고용보험 소득세 간이세액표 공제 연봉표 최저임금'],
   ['/year-end-tax', '연말정산 계산기 2026년 귀속', '카드·월세·의료비를 넣으면 돌려받을 돈', '급여·세금', 'back', '2027 연말정산 환급금 미리보기 모의계산 홈택스 국세청 간소화 13월의 월급 소득공제 세액공제 신용카드 체크카드 의료비 교육비 월세 연금저축 irp 부양가족 인적공제 기부금 고향사랑 결정세액 총급여 엑셀 양식 자동계산'],
@@ -36,10 +37,14 @@ const TOOLS = [
   ['/typing', '타자연습', '타수 재기, 지하철 노선, 떨어지는 낱말', '게임', 'type', '타자연습 게임 사이트 무료 한글 영어 타자 속도 측정 타수 분당 지하철 타자연습 지하철역 노선도 타이핑 산성비 낱말 단어 자판 키보드 핸드폰 휴대폰'],
   ['/pinball', '핀볼 뽑기', '이름을 넣고 구슬을 굴려 1등, 꼴찌, 순서 정하기', '뽑기', 'pinball', '핀볼 룰렛 핀볼뽑기 핀볼 추첨기 제비뽑기 구슬 뽑기 구슬 굴리기 레이스 마블 내기 순서 정하기 랜덤 뽑기 경품 추첨 이름 뽑기 녹화 온라인 링크'],
   ['/wheel', '돌림판 돌리기', '항목을 넣고 돌려서 하나 뽑기', '뽑기', 'wheel', '룰렛 돌리기 만들기 돌림판 만들기 랜덤 뽑기 추첨기 경품 추첨 이름 뽑기 점심 메뉴 추천 제비뽑기 발표자 벌칙 온라인 링크'],
-  ['/calendar', '2027 달력 만들기', '공휴일이 든 달력을 PDF·엑셀·한글파일로', '달력·사진·글', 'cal', '2027년 달력 무료 다운로드 공휴일 대체공휴일 음력 절기 인쇄 출력 a4 a3 pdf 엑셀 한글파일 hwp 이미지 사진 달력 제작 탁상 벽걸이 월별 연간 일정표 플래너'],
-  ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞춘 JPG', '달력·사진·글', 'photo', '증명사진 여권사진 크기 조절 자르기 압축 원서접수 heic jpg png webp 변환 픽셀 200kb 100kb 50kb'],
-  ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '달력·사진·글', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
-  ['/qr-code', 'QR코드 만들기', '링크·와이파이·명함 QR, 유효기간 없음', '달력·사진·글', 'qr', 'qr 큐알코드 생성기 링크 url 와이파이 wifi 명함 연락처 로고 메뉴판 인쇄 svg'],
+  ['/video-compress', '동영상 용량 줄이기', '원하는 MB에 맞춰 mp4로', '사진·동영상', 'video', '동영상 압축 비디오 영상 용량 축소 크기 mp4 mov 아이폰 갤럭시 카톡 메일 첨부 mb 맞추기 자르기 소리 없애기 사이트 무료 대용량 워터마크 없이'],
+  ['/video-to-mp3', '동영상 MP3 변환', '영상에서 소리만 꺼내 MP3로', '사진·동영상', 'mp3', 'mp4 mp3 변환 음원 추출 소리 추출 m4a mp3 변환 녹음 파일 변환 wav 벨소리 자르기 변환기 사이트 무료 대용량 mov webm'],
+  ['/calendar', '2027 달력 만들기', '공휴일이 든 달력을 PDF·엑셀·한글파일로', '달력·글·QR', 'cal', '2027년 달력 무료 다운로드 공휴일 대체공휴일 음력 절기 인쇄 출력 a4 a3 pdf 엑셀 한글파일 hwp 이미지 사진 달력 제작 탁상 벽걸이 월별 연간 일정표 플래너'],
+  ['/remove-background', '사진 배경 지우기', '원본 크기 그대로, 여러 장도 한꺼번에', '사진·동영상', 'cut', '배경 제거 누끼 따기 배경 없애기 투명 png 흰 배경 증명사진 배경색 바꾸기 상품 사진 사이트 무료 고화질 remove bg'],
+  ['/photo-merge', '사진 합치기', '이어 붙이거나 격자로, 캡처는 겹친 곳을 빼고', '사진·동영상', 'join', '사진 이어붙이기 이어 붙이기 여러장 한장으로 콜라주 분할 격자 카톡 캡처 스크린샷 이어붙이기 세로 가로 긴 이미지 사이트 무료 어플'],
+  ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞춘 JPG', '사진·동영상', 'photo', '증명사진 여권사진 크기 조절 자르기 압축 원서접수 heic jpg png webp 변환 픽셀 200kb 100kb 50kb'],
+  ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '달력·글·QR', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
+  ['/qr-code', 'QR코드 만들기', '링크·와이파이·명함 QR, 유효기간 없음', '달력·글·QR', 'qr', 'qr 큐알코드 생성기 링크 url 와이파이 wifi 명함 연락처 로고 메뉴판 인쇄 svg'],
   ['/ad-disclosure', '공정위 문구 생성기', '협찬·제휴 글에 넣을 문구와 이미지 만들기', '가게·부업', 'mega', '협찬 광고 표시 제휴 쿠팡파트너스 인스타 블로그 유튜브 대가성 체험단'],
   ['/price-margin', '판매가·마진율 계산기', '원하는 마진이 남는 판매가', '가게·부업', 'tag', '마진 원가 이익 수수료 가격 스마트스토어 쿠팡'],
   ['/kmong-fee', '크몽 수수료 계산기', '판매 금액에서 남는 돈', '가게·부업', 'store', '수익금 재능 외주'],
@@ -48,6 +53,8 @@ const TOOLS = [
   ['/allergy-label', '알레르기 표시 문구 만들기', '원재료에서 알레르기 표시 대상 찾기', '가게·부업', 'alert', '알러지 알레르겐 식품 표시사항 원재료 함유'],
 ];
 const ICONS = {
+  next: '<path d="m12 5 7 7-7 7"/><path d="M5 12h14"/>',
+  star: '<path d="m12 3 2.800 5.700 6.200.900-4.500 4.400 1.100 6.200L12 17.300l-5.600 2.900 1.100-6.200L3 9.600l6.200-.900z"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', page: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M12.500 12v6M9.500 15h6"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   bold: '<path d="M7 5h6a3.500 3.500 0 0 1 0 7H7z"/><path d="M7 12h7a3.500 3.500 0 0 1 0 7H7z"/>', italic: '<path d="M19 4h-9M14 20H5M15 4 9 20"/>', underline: '<path d="M6 4v6a6 6 0 0 0 12 0V4"/><path d="M4 20h16"/>',
   aleft: '<path d="M4 6h16M4 12h10M4 18h14"/>', acenter: '<path d="M4 6h16M7 12h10M5 18h14"/>', aright: '<path d="M4 6h16M10 12h10M6 18h14"/>',
@@ -90,8 +97,13 @@ const ART = {
   split: 'content_view',
   edit: 'clipboard_text_edit',
   image: 'image',
+  locked: 'document_lock',
   count: 'text_edit_style',
   photo: 'camera',
+  cut: 'scan_person',
+  video: 'video',
+  mp3: 'headphones',
+  join: 'board',
   cup: 'trophy',
   grid: 'table',
   pools: 'people_team',
@@ -116,7 +128,7 @@ const ART = {
 };
 // 도구 한 칸. find는 첫 화면에서 찾을 때 쓰는 말을 붙인다
 const art = (n, cls = '', size = 32) => { if (!ART[n]) throw new Error('도구 그림 없음: ' + n); return `<img class="tool-icon${cls}" src="/i/${ART[n]}.svg" width="${size}" height="${size}" alt="">`; };
-const link = (t, find = false) => `<li${find ? ` data-s="${[t[1], t[2], t[3], t[5]].join(' ').replace(/\s/g, '').toLowerCase()}"` : ''}><a class="tool" href="${t[0]}">${art(t[4])}<span class="tool-body"><strong>${t[1].replaceAll('·', '\u2060·<wbr>')}</strong></span></a></li>`;
+const link = (t, find = false) => `<li${find ? ` data-s="${[t[1], t[2], t[3].includes('·') ? '' : t[3], t[5]].join(' ').replace(/\s/g, '').toLowerCase()}"` : ''}><a class="tool" href="${t[0]}">${art(t[4])}<span class="tool-body"><strong>${t[1].replaceAll('·', '\u2060·<wbr>')}</strong></span></a></li>`;
 const GROUPS = [...new Set(TOOLS.map(t => t[3]))];
 const field = (id, label, control, hint = '') => `<div class="ds-field ds-field--full"><div class="ds-field-label-row"><label class="ds-field-label" for="${id}">${label}</label></div>${control}${hint}</div>`;
 // 이름 끝의 (원), (KB) 같은 단위는 칸 안 오른쪽에 보인다. 원은 1,000처럼 쉼표를 찍는다
@@ -170,7 +182,7 @@ const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js
   const at = tool ? body.indexOf('<div class="prose') : -1; if (tool && at < 0) throw new Error(file + ': 설명글(.prose)이 없어요');
   const far = t => Math.abs(GROUPS.indexOf(t[3]) - GROUPS.indexOf(tool[3])); // 같은 묶음 먼저, 그다음 옆 묶음
   const side = () => `<aside class="side"><h2>다른 도구</h2><ul class="tools">${TOOLS.filter(t => t !== tool).sort((a, b) => far(a) - far(b)).slice(0, 5).map(t => link(t)).join('')}</ul></aside>`;
-  const head = `<h1>${tool ? tool[1] : title}</h1>`;
+  const head = `<h1>${tool ? tool[1] : title}</h1>${tool ? `<button type="button" class="ds-button ds-button--ghost star" id="star" data-url="${url}" aria-pressed="false" title="즐겨찾기" aria-label="즐겨찾기">${icon('star', 'medium')}</button>` : ''}`;
   const main = home ? body : tool ? `<div class="wrap"><div class="page-head${/-edit$|^\/(resume|resignation|power-of-attorney|omok)$/.test(url) || SHARED.includes(url) ? ' is-app' : ''}">${head}</div>${body.slice(0, at)}<div class="below"><div>${body.slice(at)}</div>${side()}</div></div>`
     : `<div class="wrap"><div class="page-head is-read-head">${head}</div><div class="prose is-read">${body}</div></div>`;
   fs.writeFileSync(path.join(__dirname, 'site', file), `<!DOCTYPE html>
@@ -179,7 +191,7 @@ const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js
 <body><header class="site-header"><div class="wrap"><a class="logo" href="/">${LOGO}${NAME}</a><nav class="site-nav" aria-label="주 메뉴"><a href="/">전체 도구</a><a href="/about">소개</a></nav></div></header>
 <main>${main}</main>
 <footer class="site-footer"><div class="wrap"><p>참고용이며 세무·노무·법률 자문이 아닙니다. 기준 확인일 2026년 12월 22일</p><nav aria-label="사이트 정보"><a href="/">전체 도구</a><a href="/about">소개</a><a href="/privacy">개인정보처리방침</a></nav></div></footer>
-${script ? `${lib}<script>
+${tool || home ? '<script src="/mine.js"></script>' : ''}${script ? `${lib}<script>
 const $=id=>document.getElementById(id),won=n=>n.toLocaleString('ko-KR')+'원';
 const row=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>',rows=h=>'<dl class="rows">'+h+'</dl>';
 const main=(k,v)=>'<p class="result-label">'+k+'</p><p class="result-value">'+v+'</p>';
@@ -207,11 +219,13 @@ const MONEY = [[50000, '5만'], [300000, '30만'], [1000000, '100만'], [3500000
 const lead = (what, n) => `${art(n, ' is-big', 56)}<span class="lead"><span class="by-mouse">${what} 여기로 끌어다 놓으세요</span><span class="by-touch">${what} 골라 주세요</span></span>`;
 const safe = `<span class="safe">${icon('lock', 'small')}파일은 내 기기 밖으로 나가지 않아요</span>`;
 const dropzone = (what, accept, many, n) => `<label class="drop" id="drop"><input id="file" type="file" accept="${accept}"${many ? ' multiple' : ''}><span class="ask">${lead(what, n)}<span class="ds-button ds-button--large ds-button--primary">${icon('folder')}파일 찾기</span>${safe}</span><strong class="more">${icon('plus')}${many ? '파일 더 넣기' : '다른 파일 열기'}</strong></label>`;
-page('index.html', '한글파일 열기·편집·변환, PDF 합치기·편집, 글자수 세기 무료', '한글파일을 열어 고치고 서명하고 PDF로 바꿔요. PDF를 합치고 나누고 용량을 줄여요. 설치와 가입 없이 무료이고 파일은 기기 밖으로 나가지 않아요. 프리랜서 세금과 수수료도 계산해요.',
+page('index.html', '한글파일·PDF·사진·동영상·서식 무료 도구 모음', '한글파일과 PDF를 고치고 바꾸고, 사진 배경을 지우고, 동영상 용량을 줄이고, 이력서와 사직서를 만들어요. 연봉 계산기, 대진표, 사다리타기도 있어요. 설치와 가입 없이 무료이고 파일은 기기 밖으로 나가지 않아요.',
   `<div class="wrap home"><section class="hello"><h1>무엇을 도와드릴까요?</h1><form role="search"><span class="search">${icon('find')}<input class="ds-input ds-input--large" id="find" type="search" aria-label="도구 검색" placeholder="예: 합치기, 3.3, 알레르기" autocomplete="off"></span></form></section>
+<section class="group" id="mine" hidden><div><h2>내 도구</h2><button type="button" class="ds-button ds-button--ghost ds-button--small" id="mine-clear">최근 기록 지우기</button></div><ul class="tools"></ul></section><template id="mine-star"><span class="starred" role="img" aria-label="즐겨찾기">${icon('star', 'small')}</span></template>
 <p id="none" role="status"></p>${GROUPS.map(g => `<section class="group"><h2>${g}</h2><ul class="tools">${TOOLS.filter(t => t[3] === g).map(t => link(t, true)).join('')}</ul></section>`).join('')}</div>`, `
 function run(){const w=$('find').value.toLowerCase().replace(/[ㄱ-ㅎㅏ-ㅣ]+$/,'').split(' ').filter(Boolean);let n=0;
-document.querySelectorAll('.group').forEach(g=>{let k=0;g.querySelectorAll('li').forEach(li=>{li.hidden=!w.every(x=>li.dataset.s.includes(x));if(!li.hidden)k++});g.hidden=!k;n+=k});
+$('mine').hidden=w.length>0||!!$('mine').dataset.none;
+document.querySelectorAll('.group:not(#mine)').forEach(g=>{let k=0;g.querySelectorAll('li').forEach(li=>{li.hidden=!w.every(x=>li.dataset.s.includes(x));if(!li.hidden)k++});g.hidden=!k;n+=k});
 $('none').textContent=n?'':'맞는 도구가 없어요. 다른 말로 찾아보세요.'}
 addEventListener('pageshow',run);
 // 전에 첫 화면에서 파일을 넘기던 보관함. 남아 있는 파일이 없게 지운다
@@ -272,6 +286,22 @@ page('pdf-compress.html', 'PDF 용량 줄이기 무료 - 글자는 선명하게,
 <h2>전자서명이 있는 PDF도 줄여도 되나요?</h2><p>줄이면 서명 확인이 깨져요. 계약서나 증명서 원본을 내야 하는 곳에는 원본을 내세요.</p>
 <h2>파일 개수나 횟수 제한이 있나요?</h2><p>없어요. 여러 파일을 한 번에 넣어도 돼요.</p>
 <h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 줄여요.</p>`)}</div>`, `const run=()=>{};Papers.compress();`, '<script src="/papers.js"></script><script src="/compress.js"></script>');
+page('pdf-password.html', 'PDF 비밀번호 해제·설정 무료 - 휴대폰에서도, 여러 파일 한 번에', 'PDF 비밀번호를 무료로 풀거나 걸어요. 아는 비밀번호를 한 번만 넣으면 비밀번호 없이 열리는 파일로 저장돼요. 여러 파일을 한 번에 하고, 파일과 비밀번호를 서버에 보내지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF를', '.pdf,application/pdf', true, 'locked')}<ul class="files" id="list"></ul><div id="errs"></div></div>
+<section class="panel result stack is-sticky" aria-label="비밀번호 해제와 설정"><p class="panel-title" id="sum"></p>${select('how', '무엇을 할까요?', '<option value="unlock">비밀번호 풀기</option><option value="lock">비밀번호 걸기</option>')}
+<div class="ds-field ds-field--full"><div class="ds-field-label-row"><label class="ds-field-label" for="pw" id="l-pw">비밀번호</label></div><input class="ds-input ds-input--large" id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="127">${check('see', '비밀번호 보이기')}</div>
+<div class="ds-banner" id="limit" hidden><p class="ds-banner__message">인쇄나 복사만 막은 파일은 그 제한을 건 사람의 비밀번호가 있어야 풀려요.</p></div>
+<div><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="go" disabled>비밀번호 풀기</button><p id="status" role="status"></p></div>${done('다 됐어요')}</section></form>
+<template id="row"><li class="file"><span class="file-pic">${icon('lock')}</span><span class="file-body"><strong></strong><span class="file-info"></span></span><span class="file-acts">${act('get', '저장', 'save')}${act('del', '빼기', 'close')}</span></li></template>
+<div class="prose">${fold(`<h2>비밀번호를 모르는 PDF도 풀 수 있나요?</h2><p>아니요. 비밀번호를 찾거나 맞혀 보는 기능은 없어요. 파일을 보낸 곳에 물어보세요. 명세서라면 함께 온 메일에 비밀번호 안내가 있는지 보세요.</p>
+<h2>열리기는 하는데 인쇄나 복사가 안 돼요. 풀 수 있나요?</h2><p>인쇄·복사 제한은 만든 사람이 일부러 건 거예요. 제한을 건 비밀번호를 넣으면 풀리고, 모르면 풀지 않아요.</p>
+<h2>파일과 비밀번호가 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 처리하고 비밀번호도 저장하지 않아요. 처음 한 번은 필요한 기능(약 0.5MB)을 내려받아요.</p>
+<h2>휴대폰에서도 되나요?</h2><p>네. 앱을 설치하지 않고 아이폰과 갤럭시의 인터넷 브라우저에서 바로 쓸 수 있어요.</p>
+<h2>파일마다 비밀번호가 다르면요?</h2><p>모두 넣고 비밀번호를 하나 넣으면 맞는 파일부터 풀려요. 남은 파일은 다른 비밀번호를 넣고 다시 누르세요.</p>
+<h2>비밀번호를 걸면 얼마나 안전한가요?</h2><p>AES-256으로 잠가요. 다만 1234처럼 짧은 비밀번호는 남이 맞히기 쉬워요. 잊어버리면 도구팡도 풀 수 없으니 원본을 따로 보관하세요.</p>
+<h2>비밀번호를 건 파일이 안 열리는 곳도 있나요?</h2><p>오래된 PDF 프로그램은 AES-256을 못 열 수 있어요. 한글 비밀번호는 휴대폰에서 넣기 어려울 수 있어 영어와 숫자를 권해요.</p>
+<h2>전자서명이 있는 PDF는요?</h2><p>비밀번호를 걸거나 풀면 서명 확인이 깨질 수 있어요. 원본을 내야 하는 곳에는 원본을 내세요.</p>
+<h2>한글 파일 비밀번호도 풀 수 있나요?</h2><p>네. <a href="/hwp-edit">한글파일 편집·서명</a>에서 비밀번호를 넣고 열어 저장하세요.</p>`)}
+<p class="note">비밀번호를 걸고 푸는 데 오픈소스 qpdf(Apache-2.0)를 써요.</p></div>`, `const run=()=>{};Papers.password();`, '<script src="/papers.js"></script><script src="/password.js"></script>');
 page('hwpx-to-hwp.html', 'HWPX HWP 변환 무료 - 한글파일 hwpx to hwp, 여러 개 한 번에', '열리지 않는 한글파일 hwpx를 hwp로, hwp를 hwpx로 무료로 바꿔요. 한컴오피스 설치나 가입 없이 여러 파일을 한 번에 넣으세요. 파일을 서버에 올리지 않고, 바꾼 뒤 글과 쪽수가 같은지도 확인해요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('한글 파일을', '.hwp,.hwpx', true, 'swap')}<ul class="files" id="list"></ul><div id="errs"></div></div>
 <section class="panel result stack is-sticky" aria-label="변환">${select('to', '어떤 파일로 바꿀까요?', '<option value="hwp">hwp</option><option value="hwpx">hwpx</option>')}<p id="status" role="status"></p>${done('바꾼 파일')}</section></form>
 <template id="row"><li class="file"><span class="file-pic"></span><span class="file-body"><strong></strong><span class="file-info"></span></span><span class="file-acts">${act('get', '저장', 'save')}${act('del', '빼기', 'close')}</span></li></template>
@@ -334,11 +364,12 @@ ${colorPicker('tone', [['ink', 'QR 색'], ['back', '바탕색']])}
   // 대진표 쪽들. 짜는 셈은 match.js, 화면 공통은 match-ui.js, 엑셀·한글 저장은 forms.js, 쪽마다 다른 것은 cup.js·league.js
   // shots.js가 만든 인원별 그림을 옆으로 밀어 본다. 아직 없는 그림은 건너뛴다
   const shots = (label, name, sizes, say) => `<div class="shots" tabindex="0" role="group" aria-label="${label}, 옆으로 밀어서 보기">${sizes.map(n => { const f = `/img/${name}-${n}.png`; if (!fs.existsSync(__dirname + '/site' + f)) return ''; const b = fs.readFileSync(__dirname + '/site' + f).subarray(16, 24), [head, file, what] = say(n); return `<a href="${f}" download="${file}.png"><span>${head}</span><img src="${f}" width="${b.readUInt32BE(0)}" height="${b.readUInt32BE(4)}" loading="lazy" alt="${file}. ${what}"></a>`; }).join('')}</div>`;
-  // 인원 고르기: 모든 수를 눌러 고른다. 24보다 큰 수는 쓰거나 +로. 움직임은 draw.js의 Draw.crowd
-  const many = (label, unit, min, max, on) => `<div class="ds-field"><div class="ds-field-label-row"><label class="ds-field-label" for="n">${label}</label></div><div class="many-set"><button type="button" id="n-less" aria-label="한 ${unit} 줄이기">${icon('minus')}</button><span class="unit"><input class="ds-input" id="n" type="text" inputmode="numeric" maxlength="2" autocomplete="off" value="${on}"><span>${unit}</span></span><button type="button" id="n-more" aria-label="한 ${unit} 늘리기">${icon('plus')}</button></div><div class="many-all" id="n-all" role="group" aria-label="${label} 고르기">${Array.from({ length: Math.min(max, 24) - min + 1 }, (_, i) => `<button type="button" aria-pressed="${min + i === on}">${min + i}</button>`).join('')}</div>${max > 24 ? `<p class="hint">${max}${unit}까지 숫자로 바로 쓸 수 있어요.</p>` : ''}</div>`;
-  const nameBox = (hint, holder, more = '') => `<details class="faq" id="names-box"><summary>이름 넣기${icon('down', 'small')}</summary><div class="stack"><div><textarea class="ds-input ds-input--large" id="names" rows="7" autocomplete="off" spellcheck="false" aria-label="이름" placeholder="${holder.join('&#10;')}"></textarea><p class="hint">${hint}</p></div><div id="found-box" hidden><div class="kdk-found"><p id="found" role="status"></p>${more}</div><ol class="kdk-who" id="who"></ol></div></div></details>`;
-  const teams = (label, hint, holder, [min, max, on], unit = '팀') => `<div class="panel stack">${many(label, unit, min, max, on)}${nameBox(`${hint} 비워 두면 1${unit === '팀' ? '팀' : '번'}, 2${unit === '팀' ? '팀' : '번'}으로 나와요.`, holder)}</div>`;
-  // 고른 인원 그대로 손으로 적을 빈 양식
+  // 인원 고르기: 하나씩 바꾸거나(길게 누르면 빠르게) 숫자를 바로 쓴다. 움직임은 draw.js의 Draw.roster
+  const many = (label, unit, min, max, on) => `<div class="ds-field"><div class="ds-field-label-row"><label class="ds-field-label" for="n">${label}</label></div><div class="many-set"><button type="button" id="n-less" aria-label="한 ${unit} 줄이기">${icon('minus')}</button><span class="unit"><input class="ds-input" id="n" type="text" inputmode="numeric" maxlength="2" autocomplete="off" value="${on}" aria-describedby="n-say"><span>${unit}</span></span><button type="button" id="n-more" aria-label="한 ${unit} 늘리기">${icon('plus')}</button></div><p class="hint" id="n-say">${min}${unit}부터 ${max}${unit}까지 돼요. 숫자를 눌러 바로 써도 돼요.</p></div>`;
+  // 이름 칸은 인원만큼 나온다(Draw.roster). 움직임이 켜지기 전에도 자리가 흔들리지 않게 처음 인원만큼 미리 그려 둔다
+  const nameBox = (unit, on, holder, { say = '', more = '' } = {}) => `<div class="names"><div class="names-top"><span class="ds-field-label" id="names-title">${unit === '팀' ? '팀 이름' : '이름'}</span>${more}<button type="button" class="ds-button ds-button--small ds-button--secondary" id="paste-open">명단 붙여넣기</button></div><ol class="names-list" id="names-list" aria-labelledby="names-title">${Array.from({ length: on }, (_, i) => `<li><label><span>${i + 1}</span><input type="text" placeholder="${unit === '팀' ? '팀 이름' : '이름'}" disabled></label></li>`).join('')}</ol><button type="button" class="ds-button ds-button--medium ds-button--secondary ds-button--block" id="names-rest" hidden></button><p class="hint" id="names-say" role="status"></p></div>
+<dialog class="signer" id="paste" aria-labelledby="paste-title"><p class="panel-title" id="paste-title">명단 붙여넣기</p><p class="hint">카톡이나 엑셀에서 복사한 명단을 그대로 넣으세요. 번호와 쉼표는 알아서 떼요.${say}</p><textarea class="ds-input ds-input--large" id="names" rows="8" autocomplete="off" spellcheck="false" aria-label="명단" placeholder="${holder.join('&#10;')}"></textarea><p class="paste-say" id="paste-say" role="status"></p><div class="kdk-save"><button type="button" class="ds-button ds-button--large ds-button--primary" id="paste-go">넣기</button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="paste-close">닫기</button></div></dialog>`;
+  const teams = (label, holder, [min, max, on], unit = '팀', say = '') => `<div class="panel stack">${many(label, unit, min, max, on)}${nameBox(unit, on, holder, { say })}</div>`;
   const blanks = (say, image) => `<details class="fold cups-blank"><summary><span>손으로 적을 빈 양식</span>${icon('down', 'small')}</summary><div class="stack"><p class="hint">${say}</p><div class="draw-acts cups-acts">${act('blank-hwp', '한글 저장', 'page')}${act('blank-excel', '엑셀 저장', 'table')}${image ? act('blank-image', '이미지 저장', 'save') : ''}</div></div></details>`;
   const make = '<div class="kdk-make"><p id="sum"></p><button type="button" class="ds-button ds-button--large ds-button--primary" id="make">대진표 만들기</button></div>';
   const side = k => `<div class="vs-side"><button type="button" class="vs-win" id="pad-w${k}" aria-pressed="false"><b id="pad-n${k}"></b><span>이겼어요</span></button><input class="ds-input ds-input--large" id="pad-s${k}" inputmode="numeric" autocomplete="off" placeholder="점수"></div>`;
@@ -356,7 +387,7 @@ ${colorPicker('tone', [['ink', 'QR 색'], ['back', '바탕색']])}
   const MATCH = '<script src="/draw.js"></script><script src="/match.js"></script><script src="/match-ui.js"></script><script src="/forms.js"></script>', seg4 = s => s.replace('--n:2', '--n:4');
   const M = require('./site/match.js'), PRIVATE = '<h2>넣은 이름이 서버에 저장되나요?</h2><p>아니요. 명단과 결과는 지금 쓰는 브라우저에만 남아요. 링크에는 이름과 결과가 들어 있으니 함께하는 사람에게만 보내세요.</p>', RESEND = '<h2>링크를 보낸 뒤에 결과를 넣으면 어떻게 되나요?</h2><p>이미 보낸 링크는 그대로예요. 링크 안에 그때까지의 결과가 들어 있어서, 바뀐 대진표를 보여 주려면 링크를 다시 보내야 해요.</p>';
   { const rows = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 24, 32].map(n => `<tr><td>${n}팀</td><td>${M.full(n) === 4 ? '4강' : M.full(n) + '강'}</td><td>${M.full(n) - n ? M.full(n) - n + '팀' : '없음'}</td><td>${n - 1}경기</td></tr>`).join('');
-  page('tournament.html', '토너먼트 대진표 만들기 - 8강·16강·32강 한글·엑셀 양식 무료', '팀 이름을 붙여 넣으면 부전승까지 맞춘 토너먼트 대진표가 바로 나와요. 2팀부터 64팀까지 무작위 뽑기나 시드로 짜고, 이긴 팀을 누르면 다음 경기로 올라가요. 한글, 엑셀, 이미지로 저장하고 빈 양식도 받을 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('몇 팀이 나오나요?', '한 줄에 한 팀씩 적어요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.', ['한강 FC', '남산 FC', '북악 FC', '관악 FC'], [2, 64, 8])}
+  page('tournament.html', '토너먼트 대진표 만들기 - 8강·16강·32강 한글·엑셀 양식 무료', '팀 이름을 붙여 넣으면 부전승까지 맞춘 토너먼트 대진표가 바로 나와요. 2팀부터 64팀까지 무작위 뽑기나 시드로 짜고, 이긴 팀을 누르면 다음 경기로 올라가요. 한글, 엑셀, 이미지로 저장하고 빈 양식도 받을 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('몇 팀이 나오나요?', ['한강 FC', '남산 FC', '북악 FC', '관악 FC'], [2, 64, 8])}
 <div class="panel stack"><div>${select('mode', '자리 정하기', '<option value="mix">무작위</option><option value="order">적은 순서</option><option value="seed">시드 순서</option>')}<p class="hint" id="mode-hint"></p></div>
 ${select('third', '3·4위전', '<option value="0">안 해요</option><option value="1">해요</option>')}${make}</div>
 ${blanks('위에서 고른 팀 수대로 저장해요. 팀 수가 8이나 16이 아니면 부전승 자리를 비워 둬요.', true)}</form>
@@ -370,7 +401,7 @@ ${cupPlay}
 ${RESEND}
 ${PRIVATE}`)}</div>`, `const run=()=>{};Cup.start('single');`, MATCH + '<script src="/cup.js"></script>'); }
   { const rows = [4, 5, 6, 7, 8, 10, 12, 16, 24, 32].map(n => `<tr><td>${n}팀</td><td>${n - 1}경기</td><td>${n * 2 - 2}경기 또는 ${n * 2 - 1}경기</td></tr>`).join('');
-  page('double-elimination.html', '더블 엘리미네이션 대진표 만들기 - 4팀·8팀·16팀 패자조 자동', '팀 이름을 넣으면 승자조와 패자조가 이어진 더블 엘리미네이션 대진표가 나와요. 3팀부터 32팀까지, 진 팀은 패자조로 알아서 내려가고 결승 2차전도 정할 수 있어요. 한글, 엑셀, 이미지로 저장하고 링크로 보내세요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('몇 팀이 나오나요?', '한 줄에 한 팀씩 적어요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.', ['블루', '레드', '그린', '옐로'], [3, 32, 8])}
+  page('double-elimination.html', '더블 엘리미네이션 대진표 만들기 - 4팀·8팀·16팀 패자조 자동', '팀 이름을 넣으면 승자조와 패자조가 이어진 더블 엘리미네이션 대진표가 나와요. 3팀부터 32팀까지, 진 팀은 패자조로 알아서 내려가고 결승 2차전도 정할 수 있어요. 한글, 엑셀, 이미지로 저장하고 링크로 보내세요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('몇 팀이 나오나요?', ['블루', '레드', '그린', '옐로'], [3, 32, 8])}
 <div class="panel stack"><div>${select('mode', '자리 정하기', '<option value="mix">무작위</option><option value="order">적은 순서</option><option value="seed">시드 순서</option>')}<p class="hint" id="mode-hint"></p></div>
 <div>${select('again', '패자조 팀이 결승을 이기면', '<option value="1">한 번 더 해요</option><option value="0">바로 우승</option>')}</div>${make}</div>
 ${blanks('위에서 고른 팀 수대로 승자조와 패자조를 저장해요.', true)}</form>
@@ -390,7 +421,7 @@ ${PRIVATE}`)}</div>`, `const run=()=>{};Cup.start('double');`, MATCH + '<script 
 <div class="draw-acts kdk-acts">${files}${act('edit', '명단 고치기', 'pen')}</div></div>
 <section class="panel" aria-labelledby="cross-title"><h2 class="panel-title" id="cross-title">리그표</h2><div class="cross" tabindex="0" role="group" aria-label="리그표, 옆으로 밀어서 보기"><table id="cross"></table></div></section>${more}</div>${vsPad}`;
   { const order = [4, 5, 6, 7, 8, 10].map(n => `<tr><td>${n}팀</td><td>${M.league(n).map((r, i) => `<span>${i + 1}라운드 ${r.games.map(([a, b]) => `${a + 1}-${b + 1}`).join(', ')}${r.rest === null ? '' : ` (${r.rest + 1} 쉼)`}</span>`).join(' ')}</td></tr>`).join(''), count = [3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 20].map(n => `<tr><td>${n}팀</td><td>${n - 1 + n % 2}라운드</td><td>${n * (n - 1) / 2}경기</td><td>${n - 1}경기</td></tr>`).join('');
-  page('league.html', '리그전 대진표 만들기 - 순위 자동 계산, 한글·엑셀 양식 무료', '팀 이름을 넣으면 모든 팀이 한 번씩 만나는 리그전 대진표가 라운드별로 나와요. 3팀부터 20팀까지, 점수를 넣으면 승점과 득실로 순위가 바로 바뀌어요. 점수만 넣으면 순위가 나오는 엑셀과 한글 양식도 받을 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('몇 팀이 나오나요?', '한 줄에 한 팀씩 적어요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.', ['한강 FC', '남산 FC', '북악 FC', '관악 FC', '인왕 FC'], [3, 20, 6])}
+  page('league.html', '리그전 대진표 만들기 - 순위 자동 계산, 한글·엑셀 양식 무료', '팀 이름을 넣으면 모든 팀이 한 번씩 만나는 리그전 대진표가 라운드별로 나와요. 3팀부터 20팀까지, 점수를 넣으면 승점과 득실로 순위가 바로 바뀌어요. 점수만 넣으면 순위가 나오는 엑셀과 한글 양식도 받을 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('몇 팀이 나오나요?', ['한강 FC', '남산 FC', '북악 FC', '관악 FC', '인왕 FC'], [3, 20, 6])}
 <div class="panel stack">${select('twice', '같은 팀과', '<option value="0">한 번씩</option><option value="1">두 번씩</option>')}
 <div>${select('rule', '순위 정하기', '<option value="point">승점</option><option value="wins">이긴 경기 수</option>')}<p class="hint" id="rule-hint"></p></div>${make}</div>
 ${blanks('위에서 고른 팀 수대로 저장해요. 엑셀은 점수를 넣으면 순위가 나와요.', false)}</form>
@@ -408,7 +439,7 @@ ${PRIVATE}`)}</div>`, `const run=()=>{};League.start();`, MATCH + '<script src="
 <section class="panel" aria-labelledby="final-title"><h2 class="panel-title" id="final-title">결선 토너먼트</h2><div class="pool-wild" id="wild-box" hidden><b id="wild-title"></b><p class="hint" id="wild-say"></p><div class="pool-tie" id="wild-tie" hidden></div></div><div id="cup"></div></section>
 <div class="draw-acts cups-acts">${files}${act('again-draw', '조 다시 뽑기', 'mix')}${act('edit', '명단 고치기', 'pen')}</div></div>${vsPad}`;
   { const P = require('./site/pools.js'), rows = [[8, 2], [9, 3], [12, 3], [12, 4], [16, 4], [20, 4], [24, 6], [32, 8]].map(([n, g]) => { const wild = P.spare(g, 2) > 0, c = P.count(n, g, 2, wild); return `<tr><td>${n}팀</td><td>${n / g}팀씩 ${g}조</td><td>${c.league}경기</td><td>${M.called(M.full(c.q) / 2)}${wild ? ` (3위 ${P.spare(g, 2)}팀 포함)` : ''}</td><td>${c.league + c.cup}경기</td></tr>`; }).join('');
-  page('group-stage.html', '조별리그 대진표 만들기 - 랜덤 조 편성부터 결선 토너먼트까지', '팀 이름을 넣으면 조를 무작위로 나누고 조별리그 대진표와 결선 토너먼트를 한 번에 만들어요. 6팀부터 32팀까지, 점수를 넣으면 조 순위가 정해지고 올라간 팀이 결선 자리에 들어가요. 한글, 엑셀로 저장할 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('몇 팀이 나오나요?', '한 줄에 한 팀씩 적어요. 엑셀이나 카톡에서 복사해 붙여 넣어도 돼요.', ['한강 FC', '남산 FC', '북악 FC', '관악 FC', '인왕 FC', '서초 FC', '마포 FC', '송파 FC'], [6, 32, 12])}
+  page('group-stage.html', '조별리그 대진표 만들기 - 랜덤 조 편성부터 결선 토너먼트까지', '팀 이름을 넣으면 조를 무작위로 나누고 조별리그 대진표와 결선 토너먼트를 한 번에 만들어요. 6팀부터 32팀까지, 점수를 넣으면 조 순위가 정해지고 올라간 팀이 결선 자리에 들어가요. 한글, 엑셀로 저장할 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('몇 팀이 나오나요?', ['한강 FC', '남산 FC', '북악 FC', '관악 FC', '인왕 FC', '서초 FC', '마포 FC', '송파 FC'], [6, 32, 12])}
 <div class="panel stack"><div>${select('mode', '조 정하기', '<option value="mix">무작위</option><option value="seed">시드 나누기</option><option value="order">적은 순서</option>')}<p class="hint" id="mode-hint"></p></div>
 ${select('g', '조 수', '<option value="0">알아서</option>' + [2, 3, 4, 5, 6, 7, 8].map(g => `<option value="${g}">${g}조</option>`).join(''))}
 <div>${select('up', '결선에 올라가는 팀', '<option value="2">조 2위까지</option><option value="1">조 1위만</option>')}<p class="hint" id="up-hint"></p></div>
@@ -429,7 +460,7 @@ ${PRIVATE}`)}</div>`, `const run=()=>{};Pools.start();`, MATCH + '<script src="/
   // 배드민턴 복식: 성별과 급수를 맞춰 짜고, 사람이 바뀌면 남은 경기를 다시 짠다
   { const B = require('./site/badminton.js'), crew = `<dialog class="signer" id="crew" aria-labelledby="crew-title"><p class="panel-title" id="crew-title" tabindex="-1">사람이 바뀌었나요?</p><div class="stack crew"><div><p class="hint">간 사람은 눌러서 빼세요. 다시 누르면 돌아와요.</p><div class="chips" id="crew-list"></div></div>${field('crew-new', '늦게 온 사람', '<textarea class="ds-input ds-input--large" id="crew-new" rows="2" autocomplete="off" spellcheck="false" placeholder="박구름 여 C"></textarea>')}${field('crew-from', '다시 짤 곳', `<span class="ds-select-wrap"><select class="ds-input ds-input--large ds-select ds-select--large" id="crew-from"></select>${icon('down', 'small', 'ds-select-icon')}</span>`, '<p class="hint">지금 치고 있는 라운드가 있으면 그다음 라운드를 고르세요.</p>')}<p id="crew-sum" role="status"></p></div><div class="kdk-save"><button type="button" class="ds-button ds-button--large ds-button--primary" id="crew-go">남은 경기 다시 짜기</button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="crew-close">닫기</button></div></dialog>`;
   const rows = [[8, 2], [10, 2], [12, 2], [12, 3], [16, 3], [16, 4], [20, 4], [24, 4]].map(([n, c]) => { const t = B.total(n, 4), r = Math.ceil(t / c); return `<tr><td>${n}명</td><td>${c}개</td><td>${t}경기</td><td>${r}라운드</td><td>${[Math.floor(r * 15 / 60) + '시간', r * 15 % 60 ? r * 15 % 60 + '분' : ''].filter(Boolean).join(' ')}</td></tr>`; }).join('');
-  page('badminton.html', '배드민턴 대진표 만들기 - 남복·여복·혼복, 급수 맞춰 자동 복식', '이름을 붙여 넣으면 배드민턴 복식 대진표를 코트마다 짜요. 4명부터 40명까지 남복, 여복, 혼복과 급수를 맞추고 같은 짝과 상대를 되도록 피해요. 늦게 온 사람이 있으면 남은 경기만 다시 짜요. 한글, 엑셀로 저장할 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('몇 명이 치나요?', '한 줄에 한 명씩 적어요. 카톡 명단을 붙여 넣어도 돼요. ‘김하늘 남 B’처럼 성별과 급수를 함께 적을 수 있어요.', ['김하늘 남 B', '이바다 여 C', '박나무 남 A', '최강산 남 초심'], [4, 40, 8], '명')}
+  page('badminton.html', '배드민턴 대진표 만들기 - 남복·여복·혼복, 급수 맞춰 자동 복식', '이름을 붙여 넣으면 배드민턴 복식 대진표를 코트마다 짜요. 4명부터 40명까지 남복, 여복, 혼복과 급수를 맞추고 같은 짝과 상대를 되도록 피해요. 늦게 온 사람이 있으면 남은 경기만 다시 짜요. 한글, 엑셀로 저장할 수 있어요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup">${teams('몇 명이 치나요?', ['1. 김하늘 남 B', '2. 이바다 여 C', '3. 박나무 남 A', '4. 최강산 남 초심'], [4, 40, 8], '명', ' ‘김하늘 남 B’처럼 성별과 급수를 함께 적어도 돼요.')}
 <div class="panel stack"><div class="two">${select('courts', '코트 수', M.range(10).map(i => `<option value="${i + 1}"${i === 1 ? ' selected' : ''}>${i + 1}개</option>`).join(''))}${select('per', '한 사람 경기 수', [2, 3, 4, 5, 6, 7, 8].map(i => `<option value="${i}"${i === 4 ? ' selected' : ''}>${i}경기</option>`).join(''))}</div>
 <div>${select('kind', '남녀', '<option value="any">섞어서</option><option value="set">성별 맞춰서</option><option value="mixed">혼복만</option>')}<p class="hint" id="kind-hint"></p></div>
 <div>${select('level', '급수', '<option value="0">안 봐요</option><option value="1">비슷하게</option>')}<p class="hint" id="level-hint"></p></div>${make}</div>
@@ -449,7 +480,7 @@ ${PRIVATE}`)}</div>`, `const run=()=>{};Badminton.start();`, MATCH + '<script sr
   // KDK 대진표. 대진 계산과 화면은 kdk.js
   { const K = require('./site/kdk.js'), no = t => t.map(x => x + 1).join('·'), pad = k => `<div class="kdk-pad"><p><b id="pad-n${k}"></b><em id="pad-w${k}" hidden>이김</em></p><div class="kdk-keys" id="pad-k${k}" role="group" aria-labelledby="pad-n${k}"></div></div>`;
   const crowd = Array.from({ length: K.MAX - K.MIN + 1 }, (_, i) => K.MIN + i), rows = crowd.map(n => `<tr><td>${n}명</td><td>${K.plan(n, 1).map(g => `<span>${no(g.a)} : ${no(g.b)}</span>`).join(' ')}</td></tr>`).join('');
-  page('kdk.html', 'KDK 대진표 4명부터 24명까지 - 인원 골라 바로, 점수와 순위 무료', '5명, 6명, 7명처럼 온 사람 수를 고르면 KDK 방식 복식 대진표가 바로 나와요. 4명부터 24명까지, 짝을 바꿔 가며 한 사람이 4경기를 쳐요. 점수를 넣으면 순위가 나오고 링크로 보낼 수 있어요. 인원별 빈 대진표 그림도 받으세요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup"><div class="panel stack">${many('몇 명이 치나요?', '명', K.MIN, K.MAX, 8)}${nameBox('카톡 명단을 그대로 붙여 넣어도 돼요. 비워 두면 1번, 2번으로 나와요.', ['김민수', '박지훈', '이수진', '최영호'], `<button type="button" class="ds-button ds-button--medium ds-button--ghost" id="mix">${icon('mix', 'small')}번호 섞기</button>`)}</div>
+  page('kdk.html', 'KDK 대진표 4명부터 24명까지 - 인원 골라 바로, 점수와 순위 무료', '5명, 6명, 7명처럼 온 사람 수를 고르면 KDK 방식 복식 대진표가 바로 나와요. 4명부터 24명까지, 짝을 바꿔 가며 한 사람이 4경기를 쳐요. 점수를 넣으면 순위가 나오고 링크로 보낼 수 있어요. 인원별 빈 대진표 그림도 받으세요. 가입 없이 무료예요.', `<form class="cal is-draw" id="setup"><div class="panel stack">${many('몇 명이 치나요?', '명', K.MIN, K.MAX, 8)}${nameBox('명', 8, ['1. 김민수', '2. 박지훈', '3. 이수진', '4. 최영호'], { more: `<button type="button" class="ds-button ds-button--small ds-button--ghost" id="mix" hidden>${icon('mix', 'small')}번호 섞기</button>` })}</div>
 <div class="panel stack">${select('courts', '코트', '<option value="1">1면</option><option value="2">2면</option><option value="3">3면</option><option value="4">4면</option>').replace('--n:2', '--n:4')}
 ${select('game', '한 경기', '<option value="6">6게임</option><option value="4">4게임</option>')}
 <div id="box-per" hidden>${select('per', '한 사람이 치는 경기', '<option value="4">4경기</option><option value="3">3경기</option>')}</div>
@@ -613,6 +644,47 @@ page('character-count.html', '글자수 세기 - 공백 포함·제외, 생기�
 function run(){const c=Calc.count($('t').value),u=$('u').value,b=u==='neis'||u==='euc',unit=b?'바이트':'자',f=n=>n.toLocaleString('ko-KR'),m=num('m'),v=c[u];
 const name={all:'공백 포함',bare:'공백 제외',neis:'나이스 바이트',euc:'한글 2바이트'};
 $('r').innerHTML=main(name[u],f(v)+unit)+(m?'<div class="bar"><i style="width:'+Math.min(100,v/m*100)+'%"></i></div><p class="legend"><span>'+(v>m?'<b>'+f(v-m)+unit+' 넘었어요</b>':f(m-v)+unit+' 남았어요')+'</span><span>제한 '+f(m)+unit+'</span></p>':'')+rows(row('공백 포함',f(c.all)+'자')+row('공백 제외',f(c.bare)+'자')+row('나이스 바이트',f(c.neis)+'바이트')+row('바이트 (한글 2바이트)',f(c.euc)+'바이트')+row('단어',f(c.words)+'개')+row('줄바꿈',f(c.line)+'번'))}`);
+
+page('remove-background.html', '배경 제거 무료 - 고화질 그대로, 사진 배경 지우기 (누끼 따기)', '사진 배경을 무료로 지워요. 원본 크기 그대로 투명 PNG로 저장하고, 흰 배경이나 다른 색으로 바꿔요. 30장까지 한꺼번에 되고 덜 지워진 곳은 붓으로 고쳐요. 사진을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('사진을', '.jpg,.jpeg,.png,.webp,.heic,.heif,image/*', true, 'cut')}<div id="strip" class="cut-strip" hidden></div><div id="errs"></div>
+<div id="stage" class="cut-stage" hidden><div class="cut-scroll"><canvas id="view" class="cut-view" role="img" aria-label="배경을 지운 사진"></canvas></div><span id="ring" class="cut-ring" hidden></span></div>
+<div id="tools" class="cut-tools" hidden><div class="two">${select('hand', '덜 지워진 곳 고치기', '<option value="">보기</option><option value="cut">지우기</option><option value="back">되살리기</option>')}${select('zoom', '크게 보기', '<option value="1">1배</option><option value="2">2배</option><option value="4">4배</option>')}</div><div id="fat-box" hidden>${field('fat', '붓 크기', '<input id="fat" type="range" min="4" max="100" value="30">')}</div><div class="cut-acts"><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="undo" disabled>${icon('undo', 'small')}되돌리기</button><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="was" aria-pressed="false">원본 보기</button></div></div></div>
+<section class="panel result stack is-sticky" aria-label="배경 고르고 저장하기">${select('back', '배경', '<option value="none">투명</option><option value="white">흰색</option><option value="color">다른 색</option><option value="photo">사진</option>')}${colorPicker('colors', [['back', '배경색']])}<div id="wall-box" hidden><label class="ds-button ds-button--medium ds-button--secondary opener"><input id="wall" type="file" accept="image/*,.heic">${icon('picture', 'small')}<span id="wall-name">배경 사진 고르기</span></label></div>${check('trim', '남는 여백 잘라 내기')}
+<div class="cut-save"><p id="info" class="hint"></p><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="get" disabled>${icon('save')}<span id="kind">PNG로 저장</span></button><button type="button" class="ds-button ds-button--large ds-button--secondary wide" id="all" hidden>${icon('save')}<span></span></button><p id="status" role="status"></p></div></section></form>
+<div class="prose">${fold(`<h2>저장할 때 화질이 떨어지나요?</h2><p>아니요. 넣은 사진과 같은 크기로 저장해요. 1,670만 화소가 넘는 사진만 휴대폰에서도 열리게 그 크기로 줄여요.</p>
+<h2>사진이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 지워요. 처음 한 번은 배경을 찾는 기능(44~88MB)을 내려받아요. 와이파이에서 쓰는 것이 좋아요.</p>
+<h2>덜 지워지거나 너무 지워진 곳은 어떻게 고치나요?</h2><p>'지우기'나 '되살리기'를 고르고 사진 위를 문지르세요. 크게 보기로 확대하면 가장자리를 다듬기 쉬워요. 바닥에 물건이 붙어 있거나 배경과 색이 비슷하면 덜 지워질 수 있어요.</p>
+<h2>증명사진 배경색도 바꿀 수 있나요?</h2><p>네. 배경에서 흰색이나 다른 색을 고르면 돼요. 여권이나 신분증 사진은 고친 사진을 받지 않을 수 있으니 내는 곳의 규정을 먼저 확인하세요.</p>
+<h2>상품 사진 여러 장을 한꺼번에 할 수 있나요?</h2><p>30장까지 한 번에 넣고 ZIP 하나로 받을 수 있어요. 고른 배경은 모든 사진에 똑같이 들어가요.</p>`)}</div>`, `const run=()=>{};Cutout();`, '<script src="/papers.js"></script><script src="/color.js"></script><script src="/matte.js"></script><script src="/cutout.js"></script>');
+
+page('photo-merge.html', '사진 합치기 무료 - 여러 장을 한 장으로 이어 붙이기', '사진 여러 장을 한 장으로 합쳐요. 세로나 가로로 이어 붙이고 격자로도 모아요. 이어진 카톡 캡처는 겹친 부분을 찾아 빼 줘요. 가입 없이 무료이고 사진을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('사진을', '.jpg,.jpeg,.png,.webp,.heic,.heif,image/*', true, 'join')}<div id="errs"></div>
+<div id="work" class="stack" hidden><div id="strip" class="cut-strip" role="group" aria-label="사진 순서"></div><div class="join-acts">${[['left', '앞으로', 'left'], ['right', '뒤로', 'next'], ['turn', '돌리기', 'turn'], ['del', '빼기', 'close']].map(([d, t, i]) => `<button type="button" class="ds-button ds-button--medium ds-button--secondary" id="${d}">${icon(i, 'small')}${t}</button>`).join('')}</div>
+<div class="cut-scroll"><canvas id="view" class="cut-view" role="img" aria-label="합친 사진 미리보기"></canvas></div><div id="zoom-box" hidden>${field('zoom', '고른 사진 확대', '<input id="zoom" type="range" min="1" max="4" step="0.02" value="1">')}</div></div></div>
+<section class="panel result stack is-sticky" aria-label="모양 고르고 저장하기">${select('way', '합치는 모양', '<option value="col">세로로</option><option value="row">가로로</option><option value="grid">격자</option><option value="fit">안 자르고</option>')}<div id="join-box" hidden>${check('join', '캡처에서 겹친 부분 빼기').replace('type="checkbox"', 'type="checkbox" checked')}<p class="hint" id="join-say"></p></div>
+<div id="grid-box" class="stack" hidden>${select('cols', '한 줄에 몇 장', '<option value="0">알아서</option>' + [1, 2, 3, 4, 5, 6].map(n => `<option value="${n}">${n}</option>`).join(''))}<div id="ratio-box">${select('ratio', '한 칸 모양', `<option value="1">정사각</option><option value="${4 / 3}">4:3</option><option value="${3 / 4}">3:4</option><option value="${16 / 9}">16:9</option>`)}</div></div>
+${field('gap', '사진 사이 간격', '<input id="gap" type="range" min="0" max="80" value="0">')}<details class="faq"><summary>테두리·모서리·배경색${icon('down', 'small')}</summary><div class="stack">${check('edge', '바깥에도 여백 넣기')}${field('round', '모서리 둥글게', '<input id="round" type="range" min="0" max="120" value="0">')}${select('ground', '배경', '<option value="color">색</option><option value="none">투명</option>')}${colorPicker('colors', [['back', '배경색']])}</div></details>
+<div class="cut-save"><p id="info" class="hint"></p><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="get" disabled>${icon('save')}저장하기</button><p id="status" role="status"></p></div></section></form>
+<div class="prose">${fold(`<h2>카톡 대화 캡처를 길게 이어 붙일 수 있나요?</h2><p>네. 캡처를 순서대로 넣고 '세로로'를 고르세요. 위아래로 겹친 대화와 시계 줄, 입력칸을 찾아서 빼고 이어요. 같은 기기에서 찍은 같은 크기의 캡처여야 하고, 붙은 자리는 저장하기 전에 한 번 확인하세요.</p>
+<h2>몇 장까지 합칠 수 있나요?</h2><p>40장까지 넣을 수 있어요. 완성된 그림이 1,670만 화소를 넘으면 그 크기로 줄여서 저장해요.</p>
+<h2>사진 순서는 어떻게 바꾸나요?</h2><p>위쪽 작은 사진을 끌어 옮기거나, 사진을 고르고 '앞으로'와 '뒤로'를 누르세요.</p>
+<h2>PDF 한 파일로 만들고 싶어요. 어떻게 하나요?</h2><p>사진을 쪽마다 한 장씩 넣은 PDF는 <a href="/pdf-merge">PDF 합치기</a>에서 만들 수 있어요.</p>
+<h2>사진이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 합쳐요.</p>`)}</div>`, `const run=()=>{};Collage();`, '<script src="/papers.js"></script><script src="/color.js"></script><script src="/collage.js"></script>');
+
+// 동영상과 소리. 줄마다 진행 막대가 있다. 움직임은 site/media.js
+const media = (what, accept, n, set, name, faq, start) => [`<form class="calc is-wide"><div class="panel stack">${dropzone(what, accept, true, n)}<div id="errs"></div><video id="play" class="media-play" controls playsinline preload="metadata" hidden></video><ul class="files" id="list"></ul></div>
+<section class="panel result stack is-sticky" aria-label="${name}">${set}<details class="faq"><summary>필요한 부분만 자르기${icon('down', 'small')}</summary><div class="two">${field('from', '시작', '<input class="ds-input ds-input--large" id="from" inputmode="numeric" autocomplete="off" placeholder="0:00">')}${field('to', '끝', '<input class="ds-input ds-input--large" id="to" inputmode="numeric" autocomplete="off" placeholder="끝까지">')}</div></details>
+<div class="cut-save"><p id="sum" class="hint"></p><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="get" hidden>${icon('save')}저장하기</button><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="go" disabled>${name}</button><button type="button" class="ds-button ds-button--large ds-button--secondary wide" id="stop" hidden>멈추기</button><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="all" hidden>${icon('save')}<span></span></button><p id="status" role="status"></p></div></section></form>
+<template id="row"><li class="file is-media"><span class="file-body"><strong></strong><span class="file-info"></span><span class="media-bar" hidden><i></i></span></span><span class="file-acts">${act('save', '저장', 'save')}${act('del', '빼기', 'close')}</span></li></template>
+<div class="prose">${fold(faq)}</div>`, `const run=()=>{};Media.${start}();`, '<script type="importmap">{"imports":{"mediabunny":"https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs"}}</script><script src="/papers.js"></script><script src="/media.js"></script>'];
+page('video-compress.html', '동영상 용량 줄이기 무료 - 원하는 MB에 맞추기, 워터마크 없음', '동영상 용량을 10MB, 25MB처럼 원하는 크기에 맞춰 무료로 줄여요. 큰 파일도 올리지 않고 내 기기에서 바로 바꿔요. 워터마크와 가입이 없고 아이폰 mov도 mp4로 저장돼요.', ...media('동영상을', 'video/*,.mp4,.mov,.m4v,.webm,.mkv,.avi', 'video', `${number('mb', '목표 용량 (MB)', 'inputmode="decimal" min="1" max="1500" step="any" value="25"', [[10, '10MB'], [25, '25MB'], [50, '50MB'], [100, '100MB']])}${check('mute', '소리 없애기')}`, '용량 줄이기', `<h2>동영상이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 바꿔요. 그래서 올리고 받는 시간이 없고, 큰 파일도 넣을 수 있어요.</p>
+<h2>화질은 어떻게 되나요?</h2><p>목표 용량 안에서 가장 잘 보이는 크기를 골라요. 1분짜리 풀HD 영상은 25MB면 풀HD 그대로, 10MB면 720p로 줄어요. 용량이 넉넉하면 크기를 바꾸지 않아요.</p>
+<h2>얼마나 걸리나요?</h2><p>기기와 영상 길이에 따라 달라요. 바꾸는 동안 남은 시간이 보여요. 휴대폰에서는 화면을 켠 채로 두세요.</p>
+<h2>어떤 파일을 넣을 수 있나요?</h2><p>mp4, mov, m4v, webm, mkv를 읽어요. 브라우저가 못 읽는 영상이면 바로 알려 드려요. 컴퓨터에서는 크롬이나 엣지가 가장 잘 돼요. 결과는 어디서나 열리는 mp4예요.</p>
+<h2>필요한 부분만 남길 수 있나요?</h2><p>네. '필요한 부분만 자르기'에 시작과 끝을 1:30처럼 적으면 그 부분만 저장해요. 짧을수록 같은 용량에서 더 선명해요.</p>`, 'shrink'));
+page('video-to-mp3.html', '동영상 MP3 변환 무료 - mp4·m4a를 mp3로, 용량 제한 없이', '동영상에서 소리만 꺼내 MP3로 무료로 바꿔요. mp4, mov, webm과 m4a 녹음 파일도 돼요. 큰 파일도 올리지 않고 내 기기에서 바로 바꾸고, 필요한 부분만 잘라 저장해요.', ...media('동영상이나 녹음 파일을', 'video/*,audio/*,.mp4,.mov,.m4v,.webm,.mkv,.m4a,.aac,.wav,.ogg,.flac,.mp3', 'mp3', `${select('kind', '저장할 형식', '<option value="mp3">MP3</option><option value="wav">WAV</option><option value="same">원본 그대로</option>')}<div id="rate-box">${select('rate', '음질', '<option value="128">보통</option><option value="192" selected>좋게</option><option value="320">가장 좋게</option>')}</div>`, '소리 꺼내기', `<h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 바꿔요. 회의나 통화 녹음도 밖으로 나가지 않아요.</p>
+<h2>용량 제한이 있나요?</h2><p>크롬과 엣지에서는 따로 정한 제한이 없어요. 소리를 직접 못 읽는 예전 사파리에서는 500MB까지 돼요.</p>
+<h2>음질은 무엇을 고르면 되나요?</h2><p>말소리는 '보통'(128kbps)으로 충분해요. 음악은 '좋게'(192kbps)나 '가장 좋게'(320kbps)를 고르세요. 원본보다 좋아지지는 않아요.</p>
+<h2>'원본 그대로'는 무엇인가요?</h2><p>소리를 다시 만들지 않고 그대로 꺼내요. 음질이 떨어지지 않고 가장 빨라요. 보통 m4a 파일로 저장돼요.</p>
+<h2>유튜브 영상도 바꿀 수 있나요?</h2><p>아니요. 내 기기에 있는 파일만 바꿔요. 직접 찍었거나 써도 되는 파일을 넣어 주세요.</p>`, 'sound'));
 
 page('photo-resize.html', '사진 용량 줄이기 - 증명사진 50KB·100KB·200KB 맞추기', '이미지 용량을 원하는 KB보다 작게 무료로 줄여요. 증명사진 크기로 자르고 픽셀도 맞춰요. 아이폰 HEIC 사진도 JPG로 바꿔요.', `<form class="calc"><div class="panel stack">${dropzone('사진을', '.jpg,.jpeg,.png,.webp,.heic,.heif,image/*', false, 'photo')}<div id="stage" hidden><canvas id="view" class="crop" role="img" aria-label="자른 사진 미리보기"></canvas><p class="crop-info" id="before"></p>${field('zoom', '확대', '<input id="zoom" type="range" min="1" max="4" step="0.02" value="1">')}</div></div>
 <section class="panel result stack" aria-label="사진 만들기">${number('kb', '용량 제한 (KB)', 'inputmode="numeric" min="5" max="20000" value="200"', [[50, '50KB'], [100, '100KB'], [200, '200KB'], [500, '500KB']])}
@@ -882,8 +954,8 @@ page('about.html', '도구팡 소개', '서류 정리부터 세금 계산까지,
 <h2>꼭 알아두세요</h2><p>여기서 보여드리는 결과는 일반적인 참고 정보이며, 세무·노무·법률 자문이 아니에요. 신고, 계약, 제품 표시처럼 중요한 결정을 하기 전에는 관할 기관이나 전문가에게 확인하세요.</p>
 <p>도구팡은 크몽, 공정거래위원회, 식품의약품안전처, 고용노동부를 비롯한 기관·회사와 관련이 없는 개인 운영 사이트예요. 상표와 서비스 이름은 각 소유자의 것이에요.</p>`);
 page('privacy.html', '개인정보처리방침', '도구팡이 다루는 정보와 다루지 않는 정보를 알려드려요.', `<h2>입력한 금액과 시간</h2><p>계산은 사용 중인 기기 안에서만 이뤄져요. 입력한 값을 저장하거나 전송하지 않아요.</p>
-<h2>이어서 쓰려고 남기는 내용</h2><p>이력서, 사직서, 위임장에 쓴 내용과 사진·서명, 대진표와 뽑기에 넣은 이름, 달력에 넣은 생일, 두던 오목 판과 이긴 횟수, 타자연습에서 고른 것과 최고 기록은 다음에 이어서 쓰도록 이 브라우저에만 남겨요. 도구팡 서버로 보내지 않아요. 이력서, 사직서, 위임장은 '모두 지우고 새로 쓰기'를 누르면 지워지고, 나머지는 브라우저에서 이 사이트의 데이터를 지우면 없어져요. 여럿이 쓰는 컴퓨터라면 다 쓴 뒤 지워 주세요.</p>
-<h2>넣은 파일</h2><p>한글 파일, PDF, 사진도 사용 중인 기기 안에서만 처리해요. 도구팡 서버로 보내거나 저장하지 않아요. 처리에 필요한 프로그램만 jsDelivr에서 불러와요. 한글 파일을 넣거나 PDF 편집에서 명조 글꼴을 쓰면 필요한 글꼴을 Google Fonts에서 불러와요. 이때 IP 주소 같은 접속 정보가 Google에 전달될 수 있고, 파일 내용은 보내지 않아요.</p>
+<h2>이어서 쓰려고 남기는 내용</h2><p>이력서, 사직서, 위임장에 쓴 내용과 사진·서명, 대진표와 뽑기에 넣은 이름, 달력에 넣은 생일, 두던 오목 판과 이긴 횟수, 타자연습에서 고른 것과 최고 기록은 다음에 이어서 쓰도록 이 브라우저에만 남겨요. 즐겨찾기와 최근 쓴 도구의 이름도 이 브라우저에만 남아요. 도구팡 서버로 보내지 않아요. 최근 쓴 도구는 첫 화면의 '최근 기록 지우기'로 지울 수 있어요. 이력서, 사직서, 위임장은 '모두 지우고 새로 쓰기'를 누르면 지워지고, 나머지는 브라우저에서 이 사이트의 데이터를 지우면 없어져요. 여럿이 쓰는 컴퓨터라면 다 쓴 뒤 지워 주세요.</p>
+<h2>넣은 파일</h2><p>한글 파일, PDF, 사진도 사용 중인 기기 안에서만 처리해요. 도구팡 서버로 보내거나 저장하지 않아요. 처리에 필요한 프로그램만 jsDelivr에서 불러와요. 사진 배경 지우기는 배경을 찾는 프로그램을 Hugging Face에서 한 번 받아 이 브라우저에 남겨 둬요. 이때 IP 주소 같은 접속 정보가 Hugging Face에 전달될 수 있어요. 한글 파일을 넣거나 PDF 편집에서 명조 글꼴을 쓰면 필요한 글꼴을 Google Fonts에서 불러와요. 이때 IP 주소 같은 접속 정보가 Google에 전달될 수 있고, 파일 내용은 보내지 않아요.</p>
 <h2>접속 정보</h2><p>사이트를 제공하는 Cloudflare가 보안과 서비스 운영을 위해 IP 주소 같은 접속 정보를 처리할 수 있어요. 자세한 내용은 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 개인정보처리방침</a>에서 볼 수 있어요.</p>
 <p>글꼴은 jsDelivr에서 불러와요. 이때 IP 주소 같은 접속 정보가 jsDelivr에 전달될 수 있고, 입력한 값은 전달되지 않아요. 자세한 내용은 <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net">jsDelivr 개인정보처리방침</a>에서 볼 수 있어요.</p>
 <h2 id="count">방문 통계</h2><p>어떤 도구가 많이 쓰이는지 알려고 <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>로 방문 수를 세요. 열어 본 페이지 주소, 들어온 사이트, 나라, 기기와 브라우저 종류, 페이지가 열리는 데 걸린 시간을 봐요. 통계에 쿠키를 쓰지 않고, 누구인지 알아보지 않아요. 넣은 파일과 입력한 값은 보내지 않아요.</p>
@@ -895,13 +967,13 @@ page('privacy.html', '개인정보처리방침', '도구팡이 다루는 정보�
 <li>브라우저 설정에서 쿠키를 지우거나 막을 수 있어요. 막아도 계산 기능은 그대로 쓸 수 있어요.</li></ul>
 <p>Google이 정보를 사용하는 방법은 <a href="https://policies.google.com/technologies/partner-sites">Google 안내</a>에서 볼 수 있어요.</p>
 <h2>내용이 바뀔 때</h2><p>처리하는 정보나 광고 방식이 바뀌면 이 페이지에 먼저 알릴게요.</p>
-<p class="note">시행일 2026년 12월 28일 (브라우저에 남기는 내용 추가)</p>`, `const run=()=>{},box=$('nocount'),say=()=>{$('counted').textContent=box.checked?'빼고 있어요. 이 브라우저로 들어온 방문은 세지 않아요.':''};
+<p class="note">시행일 2026년 12월 28일 (즐겨찾기와 최근 쓴 도구, 배경 지우기 추가)</p>`, `const run=()=>{},box=$('nocount'),say=()=>{$('counted').textContent=box.checked?'빼고 있어요. 이 브라우저로 들어온 방문은 세지 않아요.':''};
 try{if(new URLSearchParams(location.search).get('count')==='off'){localStorage.setItem('nocount','1');history.replaceState(null,'','/privacy#count');$('count').scrollIntoView()}box.checked=!!localStorage.getItem('nocount')}catch(e){}
 say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('nocount','1'):localStorage.removeItem('nocount')}catch(e){box.checked=false}say()});`, '');
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 // 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
-const CHANGED = { '/typing': '2026-12-28', '/omok': '2026-12-28', '/power-of-attorney': '2026-12-28', '/resume': '2026-12-28', '/resignation': '2026-12-28', '/': '2026-12-28', '/annual-leave': '2026-12-27', '/tournament': '2026-12-28', '/double-elimination': '2026-12-28', '/league': '2026-12-28', '/group-stage': '2026-12-28', '/badminton': '2026-12-28', '/kdk': '2026-12-28', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-28', '/calendar': '2026-12-26', '/salary': '2026-12-28', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-28' };
+const CHANGED = { '/typing': '2026-12-28', '/pdf-password': '2026-12-28', '/video-to-mp3': '2026-12-28', '/video-compress': '2026-12-28', '/photo-merge': '2026-12-28', '/remove-background': '2026-12-28', '/omok': '2026-12-28', '/power-of-attorney': '2026-12-28', '/resume': '2026-12-28', '/resignation': '2026-12-28', '/': '2026-12-28', '/annual-leave': '2026-12-27', '/tournament': '2026-12-28', '/double-elimination': '2026-12-28', '/league': '2026-12-28', '/group-stage': '2026-12-28', '/badminton': '2026-12-28', '/kdk': '2026-12-28', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-28', '/calendar': '2026-12-26', '/salary': '2026-12-28', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-28' };
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || '2026-12-23'}</lastmod></url>`).join('\n')}

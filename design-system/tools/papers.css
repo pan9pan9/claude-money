@@ -9,6 +9,7 @@
 .file-body{min-width:0}
 .file-body strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
 .file-info,.crop-info{font-size:var(--ds-type-small);color:var(--ds-text-mute)}
+.file-info.is-bad{color:var(--ds-palette-red-600)}
 .file-acts{display:flex}
 .file-acts .file-act{display:grid;justify-items:center;align-content:center;gap:var(--ds-space-2);width:auto;min-width:48px;height:48px;font-size:var(--ds-type-tiny);line-height:1.2}
 .page-acts .file-act span:last-child{display:none}

@@ -82,20 +82,33 @@
 .step-set button:hover{background:var(--ds-fill-hover)}
 .step-set button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
 .step-set output{font-size:var(--ds-type-strong);font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums}
-/* 인원 고르기: 큰 숫자 하나를 늘리고 줄이거나 바로 쓰고, 아래에서 모든 수를 눌러 고른다 */
+/* 인원 고르기: 큰 숫자 하나를 늘리고 줄이거나 바로 쓴다. 길게 누르면 빠르게 바뀐다 */
 .many-set{display:grid;grid-template-columns:var(--ds-control-large) minmax(0,1fr) var(--ds-control-large);gap:var(--ds-gap-label)}
 .many-set button{display:grid;place-items:center;height:var(--ds-control-large);padding:0;border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill);color:inherit;cursor:pointer}
+.many-set button{touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
 .many-set button:hover:not(:disabled){background:var(--ds-fill-hover)}
 .many-set button:disabled{color:var(--ds-palette-gray-400);cursor:not-allowed}
 .many-set button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
 .many-set .unit{justify-content:center;padding-inline:var(--ds-space-16)}
 .many-set .unit .ds-input{flex:0 1 3ch;min-width:3ch;padding:0;text-align:right;font-size:var(--ds-type-section);font-weight:var(--ds-weight-title)}
-.many-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:var(--ds-space-4);margin-top:var(--ds-gap-label)}
-.many-all button{min-height:var(--ds-control-medium);padding:0;border:0;border-radius:var(--ds-radius-control);background:none;color:var(--ds-text-sub);font:inherit;font-weight:var(--ds-weight-name);font-variant-numeric:tabular-nums;cursor:pointer}
-.many-all button:hover:not(:disabled){background:var(--ds-fill);color:var(--ds-text)}
-.many-all button[aria-pressed=true]{background:var(--ds-picked);color:var(--ds-picked-text)}
-.many-all button:disabled{color:var(--ds-palette-gray-300);cursor:not-allowed}
-.many-all button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+/* 이름 칸: 인원만큼 번호 붙은 칸이 나온다. 성별처럼 옆에 고를 것이 있으면 한 줄에 하나 */
+.names{min-width:0}
+.names-top{display:flex;align-items:center;gap:var(--ds-space-8);min-height:var(--ds-control-small);margin-bottom:var(--ds-gap-label)}
+.names-top .ds-field-label{margin-right:auto}
+.names-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-8);margin:0;padding:0;list-style:none}
+.names-list:is(.is-wide,.is-long){grid-template-columns:minmax(0,1fr)}
+.names-list li{display:flex;align-items:center;gap:var(--ds-space-8);min-width:0}
+.names-list li[hidden],.names>[hidden],.names-top>[hidden]{display:none}
+.names-list label{display:flex;align-items:center;flex:1;min-width:0;height:48px;padding-inline:var(--ds-space-12);border-radius:var(--ds-radius-control);background:var(--ds-fill);cursor:text}
+.names-list label:hover:not(:focus-within){background:var(--ds-fill-hover)}
+.names-list label:focus-within{background:var(--ds-surface);box-shadow:var(--ds-focus-in)}
+.names-list label span{flex:none;width:28px;font-size:var(--ds-type-small);color:var(--ds-text-mute);font-variant-numeric:tabular-nums}
+.names-list input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:none;background:none;color:inherit;font:inherit;font-weight:var(--ds-weight-strong)}
+.names-list input::placeholder{font-weight:var(--ds-weight-body);color:var(--ds-text-mute);opacity:1}
+#names-rest{width:100%;margin-top:var(--ds-space-8)}
+.names .hint:empty,.paste-say:empty{display:none}
+#paste textarea{margin-top:var(--ds-space-16)}
+.paste-say{margin-top:var(--ds-space-12);max-height:96px;overflow-y:auto;font-size:var(--ds-type-label);color:var(--ds-text-sub);overflow-wrap:anywhere}
 
 /* 접기: 입력 묶음과 질문. 줄 사이 가는 선 하나만 쓴다 */
 .fold,.faq{border-bottom:var(--ds-hair) solid var(--ds-line)}
@@ -131,8 +144,8 @@
 
 /* 답: 숫자 하나가 화면에서 가장 크다 */
 .result{padding:var(--ds-space-32);border-radius:var(--ds-radius-surface);background:var(--ds-surface-sub)}
-.result .ds-button--secondary{background:var(--ds-surface)}
-.result .ds-button--secondary:hover:not(:disabled){background:var(--ds-fill-hover)}
+.result .ds-button--secondary:not([aria-pressed=true]){background:var(--ds-surface)}
+.result .ds-button--secondary:hover:not(:disabled,[aria-pressed=true]){background:var(--ds-fill-hover)}
 .result .seg:not(.is-list,.is-wrap),.result .seg.is-wrap button:not([aria-pressed=true]),.result :is(.unit,.ds-input):not(:focus,:focus-within,.unit .ds-input){background:var(--ds-fill-hover)}
 .result-label{font-size:var(--ds-type-label);font-weight:var(--ds-weight-name);line-height:var(--ds-line-ui);color:var(--ds-text-sub)}
 .result-value{margin-top:var(--ds-space-4);font-size:var(--ds-type-answer);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);letter-spacing:-.04em;color:var(--ds-text-brand);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

@@ -1,0 +1,8 @@
+/* 동영상과 소리 바꾸기: 미리 보기, 파일 줄, 진행 막대 */
+.media-play{display:block;width:100%;max-height:min(60vh,560px);border-radius:var(--ds-radius-control);background:var(--ds-palette-gray-900)}
+.media-play[hidden]{display:none}
+.file.is-media{grid-template-columns:minmax(0,1fr) auto;cursor:default}
+.file.is-bad .file-info{color:var(--ds-text-warn,var(--ds-text))}
+.media-bar{display:block;height:8px;margin-top:var(--ds-space-8);border-radius:var(--ds-radius-full);background:var(--ds-fill-hover);overflow:hidden}
+.media-bar i{display:block;width:0;height:100%;border-radius:var(--ds-radius-full);background:var(--ds-picked);transition:width .2s linear}
+.media-bar[hidden]{display:none}

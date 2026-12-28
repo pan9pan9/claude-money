@@ -101,8 +101,8 @@
 | 부품 | 만드는 함수 | 움직임 | 쓰는 곳 |
 |---|---|---|---|
 | 도구 이름줄 | `link(도구, 찾기)` | 없음 | 첫 화면, 옆 목록(`.is-list`) |
-| 인원 고르기 | `many(이름, 단위, 최소, 최대, 처음)` | `Draw.crowd`, 이름 안 적은 자리는 `Draw.numbered` (`draw.js`) | 대진표 여섯 |
-| 이름 넣기, 빈 양식 | `nameBox`, `blanks` | `MatchUI.app` | 대진표 여섯 |
+| 인원과 이름 칸 | `many(이름, 단위, 최소, 최대, 처음)`, `nameBox(단위, 처음, 견본 줄)` | `Draw.roster` (`draw.js`). 인원만큼 칸이 나오고, 안 적은 칸은 1번·1팀. 명단은 '명단 붙여넣기' 창이나 아무 칸에 붙여 넣는다. 성별처럼 옆에 고를 것은 `extra` | 대진표 여섯 |
+| 빈 양식 | `blanks` | 쪽마다 | 대진표 여섯 |
 | 인원별 그림 줄 | `shots(이름, 파일, 수들, 설명)` | 없음. 그림은 `node shots.js`가 만든다 | KDK, 토너먼트 |
 | 색 고르기 | `colorPicker(id, [[자리, 이름]], compact)` | `Color.mount` (`color.js`) | QR코드, PDF 편집, 한글 파일 편집, 공정위 문구, 달력 |
 | 파일 넣기 | `dropzone(할 일, 형식, 여러 개, 그림)` | `Papers.inside.drop` (`papers.js`) | 서류 도구 |
@@ -121,6 +121,9 @@
 | 대진표의 색 | 남색 = 이긴 쪽과 이긴 길, 주황 = 지금 할 경기와 내가 고른 이름, 연한 회색 = 진 쪽과 아직 모르는 자리 | 저장하는 그림도 같은 색 | 대진표 여섯 |
 | 표를 엑셀·한글로 저장 | 화면 없음 | `Forms.saveXlsx`, `Forms.saveHwp` (`forms.js`). 칸마다 `{r, c, t, size, edge: 'lrtb'}` | 대진표 쪽 |
 | 엑셀 파일 만들기 | 화면 없음 | `Book.book`(수식 있는 시트), `Book.pack`(`xlsx.js`) | 연말정산, 달력 |
+| 여러 장 고르는 줄, 지운 곳이 보이는 사진 | `.cut-strip`, `.cut-pic`, `.cut-view`(바둑판) | `cutout.js`, `collage.js` | 배경 지우기, 사진 합치기 |
+| 오래 걸리는 파일 줄 | `media`. `.media-bar`(진행 막대), `.media-play` | `media.js`의 `queue` | 동영상 용량 줄이기, MP3 변환 |
+| 즐겨찾기 별, 내 도구 | `#star`, `#mine` | `mine.js` | 모든 도구, 첫 화면 |
 | 누르면 값이 들어가는 추천 | `.tips` | 쪽에서 직접 | 연말정산 |
 | 미리보기와 저장 단추 | `.cal`, `.cal-view`, `.saves`, `.print-only` | `calendar.js` | 달력 |
 | 입력칸·고르기·체크 | `number`, `select`, `check`, `field` | 공통 스크립트 `num`, `tidy`(쉼표, 펼친 단추 상태) | 모든 도구 |
