@@ -217,7 +217,7 @@ const MONEY = [[50000, '5만'], [300000, '30만'], [1000000, '100만'], [3500000
 const lead = (what, n) => `${art(n, ' is-big', 56)}<span class="lead"><span class="by-mouse">${what} 여기로 끌어다 놓으세요</span><span class="by-touch">${what} 골라 주세요</span></span>`;
 const safe = `<span class="safe">${icon('lock', 'small')}파일은 내 기기 밖으로 나가지 않아요</span>`;
 const dropzone = (what, accept, many, n) => `<label class="drop" id="drop"><input id="file" type="file" accept="${accept}"${many ? ' multiple' : ''}><span class="ask">${lead(what, n)}<span class="ds-button ds-button--large ds-button--primary">${icon('folder')}파일 찾기</span>${safe}</span><strong class="more">${icon('plus')}${many ? '파일 더 넣기' : '다른 파일 열기'}</strong></label>`;
-page('index.html', '한글파일·PDF·사진·동영상·서식 무료 도구 모음', '한글파일과 PDF를 고치고 바꾸고, 사진 배경을 지우고, 동영상 용량을 줄이고, 이력서와 견적서를 만들어요. 연봉 계산기, 대진표, 사다리타기도 있어요. 설치와 가입 없이 무료이고 파일은 기기 밖으로 나가지 않아요.',
+page('index.html', '한글파일·PDF·사진·동영상·서식 무료 도구 모음', '한글파일과 PDF를 고치고 바꾸고, 사진 배경을 지우고, 동영상 용량을 줄이고, 이력서와 사직서를 만들어요. 연봉 계산기, 대진표, 사다리타기도 있어요. 설치와 가입 없이 무료이고 파일은 기기 밖으로 나가지 않아요.',
   `<div class="wrap home"><section class="hello"><h1>무엇을 도와드릴까요?</h1><form role="search"><span class="search">${icon('find')}<input class="ds-input ds-input--large" id="find" type="search" aria-label="도구 검색" placeholder="예: 합치기, 3.3, 알레르기" autocomplete="off"></span></form></section>
 <section class="group" id="mine" hidden><div><h2>내 도구</h2><button type="button" class="ds-button ds-button--ghost ds-button--small" id="mine-clear">최근 기록 지우기</button></div><ul class="tools"></ul></section><template id="mine-star"><span class="starred" role="img" aria-label="즐겨찾기">${icon('star', 'small')}</span></template>
 <p id="none" role="status"></p>${GROUPS.map(g => `<section class="group"><h2>${g}</h2><ul class="tools">${TOOLS.filter(t => t[3] === g).map(t => link(t, true)).join('')}</ul></section>`).join('')}</div>`, `
@@ -952,13 +952,13 @@ page('privacy.html', '개인정보처리방침', '도구팡이 다루는 정보�
 <li>브라우저 설정에서 쿠키를 지우거나 막을 수 있어요. 막아도 계산 기능은 그대로 쓸 수 있어요.</li></ul>
 <p>Google이 정보를 사용하는 방법은 <a href="https://policies.google.com/technologies/partner-sites">Google 안내</a>에서 볼 수 있어요.</p>
 <h2>내용이 바뀔 때</h2><p>처리하는 정보나 광고 방식이 바뀌면 이 페이지에 먼저 알릴게요.</p>
-<p class="note">시행일 2026년 12월 28일 (브라우저에 남기는 내용 추가)</p>`, `const run=()=>{},box=$('nocount'),say=()=>{$('counted').textContent=box.checked?'빼고 있어요. 이 브라우저로 들어온 방문은 세지 않아요.':''};
+<p class="note">시행일 2026년 12월 28일 (즐겨찾기와 최근 쓴 도구, 배경 지우기 추가)</p>`, `const run=()=>{},box=$('nocount'),say=()=>{$('counted').textContent=box.checked?'빼고 있어요. 이 브라우저로 들어온 방문은 세지 않아요.':''};
 try{if(new URLSearchParams(location.search).get('count')==='off'){localStorage.setItem('nocount','1');history.replaceState(null,'','/privacy#count');$('count').scrollIntoView()}box.checked=!!localStorage.getItem('nocount')}catch(e){}
 say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('nocount','1'):localStorage.removeItem('nocount')}catch(e){box.checked=false}say()});`, '');
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 // 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
-const CHANGED = { '/omok': '2026-12-28', '/power-of-attorney': '2026-12-28', '/resume': '2026-12-28', '/resignation': '2026-12-28', '/': '2026-12-28', '/annual-leave': '2026-12-27', '/tournament': '2026-12-28', '/double-elimination': '2026-12-28', '/league': '2026-12-28', '/group-stage': '2026-12-28', '/badminton': '2026-12-28', '/kdk': '2026-12-28', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-28', '/calendar': '2026-12-26', '/salary': '2026-12-28', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-28' };
+const CHANGED = { '/pdf-password': '2026-12-28', '/video-to-mp3': '2026-12-28', '/video-compress': '2026-12-28', '/photo-merge': '2026-12-28', '/remove-background': '2026-12-28', '/omok': '2026-12-28', '/power-of-attorney': '2026-12-28', '/resume': '2026-12-28', '/resignation': '2026-12-28', '/': '2026-12-28', '/annual-leave': '2026-12-27', '/tournament': '2026-12-28', '/double-elimination': '2026-12-28', '/league': '2026-12-28', '/group-stage': '2026-12-28', '/badminton': '2026-12-28', '/kdk': '2026-12-28', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-28', '/calendar': '2026-12-26', '/salary': '2026-12-28', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-26', '/about': '2026-12-26', '/privacy': '2026-12-28' };
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || '2026-12-23'}</lastmod></url>`).join('\n')}
