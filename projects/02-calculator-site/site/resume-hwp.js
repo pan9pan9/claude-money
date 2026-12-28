@@ -1,7 +1,8 @@
 // 이력서를 한글파일로. 항목마다 표 하나이고 줄 사이 선만 둔다. 한글에서 그대로 고칠 수 있다
 (root => {
   const R = typeof module !== 'undefined' ? require('./resume.js') : root.Resume, INK = '#151a23', SUB = '#4d5563', MUTE = '#667080', RULE = '#cdd3dc', FAINT = '#8b93a1';
-  const mm = n => Math.round(n * 283.465), J = JSON.stringify;
+  // 문단 여백은 두 배로 적고, 홀수면 한글이 '글자 수'로 읽어 크게 벌어진다. 그래서 늘 짝수로 만든다
+  const mm = n => Math.round(n * 283.465), gap = n => 2 * mm(n), J = JSON.stringify;
   // demo면 빈칸 자리에 예시를 옅은 글씨로 넣는다. 한글에서 지우고 쓰는 양식이 된다
   function hwp(e, s, demo) {
     const tone = R.TONES[s.tone][1], [air, fit] = R.FITS[s.fit], sans = { fontId: e.findOrCreateFontId('함초롬돋움') }, page = (e.createBlankDocument(), JSON.parse(e.getPageDef(0))), W = 170; let para = 0;
@@ -12,7 +13,7 @@
     function table(cols, rows, tall, each) {
       const t = JSON.parse(e.createTableEx(J({ sectionIdx: 0, paraIdx: para, charOffset: 0, rowCount: rows, colCount: cols.length, treatAsChar: true, colWidths: cols.map(mm), rowHeights: each ? each.map(mm) : Array(rows).fill(mm(tall)) }))), a = [0, t.paraIdx, t.controlIdx], off = { type: 0, width: 0, color: '#ffffff' }; e.setTableProperties(...a, J({ pageBreak: 2, repeatHeader: false, paddingTop: 0, paddingBottom: 0, paddingLeft: 0, paddingRight: 0, outerLeft: 0, outerRight: 0, outerTop: 0, outerBottom: 0 }));
       return { a, box: (i, o = {}) => e.setCellProperties(...a, i, J({ borderLeft: off, borderRight: off, borderBottom: off, borderTop: o.rule ? { type: 1, width: 1, color: RULE } : off, verticalAlign: o.low ? 1 : 0, applyInnerMargin: true, paddingLeft: 0, paddingRight: mm(o.right || 0), paddingTop: mm(o.top || 0), paddingBottom: mm(o.bottom || 0) })),
-        text: (i, lines) => lines.filter(l => l && l.runs.filter(Boolean).length).forEach((l, n) => { if (n) e.splitParagraphInCell(...a, i, n - 1, e.getCellParagraphLength(...a, i, n - 1)); let at = 0; const runs = l.runs.filter(Boolean); e.applyParaFormatInCell(...a, i, n, J({ alignment: l.align || 'left', koreanBreakUnit: 0, lineSpacing: l.space || 160, spacingBefore: Math.round((l.before || 0) * 283.465), marginLeft: mm(l.indent || 0), indent: l.indent ? -mm(l.indent) : 0, tabAutoLeft: !!l.indent })); for (const [t, size, color, bold, faint] of runs) { e.insertTextInCell(...a, i, n, at, t); e.applyCharFormatInCell(...a, i, n, at, at + t.length, J(style(size, color, bold, faint))); at += t.length; } }) };
+        text: (i, lines) => lines.filter(l => l && l.runs.filter(Boolean).length).forEach((l, n) => { if (n) e.splitParagraphInCell(...a, i, n - 1, e.getCellParagraphLength(...a, i, n - 1)); let at = 0; const runs = l.runs.filter(Boolean); e.applyParaFormatInCell(...a, i, n, J({ alignment: l.align || 'left', koreanBreakUnit: 0, lineSpacing: l.space || 160, spacingBefore: gap(l.before || 0), indent: -gap(l.indent || 0), tabAutoLeft: !!l.indent })); for (const [t, size, color, bold, faint] of runs) { e.insertTextInCell(...a, i, n, at, t); e.applyCharFormatInCell(...a, i, n, at, at + t.length, J(style(size, color, bold, faint))); at += t.length; } }) };
     }
     const next = () => { const last = e.getParagraphCount(0) - 1; if (last <= para) e.splitParagraph(0, para, e.getLogicalLength(0, para)); para++; e.applyParaFormat(0, para, J({ alignment: 'left', lineSpacing: 100 })); };
     // 맨 위: 이름과 연락처, 오른쪽에 사진
@@ -32,7 +33,7 @@
       list.forEach((x, i) => {
         const ph = p.ph[Math.min(i, p.ph.length - 1)], from = pick(x.from, ph[0]), to = p.kind === 'short' ? null : pick(x.to, ph[1]), A = pick(x.a, ph[2]), B = pick(x.b, ph[3]), C = p.c && pick(x.c, ph[5]), last = i === list.length - 1, n = p.id === 'career' ? R.long(R.months(x.from, x.to)) : '', c = 1 + i * 2, does = p.kind === 'long' ? (x.does.some(d => d.trim()) ? x.does.filter(d => d.trim()).map(d => [d.trim(), false]) : demo ? ph[4].map(d => [d, true]) : []) : [], gap = { top: (i ? p.kind === 'short' ? 1.2 : 3.6 : 4.4) * air, bottom: (last ? 10 : p.kind === 'short' ? 1.2 : 3) * air };
         t.box(c, gap); t.box(c + 1, gap); t.text(c, [(from || to) && { runs: [from && [from[0], 10, SUB, false, from[1]], from && to && [' – ', 10, MUTE], to && [to[0], 10, SUB, false, to[1]]] }, n && { runs: [[n, 9, MUTE]], space: 140 }]);
-        t.text(c + 1, [(A || B || C) && { runs: [A && [A[0], p.kind === 'long' ? 12 : 10.5, INK, true, A[1]], B && [(A ? '   ' : '') + B[0], 10.5, SUB, false, B[1]], C && [(A || B ? '   ' : '') + C[0], 10.5, SUB, false, C[1]]] }, ...does.map((d, k) => ({ runs: [['·\t', 10.5, MUTE], [d[0], 10.5, INK, false, d[1]]], before: k ? .5 : 1.2, indent: 4.4 }))]);
+        t.text(c + 1, [(A || B || C) && { runs: [A && [A[0], p.kind === 'long' ? 12 : 10.5, INK, true, A[1]], B && [(A ? '   ' : '') + B[0], 10.5, SUB, false, B[1]], C && [(A || B ? '   ' : '') + C[0], 10.5, SUB, false, C[1]]] }, ...does.map((d, k) => ({ runs: [['·\t', 10.5, MUTE], [d[0], 10.5, INK, false, d[1]]], before: k ? .4 : .9, indent: 3.6 }))]);
       });
     }
     e.endBatch(); return e;
