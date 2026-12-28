@@ -12,10 +12,10 @@
 .file-info.is-bad{color:var(--ds-palette-red-600)}
 .file-acts{display:flex}
 .file-acts .file-act{display:grid;justify-items:center;align-content:center;gap:var(--ds-space-2);width:auto;min-width:48px;height:48px;font-size:var(--ds-type-tiny);line-height:1.2}
-.page-acts .file-act span:last-child{display:none}
 .file-act{width:36px;height:44px;padding:0}
 .file-act:disabled{background:none;opacity:.35}
 .pages{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:var(--ds-space-12)}
+.file-acts .is-gone{visibility:hidden}
 .pages:empty,p#name:empty{display:none}
 .page{display:grid;gap:var(--ds-gap-label);align-content:start;justify-items:center;padding:var(--ds-space-8);border-radius:var(--ds-radius-control)}
 .page:hover{background:var(--ds-surface-sub)}
@@ -24,19 +24,68 @@
 .page-pick{width:100%;display:grid;gap:var(--ds-space-8);padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .page-pick:focus-visible{outline:none;border-radius:var(--ds-radius-control);box-shadow:var(--ds-focus)}
 .page-pic{width:100%;height:152px;display:grid;place-items:center;border-radius:var(--ds-radius-control);background:var(--ds-palette-gray-100);overflow:hidden}
-.page-pic :is(canvas,img){max-width:100%;max-height:152px;display:block}
+.page-pic :is(canvas,img){max-width:calc(100% - 8px);max-height:144px;display:block;box-shadow:var(--ds-shadow-paper)}
 .page-no{font-size:var(--ds-type-small);color:var(--ds-text-sub);text-align:center;font-variant-numeric:tabular-nums}
 .page.is-picked .page-no{font-weight:var(--ds-weight-strong);color:var(--ds-palette-brand-600)}
-.page-acts{display:flex}
+/* 쪽 판(pages.js): 끌면 놓일 자리에 줄이 서고, 끌던 것은 흐려진다 */
+.pages .page,.files .file{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.page-pick{cursor:pointer;touch-action:manipulation}
+.page.is-blank .page-pic{color:var(--ds-text-mute)}
+.is-lift{opacity:.35}
+.is-ghost{position:fixed;z-index:var(--ds-z-toast);margin:0;list-style:none;pointer-events:none;background:var(--ds-surface);box-shadow:var(--ds-shadow-float)}
+.is-ghost[data-n]::after{content:attr(data-n) "쪽";position:absolute;right:var(--ds-space-8);top:var(--ds-space-8);padding:0 var(--ds-space-8);border-radius:var(--ds-radius-full);background:var(--ds-picked);color:var(--ds-picked-text);font-size:var(--ds-type-small);font-weight:var(--ds-weight-strong);line-height:24px}
+.is-sorting{cursor:grabbing;user-select:none;-webkit-user-select:none}
+:is(.is-before,.is-after)::before{content:"";position:absolute;z-index:1;border-radius:2px;background:var(--ds-picked)}
+.page:is(.is-before,.is-after)::before{top:0;bottom:0;width:4px}
+.page.is-before::before{left:-8px}
+.page.is-after::before{right:-8px}
+.file:is(.is-before,.is-after)::before{left:0;right:0;height:4px}
+.file.is-before::before{top:-2px}
+.file.is-after::before{bottom:-2px}
+/* 쪽을 고른 뒤 하는 일. 쪽이 많아도 손이 닿게 위에 붙어 있다 */
+.page-tools{position:sticky;top:0;z-index:var(--ds-z-sticky);display:flex;margin-bottom:var(--ds-space-8);margin-inline:calc(-1*var(--ds-space-8));padding-block:var(--ds-space-8);background:var(--ds-surface)}
+.page-tools .file-act{display:grid;justify-items:center;align-content:center;gap:var(--ds-space-2);flex:0 1 68px;width:auto;min-width:0;height:48px;font-size:var(--ds-type-tiny);line-height:1.2}
+.page-say{min-height:24px;margin-bottom:var(--ds-space-8);font-size:var(--ds-type-small);line-height:24px;color:var(--ds-text-sub)}
+.merge-body>[hidden]{display:none}
+.merge-head{display:flex;align-items:center;gap:var(--ds-space-8);margin-bottom:var(--ds-space-16)}
+.merge-head[hidden]{display:none}
+.merge-head .seg{flex:0 1 320px}
+.page-go{display:none}
+/* 쪽을 고르는 창과 전후를 견주는 창 */
+.signer.is-pages{width:min(760px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:hidden}
+.signer.is-pages[open]{display:flex;flex-direction:column;gap:var(--ds-space-16)}
+#compare .panel-title,#picker .panel-title{flex:none;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--ds-space-4)}
+.cmp-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border-radius:var(--ds-radius-control);background:var(--ds-fill)}
+.cmp-stage{position:relative;width:min(100%,520px);margin-inline:auto;touch-action:pan-y;cursor:ew-resize}
+.cmp-stage.is-big{width:1400px;touch-action:auto;cursor:default}
+.cmp-stage canvas{display:block;width:100%;height:auto}
+.cmp-stage .is-new{position:absolute;inset:0;height:100%;clip-path:inset(0 0 0 var(--at))}
+.cmp-stage i{position:absolute;top:0;bottom:0;left:var(--at);width:2px;margin-left:calc(-1*var(--ds-hair));background:var(--ds-picked);pointer-events:none}
+.cmp-bar{display:flex;align-items:center;gap:var(--ds-space-12);font-size:var(--ds-type-small);font-weight:var(--ds-weight-name);white-space:nowrap}
+.cmp-bar input{flex:1;min-width:0;height:36px}
+.cmp-page{display:flex;align-items:center;margin-right:auto;font-size:var(--ds-type-small);color:var(--ds-text-sub);font-variant-numeric:tabular-nums}
 .crop{display:block;max-width:100%;max-height:420px;margin:0 auto;border-radius:var(--ds-radius-control);touch-action:none;cursor:move}
 .crop-info{margin-block:var(--ds-space-8) var(--ds-space-16);text-align:center}
 @media (max-width:767px){
-  .pages{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pages{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds-space-8)}
+  .page-pic{height:132px}
+  .page-pic :is(canvas,img){max-height:124px}
+  .merge-head .seg{flex:1}
+  .signer.is-pages{padding:var(--ds-space-16)}
   .file{grid-template-columns:48px minmax(0,1fr)}
   .file-pic{width:48px;height:48px}
   .file-pic canvas{max-width:48px;max-height:48px}
   .file-acts{grid-column:1/-1;justify-content:flex-end;gap:var(--ds-space-8)}
+  .file-acts:has(:nth-child(5)){gap:0}
+  .file:has(.file-acts>:only-child){grid-template-columns:48px minmax(0,1fr) auto}
+  .file-acts:has(>:only-child){grid-column:auto}
   .file-act{width:44px}
   .file-acts .file-act{min-width:56px}
   .crop{max-height:300px}
+}
+/* 휴대폰에서는 저장 단추가 쪽 그림 한참 아래에 있다. 보일 때까지 아래에 붙여 둔다 */
+@media (max-width:767px){
+  .page-go:not([hidden]){position:fixed;inset:auto 0 0;z-index:var(--ds-z-sticky);display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-16);padding:var(--ds-space-12) var(--ds-gutter);background:var(--ds-surface);box-shadow:var(--ds-shadow-float);font-weight:var(--ds-weight-name)}
+  .page-go .ds-button{flex:0 1 240px}
 }
