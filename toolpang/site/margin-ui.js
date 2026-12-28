@@ -1,7 +1,7 @@
-// 판매가·마진율 계산기 화면. 셈은 margin.js, 엑셀은 margin-xlsx.js. $, won, row, rows, main, warn, bad, num, tidy는 build.js의 공통 스크립트에 있다
+// 판매가·마진율 계산기 화면. 셈은 margin.js, 엑셀은 margin-xlsx.js. $, won, row, rows, main, warn, bad, num, noDot, tidy는 build.js의 공통 스크립트에 있다
 const MarginUI = (() => {
   const M = Margin, KEY = 'toolpang-margin', el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-  const read = v => { const t = String(v ?? '').replace(/\D/g, ''); return t ? Math.min(1e9, Number(t)) : null; }, comma = v => v === null ? '' : v.toLocaleString('ko-KR'), pct = v => v.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '%';
+  const read = v => { const t = noDot(String(v ?? '')).replace(/\D/g, ''); return t ? Math.min(1e9, Number(t)) : null; }, comma = v => v === null ? '' : v.toLocaleString('ko-KR'), pct = v => v.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '%';
   const blank = () => ({ name: '', cost: null, extra: null, price: null }), full = x => x.cost !== null || x.price !== null;
   let items = [{ name: '머그컵', cost: 4000, extra: null, price: 12000 }, { name: '에코백', cost: 5500, extra: null, price: 9900 }, { name: '키링', cost: 1200, extra: null, price: null }], book = null;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ items, v: Object.fromEntries(['e', 'f', 'mg'].map(k => [k, $(k).value])), vat: $('vat').checked })); } catch (e) { /* 저장을 막아 둔 브라우저 */ } };

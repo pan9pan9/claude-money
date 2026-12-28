@@ -3,6 +3,7 @@
 - `site/calc.js`: 계산식. `site/nutrition.js`: 영양표시 대상 판정. 바꾸면 `node test.js`로 검산한다.
 - 상태(2026-12-22): 공개됨 https://tool.pangpang.me (옛 주소 https://bueopsem.pages.dev 는 새 주소로 넘어간다. Cloudflare Pages 프로젝트 `bueopsem`, 사용자 개인 계정).
 - 남은 일: 문의처, 도구 추가. 광고 쿠키·맞춤 광고 거부 안내는 넣었다. 개인정보 문의 연락처는 아직 없다.
+- 금액 칸(`data-money`)은 소수점 아래를 버린다. 치는 동안에는 칸에 남겨 두고 셈에서만 빼며, 칸을 나가면 지운다. 따로 숫자를 읽는 화면은 `noDot`을 거친다. 검사는 `tests/test-money.js`.
 - 4대보험은 `/salary`에서만 계산한다. 요율과 세금표는 `salary.js` 맨 위에 모아 두었다.
 - 매년 확인: 최저임금(2027년 10,700원), 크몽 수수료표.
 - 다시 올리기: 이 폴더에서 `wrangler pages deploy site --project-name bueopsem --branch main` (`--force`는 쓰지 않는다).
