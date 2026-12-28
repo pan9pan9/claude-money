@@ -1,11 +1,13 @@
-// 사직서를 한글파일로. 글꼴은 한글에 들어 있는 함초롬바탕(고딕을 고르면 함초롬돋움)
+// 사직서를 한글파일과 워드로. 글꼴은 함초롬바탕(고딕을 고르면 함초롬돋움), 워드에서는 바탕과 맑은 고딕. K는 sheet-hwp.js나 sheet-docx.js
 (root => {
   const H = root.SheetHwp, { ro } = root.Sheet, INK = '#151a23', SUB = '#4d5563', MUTE = '#667080';
   // 글이 길어 두 쪽이 되면 받는 사람 위의 빈 곳을 줄여 다시 만든다. 그래도 넘치면 두 쪽으로 둔다
-  root.ResignHwp = (e, s, demo) => { for (let cut = 0; cut <= 48; cut += 8) { make(e, s, demo, cut); if (e.pageCount() < 2) return e; } return make(e, s, demo, 0); };
+  root.ResignHwp = (e, s, demo, K = H) => { if (K !== H) return make(e, s, demo, spill(s), K); for (let cut = 0; cut <= 48; cut += 8) { make(e, s, demo, cut); if (e.pageCount() < 2) return e; } return make(e, s, demo, 0); };
+  // 워드는 쪽수를 셀 수 없어서 글 길이로 어림한다. 한 줄에 28자, 한 줄이 11mm. 넘치는 만큼 아래 빈 곳을 줄이고 6mm는 여유로 둔다
+  const wide = t => [...t].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e7f ? 1 : .55), 0), spill = s => { const n = Math.ceil(wide(`본인은 ${s.why}로 ${s.leave}자로 사직하고자 이 사직서를 제출합니다.`) / 28) + (s.more.trim() ? s.more.trim().split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(wide(x) / 28)), 0) : 0); return 6 + Math.max(0, 30 + n * 11 - 66); };
   // demo면 손으로 적을 빈 양식
-  const make = (e, s, demo, cut) => {
-    const W = 154, { table, next, done } = H.open(e, { font: s.face === 'sans' ? '함초롬돋움' : '함초롬바탕', edge: [s.on.includes('box') ? 16 : 26, 28, 24, 28] }), v = (x, n) => x.trim() || (demo ? '' : ' '.repeat(n || 1)), blank = (x, n) => x.trim() || '_'.repeat(n), box = { c: SUB };
+  const make = (e, s, demo, cut, K = H) => {
+    const W = 154, { table, next, done } = K.open(e, { font: s.face === 'sans' ? '함초롬돋움' : '함초롬바탕', edge: [s.on.includes('box') ? 16 : 26, 28, 24, 28] }), v = (x, n) => x.trim() || (demo ? '' : ' '.repeat(n || 1)), blank = (x, n) => x.trim() || '_'.repeat(n), box = { c: SUB };
     if (s.on.includes('box')) { const t = table([W - 57, 19, 19, 19], [6.6, 17.4]); t.box(0); t.box(4); for (let i = 1; i < 4; i++) { const line = { t: box, b: box, l: box, r: box }; t.box(i, { line, low: 1 }); t.text(i, [{ runs: [[s.boxes[i - 1] || ' ', 10, SUB]], align: 'center', space: 100 }]); t.box(i + 4, { line }); } next(); }
     const top = table([W], [s.on.includes('box') ? 38 : 50]); top.box(0, { top: s.on.includes('box') ? 6 : 18 }); top.text(0, [{ runs: [['사 직 서', 34, INK, true, false, 20]], align: 'center', space: 120 }]); next();
     const cell = [['소속', s.dept], ['직위', s.pos], ['성명', s.name], ['입사일', s.join]]; if (s.on.includes('birth')) cell.push(['생년월일', s.birth], ['', '']); const n = cell.length / 2, t = table([21, 56, 21, 56], Array(n).fill(11.5)), thick = { c: INK, w: 6 };

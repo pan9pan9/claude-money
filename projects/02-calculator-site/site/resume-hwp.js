@@ -1,9 +1,9 @@
-// 이력서를 한글파일로. 항목마다 표 하나이고 줄 사이 선만 둔다. 한글에서 그대로 고칠 수 있다
+// 이력서를 한글파일과 워드로. 항목마다 표 하나이고 줄 사이 선만 둔다. 어느 쪽이든 그대로 고칠 수 있다. K0는 sheet-hwp.js나 sheet-docx.js
 (root => {
   const R = typeof module !== 'undefined' ? require('./resume.js') : root.Resume, H = typeof module !== 'undefined' ? require('./sheet-hwp.js') : root.SheetHwp, INK = '#151a23', SUB = '#4d5563', MUTE = '#667080', FAINT = H.FAINT;
   // demo면 빈칸 자리에 예시를 옅은 글씨로 넣는다. 한글에서 지우고 쓰는 양식이 된다
-  function hwp(e, s, demo) {
-    const tone = R.TONES[s.tone][1], [air, fit] = R.FITS[s.fit], W = 170, { table, next, done } = H.open(e, { font: '함초롬돋움', edge: [18, 20, 16, 20], fit });
+  function hwp(e, s, demo, K0 = H) {
+    const tone = R.TONES[s.tone][1], [air, fit] = R.FITS[s.fit], W = 170, { table, next, done } = K0.open(e, { font: '함초롬돋움', edge: [18, 20, 16, 20], fit });
     const pick = (v, ph) => (v || '').trim() ? [v.trim(), false] : demo && ph ? [ph, true] : null;
     // 맨 위: 이름과 연락처, 오른쪽에 사진
     const name = pick(s.name, '김하늘'), role = pick(s.role, '콘텐츠 마케터'), tel = [['생년월일', pick(s.birth, '1998.03.04')], ['연락처', pick(s.phone, '010-1234-5678')], ['이메일', pick(s.mail, 'haneul@email.com')], ['주소', pick(s.addr, '서울시 마포구')]].filter(x => x[1]), lead = pick(s.lead, '작은 브랜드의 이야기를 글로 전해 온 4년 차 마케터입니다. 독자가 끝까지 읽는 글을 쓰고, 숫자로 확인하며 고칩니다.');
