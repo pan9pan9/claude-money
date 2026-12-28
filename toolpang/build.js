@@ -198,6 +198,9 @@ for (const m of MORE) ART[m.tool[4]] ??= m.art;
 const art = (n, cls = '', size = 32) => { if (!ART[n]) throw new Error('도구 그림 없음: ' + n); return `<img class="tool-icon${cls}" src="/i/${ART[n]}.svg" width="${size}" height="${size}" alt="">`; };
 const link = (t, find = false) => `<li${find ? ` data-s="${[t[1], t[2], t[3].includes('·') ? '' : t[3], t[5]].join(' ').replace(/\s/g, '').toLowerCase()}"` : ''}><a class="tool" href="${t[0]}">${art(t[4])}<span class="tool-body"><strong>${t[1].replaceAll('·', '\u2060·<wbr>')}</strong></span></a></li>`;
 const GROUPS = [...new Set(TOOLS.map(t => t[3]))];
+// 이어서 쓸 만한 도구. 직접 고른 것(near.js, pages의 near)이 먼저고, 없으면 같은 묶음에서
+const NEAR = require('./near.js'); for (const m of MORE) if (m.near) NEAR[m.tool[0]] = m.near;
+for (const [k, L] of Object.entries(NEAR)) for (const u of [k, ...L]) if (!TOOLS.some(t => t[0] === u) || L.includes(k) || new Set(L).size !== L.length) throw new Error(`near.js ${k}: ${u}`);
 const field = (id, label, control, hint = '') => `<div class="ds-field ds-field--full"><div class="ds-field-label-row"><label class="ds-field-label" for="${id}">${label}</label></div>${control}${hint}</div>`;
 // 이름 끝의 (원), (KB) 같은 단위는 칸 안 오른쪽에 보인다. 원은 1,000처럼 쉼표를 찍는다
 const number = (id, label, attrs, chips = [], after = '') => {
@@ -252,7 +255,7 @@ const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js
   const at = tool ? body.indexOf('<div class="prose') : -1; if (tool && at < 0) throw new Error(file + ': 설명글(.prose)이 없어요');
   const far = t => Math.abs(GROUPS.indexOf(t[3]) - GROUPS.indexOf(tool[3])); // 같은 묶음 먼저, 그다음 옆 묶음
   const next = t => tool[3] === '게임' ? (TOOLS.indexOf(t) - TOOLS.indexOf(tool) + TOOLS.length) % TOOLS.length : 0; // 게임은 수가 많아서 내 다음 것부터 돌아가며
-  const side = () => `<aside class="side"><h2>다른 도구</h2><ul class="tools">${TOOLS.filter(t => t !== tool).sort((a, b) => far(a) - far(b) || next(a) - next(b)).slice(0, 5).map(t => link(t)).join('')}</ul></aside>`;
+  const side = () => `<aside class="side"><h2>다른 도구</h2><ul class="tools">${(NEAR[url] ? NEAR[url].map(u => TOOLS.find(t => t[0] === u)) : TOOLS.filter(t => t !== tool).sort((a, b) => far(a) - far(b) || next(a) - next(b)).slice(0, 5)).map(t => link(t)).join('')}</ul></aside>`;
   const head = `<h1>${tool ? tool[1] : title}</h1>${tool ? `<button type="button" class="ds-button ds-button--ghost star" id="star" data-url="${url}" aria-pressed="false" title="즐겨찾기" aria-label="즐겨찾기">${icon('star', 'medium')}</button>` : ''}`;
   const main = home ? body : tool ? `<div class="wrap"><div class="page-head${/-edit$|^\/(resume|resignation|power-of-attorney|cover-letter|quotation|iou|omok|sudoku|chess|special-characters|keyboard-test)$/.test(url) || tool[3] === '게임' || SHARED.includes(url) || MORE.some(m => m.app && m.tool[0] === url) ? ' is-app' : ''}">${head}</div>${body.slice(0, at)}<div class="below"><div>${body.slice(at)}</div>${side()}</div></div>`
     : `<div class="wrap"><div class="page-head is-read-head">${head}</div><div class="prose is-read">${body}</div></div>`;

@@ -1,0 +1,67 @@
+// 쪽마다 '다른 도구'에 보일 것. 그 일을 마친 사람이 이어서 쓸 만한 것을 앞에 둔다.
+// 여기 없는 도구(게임)는 같은 묶음에서 고른다. 새 도구는 pages/이름.js에 near:['주소', …]로 적는다
+const near = `
+hwp-edit: hwp-to-pdf pdf-edit signature hwpx-to-hwp pdf-merge
+hwp-to-pdf: pdf-merge pdf-compress hwp-edit pdf-to-hwp pdf-password
+hwpx-to-hwp: hwp-edit hwp-to-pdf pdf-to-hwp document-converter resume
+pdf-merge: pdf-split pdf-compress pdf-edit hwp-to-pdf photo-merge
+pdf-edit: signature pdf-merge pdf-split pdf-to-word pdf-password
+pdf-compress: pdf-merge pdf-split pdf-to-jpg photo-resize video-compress
+pdf-split: pdf-merge pdf-edit pdf-to-jpg pdf-compress pdf-password
+pdf-to-jpg: photo-resize pdf-split pdf-to-word photo-merge image-converter
+pdf-to-word: pdf-to-hwp pdf-edit pdf-to-jpg pdf-split hwp-to-pdf
+pdf-to-hwp: hwp-edit pdf-to-word pdf-edit hwpx-to-hwp hwp-to-pdf
+pdf-password: pdf-edit pdf-merge pdf-compress pdf-split hwp-to-pdf
+document-converter: hwp-to-pdf pdf-to-word pdf-to-hwp image-converter pdf-merge
+image-converter: photo-resize pdf-to-jpg photo-merge remove-background document-converter
+video-converter: video-compress video-trim video-to-mp3 audio-converter image-converter
+audio-converter: video-to-mp3 video-converter video-trim metronome document-converter
+photo-resize: remove-background photo-merge image-converter pdf-compress resume
+photo-merge: photo-resize remove-background pdf-merge image-converter video-trim
+remove-background: photo-resize photo-merge signature image-converter price-margin
+video-compress: video-trim video-to-mp3 video-converter photo-resize pdf-compress
+video-trim: video-compress video-to-mp3 video-converter photo-merge ad-disclosure
+video-to-mp3: audio-converter video-trim video-compress video-converter metronome
+signature: pdf-edit hwp-edit power-of-attorney iou remove-background
+resume: cover-letter photo-resize resignation character-count pdf-compress
+cover-letter: resume character-count special-characters pdf-merge resignation
+resignation: severance-pay annual-leave resume cover-letter power-of-attorney
+power-of-attorney: signature iou hwp-edit pdf-edit resignation
+quotation: vat-calculator price-margin signature kmong-fee freelancer-tax
+iou: interest-calculator loan-calculator signature power-of-attorney date-calculator
+salary: year-end-tax severance-pay annual-leave weekly-holiday-pay freelancer-tax
+year-end-tax: salary other-income-tax freelancer-tax severance-pay annual-leave
+annual-leave: severance-pay weekly-holiday-pay salary date-calculator resignation
+weekly-holiday-pay: salary annual-leave severance-pay freelancer-tax year-end-tax
+severance-pay: annual-leave salary resignation year-end-tax date-calculator
+freelancer-tax: other-income-tax quotation vat-calculator kmong-fee salary
+other-income-tax: freelancer-tax year-end-tax salary kmong-fee vat-calculator
+vat-calculator: quotation price-margin percent-calculator freelancer-tax kmong-fee
+price-margin: vat-calculator percent-calculator online-sales-report kmong-fee quotation
+kmong-fee: quotation freelancer-tax price-margin vat-calculator other-income-tax
+online-sales-report: price-margin vat-calculator ad-disclosure nutrition-label-check allergy-label
+nutrition-label-check: allergy-label online-sales-report price-margin qr-code ad-disclosure
+allergy-label: nutrition-label-check online-sales-report qr-code price-margin ad-disclosure
+ad-disclosure: photo-resize video-trim special-characters freelancer-tax online-sales-report
+interest-calculator: loan-calculator percent-calculator salary scientific-calculator iou
+loan-calculator: interest-calculator salary iou percent-calculator date-calculator
+percent-calculator: vat-calculator price-margin interest-calculator unit-converter scientific-calculator
+gpa-calculator: timer character-count resume cover-letter scientific-calculator
+unit-converter: scientific-calculator percent-calculator date-calculator english-address loan-calculator
+scientific-calculator: unit-converter percent-calculator gpa-calculator random-number interest-calculator
+date-calculator: calendar annual-leave severance-pay timer interest-calculator
+calendar: date-calculator annual-leave timer photo-merge salary
+character-count: cover-letter special-characters typing resume calendar
+special-characters: character-count typing keyboard-test ad-disclosure qr-code
+qr-code: english-address photo-resize signature allergy-label special-characters
+english-address: special-characters qr-code unit-converter date-calculator character-count
+keyboard-test: typing special-characters character-count snake scientific-calculator
+timer: metronome date-calculator calendar gpa-calculator random-number
+metronome: timer audio-converter video-to-mp3 random-number typing
+typing: keyboard-test character-count timer omok sudoku
+random-number: wheel ladder pinball number-baseball timer
+wheel: ladder random-number pinball tournament yutnori
+ladder: wheel random-number pinball tournament group-stage
+pinball: wheel ladder random-number apple-game tournament
+`;
+module.exports = Object.fromEntries(near.trim().split('\n').map(l => { const [k, v] = l.split(': '); return ['/' + k, v.split(' ').map(x => '/' + x)]; }));
