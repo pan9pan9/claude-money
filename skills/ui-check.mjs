@@ -23,7 +23,11 @@ put:(files,id='file')=>{const d=new DataTransfer();files.forEach(f=>d.items.add(
 photo:async n=>new File([await(await fetch('/img/2027-calendar.png')).blob()],n,{type:'image/png'}),
 pdf:(n,k)=>{const o=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids['+Array.from({length:k},(_,i)=>(i+3)+' 0 R').join(' ')+']/Count '+k+'>>',...Array.from({length:k},()=>'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]>>')];let s='%PDF-1.4\n';const at=o.map((x,i)=>{const p=s.length;s+=(i+1)+' 0 obj'+x+'endobj\n';return p});const x=s.length;s+='xref\n0 '+(o.length+1)+'\n0000000000 65535 f \n'+at.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')+'trailer<</Size '+(o.length+1)+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF';return new File([s],n,{type:'application/pdf'})},
 type:(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))},
-see:id=>{const e=document.getElementById(id);return e&&e.checkVisibility()},click:id=>document.getElementById(id).click()};`;
+see:id=>{const e=document.getElementById(id);return e&&e.checkVisibility()},
+paper:()=>{for(const s of document.querySelectorAll('.sheet:not(.is-first)')){const c=s.querySelector('canvas');if(!c)continue;const a=s.getBoundingClientRect(),b=c.getBoundingClientRect(),r=b.width/b.height/(c.width/c.height);if(Math.abs(a.top-b.top)>1||Math.abs(a.left-b.left)>1||Math.abs(r-1)>.01)throw Error('종이와 그림이 어긋남: 비율 '+r.toFixed(2)+', 위 '+Math.round(b.top-a.top)+'px')}},
+click:id=>document.getElementById(id).click()};`;
+// 한글 편집기에 써 보고 깜빡이는 자리가 글자 끝에 있는지 잰다. 한컴 글꼴의 칸 너비로 놓고 비슷한 글꼴로 그려서, 글자 높이의 5분의 1까지는 칸 안의 빈틈이다
+const CARET = `const ta=document.getElementById('typer');for(const [f,z,t] of [['함초롬바탕',10,'커서가 글자 끝에 있나 Ab 1가'],['맑은 고딕',16,'큰 글자도 맞나 Ab가']]){for(const [id,v] of [['font',f],['size',z]])T.type(id,String(v));ta.focus();document.execCommand('insertText',false,t);await new Promise(r=>setTimeout(r,500));const q=document.getElementById('caret').getBoundingClientRect(),c=[...document.querySelectorAll('.sheet canvas')][0],r=c.getBoundingClientRect(),k=c.width/r.width,top=Math.round((q.top-r.top)*k),h=Math.round(q.height*k),d=c.getContext('2d').getImageData(0,top,c.width,h).data;let end=-1;for(let i=0;i<d.length;i+=4)if(d[i+3]>60&&d[i]<140)end=Math.max(end,i/4%c.width);const off=q.left-r.left-(end+1)/k;if(end<0||off<-3||off>Math.max(3,q.height*.2))throw Error(f+' '+z+': 커서가 글자 끝에서 '+(end<0?'위아래로 벗어남':off.toFixed(1)+'px 떨어짐'))}`;
 const LONG = '2027년 상반기 사업계획서 최종본 진짜최종 (수정3).pdf';
 const FILES = {
   'pdf-merge': [['파일 넣음', `T.put([T.pdf('${LONG}',3),await T.photo('신분증 사진.png'),T.pdf('b.pdf',1)]);await T.until(()=>document.querySelectorAll('#list .file canvas,#list .file img').length>=3||document.querySelectorAll('#list .file').length===3)`], ['만든 뒤', `await T.until(()=>!document.getElementById('go').disabled);T.click('go');await T.until(()=>T.see('done'),20000)`]],
@@ -31,7 +35,7 @@ const FILES = {
   'pdf-to-jpg': [['파일 넣음', `T.put([T.pdf('${LONG}',2)]);await T.until(()=>document.body.innerText.includes('2027년 상반기')||document.querySelector('.is-on'))`]],
   'pdf-compress': [['파일 넣음', `T.put([T.pdf('${LONG}',2)]);await T.until(()=>document.querySelector('.is-on'))`]],
   'photo-resize': [['파일 넣음', `T.put([await T.photo('증명사진 원본 파일 이름이 아주 길어요.png')]);await T.until(()=>document.querySelector('.is-on'))`]],
-  'pdf-edit': [['파일 넣음', `T.put([T.pdf('${LONG}',2)]);await T.until(()=>document.querySelectorAll('.sheet:not(.is-first)').length===2)`], ['서명 창', `document.querySelector('[data-tool=sign]').click();await T.until(()=>document.getElementById('signer').open)`]],
+  'pdf-edit': [['파일 넣음', `T.put([T.pdf('${LONG}',2)]);await T.until(()=>document.querySelectorAll('.sheet:not(.is-first) canvas').length===2);T.paper()`], ['글자', `document.querySelector('[data-tool=text]').click();await T.until(()=>T.see('p-text'));T.click('size')`], ['서명 창', `document.querySelector('[data-tool=sign]').click();await T.until(()=>document.getElementById('signer').open)`]],
   index: [['없는 말 찾기', `T.type('find','없는도구');`]],
   'qr-code': [['명함', `T.type('type','card');document.querySelector('[data-seg=type] [data-v=card]').click();T.type('name','김도구');T.type('phone','010-0000-0000');await T.until(()=>T.see('made'))`]],
   calendar: [['생일 넣음', `T.type('name','아주아주 긴 이름의 기념일이에요');T.click('add');T.type('name','생일');T.click('add')`], ['1년', `document.querySelector('[data-seg=span] [data-v=year]').click()`]],
@@ -55,7 +59,7 @@ const FILES = {
   'character-count': [['글 넣음', `T.type('t','도구팡에서 글자수를 세어 보아요. '.repeat(80));T.type('m','1000')`]],
 };
 // 9MB 엔진을 받는 것은 --only hwp-edit로 부를 때만 본다
-if (ONLY.includes('hwp-edit')) FILES['hwp-edit'] = [['새 문서', `await T.until(()=>!document.body.innerText.includes('준비하는 중'),40000);T.click('blank');await T.until(()=>!T.see('invite')&&!document.querySelector('[data-do=sign]').disabled,20000)`], ['서명 창', `document.querySelector('[data-do=sign]').click();await T.until(()=>document.getElementById('signer').open)`]];
+if (ONLY.includes('hwp-edit')) FILES['hwp-edit'] = [['새 문서', `await T.until(()=>!document.body.innerText.includes('준비하는 중'),40000);T.click('blank');await T.until(()=>!T.see('invite')&&!document.querySelector('[data-do=sign]').disabled,20000);T.paper()`], ['커서', `${CARET}`], ['찾기', `document.querySelector('[data-do=find]').click();await T.until(()=>T.see('p-find'))`], ['서명 창', `document.querySelector('[data-do=sign]').click();await T.until(()=>document.getElementById('signer').open)`]];
 const STATES = { ...FILES, '*': [['접은 설명 펼침', `document.querySelectorAll('details').forEach(d=>d.open=true)`]] };
 
 /** 쪽 안에서 도는 검사. 깨진 것을 [종류, 어디, 얼마] 목록으로 돌려준다 */
@@ -94,8 +98,14 @@ function inspect() {
     }
     if (e.matches('input:not([type=checkbox],[type=range],[type=file],[type=color],[type=radio])')) {
       const c = document.createElement('canvas').getContext('2d'); c.font = s.font;
-      const say = e.value || e.placeholder, need = c.measureText(say).width + parseFloat(s.paddingLeft) + parseFloat(s.paddingRight);
+      const say = e.value || e.placeholder, arrows = e.type === 'number' && s.appearance !== 'textfield' ? 16 : 0; // 숫자 칸은 오른쪽의 위아래 화살표 자리만큼 좁다
+      const need = c.measureText(say).width + parseFloat(s.paddingLeft) + parseFloat(s.paddingRight) + arrows;
       if (need > r.width + 1) out.push(['칸 글자가 잘림', `${name(e)} "${say.slice(0, 20)}"`, `${Math.round(need - r.width)}px`]);
+    }
+    // 도구 줄처럼 낮은 줄에 든 단추와 칸이 위아래로 잘렸는지
+    if (e.matches('button,input:not([type=file]),select,.sizer')) for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (getComputedStyle(p).overflowY === 'visible') continue; const q = p.getBoundingClientRect(); if (q.height > 90) break;
+      const off = Math.max(q.top - r.top, r.bottom - q.bottom); if (off > .9) { out.push(['위아래가 잘림', name(e), `${off.toFixed(1)}px`]); break; }
     }
     if (W < 768 && e.matches('button,a.ds-button,select,summary,input:not([type=checkbox],[type=file],[type=radio],[type=color])') && (r.height < 32 || r.width < 32)) out.push(['누르기 작음', name(e), `${Math.round(r.width)}×${Math.round(r.height)}`]);
   }

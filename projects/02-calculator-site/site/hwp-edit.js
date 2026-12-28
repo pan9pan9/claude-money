@@ -36,7 +36,7 @@
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   const P = root.Papers, $ = id => document.getElementById(id), J = JSON.parse, Z = '\u200b', PX = 75;
-  const { Say, hangul, pdfLib, drop, save, stem, banner, why, encode, el, bitmap, kind, head, canvas, free, toast } = P.inside;
+  const { Say, hangul, pdfLib, drop, save, stem, banner, why, encode, el, bitmap, kind, head, canvas, free, toast, sizer } = P.inside;
   const FONTS = ['함초롬바탕', '함초롬돋움', '맑은 고딕', '바탕', '돋움', '굴림', '궁서', '나눔고딕', '나눔명조'];
   const SETS = { color: { '#000000': '검정', '#c81e1e': '빨강', '#1d4ed8': '파랑', '#15803d': '초록', '#6b7280': '회색' } };
 
@@ -128,7 +128,7 @@
       const x = parseFloat(caret.style.left); if (view.scrollWidth > view.clientWidth) { if (x < view.scrollLeft + 16) view.scrollLeft = x - 40; else if (x > view.scrollLeft + view.clientWidth - 16) view.scrollLeft = x - view.clientWidth + 60; }
     }
     function bar() {
-      const on = !!pos && !busy && !locked; document.querySelectorAll('[data-do],#save,#size,#font').forEach(b => { b.disabled = !doc ? false : b.id === 'save' ? busy : !on; }); $('zoom-n').textContent = Math.round(zoom * 100) + '%';
+      const on = !!pos && !busy && !locked; document.querySelectorAll('[data-do],[data-size],#save,#size,#font').forEach(b => { b.disabled = !doc ? false : b.id === 'save' ? busy : !on; }); $('zoom-n').textContent = Math.round(zoom * 100) + '%';
       $('undo').disabled = busy || !back.length; $('redo').disabled = busy || !next.length; $('p-table').hidden = !on || !!chosen || !table();
       $('p-sign').hidden = !on || !chosen; $('sign-next').hidden = !stamp || !left; $('sign-next').textContent = `다음 서명란에도 넣기 (${left}곳 남음)`; if (!on) return;
       try {
@@ -427,7 +427,7 @@
         $('first')?.remove(); if (!auto) $('invite')?.remove(); $('doc-name').textContent = name === '새 문서.hwp' ? '제목 없는 문서' : name; document.querySelectorAll('[data-out=hwp],[data-out=hwpx]').forEach(b => { b.hidden = locked; });
         // 휴대폰에서는 종이 여백을 빼고 글 폭에 맞춰 크게 보인다
         const i = J(doc.getPageInfo(0)), body = i.width - i.marginLeft - i.marginRight; if (view.clientWidth < 600 && body > 100) zoom = Math.min(1.6, Math.max(1, i.width / (body + 32)));
-        lay(); if (zoom > 1) view.scrollLeft = (i.marginLeft - 16) * sheets[0].z; busy = false; if (locked && pre) leave(); if (locked) status('고칠 수 없게 만든 배포용 문서예요. 보고 PDF로 저장할 수만 있어요.'); else { const p = { sec: 0, para: 0, off: 0 }; if (pre && auto) hand(p); else { if (pre) leave(); put(p); } status(it.name === '새 문서.hwp' ? auto && !eager ? '종이를 눌러 바로 쓰거나, 한글 파일을 열어 보세요' : '바로 쓰세요' : WRITE); if (auto ? eager : matchMedia('(pointer:fine)').matches) focus(); if (auto && eager) $('invite')?.remove(); }
+        lay(); if (zoom > 1) view.scrollLeft = (i.marginLeft - 16) * sheets[0].z; busy = false; if (locked && pre) leave(); if (locked) status('고칠 수 없게 만든 배포용 문서예요. 보고 PDF로 저장할 수만 있어요.'); else { const p = { sec: 0, para: 0, off: 0 }; if (pre && auto) hand(p); else { if (pre) leave(); put(p); } status(it.name === '새 문서.hwp' ? auto && !eager ? '' : '바로 쓰세요' : WRITE); if (auto ? eager : matchMedia('(pointer:fine)').matches) focus(); if (auto && eager) $('invite')?.remove(); }
         sheets.forEach(s => draw(s));
       } catch (e) { console.error(e); status(''); $('errs').replaceChildren(banner(auto ? why(e) : `${name}: ${why(e)}`)); if (!doc) began = false; }
       busy = opening = false; bar(); const q = queue; queue = null; q?.();
@@ -495,7 +495,7 @@
     $('bar').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.target.closest('button')) e.preventDefault(); });
     document.querySelectorAll('[data-do]').forEach(b => b.addEventListener('click', () => tool(b.dataset.do)));
     $('undo').addEventListener('click', () => { step(back, next); follow(); }); $('redo').addEventListener('click', () => { step(next, back); follow(); });
-    $('zoom-in').addEventListener('click', () => { zoom = Math.min(4, zoom * 1.25); refresh(); follow(); }); $('zoom-out').addEventListener('click', () => { zoom = Math.max(.5, zoom / 1.25); refresh(); follow(); }); toast();
+    $('zoom-in').addEventListener('click', () => { zoom = Math.min(4, zoom * 1.25); refresh(); follow(); }); $('zoom-out').addEventListener('click', () => { zoom = Math.max(.5, zoom / 1.25); refresh(); follow(); }); toast(); sizer();
     $('size').addEventListener('change', () => { const v = Number($('size').value); if (v >= 1 && v <= 400) { style({ fontSize: Math.round(v * 100) }); focus(); } });
     $('font').addEventListener('change', () => { if (doc) { style({ fontId: doc.findOrCreateFontId($('font').value), fontFamily: $('font').value }); focus(); } });
     const signer = root.Sign.mount((c, how) => seal(c, how, $('sign-where').hidden ? 'spot' : where));

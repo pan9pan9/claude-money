@@ -48,6 +48,11 @@ assert.equal(now('설탕, 정제소금, 고춧가루, 마늘'), '');
 assert.equal(now('참게장, 간장게장'), '대두,게');
 assert.equal(now('멸치, 무게, 버터넛스쿼시, 밀크시슬'), '');
 for (const [name] of al.NOW) assert.ok(al.scan(name).now.length, name);
+// 세미콜론이나 중괄호가 빠져 규칙 둘이 한 줄에 붙은 곳. 2026-12-28에 편집기 종이(.sheet)가 이렇게 사라져 커서가 글자와 어긋났다
+{ const x = require('fs'), root = require('path').join(__dirname, '../../design-system'), bad = [];
+  for (const f of x.readdirSync(root, { recursive: true }).filter(f => String(f).endsWith('.css'))) for (const [, body] of x.readFileSync(root + '/' + f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\{([^{}]*)\}/g))
+    for (const d of body.split(';')) { let t = d.trim().replace(/"[^"]*"/g, 'x'); for (let was = ''; was !== t;) { was = t; t = t.replace(/\([^()]*\)/g, 'x'); } if (t && !/^[-\w]+\s*:[^:]+$/.test(t)) bad.push(`${f}: ${d.trim().slice(0, 120)}`); }
+  assert.deepEqual(bad, [], '붙어 버린 규칙'); }
 // 디자인 시스템 규칙(design-system/DESIGN_SYSTEM.md). 어기면 어느 파일 몇째 줄인지 알려 준다. 화면이 실제로 깨졌는지는 skills/ui-check.mjs가 본다
 const css = require('fs').readFileSync(__dirname + '/site/style.css', 'utf8');
 { const fs = require('fs'), DS = __dirname + '/../../design-system/', files = ['components.css', 'layout.css', 'parts.css', ...fs.readdirSync(DS + 'tools').filter(f => f.endsWith('.css')).map(f => 'tools/' + f)], bad = [];
