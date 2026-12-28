@@ -704,6 +704,21 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 .color-more>summary::-webkit-details-marker{display:none}
 .color-more[open]>summary{display:none}
 
+/* 파일 변환기: 종류 고르기, '무엇에서 무엇으로' 줄, 많이 찾는 짝 */
+.conv-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:var(--ds-space-4);border-radius:var(--ds-radius-control);background:var(--ds-fill)}
+.conv-tabs a{display:grid;place-items:center;min-height:var(--ds-control-medium);border-radius:var(--ds-radius-inner);color:var(--ds-text-sub);font-weight:var(--ds-weight-name);text-decoration:none}
+.conv-tabs a:hover{color:var(--ds-text)}
+.conv-tabs a[aria-current]{background:var(--ds-surface);box-shadow:var(--ds-shadow-pill);color:var(--ds-text);font-weight:var(--ds-weight-strong)}
+.conv-tabs a:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.conv-line{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:var(--ds-gap-near)}
+.conv-line>span:not(.ds-select-wrap){font-size:var(--ds-type-large);font-weight:var(--ds-weight-strong);white-space:nowrap}
+.conv-line .ds-select{font-weight:var(--ds-weight-strong)}
+.conv-line+.conv-pairs{margin-top:calc(var(--ds-gap-near) - var(--ds-gap-field))}
+.conv-pairs [aria-pressed=true]{background:var(--ds-picked);color:var(--ds-picked-text)}
+.media-play.is-photo{object-fit:contain;background:none}
+@media (max-width:1023px){.conv-do{display:none}}
+@media (max-width:767px){.conv-line{gap:var(--ds-space-8)}.conv-line>span:not(.ds-select-wrap){font-size:var(--ds-type-body)}}
+
 /* 글자수 세기 */
 .cc-write{display:grid;grid-template-columns:minmax(0,1fr)}
 .cc-now.is-top{display:none}

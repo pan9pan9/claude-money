@@ -181,6 +181,10 @@
   const $ = id => document.getElementById(id);
   let url;
   function save(blob, name) { if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); }
+  // 문서 변환기에서 고른 파일을 다음 도구로 넘긴다. 이 기기의 보관함에 잠깐 두고, 받는 쪽이 꺼내면서 바로 지운다
+  const box = (mode, f) => new Promise((ok, no) => { const r = indexedDB.open('toolpang-give', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onerror = () => no(r.error); r.onsuccess = () => { const db = r.result, t = db.transaction('f', mode), q = f(t.objectStore('f')); t.oncomplete = () => { db.close(); ok(q?.result); }; t.onerror = t.onabort = () => { db.close(); no(t.error); }; }; });
+  // 탭 여러 개가 한꺼번에 넘겨도 섞이지 않게 열쇠를 따로 쓴다. 열쇠 앞은 넣은 시각이고, 찾아가지 않은 것은 10분이 지나면 다음에 쓸 때 지운다
+  const old = s => s.delete(IDBKeyRange.upperBound(String(Date.now() - 6e5))), give = async files => { const key = Date.now() + '-' + Math.random().toString(36).slice(2, 8); await box('readwrite', s => { old(s); s.put(files, key); }); return '#given=' + key; }, taken = key => box('readwrite', s => { const q = s.get(key); s.delete(key); old(s); return q; });
   function drop(onFiles) {
     const zone = $('drop'), input = $('file');
     // 도구 화면: 파일을 넣으면 올리는 곳은 한 줄로 줄고 설정이 나온다. 다 되면 결과가 보이게 옮긴다
@@ -193,6 +197,7 @@
     document.addEventListener('dragleave', e => { if (!e.relatedTarget) over(false); });
     // 앱으로 설치한 뒤 파일을 두 번 누르면 이리로 온다
     root.launchQueue?.setConsumer(async p => { const files = await Promise.all((p.files || []).map(h => h.getFile())); if (files.length) onFiles(files); });
+    if (location.hash.startsWith('#given=')) { const key = location.hash.slice(7); history.replaceState(null, '', location.pathname); taken(key).then(f => f?.length && onFiles(f)).catch(() => {}); }
     document.addEventListener('drop', e => { over(false); if (e.dataTransfer.files.length) onFiles([...e.dataTransfer.files]); });
   }
   // 편집기의 글자 크기 단추. 10.5에서 늘리면 11, 줄이면 10이 된다. 직접 친 것과 같게 알린다
@@ -290,6 +295,6 @@
     return pageCanvas(it.doc, n, k, rot);
   }
 
-  api.inside = { read, toast, sizer, Say, hangul, build, open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free };
+  api.inside = { give, read, toast, sizer, Say, hangul, build, open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free };
   root.Papers = api;
 })(globalThis);

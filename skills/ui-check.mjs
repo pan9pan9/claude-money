@@ -1,4 +1,4 @@
-// 사용법: node skills/ui-check.mjs [--shots 폴더] [--only salary,wheel] [--widths 360,1280]
+// 사용법: node skills/ui-check.mjs [--shots 폴더] [--only salary,wheel] [--widths 360,1280] [--jobs 3](한꺼번에 여는 쪽 수. 맥이 바쁘면 줄인다)
 // 모든 쪽을 여러 폭으로 열어 깨진 화면을 찾는다. 조회만 한다. 문제가 있으면 종료 코드 1.
 // 맥에 있는 크롬을 새 임시 프로필로 띄운다. 광고와 방문 통계 주소는 막는다.
 import fs from 'node:fs';
@@ -44,6 +44,10 @@ const FILES = {
   'remove-background': [['지움', `window.Worker=class{addEventListener(t,f){if(t==='message')this.f=f}async postMessage(q){if(q.type==='drop')return;const w=q.pic.width,h=q.pic.height,k=new OffscreenCanvas(w,h);k.getContext('2d').fillRect(w*.2,h*.2,w*.6,h*.8);this.f({data:q.type==='find'?{type:'done',no:q.no}:{type:'done',no:q.no,rgb:q.pic,mask:k.transferToImageBitmap()}})}};T.put([await T.photo('증명사진 원본 파일 이름이 아주 길어요.png'),await T.photo('b.png')]);await T.until(()=>CutoutUI.items.length===2&&!CutoutUI.busy&&T.see('all'))`], ['증명사진', `document.querySelector('[data-seg=back] [data-v=color]').click();document.querySelector('[data-seg=form] [data-v=id]').click()`], ['붓', `document.querySelector('[data-seg=hand] [data-v=cut]').click();document.querySelectorAll('#tools details').forEach(d=>d.open=true);T.type('zoom','3')`]],
   'video-compress': [['자르기 펼침', `document.querySelector('.calc').classList.add('is-on');document.querySelector('.opts').open=true`]],
   'video-to-mp3': [['고를 것 펼침', `document.querySelector('.calc').classList.add('is-on');document.querySelector('.opts').open=true`]],
+  'audio-converter': [['파일 넣음', `const w=new Uint8Array(44+88200),v=new DataView(w.buffer),t=(o,s)=>[...s].forEach((c,i)=>w[o+i]=c.charCodeAt(0));t(0,'RIFF');v.setUint32(4,w.length-8,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,'data');v.setUint32(40,88200,true);const f=n=>new File([w],n,{type:'audio/wav'});T.put([f('2027년 상반기 전체 회의 녹음 최종본 (수정3).wav'),f('b.wav')]);await T.until(()=>document.querySelectorAll('#list .file').length===2&&!document.getElementById('go').disabled,20000);document.querySelector('.opts').open=true`], ['저장', `T.click('go');await T.until(()=>SAVED.length===1,20000);if(SAVED[0]!=='도구팡.zip')throw Error(SAVED[0])`], ['동영상으로', `document.querySelector('[data-pair=wav-mp4]').click();await T.until(()=>T.see('pic-name'))`]],
+  'video-converter': [['GIF 고름', `document.querySelector('.calc').classList.add('is-on');document.querySelector('[data-pair=mp4-gif]').click();document.querySelector('.opts').open=true`], ['화질', `document.querySelector('[data-pair=avi-mp4]').click()`]],
+  'image-converter': [['사진 넣음', `T.put([await T.photo('증명사진 원본 파일 이름이 아주 길어요.png')]);await T.until(()=>!document.getElementById('go').disabled);document.querySelector('.opts').open=true;T.click('go');await T.until(()=>SAVED.length===1,20000);if(!SAVED[0].endsWith('.jpg'))throw Error(SAVED[0])`]],
+  'document-converter': [['PDF 워드', `document.querySelector('[data-pair=pdf-docx]').click()`]],
   'pdf-edit': [['파일 넣음', `T.put([T.pdf('${LONG}',2)]);await T.until(()=>document.querySelectorAll('.sheet:not(.is-first) canvas').length===2);T.paper()`], ['글자', `document.querySelector('[data-tool=text]').click();await T.until(()=>T.see('p-text'));T.click('size')`], ['쪽 번호', `T.click('b-num');T.click('num-ok');await T.until(()=>document.querySelectorAll('.ob-num').length===2);T.click('b-num')`], ['워터마크', `document.getElementById('numer').close();T.click('b-mark');await new Promise(r=>setTimeout(r,400))`], ['서명 창', `T.click('wm-ok');await T.until(()=>document.querySelectorAll('.ob-image').length===2);document.querySelector('[data-tool=sign]').click();await T.until(()=>document.getElementById('signer').open)`]],
   index: [['내 도구', `localStorage.setItem('mine',JSON.stringify({stars:['/year-end-tax','/pdf-merge'],recent:['/online-sales-report','/salary','/omok']}));dispatchEvent(new Event('pageshow'))`], ['없는 말 찾기', `T.type('find','없는도구');`]],
   'qr-code': [['명함', `document.querySelector('[data-seg=type] [data-v=card]').click();T.type('name','김도구');T.type('phone','010-0000-0000');await T.until(()=>T.see('acts'))`], ['꾸밈', `document.querySelectorAll('details').forEach(d=>d.open=true);document.querySelector('[data-seg=dot] [data-v=round]').click();document.querySelector('[data-seg=eye] [data-v=circle]').click();document.querySelector('[data-say]').click();await T.until(()=>T.see('read'),9000)`], ['여러 개', `document.querySelector('[data-seg=type] [data-v=bulk]').click();T.type('bulk',Array.from({length:14},(_,i)=>(i+1)+'번 테이블, menu.example.com/'+i).join('\\n'));await T.until(()=>T.see('read')&&document.querySelectorAll('#thumbs canvas').length===12,9000)`]],
@@ -190,6 +194,7 @@ async function worker() {
     const [p, w] = queue.shift();
     await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: w < 768 ? 780 : 900, deviceScaleFactor: 1, mobile: w < 768 });
     await cmd('Page.navigate', { url: 'about:blank' }); // 떠날 때 저장하는 쪽이 있어 먼저 비운 쪽으로 옮긴다
+    await sleep(300); // 떠날 때 하는 저장이 지우기보다 늦게 끝나면 앞 폭에서 쓴 것이 남는다(견적서에서 확인)
     await cmd('Storage.clearDataForOrigin', { origin: HOST, storageTypes: 'local_storage,indexeddb' }); await cmd('Page.navigate', { url: `${HOST}/${p === 'index' ? '' : p}` });
     for (let i = 0; i < 100; i++) { await sleep(40); if (await run(`location.href!=='about:blank'&&document.readyState==='complete'`).catch(() => false)) break; }
     await run(`Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,4000))]).then(()=>1)`); await sleep(150);
@@ -204,7 +209,7 @@ async function worker() {
     }
   }
 }
-try { await Promise.all(Array.from({ length: 8 }, worker)); }
+try { await Promise.all(Array.from({ length: Number(arg('jobs')) || 8 }, worker)); }
 finally { chrome.kill(); server.close(); sock.close(); await sleep(300); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
 
 // 같은 문제는 폭을 묶어 한 줄로

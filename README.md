@@ -4,13 +4,14 @@
 
 [![도구팡 첫 화면](.github/home.png)](https://tool.pangpang.me)
 
-한글파일과 PDF를 열고 고치고, 사진 배경을 지우고, 이력서와 견적서를 만드는 도구 49개가 있습니다. 가입과 설치가 없고, 넣은 파일은 브라우저 안에서만 처리합니다.
+한글파일과 PDF를 열고 고치고, 사진 배경을 지우고, 이력서와 견적서를 만드는 도구 55개가 있습니다. 가입과 설치가 없고, 넣은 파일은 브라우저 안에서만 처리합니다.
 
 ## 도구
 
 | 묶음 | 도구 |
 |---|---|
 | PDF·한글파일 | [한글파일 편집·서명](https://tool.pangpang.me/hwp-edit) · [한글파일 PDF 변환](https://tool.pangpang.me/hwp-to-pdf) · [HWPX HWP 변환](https://tool.pangpang.me/hwpx-to-hwp) · [PDF 합치기](https://tool.pangpang.me/pdf-merge) · [편집·서명](https://tool.pangpang.me/pdf-edit) · [용량 줄이기](https://tool.pangpang.me/pdf-compress) · [나누기](https://tool.pangpang.me/pdf-split) · [비밀번호](https://tool.pangpang.me/pdf-password) · [워드 변환](https://tool.pangpang.me/pdf-to-word) · [JPG 변환](https://tool.pangpang.me/pdf-to-jpg) |
+| 파일 변환 | [음원](https://tool.pangpang.me/audio-converter) · [동영상](https://tool.pangpang.me/video-converter) · [사진](https://tool.pangpang.me/image-converter) · [문서](https://tool.pangpang.me/document-converter) |
 | 사진·동영상 | [사진 배경 지우기](https://tool.pangpang.me/remove-background) · [사진 합치기](https://tool.pangpang.me/photo-merge) · [사진 용량 줄이기](https://tool.pangpang.me/photo-resize) · [동영상 용량 줄이기](https://tool.pangpang.me/video-compress) · [동영상 MP3 변환](https://tool.pangpang.me/video-to-mp3) |
 | 서식 | [이력서](https://tool.pangpang.me/resume) · [자기소개서](https://tool.pangpang.me/cover-letter) · [사직서](https://tool.pangpang.me/resignation) · [위임장](https://tool.pangpang.me/power-of-attorney) · [견적서](https://tool.pangpang.me/quotation) · [차용증](https://tool.pangpang.me/iou) |
 | 급여·세금 | [연봉 실수령액](https://tool.pangpang.me/salary) · [연말정산](https://tool.pangpang.me/year-end-tax) · [연차](https://tool.pangpang.me/annual-leave) · [주휴수당](https://tool.pangpang.me/weekly-holiday-pay) · [프리랜서 3.3%](https://tool.pangpang.me/freelancer-tax) · [기타소득 8.8%](https://tool.pangpang.me/other-income-tax) |
@@ -38,6 +39,6 @@ node build.js   # site/ 만들기
 node test.js    # 계산과 화면 규칙 검사
 ```
 
-한글파일은 [rhwp](https://github.com/edwardkim/rhwp), PDF는 [pdf-lib](https://github.com/Hopding/pdf-lib)과 [PDF.js](https://github.com/mozilla/pdf.js)를 씁니다. 개발에는 Claude Code를 썼습니다.
+한글파일은 [rhwp](https://github.com/edwardkim/rhwp), PDF는 [pdf-lib](https://github.com/Hopding/pdf-lib)과 [PDF.js](https://github.com/mozilla/pdf.js), 소리와 동영상은 [Mediabunny](https://github.com/Vanilagy/mediabunny)와 [ffmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm)을 씁니다. 개발에는 Claude Code를 썼습니다.
 
 안 되는 파일이나 틀린 계산이 있으면 [Issues](https://github.com/pan9pan9/claude-money/issues)에 남겨 주세요.
