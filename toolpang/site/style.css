@@ -577,6 +577,8 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 #addr{resize:none;field-sizing:content;min-height:var(--ds-control-large)}
 .addr-list,.addr-rows,.addr-many{padding:0;list-style:none}
 .addr-word{white-space:nowrap}
+/* 주소 자료를 받는 동안 답 높이만큼 자리를 잡아 아래 글이 밀리지 않게 한다 */
+.addr-tool>.result:empty{min-height:565px}
 .addr-tool .is-many>:is(.ds-field:first-child,.ds-field:nth-child(2)){display:none}
 #addr-hint:empty,.addr-list:empty,#addr-saved:empty{display:none}
 .addr-list button{display:flex;flex-wrap:wrap;gap:var(--ds-space-2) var(--ds-space-8);align-items:baseline;width:100%;min-height:var(--ds-control-medium);padding:var(--ds-space-12) 0;border:0;border-bottom:var(--ds-hair) solid var(--ds-line);background:none;color:var(--ds-text);font:inherit;line-height:var(--ds-line-ui);text-align:left;cursor:pointer}
@@ -605,6 +607,7 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 .addr-many :is(li>span,small){display:block;font-size:var(--ds-type-small);color:var(--ds-text-sub)}
 .addr-many strong{display:block;margin-top:var(--ds-space-4);font-weight:var(--ds-weight-strong);overflow-wrap:break-word}
 @media (max-width:1023px){
+  .addr-tool>.result:empty{min-height:680px}
   .addr-rows button{grid-template-columns:minmax(0,1fr) auto}
   .addr-key{grid-column:1/-1}
   .addr-rows small{grid-column:1;grid-row:auto}
@@ -758,6 +761,8 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 @media (max-width:767px){
   .is-spider .kd-rank{transform:translate(-2px,-1px) scale(1.22)}
   .is-spider .kd-board{padding:var(--ds-space-4)}
+  .is-freecell .kd-table{height:calc(var(--c)*var(--h,8.28))} /* 나누기 전 높이. klondike.css와 같은 까닭 */
+  .is-spider .kd-table{height:calc(var(--c)*var(--h,10.22))}
 }
 
 /* 체스. 자리 잡기와 돌아가는 단추는 game.css와 함께 쓴다 */
@@ -1805,8 +1810,9 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 @media (max-width:767px){
   :is(.is-klondike,.is-cards) .game-main{max-width:520px;margin-inline:auto}
   :is(.is-klondike,.is-cards) .kd-board{padding:var(--ds-space-8)}
+  .is-klondike .kd-table{height:calc(var(--c)*var(--h,9.08))} /* 카드를 나누기 전에도 나눈 뒤의 높이로. 다르면 아래 단추가 밀린다 */
   .kd-head p{min-width:52px;font-size:var(--ds-type-label)}
-  .kd-head .draw-say{font-size:var(--ds-type-label)}
+  .kd-head .draw-say{font-size:var(--ds-type-label);line-height:var(--ds-line-tight)} /* 두 줄이 되어도 윗줄 높이(40px)가 늘지 않아 카드가 밀리지 않는다 */
 }
 @media (prefers-reduced-motion:reduce){.kd-card{transition:none}}
 

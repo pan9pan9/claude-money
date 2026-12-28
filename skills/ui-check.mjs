@@ -184,7 +184,8 @@ function inspect() {
 
 // 처음 여는 사람의 나쁜 경우를 늘 만든다: style.css는 늦게 오고, 광고 코드가 먼저 와서 그 자리에 무엇이 있는지 묻는다(elementFromPoint). 크기만 물으면 밀림이 안 잡힌다. 2026-12-28에 이 순서로 화면 전체가 밀렸다(CLS 1.0)
 const AD = `const t=setInterval(()=>document.elementFromPoint(9,9),5);addEventListener('load',()=>clearInterval(t))`;
-const SHIFT = `window.SHIFT=[];new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)SHIFT.push([e.value,...e.sources.map(s=>s.node?s.node.nodeName.toLowerCase()+(s.node.id?'#'+s.node.id:''):'지워진 것')])}).observe({type:'layout-shift',buffered:true})`;
+// hadRecentInput(방금 만졌음)로 거르지 않는다. 휴대폰 폭을 흉내 내면 만지지 않아도 이 표시가 붙어 밀림을 놓친다. 재는 것은 아무것도 누르기 전이다
+const SHIFT = `window.SHIFT=[];new PerformanceObserver(l=>{for(const e of l.getEntries())SHIFT.push([e.value,...e.sources.map(s=>s.node?s.node.nodeName.toLowerCase()+(s.node.id?'#'+s.node.id:''):'지워진 것')])}).observe({type:'layout-shift',buffered:true})`;
 const server = http.createServer(async (q, r) => {
   const p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
   if (p === '/__ad.js') { r.writeHead(200, { 'content-type': TYPES.js }); return r.end(AD); }
