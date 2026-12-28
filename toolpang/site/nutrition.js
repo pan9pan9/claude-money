@@ -96,7 +96,7 @@
     }
     function run() { const make = $('mode').value === 'label'; document.querySelectorAll('[data-mode]').forEach(e => { e.hidden = e.dataset.mode !== $('mode').value; }); document.querySelectorAll('.nf-g').forEach(e => { e.textContent = unit(); }); document.querySelectorAll('[data-seg=from] [data-v="100"],[data-seg=to] [data-v="100"]').forEach(e => { e.textContent = `100${unit()}당`; }); $('peek').textContent = ''; if (make) label(); else answer(); }
     $('q').addEventListener('input', () => { const n = find($('q').value)[0]; if (n) $('i').value = n; else if ($('q').value.trim()) $('i').value = ''; });
-    $('i').addEventListener('change', () => { $('q').value = ''; });
+    $('i').addEventListener('input', () => { $('q').value = ''; });
     document.querySelector('form').addEventListener('input', run);
     $('go').addEventListener('click', () => { document.querySelector('[data-seg=mode] [data-v=label]').click(); $('total').focus(); });
     $('cp').addEventListener('click', async () => { let ok = true; try { await navigator.clipboard.writeText(said); } catch (e) { ok = false; } L.say($('cp'), ok ? '복사했어요' : '복사 안 됨'); });
