@@ -93,6 +93,6 @@
   // 시트 목록을 엑셀 파일 안의 파일들로
   function book(sheets) { const l = looks(), read = calc(sheets), xmls = sheets.map(s => sheet(s, read, l.id)); return pack(sheets.map(s => s.name), xmls, l.xml()); }
 
-  const api = { TYPE, esc, pack, calc, book };
+  const api = { TYPE, esc, pack, looks, calc, book };
   if (typeof module === 'object') module.exports = api; else root.Book = api;
 })(globalThis);

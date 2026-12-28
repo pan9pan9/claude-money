@@ -198,7 +198,7 @@
     src.addEventListener('change', fill); dst.addEventListener('change', show); document.querySelectorAll('[data-pair]').forEach(b => b.addEventListener('click', () => { const [f, t] = b.dataset.pair.split('-'); src.value = f; fill(); dst.value = t; show(); }));
     const h = /^#([a-z0-9]+)-([a-z0-9]+)$/.exec(location.hash); if (h && ways[h[1]]?.[h[2]]) { src.value = h[1]; fill(); dst.value = h[2]; show(); } else fill();
     I.drop(async files => {
-      $('errs').replaceChildren(); const e = ext(files[0].name); if (!ways[e]) { $('errs').append(I.banner(['docx', 'doc', 'xlsx', 'xls', 'pptx', 'ppt'].includes(e) ? '워드·엑셀·파워포인트 파일은 아직 못 바꿔요. 그 프로그램에서 PDF로 저장할 수 있어요.' : `${files[0].name}: 여기서 바꿀 수 없는 파일이에요.`)); document.querySelector('.calc').classList.remove('is-on'); return; }
+      $('errs').replaceChildren(); const e = ext(files[0].name); if (!ways[e]) { $('errs').append(I.banner(['docx', 'doc', 'pptx', 'ppt'].includes(e) ? '워드·파워포인트 파일은 아직 못 바꿔요. 그 프로그램에서 PDF로 저장할 수 있어요.' : `${files[0].name}: 여기서 바꿀 수 없는 파일이에요.`)); document.querySelector('.calc').classList.remove('is-on'); return; }
       if (e !== src.value) { src.value = e; fill(); } $('status').textContent = '파일 여는 중'; try { const key = await I.give(files.filter(f => ext(f.name) === e)); location.href = ways[e][dst.value] + key; } catch (x) { console.warn(x); $('status').textContent = ''; $('errs').append(I.banner('파일을 넘기지 못했어요. 아래 도구에서 바로 넣어 주세요.')); }
     });
   };
