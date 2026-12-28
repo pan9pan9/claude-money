@@ -26,6 +26,10 @@
 
   /* 빨강은 오류. 회색은 바탕·글씨·선이고 남색과 어울리게 살짝 차갑다. 글씨는 500부터 쓴다(흰 바탕 대비 4.5 이상). */
   --ds-palette-red-600: #b83232;
+  /* 파일 이름표. 흰 글자와 대비 4.5 이상 */
+  --ds-palette-file-hwp: #0a75b8;
+  --ds-palette-file-word: #2a5bb8;
+  --ds-palette-file-excel: #1c7a47;
   --ds-palette-gray-0: #ffffff;
   --ds-palette-gray-50: #f7f8fa;
   --ds-palette-gray-100: #f1f3f6;

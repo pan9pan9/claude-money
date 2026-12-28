@@ -5,7 +5,7 @@
   function side(ui) {
     const { s } = ui, pick = L.pick(ui, side); for (const k of Object.keys(M.PICK)) pick(k, M.PICK[k], v => s[k] === v, v => { s[k] = v; });
     $('pay').parentNode.hidden = s.way !== 'once' || s.free === 'yes'; $('even').parentNode.hidden = s.way !== 'split' || s.free === 'yes'; pick('faces', [['serif', '명조'], ['sans', '고딕']], k => s.face === k, k => { s.face = k; });
-    pick('parts', [['plan', '갚는 표'], ['late', '늦게 갚으면'], ['bank', '받는 계좌'], ['more', '그 밖의 약속'], ['rrn', '주민등록번호 칸']], k => s.on.includes(k), k => { s.on = L.flip(s.on, k); }); help(ui);
+    pick('parts', [['plan', '갚는 표'], ['late', '늦게 갚으면'], ['bank', '받는 계좌'], ['more', '그 밖의 약속'], ['rrn', '주민번호 칸', '주민등록번호 칸']], k => s.on.includes(k), k => { s.on = L.flip(s.on, k); }); help(ui);
   }
   root.SheetUI = root.Sheet.app({
     key: 'toolpang-iou', blank: M.blank, read: M.read, any: M.any, sheet: M.sheet, blocks: M.blocks, fits: M.FITS, hwp: root.IouHwp, side, hello: '금액과 갚는 날을 쓰면 갚을 돈을 셈해 드려요.',

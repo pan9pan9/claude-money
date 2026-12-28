@@ -119,6 +119,9 @@
 | 뽑기 판 | `.is-draw`, `.board`, `.draw-say`(안내·결과 한 줄), `.draw-acts`(단추 줄) | `Draw.setup`, `Draw.link`, `Draw.image`, `Draw.copy`, `Draw.file`(영상 같은 파일), `Draw.item`(`이름*2`) (`draw.js`) | 사다리타기, 돌림판, 핀볼 뽑기 |
 | 소리와 꽃가루 | `soundBtn` | `Party.button`, `Party.sound`, `Party.confetti` (`party.js`) | 뽑기 셋, 판 놀이, 타자연습 |
 | 뽑을 것을 한 줄씩 적는 칸 | `entries(단위, 견본, 몇 배로 할지의 이름)` | `Draw.entries` (`draw.js`) | 돌림판, 핀볼 |
+| 파일로 저장하는 줄 | `fileBtn(id, 이름표, 이름)` | `sheet.js`가 저장, 휴대폰에서는 '다른 파일'을 누르면 뜸(popover) | 서식 여섯 |
+| 하나 고르기 / 켜고 끄기 | `.cv-parts.is-pick` (많으면 `is-grid`) / `.cv-parts` | `Letter.pick`, `Sheet.toggle` | 서식 여섯 |
+| 종이 위 단추: 더하기, 한 줄 더하기, 옮기고 지우기, 서명 | `.cv-add`, `.cv-more`, `.cv-acts`, `.rs-sign` | `Sheet.button([그림, 글자])`, `Sheet.acts`, 그림은 `Sheet.icon` | 서식 여섯 |
 | 판에서 두는 놀이 | `.game`(왼쪽 판, 오른쪽 고를 것), `.game-board`, `.gm-*`(돌, 금수, 이긴 줄) | 함께 쓰는 것은 `game.js`, 고르는 줄은 `pickRow`, 단추는 `playBtn`, 판은 `boardBox`. 고르는 단추는 `data-set="이름:값"` | 오목, 스도쿠, 체스 |
 | 종이에 바로 쓰는 서식 | `desk(고를 것, 한 장에 맞추기)` | `Sheet.app`, `Sheet.field` (`sheet.js`), 한글파일 `SheetHwp.open` (`sheet-hwp.js`), 워드 `SheetDocx.open` (`sheet-docx.js`), 모양 `tools/paper.css`. 편지처럼 쓰는 서식은 `letter.js`와 `tools/resign.css`도 함께 쓴다 | 이력서, 사직서, 위임장 |
 | 대진표 쪽 | `teams`(명단 칸), `make`, `vsPad`(이긴 쪽 고르는 창), `playTop`(맨 위: 남은 경기, 내 이름, 진행 막대, 다음 경기), `strip`(사람마다 언제 치는지), `cupPlay`, `leaguePlay`, `poolPlay` | 셈 `match.js`, 화면 `MatchUI.app`·`steps`·`bracket`·`pad`·`picture`, 리그와 복식은 `games`(복식은 위에서 본 코트, 팀끼리는 점수판)·`table`·`cross`·`strip`·`paper` (`match-ui.js`), 모양 `tools/match.css` | 대진표 여섯 |
