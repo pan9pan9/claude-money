@@ -126,7 +126,9 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
 .court-side:last-child i{grid-column:1}
 .court-side:last-child b:first-child{border-top-right-radius:var(--ds-radius-control)}
 .court-side:last-child b:nth-child(2){border-bottom-right-radius:var(--ds-radius-control)}
-.court-net{position:absolute;left:50%;top:-4px;bottom:-4px;width:4px;margin-left:calc(-1*var(--ds-space-2));border-radius:2px;background:var(--ds-palette-gray-400);overflow:hidden;color:transparent}
+.court-net{position:absolute;left:50%;top:-4px;bottom:-4px;width:4px;margin-left:calc(-1*var(--ds-space-2));border-radius:2px;background:var(--ds-palette-gray-400)}
+/* 화면 읽는 기기만 읽는 글자 */
+.court-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .court:hover .court-side>*{background:var(--ds-palette-brand-200)}
 .court.is-now .court-side>*{background:var(--ds-palette-accent-100)}
 .court .is-lost>*,.court:hover .is-lost>*{background:var(--ds-fill);font-weight:var(--ds-weight-body);color:var(--ds-text-mute)}
