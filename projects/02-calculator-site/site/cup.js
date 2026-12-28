@@ -5,12 +5,12 @@
   const make = (kind, l) => kind === 'single' ? M.single(l.names.length, l) : M.double(l.names.length, l);
   // 화면에 나눠 보일 묶음과 라운드 이름
   function layout(kind, list, v) {
-    // 아무도 없는 라운드는 뺀다
-    const real = parts => parts.map(p => ({ ...p, columns: p.columns.filter(c => c.ids.some(id => !(v[id].off || v[id].a === null && v[id].b === null))) })).filter(p => p.columns.length);
+    // 치르는 경기가 없는 라운드(모두 부전승)는 뺀다
+    const plays = id => !v[id].off && !v[id].bye, real = parts => parts.map(p => ({ ...p, columns: p.columns.filter(c => c.ids.some(plays)) })).filter(p => p.columns.length);
     const by = (side, r) => list.filter(m => m.side === side && m.round === r).map(m => m.id), rounds = side => M.range(1 + Math.max(-1, ...list.filter(m => m.side === side).map(m => m.round)));
-    if (kind === 'single') { const t = list.find(m => m.side === 'T'), main = { columns: rounds('W').map(r => ({ ids: by('W', r) })) }; main.columns.forEach(c => { c.title = M.called(c.ids.length); }); return real(t ? [main, { name: '3·4위전', columns: [{ title: '3·4위전', ids: [t.id] }], win: '3위' }] : [main]); }
-    const name = (side, all) => r => ({ ids: by(side === '승자조' ? 'W' : 'L', r), title: r === all.length - 1 ? side + ' 결승' : `${side} ${r + 1}라운드` }), W = rounds('W'), L = rounds('L');
-    return real([{ title: '승자조', columns: W.map(name('승자조', W)), win: '승자조 1위' }, ...L.length ? [{ title: '패자조', columns: L.map(name('패자조', L)), win: '패자조 1위' }] : [], { title: '결승', columns: rounds('F').map(r => ({ ids: by('F', r), title: r ? '결승 2차전' : '결승' })) }]);
+    if (kind === 'single') { const t = list.find(m => m.side === 'T'), main = { goal: '우승', cup: true, columns: rounds('W').map(r => ({ ids: by('W', r) })) }; main.columns.forEach(c => { c.title = M.called(c.ids.length); }); return real(t ? [main, { name: '3·4위전', columns: [{ title: '3·4위전', ids: [t.id] }], win: '3위', goal: '3위' }] : [main]); }
+    const lane = (side, key) => { const all = rounds(key).map(r => by(key, r)).filter(ids => ids.some(plays)); return all.map((ids, r) => ({ ids, title: r === all.length - 1 ? side + ' 결승' : `${side} ${r + 1}라운드` })); }, L = lane('패자조', 'L');
+    return real([{ title: '승자조', columns: lane('승자조', 'W'), win: '승자조 1위', goal: '결승 진출' }, ...L.length ? [{ title: '패자조', columns: L, win: '패자조 1위', goal: '결승 진출' }] : [], { title: '결승', goal: '우승', cup: true, columns: rounds('F').map(r => ({ ids: by('F', r), title: r ? '결승 2차전' : '결승', note: r ? '패자조 팀이 이기면 한 번 더' : '' })) }]);
   }
   // 끝난 만큼의 등수: [[등수, 사람], ...]
   function places(kind, list, v) {
@@ -35,9 +35,9 @@
     function show(l) {
       list = make(kind, l); v = M.resolve(list, l.res); ord = U.order(list); parts = layout(kind, list, v); const ids = ord.ids.filter(id => !v[id].off), done = ids.filter(id => v[id].result), rank = places(kind, list, v), me = ui.me;
       const must = ids.filter(id => v[id].again === undefined || v[id].a !== undefined); $('left').textContent = rank.length && done.length === must.length ? '모두 끝났어요' : done.length ? `${must.length}경기 중 ${done.length}경기 끝` : `${l.names.length}팀, 모두 ${must.length}경기`;
-      $('say').textContent = ui.given ? '받은 대진표예요. 여기서 넣은 결과는 이 화면에만 남아요.' : done.length ? '결과가 바뀌면 링크를 다시 보내 주세요.' : '경기를 누르면 결과를 넣을 수 있어요.';
+      $('say').textContent = ui.given ? '받은 대진표예요. 여기서 넣은 결과는 이 화면에만 남아요.' : done.length ? '결과가 바뀌면 링크를 다시 보내 주세요.' : '주황색이 지금 할 수 있는 경기예요. 누르면 결과를 넣어요.';
       $('champ').hidden = !rank.length; $('champ').replaceChildren(...rank.filter(([r]) => me >= 0 || r > 1).map(([r, who]) => { const e = U.el('span', r === 1 ? 'is-first' : ''); e.append(U.el('i', '', r === 1 ? '우승' : r === 2 ? '준우승' : r + '위'), U.el('b', '', l.names[who])); return e; }));
-      U.bracket($('cup'), { v, names: l.names, no: ord.no, parts, me, open }); next(l, ids, me, rank); $('again-draw').hidden = ui.given || ui.made?.mode !== 'mix'; }
+      U.bracket($('cup'), { v, names: l.names, no: ord.no, parts, me, open }); U.steps($('steps'), U.rounds($('cup'), parts, v)); next(l, ids, me, rank); $('again-draw').hidden = ui.given || ui.made?.mode !== 'mix'; }
     // 다음 경기, 또는 고른 팀의 다음 경기
     function next(l, ids, me, rank) {
       const id = ids.find(i => !v[i].result && (me < 0 ? v[i].a != null && v[i].b != null : v[i].a === me || v[i].b === me)), m = v[id], text = k => U.seat(m, k, l.names, ord.no, v).text, before = ids.filter(i => ord.no[i] < ord.no[id] && !v[i].result).length, place = rank.find(r => r[1] === me); $('mine-go').hidden = !m || m.a == null || m.b == null; $('mine-go').onclick = () => open(id); $('mine-team').hidden = !m;
@@ -47,7 +47,7 @@
     const what = () => ({ v, names: ui.live.names, no: ord.no, parts }), name = () => `${ui.live.names.length}팀 ${K.title}`, seat = (m, k, linked) => { const s = U.seat(m, k, ui.live.names, ord.no, v); return s.soft && linked ? { text: '' } : s; };
     const text = () => [K.title, ...ord.ids.filter(id => !v[id].off).map(id => { const m = v[id], s = k => U.seat(m, k, ui.live.names, ord.no, v).text; return `${ord.no[id]}. [${where(id)}] ${s(0)} ${m.result ? m.result.length > 1 ? U.score(m.result).replace(/ /g, '') : m.result[0] ? '패:승' : '승:패' : '대'} ${s(1)}`; }), ...places(kind, list, v).map(([r, who]) => `${r === 1 ? '우승' : r === 2 ? '준우승' : r + '위'} ${ui.live.names[who]}`)].join('\n');
     const ui = U.app({
-      ...K, min: kind === 'single' ? 2 : 3, team: true, unit: '팀', all: '전체 보기',
+      ...K, min: kind === 'single' ? 2 : 3, team: true, unit: '팀', pick: '우리 팀 고르기',
       sum: (n, p) => { const bye = M.full(n) - n; return `모두 ${total(n) + (kind === 'single' && p.third === '1' && n > 3 ? 1 : 0)}경기${kind === 'double' && p.again === '1' ? ', 많으면 1경기 더' : ''}${bye ? `. 부전승 ${bye}팀` : ''}`; },
       build: (list, p, keep) => { const names = keep || p.mode !== 'mix' || list.every(M.blank) ? list : D.shuffle(list), l = { names, seed: p.mode === 'seed', [extra]: p[extra] === '1' }; return { ...l, res: keep ? keep.res : Array(make(kind, l).length).fill(null) }; },
       settle: (n, p) => { $('mode-hint').textContent = { mix: '만들 때 자리를 뽑아요.', order: '적은 순서대로 두 팀씩 붙어요.', seed: '잘하는 팀부터 적어 주세요. 1번과 2번은 결승에서야 만나요.' }[p.mode]; },

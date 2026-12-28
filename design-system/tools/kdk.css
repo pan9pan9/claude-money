@@ -1,45 +1,19 @@
-/* KDK 대진표: 명단, 경기 목록, 내 경기, 순위, 점수 넣기 창 */
+/* KDK 대진표: 명단, 순위, 점수 넣기 창. 진행 막대와 코트 그림은 match.css */
 #setup[hidden],.kdk[hidden],.kdk [hidden],.kdk-found+[hidden],.kdk-save [hidden]{display:none}
 .kdk-found{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-8);min-height:44px;font-weight:var(--ds-weight-strong)}
 .kdk-who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--ds-space-24);margin:0;padding:0;list-style:none}
 .kdk-who li{display:flex;align-items:center;gap:var(--ds-space-12);min-width:0;min-height:40px}
 .kdk-who span{flex:none;width:24px;color:var(--ds-text-sub);font-variant-numeric:tabular-nums}
 .kdk-who b{min-width:0;overflow-wrap:anywhere}
-.kdk-team b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kdk-make{display:grid;gap:var(--ds-space-12)}
 .kdk-make p:empty{display:none}
 .kdk-make .hint{margin:0}
-.kdk{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"list me" "list rank" "list acts";grid-template-rows:auto auto 1fr;gap:var(--ds-space-48) var(--ds-gap-part);align-items:start}
-.kdk-me{grid-area:me;display:grid;gap:var(--ds-space-16)}
+.kdk{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"top top" "list rank" "list acts";grid-template-rows:auto auto 1fr;gap:var(--ds-space-32) var(--ds-gap-part);align-items:start}
+.kdk .play-top{grid-area:top}
 .kdk-list{grid-area:list}
 .kdk-rank{grid-area:rank}
 .kdk-acts{grid-area:acts;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .kdk-acts #edit{grid-column:1/-1}
-.kdk-head{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-8)}
-.kdk-head .ds-button{flex:none}
-.kdk-list .hint{margin-top:var(--ds-space-4)}
-#games{display:grid;margin-top:var(--ds-space-16)}
-#games h3{margin-top:var(--ds-space-32);padding-bottom:var(--ds-space-8);font-size:var(--ds-type-strong);line-height:var(--ds-line-ui)}
-#games h3:first-child{margin-top:0}
-.kdk-game{margin-inline:calc(-1*var(--ds-space-12));width:calc(100% + var(--ds-space-24))!important;display:grid;grid-template-columns:72px minmax(0,1fr) 88px minmax(0,1fr);align-items:center;gap:var(--ds-space-16);width:100%;min-height:80px;padding:var(--ds-space-12);border:0;border-radius:var(--ds-radius-control);background:none;color:var(--ds-palette-gray-900);font:inherit;text-align:left;cursor:pointer}
-.kdk-game:hover{background:var(--ds-surface-sub)}
-.kdk-game.is-now{background:var(--ds-fill)}
-.kdk-game:focus-visible{outline:none;box-shadow:var(--ds-focus);border-radius:var(--ds-radius-control)}
-.kdk-no{font-size:var(--ds-type-small);color:var(--ds-text-sub);white-space:nowrap}
-.kdk-no em{display:block;font-style:normal;font-weight:var(--ds-weight-strong);color:var(--ds-palette-accent-700)}
-.kdk-team{display:grid;min-width:0;line-height:1.5}
-.kdk-team:last-child{text-align:right}
-.kdk-team.is-lost b{font-weight:var(--ds-weight-body);color:var(--ds-text-sub)}
-.kdk-team .is-me{text-decoration:underline;text-decoration-color:var(--ds-palette-accent-500);text-decoration-thickness:3px;text-underline-offset:3px}
-.kdk-score{text-align:center;font-size:var(--ds-type-large);font-variant-numeric:tabular-nums;white-space:nowrap}
-.kdk-score i{font-style:normal;font-size:var(--ds-type-small);color:var(--ds-text-sub)}
-.is-now .kdk-score i{display:block;padding:var(--ds-space-8);border-radius:var(--ds-radius-control);background:var(--ds-picked);font-weight:var(--ds-weight-strong);color:var(--ds-picked-text)}
-.kdk-mine{padding:var(--ds-space-24);border-radius:var(--ds-radius-surface);background:var(--ds-picked);color:var(--ds-picked-text)}
-.kdk-where{font-size:var(--ds-type-title);line-height:var(--ds-line-title);font-weight:var(--ds-weight-title);letter-spacing:-.03em}
-.kdk-mine dl{display:grid;gap:var(--ds-space-8);margin-top:var(--ds-space-16)}
-.kdk-mine dl div{display:flex;gap:var(--ds-space-16);font-size:var(--ds-type-strong)}
-.kdk-mine dt{flex:none;width:48px;color:var(--ds-palette-brand-200)}
-.kdk-mine dd{min-width:0;margin:0;font-weight:var(--ds-weight-strong);overflow-wrap:anywhere}
 .kdk-rank table{width:100%;margin-top:var(--ds-space-8);border-collapse:collapse;font-variant-numeric:tabular-nums}
 .kdk-rank :is(th,td){height:44px;padding:0 var(--ds-space-4);border-bottom:var(--ds-hair) solid var(--ds-line);text-align:right;white-space:nowrap}
 .kdk-rank :is(th,td):nth-child(n+3){min-width:32px}
@@ -64,8 +38,5 @@
 .kdk-table{overflow-x:auto}
 .kdk-table span{display:inline-block;margin-right:var(--ds-space-12);white-space:nowrap;font-variant-numeric:tabular-nums}
 @media (max-width:1023px){
-  .kdk{grid-template-columns:minmax(0,1fr);grid-template-areas:"me" "list" "rank" "acts";grid-template-rows:none;gap:var(--ds-space-16)}
-}
-@media (max-width:767px){
-  .kdk-game{grid-template-columns:40px minmax(0,1fr) 72px minmax(0,1fr);gap:var(--ds-space-8);padding-inline:var(--ds-space-8)}
+  .kdk{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "list" "rank" "acts";grid-template-rows:none}
 }

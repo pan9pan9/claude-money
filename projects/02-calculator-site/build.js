@@ -333,10 +333,14 @@ ${colorPicker('tone', [['ink', 'QR 색'], ['back', '바탕색']])}
   const make = '<div class="kdk-make"><p id="sum"></p><button type="button" class="ds-button ds-button--large ds-button--primary" id="make">대진표 만들기</button></div>';
   const side = k => `<div class="vs-side"><button type="button" class="vs-win" id="pad-w${k}" aria-pressed="false"><b id="pad-n${k}"></b><span>이겼어요</span></button><input class="ds-input ds-input--large" id="pad-s${k}" inputmode="numeric" autocomplete="off" placeholder="점수"></div>`;
   const vsPad = `<dialog class="signer" id="pad" aria-labelledby="pad-title"><p class="panel-title" id="pad-title" tabindex="-1"></p><div class="vs">${side(0)}${side(1)}</div><button type="button" class="vs-win vs-draw" id="pad-draw" aria-pressed="false" hidden>비겼어요</button><p class="hint">점수는 적지 않아도 돼요.</p><div class="kdk-save"><button type="button" class="ds-button ds-button--large ds-button--primary" id="pad-save"></button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="pad-clear">결과 지우기</button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="pad-close">닫기</button></div></dialog>`;
-  const linker = act('link', '링크 보내기', 'send', 'primary'), wholeSelect = (label) => field('me', label, `<span class="ds-select-wrap"><select class="ds-input ds-input--large ds-select ds-select--large" id="me"></select>${icon('down', 'small', 'ds-select-icon')}</span>`);
-  const mineCard = '<div class="kdk-mine" aria-live="polite"><p id="mine-when"></p><p class="kdk-where" id="mine-where"></p><p class="cups-vs" id="mine-team"><b id="mine-a"></b><span id="mine-v"></span><b id="mine-b"></b></p><button type="button" class="ds-button ds-button--large ds-button--secondary" id="mine-go">결과 넣기</button></div>';
+  // 대진표 위: 얼마나 했는지, 우리 팀 고르기, 링크, 라운드별 진행 막대, 다음 경기 한 줄
+  const linker = act('link', '링크 보내기', 'send', 'primary'), picker = (label) => `<span class="ds-select-wrap"><select class="ds-input ds-select" id="me" aria-label="${label}"></select>${icon('down', 'small', 'ds-select-icon')}</span>`;
+  const mineCard = '<div class="next" id="mine" aria-live="polite"><div class="next-say"><p class="next-when"><span id="mine-when"></span><b id="mine-where"></b></p><p class="next-vs" id="mine-team"><b id="mine-a"></b><span id="mine-v"></span><b id="mine-b"></b></p></div><button type="button" class="ds-button ds-button--large ds-button--secondary" id="mine-go">결과 넣기</button></div>';
+  const playTop = (label, card = mineCard, champ = '') => `<section class="panel play-top" aria-label="진행"><div class="play-bar"><h2 class="panel-title" id="left"></h2><div class="play-tools">${picker(label)}${linker}</div></div><div class="steps" id="steps" role="group" aria-label="라운드로 가기"></div>${card}${champ}<p class="hint" id="say" role="status"></p></section>`;
+  // 사람마다 언제 치는지 보는 표
+  const strip = (title, say) => `<section class="panel" aria-labelledby="strip-title"><h2 class="panel-title" id="strip-title">사람마다 ${title}</h2><p class="hint">${say}</p><div class="strip" tabindex="0" role="group" aria-label="사람마다 ${title}, 옆으로 밀어서 보기"><table id="strip"></table></div></section>`;
   const files = `${act('image', '이미지 저장', 'save')}${act('excel', '엑셀 저장', 'table')}${act('hwp', '한글 저장', 'page')}${act('copy', '글로 복사', 'copy')}`;
-  const cupPlay = `<div class="cups is-draw" id="play" hidden><section class="panel cups-top" aria-label="진행"><div class="cups-now"><div class="kdk-head"><h2 class="panel-title" id="left"></h2>${linker}</div><p class="hint" id="say" role="status"></p><p class="champ" id="champ" hidden></p>${wholeSelect('우리 팀 보기')}</div>${mineCard}</section>
+  const CHAMP = '<p class="champ" id="champ" hidden></p>', cupPlay = `<div class="cups is-draw" id="play" hidden>${playTop('우리 팀 고르기', mineCard, CHAMP)}
 <section class="panel" aria-label="대진표"><div id="cup"></div></section>
 <div class="draw-acts cups-acts">${files}${act('again-draw', '다시 뽑기', 'mix')}${act('edit', '명단 고치기', 'pen')}</div></div>${vsPad}`;
   const MATCH = '<script src="/draw.js"></script><script src="/match.js"></script><script src="/match-ui.js"></script><script src="/forms.js"></script>', seg4 = s => s.replace('--n:2', '--n:4');
@@ -370,9 +374,9 @@ ${cupPlay}
 ${RESEND}
 ${PRIVATE}`)}</div>`, `const run=()=>{};Cup.start('double');`, MATCH + '<script src="/cup.js"></script>'); }
   // 리그전. 경기 목록과 순위표는 KDK와 같은 모양을 쓴다
-  const leaguePlay = (more = '') => `<div class="cups is-draw" id="play" hidden><div class="kdk"><section class="panel kdk-me" aria-label="다음 경기">${wholeSelect('우리 팀 보기')}${mineCard}</section>
-<section class="panel kdk-list" aria-label="경기"><div class="kdk-head"><h2 class="panel-title" id="left"></h2>${linker}</div><p class="hint" id="say" role="status"></p><div class="match-games" id="games"></div></section>
-<section class="panel kdk-rank" aria-labelledby="rank-title"><h2 class="panel-title" id="rank-title"></h2><table id="rank"></table></section>
+  const leaguePlay = (more = '') => `<div class="cups is-draw" id="play" hidden><div class="kdk">${playTop('우리 팀 고르기')}
+<section class="panel kdk-list" aria-label="경기"><div id="games"></div></section>
+<section class="panel kdk-rank" id="rank-box" aria-labelledby="rank-title"><h2 class="panel-title" id="rank-title"></h2><table id="rank"></table></section>
 <div class="draw-acts kdk-acts">${files}${act('edit', '명단 고치기', 'pen')}</div></div>
 <section class="panel" aria-labelledby="cross-title"><h2 class="panel-title" id="cross-title">리그표</h2><div class="cross" tabindex="0" role="group" aria-label="리그표, 옆으로 밀어서 보기"><table id="cross"></table></div></section>${more}</div>${vsPad}`;
   { const order = [4, 5, 6, 7, 8, 10].map(n => `<tr><td>${n}팀</td><td>${M.league(n).map((r, i) => `<span>${i + 1}라운드 ${r.games.map(([a, b]) => `${a + 1}-${b + 1}`).join(', ')}${r.rest === null ? '' : ` (${r.rest + 1} 쉼)`}</span>`).join(' ')}</td></tr>`).join(''), count = [3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 20].map(n => `<tr><td>${n}팀</td><td>${n - 1 + n % 2}라운드</td><td>${n * (n - 1) / 2}경기</td><td>${n - 1}경기</td></tr>`).join('');
@@ -389,7 +393,7 @@ ${leaguePlay()}
 ${RESEND}
 ${PRIVATE}`)}</div>`, `const run=()=>{};League.start();`, MATCH + '<script src="/league.js"></script>'); }
   // 조별리그: 조 나누기, 조별 순위, 결선 토너먼트
-  const poolPlay = `<div class="cups is-draw" id="play" hidden><section class="panel cups-top" aria-label="진행"><div class="cups-now"><div class="kdk-head"><h2 class="panel-title" id="left"></h2>${linker}</div><p class="hint" id="say" role="status"></p><p class="champ" id="champ" hidden></p>${wholeSelect('우리 팀 보기')}</div>${mineCard}</section>
+  const poolPlay = `<div class="cups is-draw" id="play" hidden>${playTop('우리 팀 고르기', mineCard, CHAMP)}
 <div class="pools" id="pools"></div>
 <section class="panel" aria-labelledby="final-title"><h2 class="panel-title" id="final-title">결선 토너먼트</h2><div class="pool-wild" id="wild-box" hidden><b id="wild-title"></b><p class="hint" id="wild-say"></p><div class="pool-tie" id="wild-tie" hidden></div></div><div id="cup"></div></section>
 <div class="draw-acts cups-acts">${files}${act('again-draw', '조 다시 뽑기', 'mix')}${act('edit', '명단 고치기', 'pen')}</div></div>${vsPad}`;
@@ -420,10 +424,10 @@ ${PRIVATE}`)}</div>`, `const run=()=>{};Pools.start();`, MATCH + '<script src="/
 <div>${select('kind', '남녀', '<option value="any">섞어서</option><option value="set">성별 맞춰서</option><option value="mixed">혼복만</option>')}<p class="hint" id="kind-hint"></p></div>
 <div>${select('level', '급수', '<option value="0">안 봐요</option><option value="1">비슷하게</option>')}<p class="hint" id="level-hint"></p></div>${make}</div>
 ${blanks('위에서 고른 인원과 코트 수대로 번호로 짜서 저장해요. 번호 옆에 이름을 적어 쓰세요.', false)}</form>
-<div class="cups is-draw" id="play" hidden><div class="kdk"><section class="panel kdk-me" aria-label="다음 경기">${wholeSelect('내 이름')}${mineCard}</section>
-<section class="panel kdk-list" aria-label="경기"><div class="kdk-head"><h2 class="panel-title" id="left"></h2>${linker}</div><p class="hint" id="say" role="status"></p><div class="match-games" id="games"></div></section>
-<section class="panel kdk-rank" aria-labelledby="rank-title"><h2 class="panel-title" id="rank-title"></h2><table id="rank"></table></section>
-<div class="draw-acts kdk-acts"><div class="crew-open">${act('crew-open', '늦게 온 사람·간 사람', 'mix')}</div>${files}${act('again-draw', '다시 짜기', 'mix')}${act('edit', '명단 고치기', 'pen')}</div></div></div>${vsPad}${crew}
+<div class="cups is-draw" id="play" hidden><div class="kdk">${playTop('내 이름 고르기')}
+<section class="panel kdk-list" aria-label="경기"><div id="games"></div></section>
+<section class="panel kdk-rank" id="rank-box" aria-labelledby="rank-title"><h2 class="panel-title" id="rank-title"></h2><table id="rank"></table></section>
+<div class="draw-acts kdk-acts"><div class="crew-open">${act('crew-open', '늦게 온 사람·간 사람', 'mix')}</div>${files}${act('again-draw', '다시 짜기', 'mix')}${act('edit', '명단 고치기', 'pen')}</div></div>${strip('몇 라운드에 치는지', '숫자는 코트 번호예요. 빈 칸은 쉬는 라운드예요.')}</div>${vsPad}${crew}
 <div class="prose">${fold(`<h2>배드민턴 복식 대진표는 어떤 순서로 짜나요?</h2><p>경기를 적게 친 사람과 오래 쉰 사람을 먼저 넣어요. 그다음 같은 사람과 다시 짝이 되거나 같은 상대를 또 만나는 일이 적게 자리를 바꿔요. 예를 들어 12명이 코트 2개에서 4경기씩 치면 12경기를 6라운드로 하고, 라운드마다 4명이 쉬어요.</p>
 <h2>몇 명이 코트 몇 개면 얼마나 걸리나요?</h2><p>한 사람이 4경기씩 치고 한 경기에 15분 걸릴 때예요. 경기 시간은 점수와 쉬는 시간에 따라 달라요.</p><div class="kdk-table"><table><thead><tr><th scope="col">사람</th><th scope="col">코트</th><th scope="col">모든 경기</th><th scope="col">라운드</th><th scope="col">걸리는 시간</th></tr></thead><tbody>${rows}</tbody></table></div>
 <h2>남복, 여복, 혼복을 나눠서 짤 수 있나요?</h2><p>네. ‘성별 맞춰서’를 고르면 남자 4명, 여자 4명, 남녀 한 명씩 짝인 경기만 나와요. ‘혼복만’을 고르면 모든 경기가 남녀 짝이에요. 남자 8명, 여자 4명이 혼복만 치면 여자가 두 배로 많이 쳐요. 이럴 때는 ‘성별 맞춰서’가 고르게 돌아가요.</p>
@@ -440,12 +444,10 @@ ${PRIVATE}`)}</div>`, `const run=()=>{};Badminton.start();`, MATCH + '<script sr
 ${select('game', '한 경기', '<option value="6">6게임</option><option value="4">4게임</option>')}
 <div id="box-per" hidden>${select('per', '한 사람이 치는 경기', '<option value="4">4경기</option><option value="3">3경기</option>')}</div>
 <div class="kdk-make"><p id="sum"></p><p class="hint" id="few"></p><button type="button" class="ds-button ds-button--large ds-button--primary" id="make">대진표 만들기</button></div></div><details class="fold cups-blank"><summary><span>손으로 적을 빈 양식</span>${icon('down', 'small')}</summary><div class="stack"><p class="hint">위에서 고른 인원과 코트 수대로 저장해요.</p><div class="draw-acts cups-acts">${act('blank-image', '이미지 저장', 'save')}</div></div></details></form>
-<div class="kdk is-draw" id="play" hidden>
-<section class="panel kdk-me" aria-label="내 경기">${field('me', '내 경기 보기', `<span class="ds-select-wrap"><select class="ds-input ds-input--large ds-select ds-select--large" id="me"></select>${icon('down', 'small', 'ds-select-icon')}</span>`)}
-<div class="kdk-mine" id="mine" aria-live="polite" hidden><p id="mine-when"></p><p class="kdk-where" id="mine-where"></p><p id="mine-sum" hidden></p><dl id="mine-team"><div><dt>내 짝</dt><dd id="mine-mate"></dd></div><div><dt>상대</dt><dd id="mine-foes"></dd></div></dl></div></section>
-<section class="panel kdk-list" aria-label="대진"><div class="kdk-head"><h2 class="panel-title" id="left"></h2><button type="button" class="ds-button ds-button--large ds-button--primary" id="link">${icon('send', 'small')}<span data-t>링크 보내기</span></button></div><p class="hint" id="say" role="status"></p><div id="games"></div></section>
+<div class="cups is-draw" id="play" hidden><div class="kdk">${playTop('내 이름 고르기', '<div class="next" id="mine" aria-live="polite"><div class="next-say"><p class="next-when"><span id="mine-when"></span><b id="mine-where"></b></p><p id="mine-sum" hidden></p><dl class="next-with" id="mine-team"><div><dt>내 짝</dt><dd id="mine-mate"></dd></div><div><dt>상대</dt><dd id="mine-foes"></dd></div></dl></div></div>')}
+<section class="panel kdk-list" aria-label="대진"><div id="games"></div></section>
 <section class="panel kdk-rank" id="rank-box" aria-labelledby="rank-title" hidden><h2 class="panel-title" id="rank-title"></h2><table><thead><tr><th scope="col">순위</th><th scope="col">이름</th><th scope="col">승</th><th scope="col" id="draw-col">무</th><th scope="col">패</th><th scope="col">게임차</th></tr></thead><tbody id="rank"></tbody></table></section>
-<div class="draw-acts kdk-acts">${act('image', '이미지 저장', 'save')}${act('copy', '글로 복사', 'copy')}${act('edit', '명단 고치기', 'pen')}</div></div>
+<div class="draw-acts kdk-acts">${act('image', '이미지 저장', 'save')}${act('copy', '글로 복사', 'copy')}${act('edit', '명단 고치기', 'pen')}</div></div>${strip('언제 치는지', '색칠한 칸이 치는 경기, 빈 칸이 쉬는 경기예요.')}</div>
 <dialog class="signer" id="pad" aria-labelledby="pad-title"><p class="panel-title" id="pad-title" tabindex="-1"></p>${pad(0)}${pad(1)}<div class="kdk-save"><button type="button" class="ds-button ds-button--large ds-button--primary" id="pad-save"></button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="pad-clear">점수 지우기</button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="pad-close">닫기</button></div></dialog>
 <div class="prose"><h2>인원별 KDK 대진표</h2><p>코트 1면에서 한 사람이 4경기씩 치는 순서예요. 그림을 누르면 저장돼요.</p>${shots('인원별 KDK 대진표', 'kdk', crowd, n => { const g = K.plan(n, 1); return [`${n}명`, `${n}명 KDK 대진표`, `${no(g[0].a)} 대 ${no(g[0].b)}부터 모두 ${g.length}경기`]; })}</div>
 <div class="prose">${fold(`<h2>KDK 방식이 뭔가요?</h2><p>팀을 정하지 않고, 경기마다 짝을 바꿔 가며 치는 복식 방식이에요. 한 사람이 똑같이 4경기를 치고, 이긴 횟수로 개인 순위를 매겨요. 9명이나 11명처럼 홀수로 모여도 할 수 있어서 테니스 동호회 월례대회에서 많이 써요.</p>
@@ -456,7 +458,7 @@ ${select('game', '한 경기', '<option value="6">6게임</option><option value=
 <h2>순위는 어떻게 매기나요?</h2><p>이긴 횟수가 많은 사람이 위예요. 같으면 게임차(얻은 게임에서 내준 게임을 뺀 수)로 정해요. 6 대 3으로 이기면 +3, 지면 −3이에요. 둘 다 같으면 같은 순위로 보여 드리니, 클럽 규칙에 따라 정하세요.</p>
 <h2>링크를 받은 사람도 점수가 바로 보이나요?</h2><p>링크에는 보낸 때까지의 점수가 들어 있어요. 그 뒤에 넣은 점수는 저절로 바뀌지 않으니, 링크를 다시 보내 주세요. 받은 사람은 자기 이름을 골라 다음 경기를 볼 수 있어요.</p>
 <h2>배드민턴이나 탁구에도 쓸 수 있나요?</h2><p>대진은 어떤 복식 경기에도 쓸 수 있어요. 점수는 7까지 넣을 수 있어서, 21점 경기는 이긴 세트 수를 넣으세요.</p>
-<h2>넣은 이름이 서버에 저장되나요?</h2><p>아니요. 명단과 점수는 지금 쓰는 브라우저에만 남아요. 링크에는 이름과 점수가 들어 있으니 함께하는 사람에게만 보내세요.</p>`)}</div>`, `const run=()=>{};Kdk.start();`, '<script src="/draw.js"></script><script src="/kdk.js"></script>'); }
+<h2>넣은 이름이 서버에 저장되나요?</h2><p>아니요. 명단과 점수는 지금 쓰는 브라우저에만 남아요. 링크에는 이름과 점수가 들어 있으니 함께하는 사람에게만 보내세요.</p>`)}</div>`, `const run=()=>{};Kdk.start();`, '<script src="/draw.js"></script><script src="/match.js"></script><script src="/match-ui.js"></script><script src="/kdk.js"></script>'); }
   page('ladder.html', '사다리타기 - 이름 넣고 바로 시작, 링크 공유 무료', '이름을 붙여 넣으면 사다리가 바로 나와요. 당첨 뽑기, 순서 정하기, 팀 나누기를 30명까지 할 수 있어요. 어느 자리에 서도 확률이 같고, 같은 사다리를 링크로 친구에게 보낼 수 있어요. 설치와 가입 없이 무료예요.', `<form class="cal is-draw"><section class="panel board" id="board" aria-label="사다리">
 <div class="cal-top">${count('people', '인원', 30, 4, 2)}${full}</div>
 <div class="ladder-box"><div class="ladder" id="ladder" style="--n:4"><div class="ladder-row" id="tops"></div><svg class="ladder-lines" id="lines" aria-hidden="true"></svg><div class="ladder-row" id="ends"></div></div>
