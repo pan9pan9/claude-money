@@ -1,0 +1,41 @@
+/* 글자수 세기 */
+.cc-write{display:grid;grid-template-columns:minmax(0,1fr)}
+.cc-now.is-top{display:none}
+.cc-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--ds-gap-near)}
+.cc-n{font-size:var(--ds-type-answer);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);letter-spacing:-.04em;color:var(--ds-text-brand);font-variant-numeric:tabular-nums}
+.cc-left{font-weight:var(--ds-weight-strong);color:var(--ds-text-sub);font-variant-numeric:tabular-nums}
+.cc-now .bar{margin-top:var(--ds-space-16);height:8px;border-radius:var(--ds-radius-full);background:var(--ds-fill-press);overflow:hidden}
+.cc-now .bar i{display:block;height:100%;background:var(--ds-picked)}
+.cc-now.is-over .cc-left,.cc-tabs .is-over{color:var(--ds-palette-accent-700)}
+.cc-now.is-over .bar{background:var(--ds-palette-accent-500)}
+/* 넘은 글자는 글칸 뒤에 겹쳐 둔 같은 글에 색을 칠한다. 글씨와 여백이 글칸과 똑같아야 한다 */
+.cc-box{position:relative;border-radius:var(--ds-radius-control);background:var(--ds-fill);overflow:hidden}
+.cc-box:focus-within{background:var(--ds-surface);box-shadow:var(--ds-focus-in)}
+.cc-back,.cc-box .ds-input{padding:var(--ds-space-16);font-size:var(--ds-type-body);font-weight:var(--ds-weight-body);line-height:var(--ds-line-read);letter-spacing:normal;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap}
+.cc-back{position:absolute;inset:0 auto auto 0;overflow:hidden;color:transparent;pointer-events:none}
+.cc-back mark{background:var(--ds-palette-accent-300);color:transparent}
+.cc-box .ds-input,.cc-box .ds-input:is(:hover,:focus):not(:disabled){position:relative;background:none;box-shadow:none;border-radius:0;min-height:320px;overflow-y:auto}
+.cc-acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-space-8);margin-top:var(--ds-gap-near)}
+.cc-pick{margin-left:auto;font-size:var(--ds-type-label);font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums}
+.cc-undo{display:flex;align-items:center;gap:var(--ds-space-4);font-size:var(--ds-type-label)}
+.cc-undo:has([hidden]){display:none}
+.cc-tabs{display:flex;flex-wrap:wrap;gap:var(--ds-space-8);margin-bottom:var(--ds-gap-near)}
+.cc-tabs button{display:flex;align-items:baseline;gap:var(--ds-space-8);min-height:var(--ds-control-medium);padding:var(--ds-space-8) var(--ds-space-16);border:0;border-radius:var(--ds-radius-control);background:none;color:var(--ds-text-sub);font:inherit;font-weight:var(--ds-weight-name);cursor:pointer}
+.cc-tabs button:hover{background:var(--ds-fill)}
+.cc-tabs button[aria-pressed=true]{background:var(--ds-on);color:var(--ds-on-text);font-weight:var(--ds-weight-strong)}
+.cc-tabs button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.cc-tabs span{font-size:var(--ds-type-small);font-variant-numeric:tabular-nums}
+.cc-tidy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--ds-space-8);padding-bottom:var(--ds-space-8)}
+.cc-tidy button{justify-content:space-between}
+.cc-tidy em{font-style:normal;font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums}
+.cc-units button span{flex:1}
+.cc-units button b{font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums}
+.cc-more{margin-top:0}
+@media (max-width:767px){
+  /* 글을 쓰는 동안 숫자가 화면 위에 붙어 있다 */
+  .cc-now.is-main{display:none}
+  .cc-now.is-top{display:block;position:sticky;top:0;z-index:var(--ds-z-sticky);margin-inline:calc(-1*var(--ds-gutter));padding:var(--ds-space-8) var(--ds-gutter) var(--ds-space-12);background:var(--ds-surface)}
+  .cc-now.is-top .cc-n{font-size:var(--ds-type-title)}
+  .cc-now.is-top .bar{margin-top:var(--ds-space-8)}
+  .cc-box .ds-input,.cc-box .ds-input:is(:hover,:focus):not(:disabled){min-height:240px;height:38vh}
+}
