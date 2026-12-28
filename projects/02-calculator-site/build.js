@@ -330,6 +330,7 @@ page('pdf-to-word.html', 'PDF 워드 변환 무료 - 표와 문단을 살려 wor
 <h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 바꿔요.</p>
 <h2>휴대폰에서도 되나요?</h2><p>네. 아이폰과 갤럭시의 인터넷 브라우저에서 바로 바꿀 수 있어요.</p>
 <h2>비밀번호가 걸린 PDF는요?</h2><p>비밀번호를 알면 <a href="/pdf-password">PDF 비밀번호 해제·설정</a>에서 풀고 넣으세요. 복사를 막아 둔 PDF는 바꾸지 않아요.</p>
+<h2>한글파일로도 바꿀 수 있나요?</h2><p><a href="/pdf-to-hwp">PDF 한글 변환</a>에서 hwp나 hwpx로 바꿀 수 있어요.</p>
 <h2>글자 몇 개만 고치려면 어떻게 하나요?</h2><p>워드로 바꾸지 않고 <a href="/pdf-edit">PDF 편집·서명</a>에서 바로 고칠 수 있어요.</p>`)}
 <p class="note">PDF를 읽는 데 오픈소스 pdf.js(Apache-2.0)를 써요. Word는 Microsoft의 등록 상표이고, 도구팡은 Microsoft와 관계가 없어요.</p></div>`, `const run=()=>{};Papers.word();`, '<script src="/papers.js"></script><script src="/pdf-gap.js"></script><script src="/pdf-word.js"></script><script src="/pdf-docx.js"></script><script src="/pdf-to-word.js"></script>');
 page('hwpx-to-hwp.html', 'HWPX HWP 변환 무료 - 한글파일 hwpx to hwp, 여러 개 한 번에', '열리지 않는 한글파일 hwpx를 hwp로, hwp를 hwpx로 무료로 바꿔요. 한컴오피스 설치나 가입 없이 여러 파일을 한 번에 넣으세요. 파일을 서버에 올리지 않고, 바꾼 뒤 글과 쪽수가 같은지도 확인해요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('한글 파일을', '.hwp,.hwpx', true, 'swap')}<ul class="files" id="list"></ul><div id="errs"></div></div>
@@ -1030,7 +1031,7 @@ page('privacy.html', '개인정보처리방침', '도구팡이 다루는 정보�
 try{if(new URLSearchParams(location.search).get('count')==='off'){localStorage.setItem('nocount','1');history.replaceState(null,'','/privacy#count');$('count').scrollIntoView()}box.checked=!!localStorage.getItem('nocount')}catch(e){}
 say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('nocount','1'):localStorage.removeItem('nocount')}catch(e){box.checked=false}say()});`, '');
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
-for (const m of MORE) m.build({ page, calc, field, number, select, count, check, fold, icon, art, dropzone, safe, opts, saved, link, colorPicker, esc, TOOLS });
+for (const m of MORE) m.build({ page, calc, field, number, select, count, check, fold, icon, art, dropzone, safe, opts, saved, act, done, link, colorPicker, esc, TOOLS });
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 // 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
 const CHANGED = { '/cover-letter': '2026-12-28', '/quotation': '2026-12-28', '/iou': '2026-12-28', '/typing': '2026-12-28', '/chess': '2026-12-28', '/sudoku': '2026-12-28', '/pdf-to-word': '2026-12-28', '/pdf-password': '2026-12-28', '/video-to-mp3': '2026-12-28', '/video-compress': '2026-12-28', '/photo-merge': '2026-12-28', '/remove-background': '2026-12-28', '/omok': '2026-12-28', '/power-of-attorney': '2026-12-28', '/resume': '2026-12-28', '/resignation': '2026-12-28', '/': '2026-12-28', '/annual-leave': '2026-12-27', '/tournament': '2026-12-28', '/double-elimination': '2026-12-28', '/league': '2026-12-28', '/group-stage': '2026-12-28', '/badminton': '2026-12-28', '/kdk': '2026-12-28', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-28', '/calendar': '2026-12-26', '/salary': '2026-12-28', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-28', '/pdf-merge': '2026-12-28', '/pdf-compress': '2026-12-28', '/pdf-split': '2026-12-28', '/pdf-to-jpg': '2026-12-28', '/photo-resize': '2026-12-28', '/about': '2026-12-26', '/privacy': '2026-12-28' };
