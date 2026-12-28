@@ -135,7 +135,7 @@
     const made = type === 'hwp' ? await fromHwp(file, tell) : null, data = made ? made.pdf : new Uint8Array(await file.arrayBuffer()), js = await pdfJs();
     let doc;
     try { doc = await js.getDocument({ data: data.slice(), isEvalSupported: false, cMapUrl: PDFJS + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDFJS + 'standard_fonts/' }).promise; }
-    catch (e) { throw new Say(e.name === 'PasswordException' ? '비밀번호가 걸린 PDF예요. 비밀번호를 푼 뒤 넣어 주세요.' : e.name === 'InvalidPDFException' ? '파일이 깨져서 열 수 없어요.' : '파일을 열지 못했어요. 인터넷 연결을 확인하고 다시 넣어 주세요.'); }
+    catch (e) { throw new Say(e.name === 'PasswordException' ? '비밀번호가 걸린 PDF예요. PDF 비밀번호 해제·설정에서 푼 뒤 넣어 주세요.' : e.name === 'InvalidPDFException' ? '파일이 깨져서 열 수 없어요.' : '파일을 열지 못했어요. 인터넷 연결을 확인하고 다시 넣어 주세요.'); }
     const item = { data, cut: made && made.cut, photo: false, name: file.name, bytes: file.size, doc, pages: doc.numPages, rot: 0 };
     try { item.lib = await (await pdfLib()).PDFDocument.load(data, { updateMetadata: false }); }
     catch (e) {
@@ -183,7 +183,7 @@
   function drop(onFiles) {
     const zone = $('drop'), input = $('file');
     // 도구 화면: 파일을 넣으면 올리는 곳은 한 줄로 줄고 설정이 나온다. 다 되면 결과가 보이게 옮긴다
-    const calc = zone.closest('.calc'), got = onFiles; if (calc) { onFiles = f => { if (f.length) calc.classList.add('is-on'); return got(f); }; new MutationObserver(() => { if (!$('done').hidden) $('done').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }).observe($('done'), { attributeFilter: ['hidden'] }); }
+    const calc = zone.closest('.calc'), got = onFiles; if (calc) { onFiles = f => { if (f.length) calc.classList.add('is-on'); return got(f); }; if ($('done')) new MutationObserver(() => { if (!$('done').hidden) $('done').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }).observe($('done'), { attributeFilter: ['hidden'] }); }
     const over = on => { zone.classList.toggle('is-over', on); document.body.classList.toggle('is-dropping', on); };
     input.addEventListener('change', () => { onFiles([...input.files]); input.value = ''; });
     $('pick')?.addEventListener('click', () => input.click());

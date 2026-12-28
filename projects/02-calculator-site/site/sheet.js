@@ -19,7 +19,20 @@
   const ro = s => { const c = String(s).trim().replace(/[)\]'"]+$/, '').slice(-1).charCodeAt(0), n = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : 0; return n && n !== 8 ? '으로' : '로'; };
   // PNG(data:)의 머리에서 가로와 세로를 읽어 w×h(mm) 안에 맞춘다
   function png(url, w, h) { const b = atob(url.split(',')[1].slice(0, 44)), n = i => [0, 1, 2, 3].reduce((s, k) => s * 256 + b.charCodeAt(i + k), 0), px = [n(16), n(20)], k = Math.min(w / px[0], h / px[1]); return { px, mm: px.map(x => x * k) }; }
-  const api = { parts, date, day, soon, phone, ro, png };
+  // 금액을 한글로. 1100000 → 일백일십만. 돈을 적는 서류는 고치지 못하게 '일'도 다 적는다
+  const hangul = n => { let s = ''; for (let i = 0, k = BigInt(Math.round(Math.abs(n))); k; i++, k /= 10000n) { const four = String(k % 10000n).padStart(4, '0'), t = [...four].map((d, j) => +d ? '일이삼사오육칠팔구'[d - 1] + ['천', '백', '십', ''][j] : '').join(''); if (t) s = t + ['', '만', '억', '조', '경'][i] + s; } return s || '영'; };
+  const comma = n => n.toLocaleString('ko-KR');
+  // 쓴 금액을 숫자로. 1,100,000 / 110만 / 1억 2천만 / 5만 5천원. 금액이 아니면 null
+  function won(v) {
+    const t = String(v).replace(/[\s,₩]|원정?$/g, ''), m = /^(-?)(?:([\d.천백십]+)억)?(?:([\d.천백십]+)만)?([\d.천백십]+)?$/.exec(t); if (!m || !/\d/.test(t)) return null;
+    const small = x => { if (!x) return 0; const p = /^(?:(\d*\.?\d+)천)?(?:(\d*\.?\d+)백)?(?:(\d*\.?\d+)십)?(\d*\.?\d+)?$/.exec(x); return p ? (p[1] || 0) * 1000 + (p[2] || 0) * 100 + (p[3] || 0) * 10 + Number(p[4] || 0) : NaN; };
+    const n = Math.round((small(m[2]) * 1e8 + small(m[3]) * 1e4 + small(m[4])) * 100) / 100; return Number.isFinite(n) && n < 1e15 ? (m[1] ? -n : n) : null;
+  }
+  // 사업자등록번호 열 자리에 줄을 넣는다
+  const bizno = s => { const t = String(s).trim(), d = t.replace(/\D/g, ''); return d.length === 10 && !/[^\d\s-]/.test(t) ? `${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}` : t; };
+  // 연도를 넘겨 달을 더한다. 그달에 같은 날이 없으면 말일
+  const after = (y, m, d, n) => { const last = new Date(y, m + n, 0).getDate(), t = new Date(y, m - 1 + n, Math.min(d, last)); return [t.getFullYear(), t.getMonth() + 1, t.getDate()]; };
+  const api = { parts, date, day, soon, phone, ro, png, hangul, comma, after, won, bizno };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   // ---- 종이에 놓는 것 ----
@@ -36,11 +49,11 @@
     const v = o[k] || ''; if (mode !== 'edit') return !v.trim() && (mode !== 'demo' || ph === null) ? null : el('span', 'cv-v' + (more.cls ? ' ' + more.cls : '') + (v.trim() ? '' : ' is-ph'), glue(v.trim() || ph));
     const e = el('span', 'cv-f' + (more.cls ? ' ' + more.cls : '')); e.contentEditable = RAW; e.tabIndex = 0; e.dataset.ph = ph ?? ''; e.setAttribute('role', 'textbox'); e.setAttribute('aria-label', name); e.spellcheck = false; e.enterKeyHint = more.kind === 'text' ? 'enter' : 'next'; if (more.mode) e.inputMode = more.mode; e.textContent = v; e._f = { o, k, ...more }; return e;
   };
-  // 쪽 나누기. 한 덩이가 쪽 끝에 걸리면 다음 쪽 첫 줄로 내린다. gap은 화면에서 종이 사이의 틈. 위아래 여백은 종이의 padding을 쓴다
+  // 쪽 나누기. 한 덩이가 쪽 끝에 걸리면 다음 쪽 첫 줄로 내린다. 덩이는 [내릴 것, 끝, 늘 새 쪽에서 시작하나]. gap은 화면에서 종이 사이의 틈. 위아래 여백은 종이의 padding을 쓴다
   function leaves(e, gap = 0, blocks = []) {
     e.querySelectorAll('.cv-leaf').forEach(x => x.remove()); e.querySelectorAll('[data-push]').forEach(x => { x.style.marginTop = ''; delete x.dataset.push; });
     const H = e.clientWidth / 210 * 297, css = getComputedStyle(e), top = parseFloat(css.paddingTop), low = parseFloat(css.paddingBottom), y = () => e.getBoundingClientRect().top; let last = 0;
-    for (const [push, end = push] of blocks) { const y0 = y(), a = push.getBoundingClientRect().top - y0, b = end.getBoundingClientRect().bottom - y0, n = Math.floor(a / (H + gap)), limit = n * (H + gap) + H - low; if (b > limit + .5 && b - a < H - top - low) { const was = parseFloat(getComputedStyle(push).marginTop); push.style.marginTop = was + (n + 1) * (H + gap) + top - a + 'px'; push.dataset.push = ''; } last = Math.floor((end.getBoundingClientRect().bottom - y() - .5) / (H + gap)); }
+    for (const [push, end = push, fresh] of blocks) { const y0 = y(), a = push.getBoundingClientRect().top - y0, b = end.getBoundingClientRect().bottom - y0, n = Math.floor(a / (H + gap)), limit = n * (H + gap) + H - low; if (fresh || b > limit + .5 && b - a < H - top - low) { const was = parseFloat(getComputedStyle(push).marginTop); push.style.marginTop = was + (n + 1) * (H + gap) + top - a + 'px'; push.dataset.push = ''; } last = Math.floor((end.getBoundingClientRect().bottom - y() - .5) / (H + gap)); }
     const n = last + 1; for (let i = n - 1; i >= 0; i--) { const l = el('div', 'cv-leaf'); l.style.top = i * (H + gap) + 'px'; l.style.height = H + 'px'; e.prepend(l); } e.style.minHeight = n * (H + gap) - gap + 'px'; return n;
   }
 
@@ -71,14 +84,16 @@
         for (const [text, b] of bits) { const ok = [...text].filter(ch => ch !== '\u2060' && has.has(ch.codePointAt(0))).join(''); if (!ok) continue; const [g, y] = spot(b.top - at.top + b.height / 2), base = y - b.height / 2 + (b.height - tall) / 2 + up; g.pushOperators(lib.setCharacterSpacing(gap * K)); g.drawText(ok, { x: (b.left - at.left) * K, y: PH - base * K, size: size * K, font: f, color }); g.pushOperators(lib.setCharacterSpacing(0)); }
       }
     }
-    for (const x of e.querySelectorAll('.cv-img')) { const b = x.getBoundingClientRect(), [g, y] = spot(b.top - at.top + b.height / 2); g.drawImage(await (x.src.startsWith('data:image/png') ? doc.embedPng(x.src) : doc.embedJpg(x.src)), { x: (b.left - at.left) * K, y: PH - (y - b.height / 2 + b.height) * K, width: b.width * K, height: b.height * K }); }
+    for (const x of e.querySelectorAll('.cv-img')) { const b = x.getBoundingClientRect(), [g, y] = spot(b.top - at.top + b.height / 2), pic = await (x.src.startsWith('data:image/png') ? doc.embedPng(x.src) : doc.embedJpg(x.src)), k = getComputedStyle(x).objectFit === 'contain' && Math.min(b.width / pic.width, b.height / pic.height), w = k ? pic.width * k : b.width, h = k ? pic.height * k : b.height; g.drawImage(pic, { x: (b.left - at.left + (b.width - w) / 2) * K, y: PH - (y + h / 2) * K, width: w * K, height: h * K }); }
     return new Blob([await doc.save()], { type: 'application/pdf' });
   }
 
   // ---- 서식 한 쪽을 움직인다 ----
   // o: key 저장 이름, blank, read, any, sheet(s, mode, act), blocks(종이), title(s, 비었나), hwp(e, s, 비었나), hello 처음 안내, act(ui) 단추가 할 일, on 바뀔 때마다, after 그린 뒤, fits 줄이는 단계
+  // 있을 때만: long(긴 글이라 쓰는 화면을 쪽으로 나누지 않는다), start(s) 처음 열 때 다른 서식에서 옮겨 올 내용(없으면 null), xlsx(s, 비었나) 엑셀 파일 목록, clear(s) 새로 쓸 때 남길 것을 담은 새 내용(못 지우면 null)
   api.app = o => {
     const I = root.Papers.inside, $ = id => document.getElementById(id), host = $('sheet'), small = matchMedia('(max-width:767px)'); let s = o.blank(), page; try { s = o.read(JSON.parse(localStorage.getItem(o.key))); } catch (e) { /* 저장된 것이 없거나 깨졌다 */ }
+    const came = !o.any(s) && o.start?.(s); if (came) s = came;
     const ui = { get s() { return s; }, get page() { return page; }, draw, store, note, back, put, all, set: v => { s = o.read(v); draw(); o.side?.(ui); } }, act = o.act(ui);
 
     // 이 기기에 저장
@@ -87,7 +102,7 @@
 
     // 그리기
     function draw() { drawing = true; tip(); page = o.sheet(s, 'edit', act); host.replaceChildren(page); drawing = false; fold(); state(); o.on?.(ui); }
-    function fold() { if (!small.matches) return leaves(page, 24, o.blocks(page)); page.querySelectorAll('.cv-leaf').forEach(x => x.remove()); page.querySelectorAll('[data-push]').forEach(x => { x.style.marginTop = ''; }); page.style.minHeight = ''; const l = el('div', 'cv-leaf'); l.style.top = 0; page.prepend(l); }
+    function fold() { if (!small.matches && !o.long) return leaves(page, 24, o.blocks(page)); page.querySelectorAll('.cv-leaf').forEach(x => x.remove()); page.querySelectorAll('[data-push]').forEach(x => { x.style.marginTop = ''; }); page.style.minHeight = small.matches ? '' : page.clientWidth / 210 * 297 + 'px'; const l = el('div', 'cv-leaf'); l.style.top = 0; l.style.height = '100%'; page.prepend(l); }
     // 저장될 종이. 안 보이는 곳에 진짜 크기(A4, 794px)로 그려서 쪽수와 PDF에 쓴다
     const paper = (box, gap, v = s) => { const e = o.sheet(v, o.any(s) ? 'out' : 'demo', act); box.replaceChildren(e); return { e, n: leaves(e, gap, o.blocks(e)) }; }, ready = (fit = s.fit) => paper($('real'), 0, { ...s, fit });
     let pages = 1, idle; function state() { clearTimeout(idle); idle = setTimeout(() => { pages = ready().n; say(true); if (!o.fits) return; const better = pages > 1 && o.any(s) ? o.fits.findIndex((_, i) => i > s.fit && ready(i).n < pages) : -1, b = $('fit'); b.hidden = better < 0 && !s.fit; b.dataset.to = better < 0 ? 0 : better; b.textContent = better < 0 ? '원래 크기로' : pages === 2 ? '한 장에 맞추기' : `${pages - 1}장으로 줄이기`; }, 200); }
@@ -105,14 +120,14 @@
     const line = (x, n) => all().find(e => e._f.x === x && e._f.n === n), next = e => { const l = all(); l[l.indexOf(e) + 1]?.focus(); };
     const write = (e, v) => { e.textContent = v; e._f.o[e._f.k] = v; mirror(e); }, mirror = e => { const v = e._f.o[e._f.k]; page.querySelectorAll('.cv-f').forEach(q => { if (q !== e && q._f.o === e._f.o && q._f.k === e._f.k) q.textContent = v; }); };
 
-    host.addEventListener('input', e => { const f = e.target._f; if (!f) return; if (!e.target.textContent.trim() && !e.isComposing) e.target.textContent = ''; f.o[f.k] = e.target.innerText.replace(/\u00a0/g, ' ').replace(/\n$/, ''); mirror(e.target); tip(); o.on?.(ui, f); if (!small.matches) leaves(page, 24, o.blocks(page)); store(); });
+    host.addEventListener('input', e => { const f = e.target._f; if (!f) return; if (!e.target.textContent.trim() && !e.isComposing) e.target.textContent = ''; f.o[f.k] = e.target.innerText.replace(/\u00a0/g, ' ').replace(/\n$/, ''); mirror(e.target); tip(); o.on?.(ui, f); if (!small.matches && !o.long) leaves(page, 24, o.blocks(page)); store(); });
     host.addEventListener('focusin', e => { if (e.target._f) tip(e.target); });
     host.addEventListener('focusout', e => { const f = e.target._f; if (drawing) return; tip(); if (!f) return; const v = f.o[f.k].trim(), n = f.fix ? f.fix(v) : v; if (n !== f.o[f.k]) write(e.target, n); o.on?.(ui, f); store(); });
     host.addEventListener('keydown', e => {
       const t = e.target, f = t._f; if (!f || e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Escape') return tip();
       if (e.key === 'Enter' && f.kind === 'line') { e.preventDefault(); const at = caret(t), v = f.o[f.k], d = f.x.does; if (!v && !d.slice(f.n).some(q => q.trim())) { d.length = Math.max(1, f.n); draw(); const l = all(), i = l.indexOf(line(f.x, d.length - 1)); (l[i + 1] || l[i]).focus(); store(); return; } if (at === v.length && d[f.n + 1] === '') { line(f.x, f.n + 1).focus(); return; } d.splice(f.n, 1, v.slice(0, at).trimEnd(), v.slice(at).trimStart()); draw(); put(line(f.x, f.n + 1), false); store(); return; }
-      if (e.key === 'Enter' && f.kind !== 'text') { e.preventDefault(); next(t); return; }
+      if (e.key === 'Enter' && f.kind !== 'text') { e.preventDefault(); if (f.enter) f.enter(); else next(t); return; }
       if (e.key === 'Backspace' && f.kind === 'line' && f.n && caret(t) === 0 && range()?.collapsed) { e.preventDefault(); const up = f.x.does[f.n - 1], rest = f.o[f.k]; f.x.does.splice(f.n - 1, 2, up && rest ? `${up} ${rest}` : up + rest); draw(); const p = line(f.x, f.n - 1); p.focus(); if (p.firstChild) getSelection().collapse(p.firstChild, up.length); store(); return; }
       if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.shiftKey && !e.metaKey && !e.altKey) { const r = rows(t); if (e.key === 'ArrowDown' ? r.last : r.first) { e.preventDefault(); hop(t, e.key === 'ArrowDown' ? 1 : -1); } }
     });
@@ -132,14 +147,16 @@
     // 저장과 미리보기
     const title = () => o.title(s, !o.any(s)); let busy = false;
     const job = (b, make) => async () => { if (busy) return; busy = true; const t = b.querySelector('[data-t]'), was = t.textContent; document.activeElement?.blur?.(); t.textContent = '만드는 중'; try { const [blob, ext] = await make(x => { t.textContent = x; }); I.save(blob, `${title()}.${ext}`); t.textContent = '저장했어요'; } catch (e) { console.error(e); t.textContent = '다시 눌러 주세요'; } setTimeout(() => { t.textContent = was; busy = false; }, 1600); };
-    ui.pdf = () => pdf(ready, title()); ui.hwp = async (tell = () => {}) => { const mod = await import('/hwp.js'), Doc = await mod.load(p => tell(`받는 중 ${p}%`)); tell('만드는 중'); const e = Doc.createEmpty(); try { o.hwp(e, s, !o.any(s)); return new Blob([e.exportHwp()], { type: 'application/x-hwp' }); } finally { e.free(); } };
+    // PDF는 따로 그린 종이로 만든다. 글꼴을 받는 동안 쪽수를 다시 세면서 $('real')이 바뀌어도 깨지지 않는다
+    ui.pdf = async () => { const box = el('div', 'cv cv-hide'); box.setAttribute('aria-hidden', 'true'); $('real').after(box); try { return await pdf(() => paper(box, 0), title()); } finally { box.remove(); } }; ui.hwp = async (tell = () => {}) => { const mod = await import('/hwp.js'), Doc = await mod.load(p => tell(`받는 중 ${p}%`)); tell('만드는 중'); const e = Doc.createEmpty(); try { o.hwp(e, s, !o.any(s)); return new Blob([e.exportHwp()], { type: 'application/x-hwp' }); } finally { e.free(); } };
     // 워드는 받을 것이 없어 바로 만든다. 배치는 한글파일과 같은 것을 쓴다
     ui.docx = async () => new Blob(root.Papers.zip(o.hwp({ title: title() }, s, !o.any(s), root.SheetDocx)), { type: root.SheetDocx.TYPE }); $('docx').addEventListener('click', job($('docx'), async () => [await ui.docx(), 'docx']));
+    if (o.xlsx) { ui.xlsx = async () => new Blob(root.Papers.zip(o.xlsx(s, !o.any(s))), { type: root.Book.TYPE }); $('xlsx').addEventListener('click', job($('xlsx'), async () => [await ui.xlsx(), 'xlsx'])); }
     for (const id of ['pdf', 'look-pdf']) $(id).addEventListener('click', job($(id), async () => [await ui.pdf(), 'pdf'])); $('hwp').addEventListener('click', job($('hwp'), async tell => [await ui.hwp(tell), 'hwp']));
     const look = $('look'); $('see').addEventListener('click', () => { document.activeElement?.blur?.(); look.showModal(); $('look-page').focus(); paper($('look-page'), 24); look.scrollTop = 0; }); $('look-x').addEventListener('click', () => look.close());
-    $('fit')?.addEventListener('click', () => { s.fit = Number($('fit').dataset.to); draw(); store(); }); $('clear').addEventListener('click', () => { if (!o.any(s)) return; const was = JSON.stringify(s); s = o.blank(); draw(); o.side?.(ui); store(); back('모두 지웠어요', was); });
+    $('fit')?.addEventListener('click', () => { s.fit = Number($('fit').dataset.to); draw(); store(); }); $('clear').addEventListener('click', () => { if (!o.any(s)) return; const was = JSON.stringify(s), kept = o.clear?.(s); s = kept || o.blank(); draw(); o.side?.(ui); store(); back(kept ? '새로 쓸 수 있게 비웠어요' : '모두 지웠어요', was); });
     let w = 0; new ResizeObserver(() => { if (host.clientWidth !== w) { w = host.clientWidth; if (page && !page.contains(document.activeElement)) fold(); } }).observe(host); small.addEventListener('change', draw); document.fonts?.ready.then(() => fold());
-    draw(); o.side?.(ui); return ui;
+    draw(); o.side?.(ui); if (came) note('이력서에 쓴 내용을 가져왔어요', () => { s = o.blank(); draw(); o.side?.(ui); store(); }); return ui;
   };
   Object.assign(api, { el, button, calendar, field, leaves, pdf, kit: { tools, bytes, padded } }); root.Sheet = api;
 })(globalThis);

@@ -144,8 +144,8 @@
 
 /* 답: 숫자 하나가 화면에서 가장 크다 */
 .result{padding:var(--ds-space-32);border-radius:var(--ds-radius-surface);background:var(--ds-surface-sub)}
-.result .ds-button--secondary{background:var(--ds-surface)}
-.result .ds-button--secondary:hover:not(:disabled){background:var(--ds-fill-hover)}
+.result .ds-button--secondary:not([aria-pressed=true]){background:var(--ds-surface)}
+.result .ds-button--secondary:hover:not(:disabled,[aria-pressed=true]){background:var(--ds-fill-hover)}
 .result .seg:not(.is-list,.is-wrap),.result .seg.is-wrap button:not([aria-pressed=true]),.result :is(.unit,.ds-input):not(:focus,:focus-within,.unit .ds-input){background:var(--ds-fill-hover)}
 .result-label{font-size:var(--ds-type-label);font-weight:var(--ds-weight-name);line-height:var(--ds-line-ui);color:var(--ds-text-sub)}
 .result-value{margin-top:var(--ds-space-4);font-size:var(--ds-type-answer);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);letter-spacing:-.04em;color:var(--ds-text-brand);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

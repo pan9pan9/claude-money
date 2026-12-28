@@ -33,8 +33,17 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 .group h2{padding-top:var(--ds-space-12);font-size:var(--ds-type-section);line-height:var(--ds-line-title);letter-spacing:-.02em}
 #none:not(:empty){text-align:center;padding-block:var(--ds-space-48);font-size:var(--ds-type-strong);color:var(--ds-text-sub)}
 
+/* 내 도구: 즐겨찾기와 최근 쓴 도구. 처음 온 사람에게는 안 보인다 */
+.group[hidden]{display:none}
+#mine .ds-button{margin:var(--ds-space-4) 0 0 calc(-1*var(--ds-space-12))}
+#mine li{position:relative}
+#mine .starred{display:grid;position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--ds-star);pointer-events:none}
+#mine .starred path,.star[aria-pressed=true] path{fill:currentColor}
+.star[aria-pressed=true]{color:var(--ds-star)}
+
 /* 쪽 제목. 편집기와 뽑기 도구(.is-app)는 작게 줄여 작업 화면을 위로 올린다 */
-.page-head{padding-block:var(--ds-space-48) var(--ds-space-48)}
+.page-head{display:flex;align-items:center;gap:var(--ds-space-8);padding-block:var(--ds-space-48) var(--ds-space-48)}
+.page-head .star{flex:none;width:var(--ds-control-medium);height:var(--ds-control-medium);min-height:0;padding:0}
 .page-head h1{font-size:var(--ds-type-title);line-height:var(--ds-line-tight);letter-spacing:-.03em}
 .page-head.is-app{padding-block:var(--ds-space-16) var(--ds-space-24)}
 .page-head.is-app h1{font-size:var(--ds-type-section)}
@@ -78,6 +87,8 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
   .search .ds-system-icon{left:var(--ds-space-16);top:16px}
   .group{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-8);padding-block:var(--ds-space-24)}
   .group h2{padding-top:0}
+  #mine>div{display:flex;align-items:center;justify-content:space-between}
+  #mine .ds-button{margin:0 calc(-1*var(--ds-space-12)) 0 0}
   .page-head{padding-block:var(--ds-space-24) var(--ds-space-32)}
   .page-head.is-app{padding-block:var(--ds-space-8) var(--ds-space-16)}
   .calc,.calc.is-wide{grid-template-columns:minmax(0,1fr)}

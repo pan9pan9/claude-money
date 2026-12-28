@@ -20,6 +20,9 @@
   --ds-on: var(--ds-palette-brand-100);
   --ds-on-text: var(--ds-palette-brand-600);
 
+  /* 즐겨찾기 별 */
+  --ds-star: var(--ds-palette-accent-500);
+
   /* 선은 목록의 줄 사이에만 쓴다. 상자를 두르지 않는다 */
   --ds-line: var(--ds-palette-gray-200);
   --ds-hair: 1px;
