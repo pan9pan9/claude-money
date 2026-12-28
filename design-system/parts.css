@@ -26,7 +26,7 @@
 .drop input,.opener input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .ask{display:grid;justify-items:center;gap:var(--ds-space-24)}
 .lead{text-wrap:balance;font-size:var(--ds-type-section);font-weight:var(--ds-weight-title);line-height:var(--ds-line-title);letter-spacing:-.02em}
-.by-touch{display:none}
+@media not all and (pointer:coarse){.by-touch{display:none}}
 .safe{display:inline-flex;align-items:center;gap:var(--ds-space-4);font-size:var(--ds-type-small);line-height:var(--ds-line-ui);color:var(--ds-text-mute)}
 .safe .ds-system-icon{width:16px;height:16px}
 .more{display:none;align-items:center;gap:var(--ds-space-8)}
