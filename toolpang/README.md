@@ -406,6 +406,7 @@
 - 오목과 체스의 기록은 `game.js`의 `record`가 맡고, 무르면 기록도 되돌아간다. 체스 기보는 `chess.js`의 `score`.
 - PDF 쪽 판은 `pages.js`, 번호·워터마크는 `page-mark.js`, 나누기는 `split.js`, JPG는 `to-image.js`이고 모두 `papers.js` 다음에 불러온다. 이 파일들은 `Papers.inside`를 꺼내 쓰니 그 줄을 지우면 PDF 도구가 모두 멈춘다. 합치기는 `compress.js`도 먼저 필요하다.
 - PDF 합치기는 쪽 목록 하나로 다루고 파일 줄은 그것을 묶어 보여 줄 뿐이다. 쪽 번호는 Helvetica 진짜 글자, 워터마크는 쪽 크기의 투명 그림이다.
+- 합치기의 `이름순`은 `merge.js`의 `byName`이고 1, 2, 10처럼 수로 센다. 용량 제한 때문에 사진 화질을 낮추면 저장 뒤에 알린다. 파일은 Ctrl+V로도 넣는다(`papers.js`의 `drop`, 편집기 둘은 자기 붙여넣기를 써서 끔).
 - 서명란 찾는 규칙은 `edit.js`와 `hwp-edit.js`에 하나씩 있다. 한쪽을 고치면 다른 쪽도 고친다(`tests/test-pdf.js`가 같은지 본다).
 - 특수문자 모음: 자료와 찾기는 `site/special.js`, 화면은 `special-ui.js`, 모양은 `tools/special.css`. 글자는 `글자 이름:찾는 말`을 두 칸씩 띄워 더한다. 색 있는 이모지로만 나오는 글자는 넣지 않는다(`tests/test-special.js`가 막는다).
 - 키보드 테스트: 자판 자리와 셈은 `site/keys.js`, 화면은 `keys-ui.js`, 모양은 `tools/keyboard.css`. 자판 그림이 보이는 동안 모든 키를 가로채고, Esc를 1초 넘게 누르거나 그림이 화면 밖으로 나가면 멈춘다. Fn과 전원 키는 브라우저가 알 수 없다.
