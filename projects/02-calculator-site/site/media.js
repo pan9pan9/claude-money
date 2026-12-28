@@ -7,7 +7,7 @@
     const rate = bytes => bytes * 8 * .965 / o.sec - o.sound, low = 90000, video = rate(o.bytes);
     if (video < low) return { least: Math.ceil((low + o.sound) * o.sec / 8 / .965) };
     const short = Math.min(o.w, o.h), fps = o.fps > 32 && video / (o.w * o.h * o.fps) < .04 ? 30 : o.fps, enough = p => video / (o.w * o.h * (p / short) ** 2 * fps) >= .04;
-    const to = [short, ...LINES.filter(p => p < short)].find(enough) || Math.min(short, 240), k = to / short;
+    const to = [short, ...LINES.filter(p => p < short)].filter(p => p <= (o.top || Infinity)).find(enough) || Math.min(short, 240), k = to / short;
     // 원본보다 화질을 높여 봐야 용량만 는다
     return { video: Math.round(Math.min(video, o.now || Infinity, o.w * o.h * k * k * fps * .22)), w: even(o.w * k), h: even(o.h * k), fps };
   }
@@ -32,6 +32,12 @@
     if (v) { it.w = await v.getDisplayWidth(); it.h = await v.getDisplayHeight(); const s = await v.computePacketStats(120); it.fps = Math.min(120, s.averagePacketRate || 30); it.rate = s.averageBitrate; }
     if (a) { it.sound = (await a.computePacketStats(200)).averageBitrate; it.codec = await a.getCodec(); } return it;
   }
+  // 큰 결과를 담는 곳. 16MB마다 Blob으로 바꿔 두면 브라우저가 디스크로 내려 메모리가 넘치지 않는다. 앞쪽 머리말을 나중에 고쳐 쓰는 것도 받는다
+  function pages(M) {
+    const P = 2 ** 24, list = []; let end = 0, spare = null; const page = () => { const b = spare ? spare.fill(0) : new Uint8Array(P); spare = null; return b; };
+    const writable = new WritableStream({ async write({ data, position }) { for (let at = 0; at < data.length;) { const i = Math.floor((position + at) / P), from = position + at - i * P, n = Math.min(P - from, data.length - at); let b = list[i]; if (!b) b = page(); else if (b instanceof Blob) b = new Uint8Array(await b.arrayBuffer()); b.set(data.subarray(at, at + n), from); at += n; end = Math.max(end, position + at); if (end >= (i + 1) * P) { list[i] = new Blob([b]); spare = b; } else list[i] = b; } } });
+    return { target: new M.StreamTarget(writable, { chunked: true }), blob: type => new Blob(list.map((b, i) => b instanceof Blob ? b : (b || new Uint8Array(P)).subarray(0, Math.min(P, end - i * P))), { type }) };
+  }
   // 여러 파일 줄과 진행 막대. run(it, tell, stop)이 { blob, ext, say }를 돌려준다
   function queue({ need, tail, run, look, ready }) {
     const items = []; let busy = false, stop = null, wake = null; const say = t => { $('status').textContent = t; };
@@ -40,9 +46,11 @@
       const li = $('row').content.firstElementChild.cloneNode(true), q = s => li.querySelector(s); it.li = li; q('strong').textContent = it.name; const f = q('[data-do=save]'); f.hidden = !it.out; f.addEventListener('click', () => I.save(it.out.blob, it.out.name)); q('[data-do=del]').disabled = busy; q('[data-do=del]').addEventListener('click', () => { items.splice(items.indexOf(it), 1); if (it.url) URL.revokeObjectURL(it.url); paint(); }); q('.media-bar').hidden = !it.on; info(it); return li;
     }
     function info(it) { it.li.querySelector('.file-info').textContent = it.on ? it.say || '' : it.bad || (it.out ? it.out.say : look(it)); it.li.classList.toggle('is-bad', !!it.bad); }
+    // 시간을 잘못 적으면 누르기 전에 바로 알린다
+    function when() { const s = items.map(i => span($('from').value, $('to').value, i.sec)), bad = s.find(x => x.bad); $('span-say').textContent = bad ? bad.bad : items.length === 1 && s[0].cut ? `${clock(s[0].b - s[0].a)} 길이로 저장해요.` : ''; ['from', 'to'].forEach(k => $(k).setAttribute('aria-invalid', !!bad)); }
     function paint() {
       $('list').replaceChildren(...items.map(row)); const done = items.filter(i => i.out), one = items.length === 1 ? items[0] : null; $('go').disabled = busy || !items.some(i => !i.dead); $('go').hidden = busy || items.length > 0 && items.every(i => i.out || i.bad); $('stop').hidden = !busy; $('all').hidden = busy || done.length < 2; $('all').lastChild.textContent = `${done.length}개 모두 저장 (ZIP)`;
-      $('get').hidden = busy || done.length !== 1 || items.length !== 1; $('sum').textContent = items.length > 1 ? `파일 ${items.length}개` : ''; const p = $('play'); p.hidden = !one || busy; if (one && !busy) { const src = one.out ? link(one) : one.raw ||= URL.createObjectURL(one.file); if (p.getAttribute('src') !== src) p.src = src; } else p.pause(); ready?.(items, busy);
+      $('get').hidden = busy || done.length !== 1 || items.length !== 1; $('sum').textContent = items.length > 1 ? `파일 ${items.length}개` : ''; const p = $('play'); p.hidden = !one || busy; if (one) p.classList.toggle('is-sound', !one.v); if (one && !busy) { const src = one.out ? link(one) : one.raw ||= URL.createObjectURL(one.file); if (p.getAttribute('src') !== src) p.src = src; } else p.pause(); $('here').hidden = !one || busy; when(); ready?.(items, busy);
     }
     I.drop(async files => {
       if (busy) return; busy = true; $('errs').replaceChildren(); $('go').disabled = true;
@@ -66,13 +74,16 @@
     });
     $('get').addEventListener('click', () => { const o = items[0].out; I.save(o.blob, o.name); });
     $('all').addEventListener('click', async () => { const ok = items.filter(i => i.out), n = ok.reduce((a, i) => a + i.out.blob.size, 0); if (n > 1.5e9) { say('합쳐서 1.5GB가 넘어요. 하나씩 저장해 주세요.'); return; } say('묶는 중'); try { const files = []; for (const i of ok) files.push({ name: i.out.name, bytes: new Uint8Array(await i.out.blob.arrayBuffer()) }); I.save(new Blob(zip(files), { type: 'application/zip' }), '도구팡.zip'); say(''); } catch (e) { say('묶지 못했어요. 하나씩 저장해 주세요.'); } });
-    ['from', 'to'].forEach(k => $(k).addEventListener('input', stale)); addEventListener('beforeunload', e => { if (busy) e.preventDefault(); });
+    ['from', 'to'].forEach(k => $(k).addEventListener('input', stale));
+    // 보던 곳을 시작이나 끝으로. 바꾼 결과를 보고 있었으면 원본의 시간으로 되돌려 적는다
+    $('here').querySelectorAll('[data-at]').forEach(b => b.addEventListener('click', () => { const p = $('play'), it = items[0]; if (!it || busy) return; const t = Math.min(it.sec, p.currentTime + (it.out ? it.out.at || 0 : 0)), d = Math.floor(t * 10) / 10; $(b.dataset.at).value = clock(Math.floor(d)) + (d % 1 ? '.' + Math.round(d % 1 * 10) : ''); const was = !!it.out; stale(); if (was) p.addEventListener('loadedmetadata', () => { p.currentTime = t; }, { once: true }); })); addEventListener('beforeunload', e => { if (busy) e.preventDefault(); });
     paint(); root.MediaUI = { items, get busy() { return busy; } }; return { stale, paint, items };
   }
   const part = it => { const s = span($('from').value, $('to').value, it.sec); if (s.bad) throw new Say(s.bad); return s; };
   async function convert(M, o, tell, stop) {
-    const target = new M.BufferTarget(), output = new M.Output({ format: o.format, target }), c = await M.Conversion.init({ input: o.input, output, video: o.video, audio: o.audio, showWarnings: false, ...(o.span.cut ? { trim: { start: o.span.a, end: o.span.b } } : {}) });
-    if (!c.isValid || o.keep && c.discardedTracks.some(d => d.track === o.keep)) throw Error('discarded ' + c.discardedTracks.map(d => d.reason)); let halted = false; stop(() => { halted = true; c.cancel(); }); c.onProgress = tell; await c.execute(); if (halted) throw Error('halt'); return target.buffer;
+    // 결과가 크면 메모리에 다 담지 않고 조각으로 나누어 담는다
+    const big = o.big > 2e8 ? pages(M) : null, target = big ? big.target : new M.BufferTarget(), output = new M.Output({ format: o.format, target }), c = await M.Conversion.init({ input: o.input, output, video: o.video, audio: o.audio, showWarnings: false, ...(o.span.cut ? { trim: { start: o.span.a, end: o.span.b } } : {}) });
+    if (!c.isValid || o.keep && c.discardedTracks.some(d => d.track === o.keep)) throw Error('discarded ' + c.discardedTracks.map(d => d.reason)); let halted = false; stop(() => { halted = true; c.cancel(); }); c.onProgress = tell; await c.execute(); if (halted) throw Error('halt'); return big ? big.blob() : new Blob([target.buffer]);
   }
 
   api.shrink = () => {
@@ -81,22 +92,25 @@
     let mine = false, auto = false, seen = 0;
     const suit = items => { if (mine || !items.length || items.length === seen) return; seen = items.length; const v = String(target(Math.max(...items.map(i => i.file.size)))); if ($('mb').value === v) return; auto = true; $('mb').value = v; $('mb').dispatchEvent(new Event('input', { bubbles: true })); auto = false; };
     $('mb').addEventListener('input', () => { if (!auto) mine = true; }); document.querySelectorAll('[data-for=mb]').forEach(b => b.addEventListener('click', () => { mine = true; }));
-    const q = queue({ need: 'video', ready: (items, busy) => { if (!busy) suit(items); }, tail: () => '_줄임', look: it => `${size(it.file.size)} · ${clock(it.sec)} · ${it.w} × ${it.h}`, run: async (it, tell, stop) => {
+    // 누르기 전에 화면이 얼마로 줄지 보여 준다. 소리는 넉넉히 잡아 어림한다
+    const soon = it => { const bytes = goal(), s = span($('from').value, $('to').value, it.sec); if (!bytes || s.bad) return ''; if (!s.cut && it.file.size <= bytes) return ' · 이미 목표보다 작아요'; const sec = s.b - s.a, p = plan({ sec, w: it.w, h: it.h, fps: it.fps, sound: !it.a || $('mute').checked ? 0 : Math.max(48000, Math.min(128000, it.sound * 1.05, bytes * 8 / sec * .2)), bytes, now: it.rate }); return p.least ? ` · ${Math.ceil(p.least / 1e6)}MB부터 돼요` : p.w >= it.w - 1 ? ' · 화면 크기 그대로' : ` → ${p.w} × ${p.h}`; };
+    const q = queue({ need: 'video', ready: (items, busy) => { if (!busy) suit(items); }, tail: () => '_줄임', look: it => `${size(it.file.size)} · ${clock(it.sec)} · ${it.w} × ${it.h}${soon(it)}`, run: async (it, tell, stop) => {
       const M = await bunny(), bytes = goal(), s = part(it), sec = s.b - s.a; if (!bytes) throw new Say('목표 용량을 1~1500MB로 넣어 주세요.');
       if (!s.cut && it.file.size <= bytes) throw new Say(`이미 ${size(it.file.size)}라 더 줄이지 않아도 돼요.`); if (typeof VideoEncoder === 'undefined') throw new Say('이 브라우저는 동영상을 다시 만들지 못해요. 크롬이나 엣지, 최신 사파리에서 열어 주세요.');
       if (!await it.v.canDecode()) throw new Say('이 브라우저가 못 읽는 영상이에요. 크롬이나 엣지에서 다시 해 보세요.');
       const mute = $('mute').checked, keepSound = !it.a || mute, aac = !keepSound && await M.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: 48000 }), all = bytes * 8 / sec, copy = !keepSound && (it.codec === 'aac' && (it.sound <= 1.4e5 && it.sound < all * .3 || !aac));
       if (!keepSound && !aac && it.codec !== 'aac') throw new Say('이 브라우저는 이 영상의 소리를 다루지 못해요. 크롬에서 하거나 소리 없애기를 켜 주세요.');
-      const sound = keepSound ? 0 : copy ? it.sound : Math.max(48000, Math.min(128000, it.sound * 1.05, all * .2)); const fit = b => plan({ sec, w: it.w, h: it.h, fps: it.fps, sound, bytes: b, now: it.rate }); let p = fit(bytes);
+      const sound = keepSound ? 0 : copy ? it.sound : Math.max(48000, Math.min(128000, it.sound * 1.05, all * .2)); const fit = b => plan({ sec, w: it.w, h: it.h, fps: it.fps, sound, bytes: b, now: it.rate, top }); let top = 0, p = fit(bytes);
       if (p.least) throw new Say(`${clock(sec)} 길이는 ${size(bytes)}에 담을 수 없어요. ${Math.ceil(p.least / 1e6)}MB 이상으로 하거나 짧게 잘라 주세요.`);
       let buf, aim = Math.min(bytes, (p.video + sound) * sec / 8 / .965);
       for (let n = 0; n < 4; n++) {
-        buf = await convert(M, { input: it.input, format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), span: s, keep: it.v, video: { codec: 'avc', width: p.w, height: p.h, fit: 'fill', quality: new M.Quality({ bitrate: p.video }), forceTranscode: true, ...(p.fps < it.fps - 1 ? { frameRate: p.fps } : {}) }, audio: keepSound ? { discard: true } : copy ? {} : { codec: 'aac', quality: new M.Quality({ bitrate: Math.round(sound / 1000) * 1000 }), forceTranscode: true, ...(sound < 65000 ? { numberOfChannels: 1 } : {}) } }, v => tell(v, n ? ' · 용량에 다시 맞추는 중' : ''), stop);
-        // 기기의 압축기가 정한 용량을 안 지키면 넘친 만큼 더 낮춘다. 화면 크기도 함께 다시 고른다
-        if (buf.byteLength <= bytes || n === 3) break; aim *= bytes / buf.byteLength * .92; const next = fit(aim); if (next.least) break; p = next;
+        buf = await convert(M, { input: it.input, format: new M.Mp4OutputFormat({ fastStart: bytes > 2e8 ? false : 'in-memory' }), big: bytes, span: s, keep: it.v, video: { codec: 'avc', width: p.w, height: p.h, fit: 'fill', quality: new M.Quality({ bitrate: p.video }), forceTranscode: true, ...(p.fps < it.fps - 1 ? { frameRate: p.fps } : {}) }, audio: keepSound ? { discard: true } : copy ? {} : { codec: 'aac', quality: new M.Quality({ bitrate: Math.round(sound / 1000) * 1000 }), forceTranscode: true, ...(sound < 65000 ? { numberOfChannels: 1 } : {}) } }, v => tell(v, n ? ' · 용량에 다시 맞추는 중' : ''), stop);
+        if (buf.size <= bytes || n === 3) break;
+        // 조금 넘쳤으면 그만큼 낮춘다. 많이 넘쳤으면 이 화면 크기로는 더 못 줄이는 영상(밤에 찍어 거친 것)이라 용량은 두고 화면을 한 단계 줄인다
+        const now = Math.min(p.w, p.h); if (buf.size > bytes * 1.2 && now > 240) top = LINES.find(v => v < now); else aim *= bytes / buf.size * .95; const next = fit(aim); if (next.least) break; p = next;
       }
-      const blob = new Blob([buf], { type: 'video/mp4' }), over = blob.size > bytes; if (over && blob.size >= it.file.size && !s.cut) throw new Say('이 영상은 이미 많이 줄어 있어서 더 줄이지 못했어요.');
-      return { blob, ext: '.mp4', say: `${size(it.file.size)} → ${size(blob.size)} · ${p.w} × ${p.h}${over ? ' · 목표보다 조금 커요' : ''}` };
+      const blob = buf.slice(0, buf.size, 'video/mp4'), over = blob.size > bytes; if (over && blob.size >= it.file.size && !s.cut) throw new Say('이 영상은 이미 많이 줄어 있어서 더 줄이지 못했어요.');
+      return { blob, at: s.a, ext: '.mp4', say: `${size(it.file.size)} → ${size(blob.size)} · ${p.w} × ${p.h}${over ? ' · 목표보다 조금 커요' : ''}` };
     } });
     ['mb', 'mute'].forEach(k => $(k).addEventListener(k === 'mb' ? 'input' : 'change', q.stale)); document.querySelectorAll('[data-for=mb]').forEach(b => b.addEventListener('click', () => setTimeout(q.stale)));
   };
@@ -104,20 +118,20 @@
     // WebCodecs로 소리를 못 읽는 브라우저(예전 사파리)는 웹 오디오로 풀어서 넘긴다
     async function byWeb(M, it, s, format, codec, rate, tell) {
       if (it.file.size > 5e8) throw new Say('이 브라우저에서는 500MB까지만 돼요. 크롬이나 엣지에서 해 주세요.'); tell(.1); const all = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(await it.file.arrayBuffer()), from = Math.floor(s.a * all.sampleRate), len = Math.min(all.length, Math.floor(s.b * all.sampleRate)) - from, b = new AudioBuffer({ length: len, numberOfChannels: Math.min(2, all.numberOfChannels), sampleRate: all.sampleRate });
-      for (let c = 0; c < b.numberOfChannels; c++) b.copyToChannel(all.getChannelData(c).subarray(from, from + len), c); tell(.4); const target = new M.BufferTarget(), o = new M.Output({ format, target }), src = new M.AudioBufferSource({ codec, ...(rate ? { quality: new M.Quality({ bitrate: rate }) } : {}) }); o.addAudioTrack(src); await o.start(); await src.add(b); src.close(); await o.finalize(); return target.buffer;
+      for (let c = 0; c < b.numberOfChannels; c++) b.copyToChannel(all.getChannelData(c).subarray(from, from + len), c); tell(.4); const target = new M.BufferTarget(), o = new M.Output({ format, target }), src = new M.AudioBufferSource({ codec, ...(rate ? { quality: new M.Quality({ bitrate: rate }) } : {}) }); o.addAudioTrack(src); await o.start(); await src.add(b); src.close(); await o.finalize(); return new Blob([target.buffer]);
     }
     const q = queue({ need: 'audio', tail: () => '', look: it => `${size(it.file.size)} · ${clock(it.sec)}`, run: async (it, tell, stop) => {
       const M = await bunny(), s = part(it), way = $('kind').value, rate = Number($('rate').value) * 1000, can = typeof AudioDecoder !== 'undefined' && await it.a.canDecode().catch(() => false); let buf, ext, type;
       if (way === 'same') {
         const m = { aac: ['Mp4OutputFormat', '.m4a', 'audio/mp4'], mp3: ['Mp3OutputFormat', '.mp3', 'audio/mpeg'], opus: ['OggOutputFormat', '.ogg', 'audio/ogg'], vorbis: ['OggOutputFormat', '.ogg', 'audio/ogg'], flac: ['FlacOutputFormat', '.flac', 'audio/flac'] }[it.codec]; if (!m) throw new Say('이 소리는 그대로 꺼낼 수 없어요. MP3로 바꿔 주세요.');
-        [, ext, type] = m; buf = await convert(M, { input: it.input, format: new M[m[0]](), span: s, keep: it.a, video: { discard: true }, audio: {} }, tell, stop);
+        [, ext, type] = m; buf = await convert(M, { input: it.input, format: new M[m[0]](), big: it.sound * (s.b - s.a) / 8, span: s, keep: it.a, video: { discard: true }, audio: {} }, tell, stop);
       } else {
         const codec = way === 'mp3' ? 'mp3' : 'pcm-s16', format = way === 'mp3' ? new M.Mp3OutputFormat() : new M.WavOutputFormat(); [ext, type] = way === 'mp3' ? ['.mp3', 'audio/mpeg'] : ['.wav', 'audio/wav']; if (way === 'mp3') await mp3();
-        buf = can ? await convert(M, { input: it.input, format, span: s, keep: it.a, video: { discard: true }, audio: { codec, numberOfChannels: Math.min(2, await it.a.getNumberOfChannels()), forceTranscode: true, ...(way === 'mp3' ? { quality: new M.Quality({ bitrate: rate }) } : {}) } }, tell, stop) : await byWeb(M, it, s, format, codec, way === 'mp3' ? rate : 0, tell);
+        buf = can ? await convert(M, { input: it.input, format, big: (way === 'mp3' ? rate : 1536000) * (s.b - s.a) / 8, span: s, keep: it.a, video: { discard: true }, audio: { codec, numberOfChannels: Math.min(2, await it.a.getNumberOfChannels()), forceTranscode: true, ...(way === 'mp3' ? { quality: new M.Quality({ bitrate: rate }) } : {}) } }, tell, stop) : await byWeb(M, it, s, format, codec, way === 'mp3' ? rate : 0, tell);
       }
-      const blob = new Blob([buf], { type }); return { blob, ext, say: `${ext.slice(1).toUpperCase()} · ${size(blob.size)} · ${clock(s.b - s.a)}` };
+      const blob = buf.slice(0, buf.size, type); return { blob, at: s.a, ext, say: `${ext.slice(1).toUpperCase()} · ${size(blob.size)} · ${clock(s.b - s.a)}` };
     }, ready: () => { const k = $('kind').value; $('rate-box').hidden = k !== 'mp3'; $('go').textContent = { mp3: 'MP3로 저장', wav: 'WAV로 저장', same: '소리만 저장' }[k]; } });
     ['kind', 'rate'].forEach(k => $(k).addEventListener('input', q.stale));
   };
-  root.Media = api;
+  api.inside = { bunny, open, pages }; root.Media = api;
 })(globalThis);

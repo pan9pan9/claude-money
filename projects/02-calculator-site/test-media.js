@@ -9,7 +9,7 @@ for (const sec of [5, 60, 600, 3600]) for (const mb of [5, 10, 25, 100, 500]) fo
   assert.ok((p.video + o.sound) * sec / 8 <= o.bytes, say + ' 넘침'); assert.ok(p.w % 2 === 0 && p.h % 2 === 0 && p.w <= w + 1 && p.h <= h + 1, say); assert.ok(Math.abs(p.w / p.h - w / h) < .02, say + ' 비율');
 }
 assert.deepStrictEqual([plan({ ...FHD, bytes: 100e6 }).h, plan({ ...FHD, bytes: 25e6 }).h, plan({ ...FHD, bytes: 10e6 }).h, plan({ ...FHD, bytes: 5e6 }).h], [1080, 1080, 720, 480]);
-assert.ok(plan({ ...FHD, bytes: 1e6 }).least > 1e6); assert.strictEqual(plan({ ...FHD, bytes: 500e6, now: 3e6 }).video, 3e6);
+assert.deepStrictEqual([1080, 720, 500].map(top => plan({ ...FHD, bytes: 25e6, top }).h), [1080, 720, 480]); assert.ok(plan({ ...FHD, bytes: 1e6 }).least > 1e6); assert.strictEqual(plan({ ...FHD, bytes: 500e6, now: 3e6 }).video, 3e6);
 assert.deepStrictEqual([clock(5), clock(65), clock(3725)], ['0:05', '1:05', '1:02:05']); assert.deepStrictEqual(['90', '1:30', '1:02:03', '0:05.5', 'a', '1:2:3:4', ''].map(seconds), [90, 90, 3723, 5.5, null, null, null]);
 assert.deepStrictEqual(span('', '', 60), { a: 0, b: 60, cut: false }); assert.deepStrictEqual(span('0:10', '0:20', 60), { a: 10, b: 20, cut: true }); assert.deepStrictEqual(span('', '2:00', 60), { a: 0, b: 60, cut: false }); for (const [a, b] of [['1:10', ''], ['0:20', '0:10'], ['ㅁ', '']]) assert.ok(span(a, b, 60).bad);
 console.log('동영상 셈 통과');
