@@ -27,9 +27,9 @@ const TOOLS = [
   ['/salary', '2027 연봉 실수령액 계산기', '연봉이나 월급을 넣으면 통장에 들어오는 돈', '급여·세금', 'pay', '실수령액 계산기 연봉 월급 세후 세전 실수령 급여 4대보험 국민연금 건강보험 장기요양 고용보험 소득세 간이세액표 공제 연봉표 최저임금'],
   ['/year-end-tax', '연말정산 계산기 2026년 귀속', '카드·월세·의료비를 넣으면 돌려받을 돈', '급여·세금', 'back', '2027 연말정산 환급금 미리보기 모의계산 홈택스 국세청 간소화 13월의 월급 소득공제 세액공제 신용카드 체크카드 의료비 교육비 월세 연금저축 irp 부양가족 인적공제 기부금 고향사랑 결정세액 총급여 엑셀 양식 자동계산'],
   ['/annual-leave', '연차 계산기', '입사일을 넣으면 남은 연차와 다음 연차', '급여·세금', 'leave', '연차 발생 기준 연차 개수 회계연도 입사일 기준 월차 1년 미만 연차수당 퇴사 연차 정산 휴가 관리대장 엑셀 양식 직원 근태 annual leave 2027'],
-  ['/weekly-holiday-pay', '주휴수당 계산기 2027', '알바 주휴수당과 예상 월급', '급여·세금', 'clock', '알바 월급 시급 최저임금 급여'],
-  ['/freelancer-tax', '프리랜서 3.3% 계산기', '세금을 떼고 입금되는 금액', '급여·세금', 'wallet', '2.2 세금 원천징수 사업소득 종합소득세 외주'],
-  ['/other-income-tax', '기타소득 8.8% 계산기', '원고료와 강연료에서 떼는 세금', '급여·세금', 'receipt', '세금 원고료 강연료 인세 자문료 원천징수'],
+  ['/weekly-holiday-pay', '주휴수당 계산기 2027', '알바 주휴수당과 예상 월급', '급여·세금', 'clock', '주휴수당 포함 시급 알바 월급 계산기 최저시급 최저임금 급여 야간수당 연장수당 15시간 미만 결근 단시간 근로자 요일별 근무시간 4대보험 3.3 실수령액 2026'],
+  ['/freelancer-tax', '프리랜서 3.3% 계산기', '입금액, 거꾸로 계약 금액, 5월 환급까지', '급여·세금', 'wallet', '2.2 세금 원천징수 사업소득 종합소득세 외주 환급 역산 세전 세후 단순경비율 알바 강사 3.3 떼기 전'],
+  ['/other-income-tax', '기타소득 8.8% 계산기', '원고료, 강연료, 상금에서 떼는 세금', '급여·세금', 'receipt', '세금 원고료 강연료 인세 자문료 원천징수 필요경비 상금 경품 제세공과금 22 4.4 역산 환급 종합소득세'],
   ['/tournament', '토너먼트 대진표 만들기', '부전승 자동, 한글·엑셀 양식까지', '대진표', 'cup', '토너먼트 대진표 양식 생성기 프로그램 엑셀 한글 hwp 4강 8강 16강 32강 부전승 시드 랜덤 뽑기 대진표 짜기 사이트 체육대회 대회 결승 준결승 풋살 탁구 배드민턴 게임'],
   ['/league', '리그전 대진표 만들기', '라운드 순서와 순위표, 엑셀 자동 계산', '대진표', 'grid', '리그전 대진표 양식 풀리그 대진표 만들기 엑셀 한글 hwp 4팀 5팀 6팀 7팀 8팀 10팀 짜기 작성법 프로그램 탁구 축구 풋살 족구 승점 득실 순위표 계산'],
   ['/group-stage', '조별리그 대진표 만들기', '조 추첨부터 결선 토너먼트까지', '대진표', 'pools', '조별리그 대진표 프로그램 양식 엑셀 한글 랜덤 조 편성 조 추첨 조편성 예선 본선 결선 토너먼트 16강 8강 와일드카드 축구 풋살 족구 배드민턴 탁구 대회'],
@@ -52,8 +52,8 @@ const TOOLS = [
   ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '달력·글·QR', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
   ['/qr-code', 'QR코드 만들기', '링크·와이파이·명함 QR, 유효기간 없음', '달력·글·QR', 'qr', 'qr 큐알코드 생성기 링크 url 와이파이 wifi 명함 연락처 로고 메뉴판 인쇄 svg'],
   ['/ad-disclosure', '공정위 문구 생성기', '협찬·제휴 글에 넣을 문구와 이미지 만들기', '가게·부업', 'mega', '협찬 광고 표시 제휴 쿠팡파트너스 인스타 블로그 유튜브 대가성 체험단'],
-  ['/price-margin', '판매가·마진율 계산기', '원하는 마진이 남는 판매가', '가게·부업', 'tag', '마진 원가 이익 수수료 가격 스마트스토어 쿠팡'],
-  ['/kmong-fee', '크몽 수수료 계산기', '판매 금액에서 남는 돈', '가게·부업', 'store', '수익금 재능 외주'],
+  ['/price-margin', '판매가·마진율 계산기', '할인해도 남는지, 여러 상품은 엑셀로', '가게·부업', 'tag', '마진 원가 이익 수수료 가격 스마트스토어 쿠팡 마진율 계산기 엑셀 마진표 양식 손익분기 할인율 부가세 네이버 수수료'],
+  ['/kmong-fee', '크몽 수수료 계산기', '남는 돈과 팔아야 할 금액', '가게·부업', 'store', '수익금 재능 외주 수수료율 계산 역산 패키지 시급'],
   ['/online-sales-report', '통신판매업 신고 면제 확인', '온라인 판매 신고 대상인지 확인', '가게·부업', 'shield', '통신판매 사업자 간이과세자 스마트스토어 쇼핑몰 온라인'],
   ['/nutrition-label-check', '영양성분표시 의무대상 확인', '내 식품이 대상인지, 언제부터인지 확인', '가게·부업', 'nutrition', '영양표시 식품 표시사항 칼로리 떡 소스 김치'],
   ['/allergy-label', '알레르기 표시 문구 만들기', '원재료에서 알레르기 표시 대상 찾기', '가게·부업', 'alert', '알러지 알레르겐 식품 표시사항 원재료 함유'],
@@ -853,7 +853,7 @@ ${select('by', '회사 기준', '<option value="hire">입사일</option><option 
 <details class="faq"><summary>쓴 날·기준일·퇴사일 넣기${icon('down', 'small')}</summary><div class="stack"><div data-who="one">${number('used', '이번 연차에서 쓴 날 (일)', 'inputmode="decimal" min="0" max="60" step="0.5" placeholder="0"')}</div>${when('on', '언제 기준으로 볼까요?', '', [['', '오늘'], ['2027-01-01', '2027년 1월 1일']])}<div class="stack" data-who="one">${when('quit', '퇴사일 (마지막으로 일한 날)')}${number('pay', '한 달 통상임금 (원)', 'inputmode="numeric" min="1" max="1000000000" placeholder="0"', [], '<p class="hint">넣으면 남은 연차를 돈으로 바꿔 보여 줘요. 주 40시간(한 달 209시간) 기준이에요.</p>')}${count('miss', '입사 첫해에 결근한 달', 11)}</div>
 <div class="stack" data-year hidden>${select('month', '회계연도 시작', Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}월 1일</option>`).join(''))}${select('unit', '첫해 비례 연차의 소수점', '<option value="0.1">0.1일까지</option><option value="0.5">반일로 올림</option><option value="1">하루로 올림</option>')}</div></div></details>
 <p class="peek" id="peek" aria-hidden="true"></p></div>
-<section class="panel result" aria-label="계산 결과"><div id="r" aria-live="polite"></div><div id="more"><button type="button" class="ds-button ds-button--large ds-button--primary keep" id="excel">${icon('save')}엑셀 관리대장으로 저장</button><p class="hint" id="made" role="status"></p></div></section></form>
+<section class="panel result is-fit" aria-label="계산 결과"><div id="r" aria-live="polite"></div><div id="more"><button type="button" class="ds-button ds-button--large ds-button--primary keep" id="excel">${icon('save')}엑셀 관리대장으로 저장</button><p class="hint" id="made" role="status"></p></div></section></form>
 <div class="prose is-table is-num"><h2>근속별 연차 일수</h2><table><thead><tr><th scope="col">채운 근속</th><th scope="col">생기는 연차</th></tr></thead><tbody><tr><td>1년 미만</td><td>한 달에 1일(11일까지)</td></tr>${[[1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12], [13, 14], [15, 16], [17, 18], [19, 20]].map(([a, b]) => `<tr><td>${a}~${b}년</td><td>${L.yearly(a)}일</td></tr>`).join('')}<tr><td>21년부터</td><td>${L.yearly(21)}일</td></tr></tbody></table>
 <h2>2026년에 입사했다면 2027년 1월 1일 연차</h2><table><thead><tr><th scope="col">입사일</th><th scope="col">입사일 기준</th><th scope="col">회계연도: 월 연차</th><th scope="col">회계연도: 비례</th></tr></thead><tbody>${from}</tbody></table><p class="hint">회계연도 기준은 두 칸을 더한 만큼 쓸 수 있어요. 비례 연차는 15일 × 작년에 일한 날 ÷ 365이고, 0.1일까지 올림했어요. 회사에 따라 끝자리가 조금 다를 수 있어요.</p></div>
 <div class="prose">${fold(`<h2>연차는 언제 생기나요?</h2><p>1년 동안 80% 이상 출근하면 1년을 채운 다음 날 15일이 생겨요. 3년을 채운 때부터 2년마다 하루씩 늘고, 25일이 가장 많아요. 생긴 날부터 1년 안에 써야 해요.</p>
@@ -893,48 +893,92 @@ const got={},load=src=>got[src]||=new Promise((ok,no)=>{const e=document.createE
 $('excel').addEventListener('click',async()=>{const b=$('excel'),say=t=>{$('made').textContent=t};if(!book)return;const on=at('on'),o={...book,...set(),on:on===TODAY?null:on};b.disabled=true;say('만드는 중');
 try{for(const f of ['/papers.js','/xlsx.js','/leave-xlsx.js'])await load(f);Papers.inside.save(new Blob(Papers.zip(LeaveBook.files(o)),{type:Book.TYPE}),'연차 관리대장.xlsx');say("'연차 관리대장.xlsx' 파일을 저장했어요. '사용기록' 시트에 쓴 날을 적으면 남은 연차가 저절로 바뀌어요.")}catch(e){console.error(e);say('만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')}b.disabled=false});`, '<script src="/leave.js"></script>');
 }
-page('weekly-holiday-pay.html', '주휴수당 계산기 2027 - 알바 월급 계산, 최저시급 10,700원', '시급과 일주일 근무시간을 넣으면 주휴수당과 알바 월급(세전)이 나와요. 2027년 최저시급 10,700원 기준으로 계산해요.', calc(select('y', '적용 연도', '<option value="2027">2027년 (최저시급 10,700원)</option><option value="2026">2026년 (최저시급 10,320원)</option>')
-  + number('w', '시급 (원)', 'inputmode="numeric" min="1" max="1000000" value="10700"')
-  + number('h', '일주일에 일하기로 한 시간 (시간)', 'inputmode="decimal" min="1" max="40" step="0.5" value="20"', [[15, '15시간'], [20, '20시간'], [30, '30시간'], [40, '40시간']]), `<h2>주휴수당은 언제 받나요?</h2><p>일주일에 일하기로 정한 시간이 15시간 이상이고, 정해진 근무일에 모두 출근했을 때 받아요. 딱 15시간이어도 포함돼요.</p>
-<h2>어떻게 계산하나요?</h2><p>주 근무시간 ÷ 40 × 8 × 시급이에요. 주 20시간, 시급 10,700원이면 20 ÷ 40 × 8 = 4시간이라 주휴수당은 42,800원이에요.</p>
-<p>월급은 한 달을 평균 4.345주로 보고, 한 달 시간을 올림해서 계산해요. 주 40시간이면 209시간, 2,236,300원으로 고시된 2027년 월 환산액과 같아요.</p>
-<p class="note">세전 금액이며 연장·야간·휴일 수당은 빠져 있어요.</p>`), `
-$('y').addEventListener('input',()=>{$('w').value=Calc.MIN_WAGE[$('y').value]});
-function run(){const w=num('w'),h=num('h');if(w===null||h===null)return bad('시급과 1~40시간 사이의 근무시간(0.5시간 단위)을 넣어 주세요.');
-const p=Calc.pay(w,h),m=Calc.MIN_WAGE[$('y').value];
-$('r').innerHTML=main('예상 월급 (세전)',won(p.month))+rows(row('일한 만큼 받는 주급',won(p.base))+row('주휴수당 (일주일)',won(p.holiday))+row('주휴 포함 주급',won(p.week)))+(h<15?warn('주 15시간 미만은 주휴수당 대상이 아니에요.'):'')+(w<m?warn('입력한 시급이 '+$('y').value+'년 최저시급 '+won(m)+'보다 낮아요.'):'')}`);
+{ const W = require('./site/wage.js'), n = v => v.toLocaleString('ko-KR'), MIN = 10700;
+  const rest = (id, name, attrs = '') => `<span class="ds-select-wrap"><select class="ds-input ds-input--large ds-select ds-select--large" ${id ? `id="${id}"` : ''} aria-label="${name}" ${attrs}>${Array.from({ length: 19 }, (_, i) => `<option value="${i * 10}"${i === 3 ? ' selected' : ''}>${i ? '쉬는 시간 ' + W.say(i * 10) : '쉬는 시간 없음'}</option>`).join('')}</select>${icon('down', 'small', 'ds-select-icon')}</span>`;
+  const time = (id, name, v) => field(id, name, `<input class="ds-input ds-input--large" id="${id}" type="time" value="${v}">`);
+  const table = Array.from({ length: 26 }, (_, i) => i + 15).map(h => { const w = W.hours(h), p = W.pay(MIN, w); return `<tr${h % 5 ? '' : ' class="is-main"'}><td>${h}시간</td><td>${n(w.holiday / 60)}시간</td><td>${n(p.holiday)}</td><td>${n(p.week)}</td><td><strong>${n(p.month)}</strong></td></tr>`; }).join('');
+page('weekly-holiday-pay.html', '주휴수당 계산기 2027 - 알바 월급 계산, 최저시급 10,700원', '시급과 일하는 요일, 시간을 넣으면 주휴수당과 알바 월급이 나와요. 달력에서 결근한 날을 누르면 그달 월급을 실제 날짜로 계산하고, 4대보험이나 3.3%를 뗀 금액도 보여요. 2027년 최저시급 10,700원 기준이에요.', `<form class="calc"><div class="panel stack">${select('md', '무엇으로 계산할까요?', '<option value="week">한 달 평균</option><option value="cal">실제 달력</option><option value="hour">시간만</option>')}
+${number('w', '시급 (원)', 'inputmode="numeric" min="1" max="1000000" value="10700"', [[10700, '2027년 최저 10,700원'], [10320, '2026년 최저 10,320원']]).replace(/data-value="(10700|10320)"/g, (m, v) => `${m} data-min="${v === '10700' ? 2027 : 2026}"`)}
+<div data-md="hour" hidden>${number('h', '일주일에 일하기로 한 시간 (시간)', 'inputmode="decimal" min="1" max="60" step="any" value="20"', [[15, '15시간'], [20, '20시간'], [30, '30시간'], [40, '40시간']])}</div>
+<div data-md="week cal"><div class="ds-field-label-row"><span class="ds-field-label" id="l-days">일하는 요일</span></div><div class="wage-days" role="group" aria-labelledby="l-days">${W.NAMES.map((d, i) => `<button type="button" data-day="${i}" aria-pressed="${i < 5}" aria-label="${d}요일">${d}</button>`).join('')}</div></div>
+<div class="wage-time" id="same" data-md="week cal">${time('from', '시작', '10:00')}${time('to', '끝', '14:30')}${rest('rest', '쉬는 시간')}</div>
+<ul class="wage-each" id="each" data-md="week cal" hidden>${W.NAMES.map(d => `<li><strong>${d}</strong><input class="ds-input ds-input--large" type="time" data-t aria-label="${d}요일 시작"><input class="ds-input ds-input--large" type="time" data-t aria-label="${d}요일 끝">${rest('', d + '요일 쉬는 시간', 'data-t')}</li>`).join('')}</ul>
+<div data-md="week cal">${check('vary', '요일마다 시간이 달라요')}</div>
+<div data-md="cal" hidden><div class="wage-nav"><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="cal-prev" aria-label="앞 달">${icon('left', 'small')}</button><strong id="cal-name" aria-live="polite"></strong><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="cal-next" aria-label="다음 달">${icon('next', 'small')}</button></div><div class="wage-cal is-head" aria-hidden="true">${W.NAMES.map(d => `<span>${d}</span>`).join('')}</div><div class="wage-cal" id="cal" role="group" aria-label="근무 달력"></div><p class="hint">일하는 날을 누르면 결근, 가게 휴무로 바뀌어요. 쉬는 날을 누르면 더 나온 날이 돼요.</p></div>
+${select('cut', '월급에서 떼는 돈', '<option value="none">안 떼요</option><option value="four">4대보험</option><option value="job">고용보험만</option><option value="free">프리랜서 3.3%</option>').replace('>프리랜서 3.3%</button>', ' id="free-name">프리랜서 3.3%</button>')}
+<details class="faq"><summary>더 고르기${icon('down', 'small')}</summary><div class="stack"><div class="checks">${check('inc', '이 시급에 주휴수당이 들어 있어요')}${check('big', '직원이 늘 5명 이상이에요 (연장·야간 가산)')}${check('train', '수습 3개월이에요 (1년 이상 계약)')}</div><div data-md="week hour">${select('y', '언제 일한 돈인가요?', '<option value="2027">2027년</option><option value="2026">2026년</option>')}</div><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="fresh">처음 값으로 되돌리기</button></div></details>
+<p class="peek" id="peek" aria-hidden="true"></p></div>
+<section class="panel result is-sticky is-fit" id="r" aria-live="polite" aria-label="계산 결과"></section></form>
+<div class="prose is-table is-num"><h2>2027년 주 근무시간별 주휴수당</h2><p class="hint">최저시급 10,700원, 세전 금액이에요.</p><table class="is-long"><thead><tr><th scope="col">일주일</th><th scope="col">주휴시간</th><th scope="col">주휴수당</th><th scope="col">주급</th><th scope="col">월급</th></tr></thead><tbody>${table}</tbody></table><button type="button" class="ds-button ds-button--medium ds-button--secondary long-more" data-long>26줄 모두 보기</button></div>
+<div class="prose">${fold(`<h2>주휴수당은 언제 받나요?</h2><p>일주일에 일하기로 정한 시간이 15시간 이상이고, 정해진 근무일에 모두 출근했을 때 받아요. 딱 15시간이어도 포함돼요. 직원이 5명보다 적은 가게도 줘야 해요.</p>
+<h2>어떻게 계산하나요?</h2><p>주 근무시간 ÷ 40 × 8 × 시급이에요. 주 20시간, 시급 10,700원이면 20 ÷ 40 × 8 = 4시간이라 주휴수당은 42,800원이에요. 일주일 40시간을 넘게 일해도 8시간치까지예요.</p>
+<h2>왜 15시간이 안 되면 0원인가요?</h2><p>근로기준법 제18조가 4주를 평균해 일주일에 15시간보다 적게 일하기로 한 사람은 유급 주휴일에서 빼기 때문이에요. 계약보다 더 나온 시간은 치지 않고, 일하기로 정한 시간으로 봐요. 14시간이면 0원, 15시간이면 3시간치가 나와요.</p>
+<h2>지각하거나 조퇴하면 주휴수당이 없어지나요?</h2><p>결근이 아니라면 받아요. 하루를 통째로 빠지면 그 주의 주휴수당만 없어지고 다른 주는 그대로예요. 가게 사정으로 쉰 날은 결근이 아니에요.</p>
+<h2>마지막 주나 일주일만 일해도 받나요?</h2><p>일주일을 채우고 정해진 날에 모두 나왔다면 다음 주에 일하지 않아도 받아요. 고용노동부가 2021년 8월 4일에 해석을 이렇게 바꿨어요.</p>
+<h2>시급에 주휴수당이 들어 있다고 해요. 괜찮은가요?</h2><p>'더 고르기'에서 '이 시급에 주휴수당이 들어 있어요'를 켜 보세요. 주휴수당을 뺀 시급이 최저시급보다 적으면 알려 드려요. 주 15시간 이상 일하면 2027년에는 12,840원 이상이어야 최저시급을 지키는 거예요.</p>
+<h2>한 달 평균과 실제 달력은 무엇이 다른가요?</h2><p>평균은 한 달을 4.345주로 보고 시간을 올림해서 계산해요. 주 40시간이면 209시간, 2,236,300원으로 고시된 2027년 월 환산액과 같아요. 실제 달력은 그달에 일하는 날과 일요일 수를 세기 때문에 달마다 조금씩 달라요. 주휴수당은 월요일부터 일요일까지를 한 주로 보고 일요일이 든 달에 넣어요.</p>
+<h2>야간수당은 언제 받나요?</h2><p>직원이 늘 5명 이상인 곳에서 밤 10시부터 아침 6시 사이에 일하면 그 시간만큼 시급의 절반을 더 받아요. 하루 8시간이나 일주일 40시간을 넘겨 일한 시간, 계약보다 더 나온 날도 절반을 더 받아요. 5명보다 적은 곳은 이 가산이 없어요.</p>
+<h2>3.3%를 떼는데 주휴수당을 받을 수 있나요?</h2><p>정해진 시간에 나와 시키는 일을 한다면 3.3%를 떼더라도 근로자로 볼 수 있어요. 계약서 이름이 아니라 실제로 일한 모습으로 정해요. 2027년 1월 1일부터 받는 돈은 3.3%가 아니라 2.2%를 떼요.</p>
+<h2>수습 기간에는 최저시급보다 적게 줘도 되나요?</h2><p>1년 이상 계약했다면 처음 3개월은 최저시급의 90%까지 줄 수 있어요. 2027년에는 9,630원이에요. 고용노동부가 단순노무로 정한 일은 수습이어도 최저시급을 모두 줘야 해요.</p>
+<h2>4대보험은 언제 떼나요?</h2><p>국민연금과 건강보험은 보통 한 달에 60시간 이상 일하면 들어요. 고용보험은 2027년부터 일한 시간 대신 받는 돈으로 정하도록 법이 바뀌는데, 2026년 12월 28일까지 기준 금액이 정해진 시행령은 찾지 못했어요.</p>
+<h2>넣은 값이 저장되나요?</h2><p>시급과 근무시간, 결근 표시는 지금 쓰는 기기에만 남아요. 서버로 보내지 않아요. '더 고르기'의 '처음 값으로 되돌리기'를 누르면 지워져요.</p>
+<p class="note">근로기준법 제2조·제18조·제50조·제54조~제56조와 시행령 제30조, 최저임금법 제5조를 2026년 12월 28일에 확인했어요. 하루 8시간을 넘는 시간은 주휴수당 계산에서 빼요. 공휴일 수당은 들어 있지 않고, 쉬는 시간은 밤 10시 전에 쓴 것으로 봐요.</p>`)}</div>`, `WageUI.DOWN=${JSON.stringify(icon('down', 'small'))};const run=WageUI.run;WageUI.start();`, '<script src="/calc.js"></script><script src="/salary.js"></script><script src="/wage.js"></script><script src="/wage-ui.js"></script>');
+}
 
-page('freelancer-tax.html', '프리랜서 3.3% 계산기 - 2027년 세금 2.2% 변경 반영', '계약 금액과 돈을 받는 때를 고르면 세금을 떼고 실제 입금되는 금액이 나와요. 2027년부터 바뀌는 2.2%도 계산해요.', calc(
-  number('g', '계약 금액 (원)', 'inputmode="numeric" min="1" max="10000000000" value="1000000"', MONEY)
-  + select('t', '돈을 받는 때', '<option value="3">2026년 12월 31일까지 (3.3%)</option><option value="2">2027년 1월 1일부터 (2.2%)</option>')
-  + '<div class="checks">' + check('ex', '보험모집인·방문판매원·음료배달원이에요') + '</div>', `<h2>2027년부터 왜 2.2%인가요?</h2><p>프리랜서에게 돈을 줄 때 미리 떼는 소득세를 3%에서 2%로 낮추는 법 개정안이 2026년 12월 2일 국회를 통과했어요. 지방소득세까지 더하면 3.3%에서 2.2%가 돼요.</p>
+// 프리랜서, 기타소득, 크몽: 화면은 pay-ui.js
+{ const C = require('./site/calc.js'), PEEK = '<p class="peek" id="peek" aria-hidden="true"></p>', PAY = '<script src="/calc.js"></script><script src="/pay-ui.js"></script>', CLOSE = `PayUI.CLOSE=${JSON.stringify(icon('close', 'small'))};`, n = v => v.toLocaleString('ko-KR');
+  const wide = 'inputmode="numeric" min="1" max="10000000000"', more = '<ul class="pay-more" id="sums"></ul><button type="button" class="ds-button ds-button--small ds-button--ghost pay-add" id="add">+ 한 건 더 더하기</button>', calcs = (fields, text) => `<form class="calc"><div class="panel stack">${fields}${PEEK}</div><section class="panel result is-sticky is-fit" id="r" aria-live="polite" aria-label="계산 결과"></section></form>${text}`;
+page('freelancer-tax.html', '프리랜서 3.3% 계산기 - 2027년 세금 2.2% 변경 반영', '계약 금액을 넣으면 세금을 떼고 입금되는 금액이, 받을 돈을 넣으면 계약할 금액이 나와요. 5월 종합소득세 신고 때 돌려받을 돈도 어림해요. 2027년부터 바뀌는 2.2%를 반영했어요.', calcs(
+  select('md', '무엇을 구할까요?', '<option value="net">입금액</option><option value="gross">계약 금액</option><option value="may">5월 환급</option>')
+  + `<div data-md="net">${number('g', '계약 금액 (원)', wide + ' value="1000000"', MONEY)}${more}</div>
+<div data-md="gross" hidden>${number('want', '통장에 들어왔으면 하는 돈 (원)', wide + ' value="1000000"', MONEY)}</div>
+<div data-md="net gross">${select('t', '돈을 받는 때', '<option value="3">2026년 12월 31일까지 (3.3%)</option><option value="2">2027년 1월 1일부터 (2.2%)</option>')}</div>
+<div class="checks" data-md="net gross">${check('ex', '의료·보험모집·방문판매·음료배달 일이에요')}</div>
+<div data-md="may" hidden>${select('yr', '언제 번 돈인가요?', '<option value="2026">2026년</option><option value="2027">2027년</option>')}</div>
+<div data-md="may" hidden>${number('year', '1년 동안 받은 돈, 세금 떼기 전 (원)', wide + ' value="20000000"', [[10000000, '1,000만'], [20000000, '2,000만'], [30000000, '3,000만'], [50000000, '5,000만']])}</div>
+<div data-md="may" hidden>${select('code', '하는 일', Object.entries(C.WORK).sort((x, y) => (y[0] === '940909') - (x[0] === '940909')).map(([k, x]) => `<option value="${k}">${x[0]}</option>`).join(''))}</div>
+<div class="stack" data-md="may" hidden>${count('kin', '부양가족 (나 포함)', 11, 1, 1)}<div class="checks">${check('last', '<span id="last-say">2025년에 3,600만 원 이상 벌었어요</span>')}</div>${number('np', '그해에 낸 국민연금 (원)', 'inputmode="numeric" min="0" max="10000000" value="0"')}</div>`, `<div class="prose">${fold(`<h2>2027년부터 왜 2.2%인가요?</h2><p>프리랜서에게 돈을 줄 때 미리 떼는 소득세가 3%에서 2%로 낮아져요. 지방소득세까지 더하면 3.3%에서 2.2%가 돼요. 2026년 12월 22일에 공포된 소득세법(법률 제22151호)에 따른 거예요.</p>
 <h2>12월에 일하고 1월에 받으면요?</h2><p>일한 날이 아니라 돈을 받는 날이 기준이에요. 2027년 1월에 받으면 2.2%예요.</p>
-<h2>모든 프리랜서가 2.2%인가요?</h2><p>아니에요. 보험모집인, 방문판매원, 음료배달원 가운데 일부는 3.3%가 유지돼요. 의료·보건 용역처럼 예외가 더 있을 수 있으니 돈을 주는 곳에 확인하세요.</p>
+<h2>모든 프리랜서가 2.2%인가요?</h2><p>아니에요. 네 가지 일은 2027년에도 3.3%예요. 대통령령으로 정하는 의료보건 용역, 보험 모집, 방문판매, 음료품 배달이에요. 이런 일을 한다면 위의 네모 칸을 켜세요.</p>
 <h2>세금이 줄어드는 건가요?</h2><p>아니에요. 미리 떼는 돈만 줄어요. 다음 해 5월 종합소득세 신고 때 실제 세금과 비교해 돌려받거나 더 내요. 미리 덜 뗀 만큼 돌려받는 돈이 줄거나 더 낼 수 있어요.</p>
-<p class="note">2027년 기준은 국회 통과 보도를 바탕으로 했고, 세부 예외는 공포된 법령을 확인하세요. 10원 미만은 버리고 계산해요.</p>`), `
-$('t').value=RATE;
-function run(){const g=num('g');if(g===null)return bad('계약 금액을 1원 이상의 정수로 넣어 주세요.');const p=$('ex').checked?3:Number($('t').value),t=Calc.withholding(g,p);
-$('r').innerHTML=main('입금되는 금액',won(t.net))+rows(row('소득세 '+p+'%',won(t.income))+row('지방소득세 0.'+p+'%',won(t.local))+row('떼는 금액',won(t.total)))+($('ex').checked&&$('t').value==='2'?warn('2027년에도 3.3%가 유지되는 경우로 계산했어요.'):'')}`);
+<h2>100만 원을 그대로 받으려면 얼마로 계약하나요?</h2><p>3.3%를 뗄 때는 ${n(C.grossFor(1000000, 3))}원, 2.2%를 뗄 때는 ${n(C.grossFor(1000000, 2))}원이에요. 100만 원에 3.3%를 더한 1,033,000원으로 계약하면 ${n(1000000 - C.withholding(1033000, 3).net)}원이 모자라요. 떼는 돈은 계약 금액에서 계산하기 때문이에요.</p>
+<h2>5월에 돌려받을 돈은 어떻게 계산하나요?</h2><p>수입에서 단순경비율만큼을 경비로 빼고, 가족 한 명에 150만 원과 낸 국민연금을 뺀 다음 세율을 곱해요. 거기서 표준세액공제 7만 원을 뺀 돈이 실제 세금이고, 미리 뗀 세금이 더 많으면 차이를 돌려받아요. 1년에 2,000만 원을 번 프리랜서는 3.3%로 ${n(660000)}원을 뗐고, 실제 세금은 ${n(660000 - C.may({ income: 2e7, code: 940909, family: 1, percent: 3 }).back)}원이에요.</p>
+<h2>5월 환급 금액이 실제와 왜 다른가요?</h2><p>프리랜서 수입만 있고, 장부 없이 단순경비율로 신고할 때의 어림이에요. 월급이 함께 있으면 크게 달라져요. 자녀, 연금저축, 노란우산 같은 공제는 넣지 않았어요. 경비율은 국세청이 해마다 새로 정하는데, 여기에는 가장 최근 것인 2025년 귀속 경비율을 썼어요.</p>
+<h2>단순경비율은 누가 쓸 수 있나요?</h2><p>프리랜서는 지난해 수입이 3,600만 원보다 적고 그해 수입이 7,500만 원보다 적을 때 써요. 그해 처음 시작했다면 그해 수입만 봐요. 넘으면 장부를 쓰거나 기준경비율로 신고해야 해요.</p>
+<p class="note">소득세법 제50조·제55조·제59조의4·제129조, 같은 법 시행령 제143조, 국세청고시 제2026-14호를 2026년 12월 28일에 확인했어요. 10원 미만은 버리고 계산해요. 실제 신고 금액은 홈택스에서 확인하세요.</p>`)}</div>`), `${CLOSE}$('t').value=RATE;const run=PayUI.freelancer;PayUI.more();`, PAY);
 
-page('other-income-tax.html', '기타소득세 계산기 - 원고료·강연료 8.8% 세금', '원고료나 강연료를 넣으면 기타소득 8.8%를 떼고 받는 금액이 나와요. 12만 5천 원 이하는 세금이 없어요.', calc(number('g', '한 번에 받는 원고료·강연료 (원)', 'inputmode="numeric" min="1" max="10000000000" value="300000"', [[100000, '10만'], [300000, '30만'], [500000, '50만'], [1000000, '100만']]), `<h2>왜 8.8%인가요?</h2><p>받은 돈의 60%를 경비로 빼고, 남은 40%에 소득세 20%와 지방소득세 2%를 매겨요. 100만 원이면 40만 원의 22%인 88,000원을 떼요.</p>
-<h2>12만 5천 원은 왜 세금이 없나요?</h2><p>경비를 뺀 금액이 한 건에 5만 원 이하면 세금을 매기지 않아요. 12만 5천 원의 40%가 딱 5만 원이에요.</p>
+page('other-income-tax.html', '기타소득세 계산기 - 원고료·강연료 8.8% 세금', '원고료나 강연료를 넣으면 기타소득 8.8%를 떼고 받는 금액이 나와요. 대회 상금과 경품, 받을 돈에서 거꾸로 구하기, 여러 건 더하기도 돼요. 12만 5천 원 이하는 세금이 없어요.', calcs(
+  select('md', '무엇을 구할까요?', '<option value="net">입금액</option><option value="gross">계약 금액</option>')
+  + select('kind', '무엇으로 받는 돈인가요?', '<option value="fee">원고료·강연료·인세·자문료</option><option value="prize">순위를 겨루는 대회 상금</option><option value="gift">경품·추첨 당첨</option>')
+  + `<div data-md="net">${number('g', '한 번에 받는 금액 (원)', wide + ' value="300000"', [[100000, '10만'], [300000, '30만'], [500000, '50만'], [1000000, '100만']])}${more}</div>
+<div data-md="gross" hidden>${number('want', '통장에 들어왔으면 하는 돈 (원)', wide + ' value="300000"', [[100000, '10만'], [300000, '30만'], [500000, '50만'], [1000000, '100만']])}</div>`, `<div class="prose">${fold(`<h2>왜 8.8%인가요?</h2><p>받은 돈의 60%를 경비로 빼고, 남은 40%에 소득세 20%와 지방소득세 2%를 매겨요. 100만 원이면 40만 원의 22%인 88,000원을 떼요.</p>
+<h2>12만 5천 원은 왜 세금이 없나요?</h2><p>경비를 뺀 금액이 한 건에 5만 원 이하면 세금을 매기지 않아요. 12만 5천 원의 40%가 딱 5만 원이에요. 여러 건을 받으면 더한 금액이 아니라 한 건씩 봐요.</p>
+<h2>대회 상금과 경품은 몇 %를 떼나요?</h2><p>여러 사람이 순위를 겨루는 대회의 상금은 80%를 경비로 빼 줘서 4.4%를 떼요. 25만 원까지는 세금이 없어요. 추첨으로 받은 경품은 경비로 빼 주는 비율이 없어서 22%를 떼고, 5만 원까지는 세금이 없어요. 물건으로 받으면 그 물건의 값으로 계산해요.</p>
 <h2>3.3%와 무엇이 다른가요?</h2><p>어쩌다 한 번 받은 원고료나 강연료는 기타소득이에요. 같은 일을 계속해서 받으면 사업소득으로 보고 <a href="/freelancer-tax">프리랜서 세율</a>로 떼요.</p>
 <h2>종합소득세 신고를 해야 하나요?</h2><p>경비를 뺀 기타소득금액이 한 해 300만 원 이하면 떼고 끝낼지, 5월 신고 때 합칠지 고를 수 있어요. 원고료·강연료만 있다면 받은 돈으로 750만 원까지예요. 넘으면 합쳐서 신고해야 해요.</p>
-<p class="note">경비율 60%가 적용되는 원고료·강연료·인세·자문료 기준이에요. 상금이나 경품은 계산이 달라요. 10원 미만은 버려요.</p>`), `
-function run(){const g=num('g');if(g===null)return bad('받는 금액을 1원 이상의 정수로 넣어 주세요.');const t=Calc.otherIncome(g);
-$('r').innerHTML=main('실제로 받는 금액',won(t.net))+rows(row('경비로 빼는 금액 (60%)',won(t.expense))+row('기타소득금액',won(t.taxable))+row('소득세 20%',won(t.income))+row('지방소득세',won(t.local))+row('떼는 금액',won(t.total)))+(t.total?'':warn('한 건에 12만 5천 원 이하라 떼는 세금이 없어요.'))}`);
+<h2>5월에 합쳐 신고하면 돌려받을 수 있나요?</h2><p>기타소득에서 미리 떼는 소득세는 20%인데, 다른 소득까지 더해 공제를 뺀 금액이 5,000만 원 이하면 세율이 6%나 15%예요. 이때는 합쳐서 신고하면 차이를 돌려받아요. 5,000만 원을 넘으면 세율이 24%부터라 합치지 않는 쪽이 나아요.</p>
+<p class="note">소득세법 제14조·제21조·제55조·제84조·제129조와 시행령 제87조를 2026년 12월 28일에 확인했어요. 복권 당첨금과 상표권 같은 권리를 판 돈은 계산하지 않아요. 10원 미만은 버려요.</p>`)}</div>`), `${CLOSE}const run=PayUI.other;PayUI.more();`, PAY);
 
-page('price-margin.html', '마진율 계산기 - 판매가 계산, 수수료 빼고 남는 돈', '원가, 배송비, 수수료율을 넣으면 원하는 마진이 남는 판매가와 마진율이 나와요.', calc(
-  select('md', '무엇을 구할까요?', '<option value="price">원하는 마진이 남는 판매가</option><option value="margin">지금 판매가의 마진율</option>')
-  + number('c', '원가 (원)', 'inputmode="numeric" min="0" max="1000000000" value="10000"') + number('e', '배송비·포장비 (원)', 'inputmode="numeric" min="0" max="1000000000" value="3000"')
-  + number('f', '판매 수수료 (%)', 'inputmode="decimal" min="0" max="99" step="any" value="10"')
-  + '<div id="vm">' + number('mg', '원하는 마진율 (%)', 'inputmode="decimal" min="0" max="99" step="any" value="20"', [[10, '10%'], [20, '20%'], [30, '30%']]) + '</div><div id="vp" hidden>' + number('p', '지금 판매가 (원)', 'inputmode="numeric" min="1" max="1000000000" value="20000"') + '</div>', `<h2>마진율은 어떻게 계산하나요?</h2><p>남는 돈을 판매가로 나눠요. 20,000원에 팔아 4,000원이 남으면 20%예요.</p>
-<h2>원가에 20%를 더하면 안 되나요?</h2><p>그러면 마진율이 20%보다 낮아요. 원가 10,000원에 20%를 더해 12,000원에 팔면, 수수료가 없어도 마진율은 16.7%예요.</p>
-<p class="note">부가세, 소득세, 광고비, 반품 비용은 빠져 있어요. 판매가는 10원 단위로 올려요.</p>`), `
-function run(){const m=$('md').value==='price';$('vm').hidden=!m;$('vp').hidden=m;const c=num('c'),e=num('e'),f=num('f'),v=num(m?'mg':'p');
-if([c,e,f,v].includes(null))return bad('빈칸 없이 0 이상의 숫자를 넣어 주세요.');if(m&&c+e===0)return bad('원가나 배송비를 넣어 주세요.');
-const r=m?Calc.priceFor(c,e,f,v):Calc.profitAt(v,c,e,f);if(!r)return bad('수수료와 마진율을 더해 100%보다 작아야 해요.');
-$('r').innerHTML=(m?main('필요한 판매가',won(r.price)):main('마진율',r.margin+'%'))+rows((m?'':row('판매가',won(r.price)))+row('원가와 배송비·포장비',won(c+e))+row('판매 수수료',won(r.charge))+row(r.profit<0?'손해':'남는 돈',won(Math.abs(r.profit)))+(m?row('마진율',r.margin+'%'):''))+(r.profit<0?warn('팔수록 손해예요. 판매가를 올리거나 비용을 줄여야 해요.'):'')}`);
+}
+page('price-margin.html', '마진율 계산기 - 판매가 계산, 수수료 빼고 남는 돈', '원가, 배송비, 수수료율을 넣으면 원하는 마진이 남는 판매가와 마진율, 본전 판매가가 나와요. 할인하면 남는 돈과 부가세도 보고, 여러 상품을 한 번에 넣어 수식이 든 엑셀 마진표로 저장해요.', `<form class="calc"><div class="panel stack">${select('md', '무엇을 구할까요?', '<option value="price">판매가</option><option value="margin">마진율</option><option value="many">여러 상품</option>')}
+<div data-md="many" hidden><div class="ds-field-label-row"><span class="ds-field-label">상품</span></div><ul class="pay-items" id="items"></ul><p class="hint pay-hint">판매가를 비우면 원하는 마진이 남는 값으로 계산해요. 엑셀에서 상품, 원가, 판매가 칸을 복사해 붙여도 돼요.</p><div class="chips"><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="add">${icon('plus', 'small')}상품 더하기</button><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="wipe">모두 지우기</button></div></div>
+<div data-md="price margin">${number('c', '원가 (원)', 'inputmode="numeric" min="0" max="1000000000" value="10000"')}</div>
+<div data-md="margin" hidden>${number('p', '판매가 (원)', 'inputmode="numeric" min="1" max="1000000000" value="20000"')}</div>
+${number('e', '배송비·포장비 (원)', 'inputmode="numeric" min="0" max="1000000000" value="3000"')}
+${number('f', '판매 수수료 (%)', 'inputmode="decimal" min="0" max="99" step="any" value="10"', [[0, '없음'], [4.947, '스마트스토어 영세 4.947%'], [6.63, '스마트스토어 일반 6.63%']])}
+<div data-md="price many">${number('mg', '원하는 마진율 (%)', 'inputmode="decimal" min="0" max="99" step="any" value="20"', [[10, '10%'], [20, '20%'], [30, '30%'], [40, '40%']])}</div>
+<details class="faq"><summary>더 고르기${icon('down', 'small')}</summary><div class="stack"><div class="checks">${check('vat', '일반과세자예요 (낼 부가세까지 빼기)')}</div><div data-md="price margin">${number('fix', '한 달에 나가는 돈: 월세, 광고비 (원)', 'inputmode="numeric" min="0" max="10000000000" placeholder="0"')}</div>${select('size', '스마트스토어 수수료 등급', '<option value="">안 골라요</option><option value="small">영세</option><option value="mid1">중소1</option><option value="mid2">중소2</option><option value="mid3">중소3</option><option value="big">일반</option>')}<div id="way-box" hidden>${select('way', '손님이 들어온 길', '<option value="store">네이버 안에서</option><option value="link">내 마케팅 링크로</option>')}<p class="hint">위의 판매 수수료를 바꿨어요. 내 등급은 스마트스토어센터 정산관리에서 볼 수 있어요.</p></div></div></details>
+<p class="peek" id="peek" aria-hidden="true"></p></div>
+<section class="panel result is-fit" aria-label="계산 결과"><div id="r" aria-live="polite"></div><div id="more" hidden><button type="button" class="ds-button ds-button--large ds-button--primary keep" id="excel">${icon('save')}엑셀 마진표로 저장</button><p class="hint" id="made" role="status"></p></div></section></form>
+<div class="prose">${fold(`<h2>마진율은 무엇으로 나누나요?</h2><p>판매가로 나눠요. 20,000원에 팔아서 5,000원이 남으면 마진율은 25%예요. 들인 돈으로 나눈 값은 따로 보여 드려요. 원가 10,000원에 30%를 더해 13,000원에 팔면 마진율은 30%가 아니라 23.1%예요.</p>
+<h2>판매가는 어떻게 계산하나요?</h2><p>들어간 돈을 '100% - 수수료 - 원하는 마진율'로 나눠요. 원가와 배송비가 13,000원, 수수료 10%, 마진 20%면 13,000 ÷ 70% = 18,580원이에요. 10원 단위로 올려요.</p>
+<h2>본전 판매가는 무엇인가요?</h2><p>남지도 손해 보지도 않는 가격이에요. 할인 행사를 할 때 이보다 낮게 내리면 팔수록 손해예요. 결과 아래 표에서 5%부터 50%까지 할인했을 때 남는 돈을 볼 수 있어요.</p>
+<h2>스마트스토어 수수료는 얼마인가요?</h2><p>판매수수료 3%와 Npay 수수료를 더해요. Npay 수수료는 매출 등급에 따라 영세 1.947%, 중소1 2.563%, 중소2 2.728%, 중소3 3.003%, 일반 3.63%예요. 내가 만든 마케팅 링크로 들어온 손님은 판매수수료가 1%예요. 모두 부가세를 넣은 값이고 2025년 10월 1일 결제부터의 기준이에요. 손님이 낸 배송비에도 Npay 수수료가 붙는데 그 돈은 계산에 없어요.</p>
+<h2>쿠팡 수수료는 어디에서 보나요?</h2><p>상품 종류마다 달라서 쿠팡 윙의 수수료 안내를 보고 직접 넣어 주세요. 부가세가 따로 붙는 곳은 수수료에 1.1을 곱해서 넣으세요. 10.8%면 11.88%예요.</p>
+<h2>부가세는 언제 켜나요?</h2><p>일반과세자라면 켜세요. 판매가와 원가, 배송비, 수수료에 모두 부가세 10%가 들어 있고 세금계산서나 카드 영수증을 받았다고 보고, 낼 부가세를 뺀 돈을 보여 드려요. 간이과세자와 면세 상품은 계산이 달라요.</p>
+<h2>엑셀 마진표에는 무엇이 들어 있나요?</h2><p>상품마다 수수료, 낼 부가세, 남는 돈, 마진율, 본전 판매가, 목표 마진 판매가, 할인하면 남는 돈이 수식으로 들어 있어요. 원가나 판매가를 고치면 다시 계산되고, 빈 줄에 상품을 더 넣을 수 있어요.</p>
+<h2>넣은 상품이 저장되나요?</h2><p>지금 쓰는 기기에만 남아요. 서버로 보내지 않아요. '모두 지우기'를 누르면 지워져요.</p>
+<p class="note">스마트스토어 수수료는 <a href="https://help.sell.smartstore.naver.com/faq/content.help?faqId=5004">판매자 도움말</a>을 2026년 12월 28일에 확인했어요. 소득세, 반품 비용은 빠져 있어요.</p>`)}</div>`, `MarginUI.CLOSE=${JSON.stringify(icon('close', 'small'))};const run=MarginUI.run;MarginUI.start();`, '<script src="/margin.js"></script><script src="/margin-ui.js"></script>');
 
 page('online-sales-report.html', '통신판매업 신고 면제 기준과 대상 확인 - 간이과세자·50회', '과세 유형과 작년 거래 횟수를 고르면 통신판매업 신고를 하지 않아도 되는지 알려드려요.', calc(
   select('tx', '사업자 유형', '<option value="simple">간이과세자</option><option value="general">일반과세자 (개인)</option><option value="corp">법인</option>')
@@ -959,11 +1003,21 @@ $('r').innerHTML=(a.now.length?'<div class="phrase"><div><p class="result-label"
 +(a.later.length?'<p class="result-label" style="margin-top:16px">2028년 1월 1일부터 추가</p><p>'+a.later.join(', ')+'</p>':'')+(a.now.includes('아황산류')?warn('아황산류는 최종 제품 1kg당 10mg 이상일 때만 표시해요.'):'')
 +(a.ask.length?'<p class="result-label" style="margin-top:16px">납품처에 확인할 것</p><ul class="where">'+a.ask.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'');if($('cp'))copyBtn($('cp'),t)}`, '<script src="/allergy.js"></script>');
 
-page('kmong-fee.html', '크몽 수수료 계산기 - 수수료율과 실제 수익금', '판매 금액을 넣으면 수수료를 빼고 남는 수익금이 나와요.', calc(number('p', '판매 금액 (원)', 'inputmode="numeric" min="1" max="10000000000" value="50000"', MONEY), `<h2>수수료는 어떻게 정해지나요?</h2><p>서비스 이용료는 금액을 구간별로 나눠 계산해요. 70만 원까지 16.4%, 70만 원 초과 200만 원까지 9.4%, 200만 원 초과분은 4.4%예요.</p>
+{ const C = require('./site/calc.js'), PEEK = '<p class="peek" id="peek" aria-hidden="true"></p>', PAY = '<script src="/calc.js"></script><script src="/pay-ui.js"></script>', CLOSE = `PayUI.CLOSE=${JSON.stringify(icon('close', 'small'))};`, n = v => v.toLocaleString('ko-KR');
+  const wide = 'inputmode="numeric" min="1" max="10000000000"', calcs = (fields, text) => `<form class="calc"><div class="panel stack">${fields}${PEEK}</div><section class="panel result is-sticky is-fit" id="r" aria-live="polite" aria-label="계산 결과"></section></form>${text}`;
+page('kmong-fee.html', '크몽 수수료 계산기 - 수수료율과 실제 수익금', '판매 금액을 넣으면 수수료를 빼고 남는 수익금이, 남기고 싶은 돈을 넣으면 팔아야 할 금액이 나와요. 패키지 세 가지를 한 번에 보고 한 시간에 얼마가 남는지도 계산해요.', calcs(
+  select('md', '무엇을 구할까요?', '<option value="net">수익금</option><option value="sell">팔 금액</option><option value="three">패키지 셋</option>')
+  + `<div data-md="net">${number('p', '판매 금액 (원)', wide + ' value="50000"', MONEY)}</div>
+<div data-md="sell" hidden>${number('want', '남기고 싶은 돈 (원)', wide + ' value="100000"', MONEY)}</div>
+<div class="stack" data-md="three" hidden>${number('p1', '스탠다드 (원)', wide + ' value="50000"')}${number('p2', '디럭스 (원)', wide + ' value="100000"')}${number('p3', '프리미엄 (원)', wide + ' value="200000"')}</div>
+<details class="faq" data-md="net sell"><summary>걸리는 시간·들어가는 돈 넣기${icon('down', 'small')}</summary><div class="stack">${number('hr', '걸리는 시간 (시간)', 'inputmode="decimal" min="0.1" max="10000" step="any" placeholder="0"')}${number('co', '들어가는 돈: 재료, 외주 (원)', 'inputmode="numeric" min="0" max="10000000000" placeholder="0"')}</div></details>`, `<div class="prose is-table is-num"><h2>판매 금액별 수익금</h2><table><thead><tr><th scope="col">판매 금액</th><th scope="col">떼는 돈</th><th scope="col">비율</th><th scope="col">수익금</th></tr></thead><tbody>${[5e4, 1e5, 2e5, 3e5, 5e5, 7e5, 1e6, 2e6, 3e6, 5e6].map(p => { const k = C.kmong(p); return `<tr><td>${n(p / 1e4)}만 원</td><td>${n(k.total)}</td><td>${(k.total / p * 100).toFixed(1)}%</td><td><strong>${n(k.net)}</strong></td></tr>`; }).join('')}</tbody></table></div>
+<div class="prose">${fold(`<h2>수수료는 어떻게 정해지나요?</h2><p>서비스 이용료는 금액을 구간별로 나눠 계산해요. 70만 원까지 16.4%, 70만 원 초과 200만 원까지 9.4%, 200만 원 초과분은 4.4%예요.</p>
 <p>여기에 결제망 이용료 3.3%를 더하고, 두 금액을 합친 값의 10%가 부가세로 붙어요. 350만 원을 팔면 460,350원을 떼고 3,039,650원이 남아요.</p>
-<p class="note">기준: <a href="https://kmong.com/support/expert-center/posts/751">크몽 판매 수수료 정책</a>. 카테고리마다 다를 수 있어요. 크몽과 관련 없는 사이트예요.</p>`), `
-function run(){const p=num('p');if(p===null)return bad('판매 금액을 1원 이상의 정수로 넣어 주세요.');const k=Calc.kmong(p);
-$('r').innerHTML=main('남는 수익금',won(k.net))+rows(row('서비스 이용료',won(k.service))+row('결제망 이용료',won(k.payment))+row('부가세',won(k.vat))+row('떼는 금액',won(k.total)))}`);
+<h2>10만 원을 남기려면 얼마에 팔아야 하나요?</h2><p>${n(C.kmongFor(100000))}원이에요. 70만 원까지는 판매 금액의 21.67%를 떼기 때문에, 남기고 싶은 돈을 78.33%로 나누면 돼요. 위에서 '팔 금액'을 고르면 바로 나와요.</p>
+<h2>한 번에 크게 파는 게 나은가요?</h2><p>수수료만 보면 그래요. 100만 원짜리 하나를 팔면 ${n(C.kmong(1000000).net)}원이 남고, 50만 원짜리 두 개를 팔면 ${n(C.kmong(500000).net * 2)}원이 남아요.</p>
+<h2>세금도 빠진 금액인가요?</h2><p>아니에요. 수수료만 뺀 금액이에요. 판매로 번 돈은 다음 해 5월에 종합소득세로 신고해야 해요.</p>
+<p class="note">기준: <a href="https://kmong.com/support/expert-center/posts/751">크몽 판매 수수료 정책</a>(2026년 12월 28일 확인). 카테고리마다 다를 수 있어요. 크몽과 관련 없는 사이트예요.</p>`)}</div>`), `${CLOSE}const run=PayUI.kmong;`, PAY);
+}
 
 page('nutrition-label-check.html', '영양성분표시 의무대상 확인 - 품목·매출별 시행일', '품목과 업종, 매출을 고르면 우리 제품이 영양표시 대상인지와 시작일을 알려드려요.', calc(select('i', '어떤 식품인가요?', '')
   + select('m', '어떤 업종으로 등록·신고했나요?', '<option value="maker">식품제조·가공업, 수입업 등</option><option value="instant">즉석판매제조·가공업 (떡집, 반찬가게 등)</option><option value="meat">식육즉석판매가공업 (정육점 등)</option>')
@@ -1031,7 +1085,7 @@ say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('n
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 // 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
-const CHANGED = { '/cover-letter': '2026-12-28', '/quotation': '2026-12-28', '/iou': '2026-12-28', '/typing': '2026-12-28', '/chess': '2026-12-28', '/sudoku': '2026-12-28', '/pdf-to-word': '2026-12-28', '/pdf-password': '2026-12-28', '/video-to-mp3': '2026-12-28', '/video-compress': '2026-12-28', '/photo-merge': '2026-12-28', '/remove-background': '2026-12-28', '/omok': '2026-12-28', '/power-of-attorney': '2026-12-28', '/resume': '2026-12-28', '/resignation': '2026-12-28', '/': '2026-12-28', '/annual-leave': '2026-12-27', '/tournament': '2026-12-28', '/double-elimination': '2026-12-28', '/league': '2026-12-28', '/group-stage': '2026-12-28', '/badminton': '2026-12-28', '/kdk': '2026-12-28', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-28', '/calendar': '2026-12-26', '/salary': '2026-12-28', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-28', '/pdf-merge': '2026-12-28', '/pdf-compress': '2026-12-28', '/pdf-split': '2026-12-28', '/pdf-to-jpg': '2026-12-28', '/photo-resize': '2026-12-28', '/about': '2026-12-26', '/privacy': '2026-12-28' };
+const CHANGED = { '/kmong-fee': '2026-12-28', '/price-margin': '2026-12-28', '/other-income-tax': '2026-12-28', '/freelancer-tax': '2026-12-28', '/weekly-holiday-pay': '2026-12-28', '/cover-letter': '2026-12-28', '/quotation': '2026-12-28', '/iou': '2026-12-28', '/typing': '2026-12-28', '/chess': '2026-12-28', '/sudoku': '2026-12-28', '/pdf-to-word': '2026-12-28', '/pdf-password': '2026-12-28', '/video-to-mp3': '2026-12-28', '/video-compress': '2026-12-28', '/photo-merge': '2026-12-28', '/remove-background': '2026-12-28', '/omok': '2026-12-28', '/power-of-attorney': '2026-12-28', '/resume': '2026-12-28', '/resignation': '2026-12-28', '/': '2026-12-28', '/annual-leave': '2026-12-27', '/tournament': '2026-12-28', '/double-elimination': '2026-12-28', '/league': '2026-12-28', '/group-stage': '2026-12-28', '/badminton': '2026-12-28', '/kdk': '2026-12-28', '/pinball': '2026-12-27', '/ladder': '2026-12-27', '/wheel': '2026-12-27', '/year-end-tax': '2026-12-28', '/calendar': '2026-12-26', '/salary': '2026-12-28', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-28', '/pdf-merge': '2026-12-28', '/pdf-compress': '2026-12-28', '/pdf-split': '2026-12-28', '/pdf-to-jpg': '2026-12-28', '/photo-resize': '2026-12-28', '/about': '2026-12-26', '/privacy': '2026-12-28' };
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || '2026-12-23'}</lastmod></url>`).join('\n')}
