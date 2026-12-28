@@ -9,7 +9,7 @@
 .nn-on{fill:var(--ds-palette-brand-600);transform-box:fill-box;transform-origin:center}
 .nn-x{fill:none;stroke:var(--ds-palette-gray-400);stroke-width:.08;stroke-linecap:round}
 .nn-clue rect{fill:var(--ds-palette-gray-100)}
-.nn-clue text{font-family:var(--ds-font-family);font-size:.62px;font-weight:600;fill:var(--ds-text)}
+.nn-clue text{font-family:var(--ds-font-family);font-weight:600;fill:var(--ds-text)}
 .nn-clue.is-done text{fill:var(--ds-palette-gray-400)}
 .nn-clue.is-here rect{fill:var(--ds-palette-brand-100)}
 .nn-clue.is-hint rect{fill:var(--ds-palette-accent-300)}

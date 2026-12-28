@@ -7,6 +7,6 @@
 .cd-no input{flex:1;min-width:0}
 .cd-left{position:absolute;inset:0;display:grid;place-items:center;font-weight:var(--ds-weight-title);color:var(--ds-palette-gray-0)}
 @media (max-width:767px){
-  .is-spider .kd-rank{font-size:calc(var(--c)*.44)}
+  .is-spider .kd-rank{transform:translate(-2px,-1px) scale(1.22)}
   .is-spider .kd-board{padding:var(--ds-space-4)}
 }

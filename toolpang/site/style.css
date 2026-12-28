@@ -718,7 +718,7 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 .cd-no input{flex:1;min-width:0}
 .cd-left{position:absolute;inset:0;display:grid;place-items:center;font-weight:var(--ds-weight-title);color:var(--ds-palette-gray-0)}
 @media (max-width:767px){
-  .is-spider .kd-rank{font-size:calc(var(--c)*.44)}
+  .is-spider .kd-rank{transform:translate(-2px,-1px) scale(1.22)}
   .is-spider .kd-board{padding:var(--ds-space-4)}
 }
 
@@ -1635,16 +1635,17 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 .kd-card.is-red{color:var(--ds-palette-red-600)}
 .kd-card.is-drag{transition:none;cursor:grabbing}
 .kd-card.is-drag .kd-face{box-shadow:var(--ds-shadow-press)}
-:is(.kd-face,.kd-back){position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+:is(.kd-face,.kd-back){position:absolute;inset:0;border-radius:calc(var(--c)*.09);overflow:hidden}
 .kd-face{background:var(--ds-surface);box-shadow:inset 0 0 0 1px var(--ds-palette-gray-300)}
 .kd-back{background:var(--ds-palette-brand-600);box-shadow:inset 0 0 0 calc(var(--c)*.05) var(--ds-palette-gray-0),inset 0 0 0 calc(var(--c)*.05 + 1px) var(--ds-palette-gray-300)}
 .kd-back::after{content:"";position:absolute;inset:16% 22%;border-radius:calc(var(--c)*.05);background:var(--ds-palette-brand-500)}
 .kd-card.is-up .kd-back,.kd-card:not(.is-up) .kd-face{display:none}
-.kd-rank{position:absolute;top:calc(var(--c)*.05);left:calc(var(--c)*.09);font-size:calc(var(--c)*.36);font-weight:var(--ds-weight-title);line-height:1;letter-spacing:-.06em}
+:is(.is-klondike,.is-cards) .kd-ink{position:absolute;inset:0;width:100%;height:100%;fill:currentColor}
+.kd-rank{font-family:var(--ds-font-family);font-weight:var(--ds-weight-title);letter-spacing:-.06em}
 :is(.is-klondike,.is-cards) .kd-pip{height:auto;position:absolute;top:calc(var(--c)*.08);right:calc(var(--c)*.09);width:calc(var(--c)*.27);fill:currentColor}
 :is(.is-klondike,.is-cards) .kd-mid{height:auto;position:absolute;bottom:calc(var(--c)*.16);left:50%;width:calc(var(--c)*.56);transform:translateX(-50%);fill:currentColor}
 :is(.is-klondike,.is-cards) .kd-mid.is-ace{width:calc(var(--c)*.7)}
-.kd-big{position:absolute;inset:auto 0 calc(var(--c)*.1);font-family:"Nanum Myeongjo","AppleMyungjo",serif;font-size:calc(var(--c)*.76);font-weight:700;line-height:1;text-align:center}
+.kd-big{font-family:"Nanum Myeongjo","AppleMyungjo",serif;font-weight:700;text-anchor:middle}
 .kd-card.is-under .kd-face>*,.kd-card.is-below :is(.kd-mid,.kd-big){visibility:hidden}
 .kd-ring{z-index:150;height:calc(var(--c)*var(--tall,1.4));box-shadow:0 0 0 3px var(--ds-palette-gray-0);pointer-events:none}
 .kd-ring.is-hint{box-shadow:0 0 0 4px var(--ds-palette-accent-500)}
@@ -1992,7 +1993,7 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
 .nn-on{fill:var(--ds-palette-brand-600);transform-box:fill-box;transform-origin:center}
 .nn-x{fill:none;stroke:var(--ds-palette-gray-400);stroke-width:.08;stroke-linecap:round}
 .nn-clue rect{fill:var(--ds-palette-gray-100)}
-.nn-clue text{font-family:var(--ds-font-family);font-size:.62px;font-weight:600;fill:var(--ds-text)}
+.nn-clue text{font-family:var(--ds-font-family);font-weight:600;fill:var(--ds-text)}
 .nn-clue.is-done text{fill:var(--ds-palette-gray-400)}
 .nn-clue.is-here rect{fill:var(--ds-palette-brand-100)}
 .nn-clue.is-hint rect{fill:var(--ds-palette-accent-300)}
@@ -3021,11 +3022,11 @@ input[type=time].ds-input{min-width:0;font-variant-numeric:tabular-nums}
 .yt-road{fill:none;stroke:var(--ds-palette-board-300);stroke-width:.09}
 .yt-spot{fill:var(--ds-palette-accent-50);stroke:var(--ds-palette-board-600);stroke-width:.06}
 .yt-ring{fill:none;stroke:var(--ds-palette-board-300);stroke-width:.05}
-.yt-home{font-family:var(--ds-font-family);font-size:.42px;font-weight:700;text-anchor:middle;fill:var(--ds-palette-board-600)}
+.yt-home{font-family:var(--ds-font-family);font-weight:700;text-anchor:middle;fill:var(--ds-palette-board-600)}
 .yt-man{transition:transform .14s ease-in-out}
 .yt-shade{fill:var(--ds-palette-gray-900);opacity:.25}
 .yt-in{fill:none;stroke:var(--ds-palette-gray-0);stroke-width:.05;opacity:.55}
-.yt-man text{font-family:var(--ds-font-family);font-size:.56px;font-weight:700;text-anchor:middle;fill:var(--ds-palette-gray-0)}
+.yt-man text{font-family:var(--ds-font-family);font-weight:700;text-anchor:middle;fill:var(--ds-palette-gray-0)}
 .yt-man.is-0 .yt-body{fill:var(--yt-0)}
 .yt-man.is-1 .yt-body{fill:var(--yt-1)}
 .yt-man.is-2 .yt-body{fill:var(--yt-2)}

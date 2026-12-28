@@ -17,16 +17,17 @@
 .kd-card.is-red{color:var(--ds-palette-red-600)}
 .kd-card.is-drag{transition:none;cursor:grabbing}
 .kd-card.is-drag .kd-face{box-shadow:var(--ds-shadow-press)}
-:is(.kd-face,.kd-back){position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+:is(.kd-face,.kd-back){position:absolute;inset:0;border-radius:calc(var(--c)*.09);overflow:hidden}
 .kd-face{background:var(--ds-surface);box-shadow:inset 0 0 0 1px var(--ds-palette-gray-300)}
 .kd-back{background:var(--ds-palette-brand-600);box-shadow:inset 0 0 0 calc(var(--c)*.05) var(--ds-palette-gray-0),inset 0 0 0 calc(var(--c)*.05 + 1px) var(--ds-palette-gray-300)}
 .kd-back::after{content:"";position:absolute;inset:16% 22%;border-radius:calc(var(--c)*.05);background:var(--ds-palette-brand-500)}
 .kd-card.is-up .kd-back,.kd-card:not(.is-up) .kd-face{display:none}
-.kd-rank{position:absolute;top:calc(var(--c)*.05);left:calc(var(--c)*.09);font-size:calc(var(--c)*.36);font-weight:var(--ds-weight-title);line-height:1;letter-spacing:-.06em}
+:is(.is-klondike,.is-cards) .kd-ink{position:absolute;inset:0;width:100%;height:100%;fill:currentColor}
+.kd-rank{font-family:var(--ds-font-family);font-weight:var(--ds-weight-title);letter-spacing:-.06em}
 :is(.is-klondike,.is-cards) .kd-pip{height:auto;position:absolute;top:calc(var(--c)*.08);right:calc(var(--c)*.09);width:calc(var(--c)*.27);fill:currentColor}
 :is(.is-klondike,.is-cards) .kd-mid{height:auto;position:absolute;bottom:calc(var(--c)*.16);left:50%;width:calc(var(--c)*.56);transform:translateX(-50%);fill:currentColor}
 :is(.is-klondike,.is-cards) .kd-mid.is-ace{width:calc(var(--c)*.7)}
-.kd-big{position:absolute;inset:auto 0 calc(var(--c)*.1);font-family:"Nanum Myeongjo","AppleMyungjo",serif;font-size:calc(var(--c)*.76);font-weight:700;line-height:1;text-align:center}
+.kd-big{font-family:"Nanum Myeongjo","AppleMyungjo",serif;font-weight:700;text-anchor:middle}
 .kd-card.is-under .kd-face>*,.kd-card.is-below :is(.kd-mid,.kd-big){visibility:hidden}
 .kd-ring{z-index:150;height:calc(var(--c)*var(--tall,1.4));box-shadow:0 0 0 3px var(--ds-palette-gray-0);pointer-events:none}
 .kd-ring.is-hint{box-shadow:0 0 0 4px var(--ds-palette-accent-500)}

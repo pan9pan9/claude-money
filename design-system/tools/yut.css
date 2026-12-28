@@ -9,11 +9,11 @@
 .yt-road{fill:none;stroke:var(--ds-palette-board-300);stroke-width:.09}
 .yt-spot{fill:var(--ds-palette-accent-50);stroke:var(--ds-palette-board-600);stroke-width:.06}
 .yt-ring{fill:none;stroke:var(--ds-palette-board-300);stroke-width:.05}
-.yt-home{font-family:var(--ds-font-family);font-size:.42px;font-weight:700;text-anchor:middle;fill:var(--ds-palette-board-600)}
+.yt-home{font-family:var(--ds-font-family);font-weight:700;text-anchor:middle;fill:var(--ds-palette-board-600)}
 .yt-man{transition:transform .14s ease-in-out}
 .yt-shade{fill:var(--ds-palette-gray-900);opacity:.25}
 .yt-in{fill:none;stroke:var(--ds-palette-gray-0);stroke-width:.05;opacity:.55}
-.yt-man text{font-family:var(--ds-font-family);font-size:.56px;font-weight:700;text-anchor:middle;fill:var(--ds-palette-gray-0)}
+.yt-man text{font-family:var(--ds-font-family);font-weight:700;text-anchor:middle;fill:var(--ds-palette-gray-0)}
 .yt-man.is-0 .yt-body{fill:var(--yt-0)}
 .yt-man.is-1 .yt-body{fill:var(--yt-1)}
 .yt-man.is-2 .yt-body{fill:var(--yt-2)}
