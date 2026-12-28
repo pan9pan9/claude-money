@@ -30,7 +30,7 @@ ${select('week', '일주일에 일한 시간', '<option value="more">15시간 �
     const script = `
 const TODAY=(()=>{const t=new Date();return Severance.day(t.getFullYear(),t.getMonth()+1,t.getDate())})(),two=v=>v.toLocaleString('ko-KR',{maximumFractionDigits:2})+'원',md=n=>{const p=Severance.parts(n);return p[1]+'월 '+p[2]+'일'};
 let book=null,shape='',mine=false;
-const inputs=()=>[...$('months').querySelectorAll('input')],plain=e=>Number(e.value.replace(/\\D/g,''))||0;
+const inputs=()=>[...$('months').querySelectorAll('input')],plain=e=>Number(noDot(e.value).replace(/\\D/g,''))||0;
 // 달마다 넣는 칸. 처음에는 월급을 날 수로 나눠 채워 두고, 손댄 뒤에는 그대로 둔다
 function months(last,wage){const list=Severance.spans(last+1),key=list.map(x=>x.from).join();if(key===shape&&(mine||!wage))return;if(key!==shape){const old=mine?inputs().map(e=>e.value):[];shape=key;
 $('months').innerHTML='<div class="sev-head" aria-hidden="true"><span></span><span>기본급 등</span><span>연장·야간 등</span></div>'+list.map((x,i)=>{const p=Severance.parts(x.from),q=Severance.parts(x.to),t=x.days===x.whole?p[1]+'월':p[1]+'월 '+p[2]+'~'+q[2]+'일';return '<div class="sev-month"><span>'+t+'</span><input class="ds-input" inputmode="numeric" autocomplete="off" data-money data-min="0" data-max="1000000000" aria-label="'+t+' 기본급 등" value="'+(old[i*2]||'')+'"><input class="ds-input" inputmode="numeric" autocomplete="off" data-money data-min="0" data-max="1000000000" placeholder="0" aria-label="'+t+' 연장·야간 등" value="'+(old[i*2+1]||'')+'"></div>'}).join('');if(mine)return}

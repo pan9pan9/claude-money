@@ -1,5 +1,5 @@
 // PDF 합치기·나누기·JPG·편집의 화면 없는 계산: 쪽 차례, 묶음, 번호 자리, 이어 붙이기, 서명란
-const assert = require('node:assert/strict'), { shift, drop } = require('../site/pages.js'), { runs, duplex, choose } = require('../site/merge.js'), { groups } = require('../site/split.js'), { long } = require('../site/to-image.js'), M = require('../site/page-mark.js'), E = require('../site/edit.js'), H = require('../site/hwp-edit.js'), { range } = require('../site/papers.js');
+const assert = require('node:assert/strict'), { shift, drop } = require('../site/pages.js'), { runs, duplex, choose, byName } = require('../site/merge.js'), { groups } = require('../site/split.js'), { long } = require('../site/to-image.js'), M = require('../site/page-mark.js'), E = require('../site/edit.js'), H = require('../site/hwp-edit.js'), { range, kind, safeName } = require('../site/papers.js');
 // 옮기기: 고른 것은 함께 움직이고, 끝에 닿으면 멈추고, 하나도 잃지 않는다
 const on = (...l) => x => l.includes(x), abc = [1, 2, 3, 4, 5];
 assert.deepEqual(shift(abc, on(2, 3), -1), [2, 3, 1, 4, 5]); assert.deepEqual(shift(abc, on(1, 2), -1), abc); assert.deepEqual(shift(abc, on(4, 5), 1), abc); assert.deepEqual(shift(abc, on(1, 3), 1), [2, 1, 4, 3, 5]);
@@ -10,6 +10,9 @@ const A = { a: 1 }, B = { b: 1 }, pg = (it, n) => ({ it, n }), pages = [pg(A, 1)
 assert.deepEqual(runs(pages).map(r => r.pages.length), [3, 1, 1]); assert.equal(runs([{ blank: 1 }, { blank: 1 }]).length, 2);
 const d = duplex(pages, () => ({ blank: 1 })); assert.deepEqual(d.map(p => p.blank ? 0 : p.n), [1, 2, 3, 0, 1, 0, 1]); assert.deepEqual(duplex([pg(A, 1), pg(A, 2), pg(B, 1)], () => 0).length, 3); // 짝수로 끝나면 넣지 않고, 맨 뒤에도 넣지 않는다
 const f3 = [pg(A, 1), pg(B, 1), pg(A, 3)]; assert.deepEqual(choose(f3, A, [1, 2, 3], n => pg(A, n)).map(p => (p.it === A ? 'a' : 'b') + p.n), ['a1', 'a2', 'b1', 'a3']); assert.deepEqual(choose(f3, A, [3], n => pg(A, n)).map(p => p.n), [1, 3]); assert.deepEqual(choose([pg(B, 1), pg(A, 2)], A, [1, 2], n => pg(A, n)).map(p => (p.it === A ? 'a' : 'b') + p.n), ['b1', 'a1', 'a2']);
+// 이름순: 숫자는 수로 세고, 빈 쪽은 앞 파일을 따라가고, 맥에서 온 풀린 한글도 같은 이름으로 친다
+{ const f = name => ({ name }), F = ['10장.pdf', '2장.pdf', '나.pdf', '1장.pdf', '가.pdf'.normalize('NFD'), '1장-2.pdf'].map(f), l = F.flatMap(it => [pg(it, 1), pg(it, 2)]); l.splice(4, 0, { blank: 1 }); const r = byName(l); assert.deepEqual(r.filter(p => p.blank || p.n === 1).map(p => p.blank ? '빈 쪽' : p.it.name.normalize('NFC')), ['1장.pdf', '1장-2.pdf', '2장.pdf', '빈 쪽', '10장.pdf', '가.pdf', '나.pdf']); assert.equal(r.length, l.length); assert.deepEqual(byName(r), r); }
+{ const b = s => Uint8Array.from('\0\0\0\x20ftyp' + s, c => c.charCodeAt(0)); assert.equal(kind(b('avif')), 'image'); assert.equal(kind(b('avis')), 'image'); assert.equal(kind(b('heic')), 'heic'); assert.equal(kind(b('mif1')), 'heic'); assert.equal(kind(b('mp42')), 'unknown'); assert.equal(safeName('한글이름.pdf'.normalize('NFD'), 'x'), '한글이름'); }
 // 나누기
 assert.deepEqual(groups('1-3, 5', 9, range), [[1, 2, 3], [5]]); assert.equal(groups('1-3, 12', 9, range), null); assert.equal(groups(' ', 9, range), null);
 // 이어 붙이기: 휴대폰이 그릴 수 있는 크기를 넘지 않고 쪽을 빠뜨리지 않는다

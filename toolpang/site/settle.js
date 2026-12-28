@@ -48,18 +48,26 @@
   const pensionCredit = (w, save, irp) => whole(pct(Math.min(Math.min(save, 600 * M) + irp, 900 * M), w <= 5500 * M ? 15 : 12));
   const rentCredit = (w, rent) => w > 8000 * M ? 0 : whole(pct(Math.min(rent, 1000 * M), w <= 5500 * M ? 17 : 15));
 
-  // 2026년에 뗀 4대보험. 국민연금 기준소득월액 상한이 7월에 637만 원에서 659만 원으로, 하한이 40만 원에서 41만 원으로 올랐다
-  function insured(w) {
-    const month = whole(w / 12); if (!month) return { pension: 0, health: 0 };
-    const R = Pay.RATES[2026], half = (lo, hi) => 6 * cut(whole(Math.min(hi, Math.max(lo, month)) / 1000) * 1000 * R.pension / 10000), p = Pay.pay({ month, year: 2026 });
-    return { pension: half(400000, 6370000) + half(410000, 6590000), health: 12 * (p.health + p.care + p.job) };
+  // 2026년에 월급 받은 달 수. 없거나 이상하면 12
+  const span = n => n >= 1 ? Math.min(12, Math.floor(n)) : 12;
+  // 2026년에 뗀 4대보험. 국민연금 기준소득월액 상한이 7월에 637만 원에서 659만 원으로, 하한이 40만 원에서 41만 원으로 올랐다. 열두 달이 안 되면 12월까지 다닌 것으로 본다
+  function insured(w, months) {
+    const n = span(months), late = Math.min(6, n), month = whole(w / n); if (!month) return { pension: 0, health: 0 };
+    const R = Pay.RATES[2026], half = (k, lo, hi) => k * cut(whole(Math.min(hi, Math.max(lo, month)) / 1000) * 1000 * R.pension / 10000), p = Pay.pay({ month, year: 2026 });
+    return { pension: half(n - late, 400000, 6370000) + half(late, 410000, 6590000), health: n * (p.health + p.care + p.job) };
   }
-  const ZERO = { wage: 0, spouse: 0, older: 0, younger: 0, sixty: 0, seventy: 0, disabled: 0, lone: '', born: 0, wed: 0, credit: 0, debit: 0, culture: 0, market: 0, transit: 0, rent: 0, saving: 0, lease: 0, mortgage: 0, limit: 2000 * M, annuity: 0, irp: 0, insurance: 0, own: 0, family: 0, baby: 0, me: 0, school: [], church: 0, other: 0, hometown: 0, small: 0, pension: null, health: null, paid: null };
+  const ZERO = { wage: 0, spouse: 0, older: 0, younger: 0, sixty: 0, seventy: 0, disabled: 0, lone: '', born: 0, wed: 0, credit: 0, debit: 0, culture: 0, market: 0, transit: 0, rent: 0, saving: 0, lease: 0, mortgage: 0, limit: 2000 * M, annuity: 0, irp: 0, insurance: 0, own: 0, family: 0, baby: 0, me: 0, school: [], church: 0, other: 0, hometown: 0, small: 0, pension: null, health: null, paid: null, months: 12 };
   // older = 2006~2016년생 자녀, younger = 2017년 뒤에 태어난 자녀, small = 중소기업 감면율(90·70)
+  // 한부모(제51조 제1항 제6호)와 부녀자(제3호). 부녀자는 남편 소득과 상관없이 받을 수 있어서 가족 칸만 보고 빼지 않고 조건을 알린다
+  function alone(o, income) {
+    if (o.lone === 'parent') return o.spouse ? { won: 0, why: '배우자가 있으면 한부모 공제를 받을 수 없어서 0원이에요.' } : o.older + o.younger ? { won: 100 * M, why: '배우자 없이 자녀를 키우면 소득에서 100만 원을 빼요.' } : { won: 0, why: '위에서 자녀를 넣어야 공제돼요. 지금은 0원이에요.' };
+    if (o.lone === 'woman') return income > 3000 * M ? { won: 0, why: '소득금액이 3,000만 원(월급만 받으면 총급여 약 4,147만 원)을 넘어서 0원이에요.' } : { won: 50 * M, why: '소득에서 50만 원을 빼요. 남편이 있거나, 남편이 없으면 부양가족이 있는 세대주일 때만 고르세요.' };
+    return { won: 0, why: '' };
+  }
   function settle(input) {
-    const o = { ...ZERO, ...input }, w = o.wage, auto = insured(w), pension = o.pension ?? auto.pension, health = o.health ?? auto.health;
+    const o = { ...ZERO, ...input }, w = o.wage, n = span(o.months), auto = insured(w, n), pension = o.pension ?? auto.pension, health = o.health ?? auto.health;
     const minus = earned(w), income = w - minus, kids = o.older + o.younger, heads = 1 + o.spouse + kids + o.sixty + o.seventy;
-    const lone = o.lone === 'parent' && kids ? 100 * M : o.lone === 'woman' && income <= 3000 * M ? 50 * M : 0;
+    const lone = alone(o, income).won;
     const people = heads * 150 * M + o.seventy * 100 * M + o.disabled * 200 * M + lone;
     const used = card(w, o, kids), saving = w <= 7000 * M ? pct(Math.min(o.saving, 300 * M), 40) : 0;
     const jobTax = tax => Math.min(200 * M, whole(pct(tax, o.small)));
@@ -75,15 +83,15 @@
       return { full, house, card: used.amount, over: sum - many, base, tax, cutJob, credits, total, due: up(tax - cutJob - total) };
     };
     const a = work(true), b = work(false), best = b.due < a.due ? b : a;
-    // 월급에서 미리 뗀 소득세: 넣지 않으면 간이세액표로 어림한다
+    // 월급에서 미리 뗀 소득세: 넣지 않으면 총급여를 월급 받은 달 수로 나눠 간이세액표로 어림한다
     let paid = o.paid;
-    if (paid == null) { const t = 12 * Pay.tax(whole(w / 12), heads, o.older); paid = t - jobTax(t); }
+    if (paid == null) { const t = n * Pay.tax(whole(w / n), heads, o.older); paid = t - jobTax(t); }
     // 지방소득세 차액은 홈택스 모의계산처럼 소득세 차액의 10%(10원 미만 버림). back이 0보다 크면 돌려받는다
     const gap = paid - best.due, sign = Math.sign(gap), backTax = sign * cut(Math.abs(gap)), backLocal = sign * cut(Math.abs(backTax) / 10);
     return { ...best, wage: w, minus, income, people, heads, pension, health, used, paid, local: cut(best.due / 10), backTax, backLocal, back: backTax + backLocal };
   }
   // 묶음을 넣어서 줄어든 세금(지방소득세 포함)
   function saved(input, keys) { const all = settle(input), none = settle({ ...input, ...Object.fromEntries(keys.map(k => [k, ZERO[k]])) }); return none.due + none.local - all.due - all.local; }
-  const api = { settle, saved, earned, levy, earnedCredit, card, medical, teach, gift, home, kidsCredit, pensionCredit, rentCredit, insured, ZERO };
+  const api = { settle, saved, alone, earned, levy, earnedCredit, card, medical, teach, gift, home, kidsCredit, pensionCredit, rentCredit, insured, ZERO };
   if (typeof module === 'object') module.exports = api; else root.Settle = api;
 })(globalThis);

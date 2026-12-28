@@ -1,0 +1,14 @@
+/* BMI 계산기: 눈금 막대. 내가 있는 단계만 남색 */
+.bmi-name{font-size:var(--ds-type-large);letter-spacing:0;color:var(--ds-text)}
+.bmi-bar{position:relative;margin-top:var(--ds-space-24);padding:var(--ds-space-12) 0 var(--ds-space-24)}
+.bmi-line{display:flex;gap:var(--ds-space-2);height:var(--ds-space-8)}
+.bmi-line i{flex:1 1 0;background:var(--ds-fill-press)}
+.bmi-line i:first-child{border-radius:var(--ds-radius-full) 0 0 var(--ds-radius-full)}
+.bmi-line i:last-child{border-radius:0 var(--ds-radius-full) var(--ds-radius-full) 0}
+.bmi-line .is-on{background:var(--ds-text-brand)}
+.bmi-bar b{position:absolute;top:var(--ds-space-8);width:var(--ds-space-16);height:var(--ds-space-16);border-radius:var(--ds-radius-full);background:var(--ds-star);box-shadow:0 0 0 3px var(--ds-surface);transform:translateX(-50%)}
+.bmi-bar small{position:absolute;bottom:0;font-size:var(--ds-type-tiny);color:var(--ds-text-sub);font-variant-numeric:tabular-nums;transform:translateX(-50%)}
+.bmi .result .rows{margin-top:var(--ds-space-16)}
+.bmi-sub{margin-top:var(--ds-space-24)}
+.bmi .result .bmi-rows{margin-top:var(--ds-space-8)}
+.bmi-rows .is-me :is(dt,dd){font-weight:var(--ds-weight-title);color:var(--ds-text-brand)}

@@ -24,7 +24,7 @@ const TOOLS = [
   ['/pdf-password', 'PDF 비밀번호 해제·설정', '아는 비밀번호로 풀거나 새로 걸기', 'PDF·한글파일', 'locked', 'pdf 비밀번호 풀기 없애기 제거 삭제 암호 잠금 해제 설정 걸기 암호화 보안 모바일 아이폰 명세서 급여명세서'],
   ['/pdf-to-word', 'PDF 워드 변환', '표와 문단을 살려 고칠 수 있는 파일로', 'PDF·한글파일', 'word', 'pdf word docx doc 문서 변환기 워드로 바꾸기 편집 수정 텍스트 추출 글자 표 피디에프'],
   ['/pdf-to-jpg', 'PDF JPG 변환', 'PDF와 한글 파일을 그림으로', 'PDF·한글파일', 'image', 'pdf 이미지 png 사진 그림 변환 고화질 캡처 hwp hwpx 한글'],
-  ['/salary', '2027 연봉 실수령액 계산기', '연봉이나 월급을 넣으면 통장에 들어오는 돈', '급여·세금', 'pay', '실수령액 계산기 연봉 월급 세후 세전 실수령 급여 4대보험 국민연금 건강보험 장기요양 고용보험 소득세 간이세액표 공제 연봉표 최저임금'],
+  ['/salary', '2027 연봉 실수령액 계산기', '연봉이나 월급을 넣으면 통장에 들어오는 돈', '급여·세금', 'pay', '실수령액 계산기 역산 거꾸로 세후 월급으로 연봉 연봉 월급 세후 세전 실수령 급여 4대보험 국민연금 건강보험 장기요양 고용보험 소득세 간이세액표 공제 연봉표 최저임금'],
   ['/year-end-tax', '연말정산 계산기 2026년 귀속', '카드·월세·의료비를 넣으면 돌려받을 돈', '급여·세금', 'back', '2027 연말정산 환급금 미리보기 모의계산 홈택스 국세청 간소화 13월의 월급 소득공제 세액공제 신용카드 체크카드 의료비 교육비 월세 연금저축 irp 부양가족 인적공제 기부금 고향사랑 결정세액 총급여 엑셀 양식 자동계산'],
   ['/annual-leave', '연차 계산기', '입사일을 넣으면 남은 연차와 다음 연차', '급여·세금', 'leave', '연차 발생 기준 연차 개수 회계연도 입사일 기준 월차 1년 미만 연차수당 퇴사 연차 정산 휴가 관리대장 엑셀 양식 직원 근태 annual leave 2027'],
   ['/weekly-holiday-pay', '주휴수당 계산기 2027', '알바 주휴수당과 예상 월급', '급여·세금', 'clock', '주휴수당 포함 시급 알바 월급 계산기 최저시급 최저임금 급여 야간수당 연장수당 15시간 미만 결근 단시간 근로자 요일별 근무시간 4대보험 3.3 실수령액 2026'],
@@ -69,7 +69,7 @@ const TOOLS = [
   ['/calendar', '2027 달력 만들기', '공휴일이 든 달력을 PDF·엑셀·한글파일로', '달력·글·QR', 'cal', '2027년 달력 무료 다운로드 공휴일 대체공휴일 음력 절기 인쇄 출력 a4 a3 pdf 엑셀 한글파일 hwp 이미지 사진 달력 제작 탁상 벽걸이 월별 연간 일정표 플래너'],
   ['/remove-background', '사진 배경 지우기', '원본 크기 그대로, 여러 장도 한꺼번에', '사진·동영상', 'cut', '배경 제거 누끼 따기 배경 없애기 투명 png 흰 배경 증명사진 배경색 바꾸기 상품 사진 사이트 무료 고화질 remove bg'],
   ['/photo-merge', '사진 합치기', '이어 붙이거나 격자로, 캡처는 겹친 곳을 빼고', '사진·동영상', 'join', '사진 이어붙이기 이어 붙이기 여러장 한장으로 콜라주 분할 격자 카톡 캡처 스크린샷 이어붙이기 세로 가로 긴 이미지 사이트 무료 어플'],
-  ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞추고, HEIC·PNG는 JPG로', '사진·동영상', 'photo', '증명사진 여권사진 반명함 크기 조절 자르기 압축 원서접수 heic jpg png webp avif 변환 바꾸기 확장자 픽셀 여러장 일괄 이미지 200kb 100kb 50kb'],
+  ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞추고, HEIC·PNG는 JPG로', '사진·동영상', 'photo', '사진 크기 줄이기 사이즈 줄이기 증명사진 여권사진 반명함 크기 조절 자르기 압축 원서접수 heic jpg png webp avif 변환 바꾸기 확장자 픽셀 여러장 일괄 이미지 200kb 100kb 50kb'],
   ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '달력·글·QR', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
   ['/special-characters', '특수문자 모음', '누르면 바로 복사, 이모티콘과 글 꾸미기까지', '달력·글·QR', 'special', '특수문자 특수기호 표 복사 붙여넣기 하트 별 화살표 체크 동그라미 숫자 원문자 괄호 도형 단위 제곱미터 전화 이모티콘 이모지 표정 텍스트 카오모지 인스타 글씨체 변환 꾸미기 단축키 한자 키 문자표 가운뎃점 당구장'],
   ['/qr-code', 'QR코드 만들기', '링크·와이파이·명함 QR, 유효기간 없음', '달력·글·QR', 'qr', 'qr 큐알코드 생성기 링크 url 와이파이 wifi 명함 연락처 로고 메뉴판 인쇄 svg'],
@@ -100,7 +100,7 @@ const ICONS = {
   mark: '<path d="m9 11-5 5v3h5l3-3"/><path d="m9 11 8-8 4 4-9 9z"/><path d="M14 21h7"/>', hide: '<rect x="3" y="7" width="18" height="10" rx="1" fill="currentColor"/>',
   pen: '<path d="M17 3a2.800 2.800 0 1 1 4 4L7.500 20.500 2 22l1.500-5.500z"/><path d="m15 5 4 4"/>', sign: '<path d="M3 16c3-8 6-12 7-9s-4 9-2 9 3-5 5-5 0 4 2 4 2-1 5-1"/><path d="M3 21h18"/>',
   picture: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m21 16-5-5L6 20"/>',
-  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>', redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>', minus: '<path d="M5 12h14"/>', trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 13h10l1-13"/>',
+  sort: '<path d="M4 7h10M4 12h7M4 17h4"/><path d="M18 6v12"/><path d="m15 15 3 3 3-3"/>', undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>', redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>', minus: '<path d="M5 12h14"/>', trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 13h10l1-13"/>',
   clock: '<path d="M16 14v2.2l1.6 1"/><path d="M16 2v4"/><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M3 10h5"/><path d="M8 2v4"/><circle cx="16" cy="16" r="6"/>',
   up: '<path d="m18 15-6-6-6 6"/>',
   turn: '<path d="M21 12a9 9 0 1 1-9-9c2.520 0 4.930 1 6.740 2.740L21 8"/><path d="M21 3v5h-5"/>',
@@ -196,8 +196,11 @@ const ART = {
 for (const m of MORE) ART[m.tool[4]] ??= m.art;
 // 도구 한 칸. find는 첫 화면에서 찾을 때 쓰는 말을 붙인다
 const art = (n, cls = '', size = 32) => { if (!ART[n]) throw new Error('도구 그림 없음: ' + n); return `<img class="tool-icon${cls}" src="/i/${ART[n]}.svg" width="${size}" height="${size}" alt="">`; };
-const link = (t, find = false) => `<li${find ? ` data-s="${[t[1], t[2], t[3].includes('·') ? '' : t[3], t[5]].join(' ').replace(/\s/g, '').toLowerCase()}"` : ''}><a class="tool" href="${t[0]}">${art(t[4])}<span class="tool-body"><strong>${t[1].replaceAll('·', '\u2060·<wbr>')}</strong></span></a></li>`;
+const link = (t, find = false) => `<li${find ? ` data-n="${t[1]}" data-g="${t[3]}" data-s="${[t[2], t[3].includes('·') ? '' : t[3], t[5]].join(' ')}"` : ''}><a class="tool" href="${t[0]}">${art(t[4])}<span class="tool-body"><strong>${t[1].replaceAll('·', '\u2060·<wbr>')}</strong></span></a></li>`;
 const GROUPS = [...new Set(TOOLS.map(t => t[3]))];
+// 이어서 쓸 만한 도구. 직접 고른 것(near.js, pages의 near)이 먼저고, 없으면 같은 묶음에서
+const NEAR = require('./near.js'); for (const m of MORE) if (m.near) NEAR[m.tool[0]] = m.near;
+for (const [k, L] of Object.entries(NEAR)) for (const u of [k, ...L]) if (!TOOLS.some(t => t[0] === u) || L.includes(k) || new Set(L).size !== L.length) throw new Error(`near.js ${k}: ${u}`);
 const field = (id, label, control, hint = '') => `<div class="ds-field ds-field--full"><div class="ds-field-label-row"><label class="ds-field-label" for="${id}">${label}</label></div>${control}${hint}</div>`;
 // 이름 끝의 (원), (KB) 같은 단위는 칸 안 오른쪽에 보인다. 원은 1,000처럼 쉼표를 찍는다
 const number = (id, label, attrs, chips = [], after = '') => {
@@ -254,7 +257,7 @@ const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js
   const at = tool ? body.indexOf('<div class="prose') : -1; if (tool && at < 0) throw new Error(file + ': 설명글(.prose)이 없어요');
   const far = t => Math.abs(GROUPS.indexOf(t[3]) - GROUPS.indexOf(tool[3])); // 같은 묶음 먼저, 그다음 옆 묶음
   const next = t => tool[3] === '게임' ? (TOOLS.indexOf(t) - TOOLS.indexOf(tool) + TOOLS.length) % TOOLS.length : 0; // 게임은 수가 많아서 내 다음 것부터 돌아가며
-  const side = () => `<aside class="side"><h2>다른 도구</h2><ul class="tools">${TOOLS.filter(t => t !== tool).sort((a, b) => far(a) - far(b) || next(a) - next(b)).slice(0, 5).map(t => link(t)).join('')}</ul></aside>`;
+  const side = () => `<aside class="side"><h2>다른 도구</h2><ul class="tools">${(NEAR[url] ? NEAR[url].map(u => TOOLS.find(t => t[0] === u)) : TOOLS.filter(t => t !== tool).sort((a, b) => far(a) - far(b) || next(a) - next(b)).slice(0, 5)).map(t => link(t)).join('')}</ul></aside>`;
   const head = `<h1>${tool ? tool[1] : title}</h1>${tool ? `<button type="button" class="ds-button ds-button--ghost star" id="star" data-url="${url}" aria-pressed="false" title="즐겨찾기" aria-label="즐겨찾기">${icon('star', 'medium')}</button>` : ''}`;
   const main = home ? body : tool ? `<div class="wrap"><div class="page-head${/-edit$|^\/(resume|resignation|power-of-attorney|cover-letter|quotation|iou|omok|sudoku|chess|special-characters|keyboard-test)$/.test(url) || tool[3] === '게임' || SHARED.includes(url) || MORE.some(m => m.app && m.tool[0] === url) ? ' is-app' : ''}">${head}</div>${body.slice(0, at)}<div class="below"><div>${body.slice(at)}</div>${side()}</div></div>`
     : `<div class="wrap"><div class="page-head is-read-head">${head}</div><div class="prose is-read">${body}</div></div>`;
@@ -269,8 +272,10 @@ const $=id=>document.getElementById(id),won=n=>n.toLocaleString('ko-KR')+'원';
 const row=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>',rows=h=>'<dl class="rows">'+h+'</dl>';
 const main=(k,v)=>'<p class="result-label">'+k+'</p><p class="result-value">'+v+'</p>';
 const warn=t=>'<div class="ds-banner"><p class="ds-banner__message">'+t+'</p></div>';
-const num=id=>{const e=$(id);if(e.dataset.money===undefined)return e.value!==''&&e.checkValidity()?Number(e.value):null;const s=e.value.replace(/[,\\s]/g,''),n=Number(s);return /^\\d+$/.test(s)&&n>=e.dataset.min&&n<=e.dataset.max?n:null};
-const tidy=()=>{document.querySelectorAll('[data-money]').forEach(e=>{const d=e.value.replace(/\\D/g,'').replace(/^0+(?=\\d)/,''),v=d?Number(d).toLocaleString('ko-KR'):'';if(v===e.value)return;const left=e.value.slice(0,e.selectionStart).replace(/\\D/g,'').length;e.value=v;if(e===document.activeElement){let i=0,n=0;while(i<v.length&&n<left)if(v[i++]!==',')n++;e.setSelectionRange(i,i)}});
+const DOT=/^([^.]*\\d)(\\.\\d*)(?=\\D*$)/,noDot=s=>s.replace(DOT,'$1'); // 금액의 소수점 아래는 버린다. 치는 동안에는 칸에 보이고, 칸을 나가면 지운다
+const tooMuch=id=>Number(noDot($(id).value).replace(/\\D/g,''))>Number($(id).dataset.max); // 금액이 칸의 한도를 넘었는지
+const num=id=>{const e=$(id);if(e.dataset.money===undefined)return e.value!==''&&e.checkValidity()?Number(e.value):null;const s=noDot(e.value).replace(/[,\\s]/g,''),n=Number(s);return /^\\d+$/.test(s)&&n>=e.dataset.min&&n<=e.dataset.max?n:null};
+const tidy=()=>{document.querySelectorAll('[data-money]').forEach(e=>{const tail=e===document.activeElement?DOT.exec(e.value)?.[2]||'':'',d=noDot(e.value).replace(/\\D/g,'').replace(/^0+(?=\\d)/,''),v=d?Number(d).toLocaleString('ko-KR')+tail:'';if(v===e.value)return;const left=e.value.slice(0,e.selectionStart).replace(tail?/[^\\d.]/g:/\\D/g,'').length;e.value=v;if(e===document.activeElement){let i=0,n=0;while(i<v.length&&n<left)if(v[i++]!==',')n++;e.setSelectionRange(i,i)}});
 document.querySelectorAll('[data-for]').forEach(b=>b.setAttribute('aria-pressed',$(b.dataset.for).value.replace(/,/g,'')===b.dataset.value));
 document.querySelectorAll('[data-seg]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===$(g.dataset.seg).value)))};
 document.querySelectorAll('[data-seg] button').forEach(b=>b.addEventListener('click',()=>{const e=$(b.parentNode.dataset.seg);e.value=b.dataset.v;['input','change'].forEach(t=>e.dispatchEvent(new Event(t,{bubbles:true})))}));
@@ -281,7 +286,7 @@ const RATE=new Date().getFullYear()>=2027?2:3;
 const copyBtn=(b,t)=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(t);b.textContent='복사됨'}catch(e){b.textContent='복사 실패'}setTimeout(()=>b.textContent='복사',1500)});
 const bad=t=>{$('r').innerHTML='<p>'+t+'</p>'};
 ${script}
-document.querySelector('form')?.addEventListener('input',()=>{tidy();run()});addEventListener('pageshow',tidy);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
+document.querySelector('form')?.addEventListener('input',()=>{tidy();run()});addEventListener('pageshow',tidy);addEventListener('focusout',e=>{if(e.target.dataset?.money!==undefined)setTimeout(tidy)});document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;tidy();run()}));tidy();run();
 </script>` : ''}${COUNT}</body></html>
 `);
@@ -295,14 +300,14 @@ const dropzone = (what, accept, many, n) => `<label class="drop" id="drop"><inpu
 page('index.html', '한글파일·PDF·사진·동영상·서식 무료 도구 모음', '한글파일과 PDF를 고치고 바꾸고, 사진 배경을 지우고, 동영상 용량을 줄이고, 이력서와 견적서를 만들어요. 연봉 계산기, 대진표, 사다리타기도 있어요. 설치와 가입 없이 무료이고 파일은 기기 밖으로 나가지 않아요.',
   `<div class="wrap home"><section class="hello"><h1>무엇을 도와드릴까요?</h1><form role="search"><span class="search">${icon('find')}<input class="ds-input ds-input--large" id="find" type="search" aria-label="도구 검색" placeholder="예: 합치기, 3.3, 알레르기" autocomplete="off"></span></form></section>
 <section class="group" id="mine" hidden><div><h2>내 도구</h2><button type="button" class="ds-button ds-button--ghost ds-button--small" id="mine-clear">최근 기록 지우기</button></div><ul class="tools"></ul></section><template id="mine-star"><span class="starred" role="img" aria-label="즐겨찾기">${icon('star', 'small')}</span></template>
-<p id="none" role="status"></p>${GROUPS.map(g => `<section class="group"><h2>${g}</h2><ul class="tools">${TOOLS.filter(t => t[3] === g).map(t => link(t, true)).join('')}</ul></section>`).join('')}</div>`, `
-function run(){const w=$('find').value.toLowerCase().replace(/[ㄱ-ㅎㅏ-ㅣ]+$/,'').split(' ').filter(Boolean);let n=0;
-$('mine').hidden=w.length>0||!!$('mine').dataset.none;
-document.querySelectorAll('.group:not(#mine)').forEach(g=>{let k=0;g.querySelectorAll('li').forEach(li=>{li.hidden=!w.every(x=>li.dataset.s.includes(x));if(!li.hidden)k++});g.hidden=!k;n+=k});
-$('none').textContent=n?'':'맞는 도구가 없어요. 다른 말로 찾아보세요.'}
+<p id="none" role="status"></p><section class="group" id="found" aria-live="polite" hidden><h2>찾은 도구</h2><ul class="tools"></ul></section>${GROUPS.map(g => `<section class="group"><h2>${g}</h2><ul class="tools">${TOOLS.filter(t => t[3] === g).map(t => link(t, true)).join('')}</ul></section>`).join('')}</div>`, `
+const tools=[...document.querySelectorAll('.group:not(#mine):not(#found) li')],groups=[...document.querySelectorAll('.group:not(#mine):not(#found)')],find=Find.ready(tools.map(li=>({name:li.dataset.n,group:li.dataset.g,words:li.dataset.s})));
+function run(){const L=find($('find').value);$('mine').hidden=!!L||!!$('mine').dataset.none;groups.forEach(g=>{g.hidden=!!L});$('found').hidden=!L||!L.length;
+$('found').querySelector('ul').replaceChildren(...(L||[]).map(i=>tools[i].cloneNode(true)));$('none').textContent=L&&!L.length?'맞는 도구가 없어요. 다른 말로 찾아보세요.':''}
+document.querySelector('form').addEventListener('submit',()=>{const a=$('found').querySelector('a');if(a&&!$('found').hidden)location.href=a.href});
 addEventListener('pageshow',run);
 // 전에 첫 화면에서 파일을 넘기던 보관함. 남아 있는 파일이 없게 지운다
-try{indexedDB.deleteDatabase('toolpang')}catch(e){}`);
+try{indexedDB.deleteDatabase('toolpang')}catch(e){}`, '<script src="/find.js"></script>');
 
 // 편집기 머리줄: 파일 열기, 파일 이름, 되돌리기, 저장
 const small = (id, label, i, attrs = '') => `<button type="button" class="ds-button ds-button--ghost file-act" id="${id}" title="${label}" aria-label="${label}" ${attrs}>${icon(i, 'medium')}</button>`;
@@ -354,7 +359,7 @@ page('hwp-to-pdf.html', '한글파일 PDF 변환 무료 - 한글 PDF로 바꾸�
 const LIMITS = on => [[0, '제한 없음'], [3, '3MB'], [5, '5MB'], [10, '10MB'], [20, '20MB'], ['own', '직접 입력']].map(([v, t]) => `<option value="${v}"${v === on ? ' selected' : ''}>${t}</option>`).join('');
 // 쪽 번호의 자리와 모양(page-mark.js). 합치기와 편집이 함께 쓴다
 const NUMBERS = id => select(id + '-at', '번호 자리', [['bc', '아래 가운데'], ['br', '아래 오른쪽'], ['bo', '아래 바깥쪽 (양면)'], ['tc', '위 가운데'], ['tr', '위 오른쪽'], ['to', '위 바깥쪽 (양면)']].map(([v, t]) => `<option value="${v}">${t}</option>`).join('')).replace(' is-list', ' is-wrap') + select(id + '-form', '번호 모양', '<option value="n">1</option><option value="dash">- 1 -</option><option value="of">1 / 10</option>') + check(id + '-skip', '첫 쪽(표지)은 빼기');
-page('pdf-merge.html', 'PDF 합치기 무료 - 사진 JPG·한글파일 병합, 용량 줄이기', 'PDF, 사진(JPG), 한글파일을 한 번에 넣어 하나의 PDF로 합쳐요. 5MB, 10MB처럼 제출 용량에 맞춰 줄이고, 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('한글 파일, PDF, 사진을', DOCS, true, 'files')}<div class="merge-body"><div class="merge-head" id="views" hidden><div class="seg" role="group" aria-label="보기" style="--n:2"><button type="button" data-view="file" aria-pressed="true">파일로 보기</button><button type="button" data-view="page" aria-pressed="false">쪽으로 보기</button></div>${small('undo-file', '되돌리기', 'undo', 'hidden')}</div>
+page('pdf-merge.html', 'PDF 합치기 무료 - 사진 JPG·한글파일 병합, 용량 줄이기', 'PDF, 사진(JPG), 한글파일을 한 번에 넣어 하나의 PDF로 합쳐요. 5MB, 10MB처럼 제출 용량에 맞춰 줄이고, 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('한글 파일, PDF, 사진을', DOCS, true, 'files')}<div class="merge-body"><div class="merge-head" id="views" hidden><div class="seg" role="group" aria-label="보기" style="--n:2"><button type="button" data-view="file" aria-pressed="true">파일로 보기</button><button type="button" data-view="page" aria-pressed="false">쪽으로 보기</button></div><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="by-name" title="파일 이름 순서로 놓기" hidden>${icon('sort')}이름순</button>${small('undo-file', '되돌리기', 'undo', 'hidden')}</div>
 <ul class="files" id="list"></ul><div id="board" hidden>${pageTools([['all', '모두 고르기', 'all'], ['up', '앞으로', 'left'], ['down', '뒤로', 'forward'], ['turn', '돌리기', 'turn'], ['drop', '빼기', 'close'], ['blank', '빈 쪽', 'page'], ['undo', '되돌리기', 'undo']])}<p class="page-say" id="grid-say"></p><ul class="pages" id="grid"></ul></div></div><div id="errs"></div></div>
 <section class="panel result stack is-sticky" aria-label="PDF 만들기"><p class="panel-title" id="sum"></p><div><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="go" disabled>합쳐서 저장</button><p id="status" role="status"></p></div>${sendable(saved())}${opts('용량 제한·쪽 번호·파일 이름', `${select('limit', '제출 용량 제한', LIMITS(10))}<div id="own" hidden>${number('mb', '용량 (MB)', 'inputmode="decimal" min="0.1" max="500" step="any" value="2"')}</div>
 <div class="checks">${check('num', '쪽 번호 넣기')}${check('duplex', '양면 인쇄용 빈 쪽 넣기')}</div><div class="stack" id="num-set" hidden>${NUMBERS('num')}</div>
@@ -366,6 +371,7 @@ ${select('fit', '사진 넣는 방법', '<option value="a4" selected>여백 두�
 <h2>용량은 어떻게 줄이나요?</h2><p>먼저 안에 든 사진의 화질만 낮추고 글자는 그대로 둬요. 그래도 크면 PDF 쪽을 그림으로 바꿔 줄여요. 이때는 글자를 선택할 수 없어서 알려드려요.</p>
 <h2>필요한 쪽만 골라서 합칠 수 있나요?</h2><p>네. 파일 옆의 '쪽 고르기'를 누르고 쓸 쪽을 고르세요. 1-3, 5처럼 번호로 써도 돼요.</p>
 <h2>쪽 순서도 바꿀 수 있나요?</h2><p>네. '쪽으로 보기'에서 쪽을 끌어 옮기세요. 휴대폰에서는 잠깐 누르고 있으면 끌려요. 돌리기와 빼기도 여기서 해요.</p>
+<h2>채워 넣은 신청서나 책갈피도 그대로 합쳐지나요?</h2><p>칸에 채운 글자, 책갈피, 차례 링크는 그대로 남아요. 다만 합친 파일에서는 칸을 눌러 새로 채울 수 없으니 먼저 다 채우고 합치세요.</p>
 <h2>한글 파일도 되나요?</h2><p>네. hwp와 hwpx를 그대로 넣으면 PDF로 바꿔서 합쳐요. 글꼴이 조금 달라 보일 수 있으니 완성된 파일을 확인하세요.</p>
 <h2>양면으로 인쇄할 때 다음 파일이 뒷면에 찍히지 않게 하려면요?</h2><p>'양면 인쇄용 빈 쪽 넣기'를 켜세요. 홀수 쪽으로 끝난 파일 뒤에 빈 쪽을 넣어 다음 파일이 새 종이에서 시작해요.</p>
 <h2>아이폰 사진도 되나요?</h2><p>네. HEIC 사진도 바로 넣으면 돼요.</p>
@@ -691,7 +697,8 @@ ${pageGo}
 <h2>돌린 방향 그대로 저장되나요?</h2><p>네. 쪽을 고르고 '돌리기'를 누른 뒤 저장하면 다음에 열어도 그 방향으로 보여요.</p>
 <h2>1~3쪽, 4~7쪽처럼 원하는 묶음으로 나눌 수 있나요?</h2><p>네. '쪽 번호로 고르기'를 펼치고 1-3, 4-7이라고 쓰면 '묶음마다 따로 저장'이 나와요.</p>
 <h2>쪽 순서는 어떻게 바꾸나요?</h2><p>쪽을 끌어서 옮기세요. 휴대폰에서는 잠깐 누르고 있으면 끌려요. 여러 쪽을 골라 두면 함께 움직여요.</p>
-<h2>화질이 나빠지나요?</h2><p>아니요. 원래 쪽을 그대로 옮겨서 글자와 그림이 똑같아요. 일부 보호된 PDF만 그림으로 바뀌고, 그때는 알려 드려요.</p>
+<h2>화질이 나빠지나요?</h2><p>아니요. 원래 쪽을 그대로 옮겨서 글자와 그림이 똑같아요. 일부 PDF만 그림으로 바뀌고, 그때는 알려 드려요.</p>
+<h2>지운 쪽의 내용이 파일 안에 남나요?</h2><p>아니요. 고르지 않은 쪽의 글자와 그림, 서식 칸에 적은 값까지 파일에서 빼요. 남은 쪽의 서식 칸은 적은 글자 그대로 보이지만, 눌러서 새로 채울 수는 없어요.</p>
 <h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 처리해요.</p>
 <h2>나눈 PDF를 다시 합칠 수 있나요?</h2><p>네. <a href="/pdf-merge">PDF 합치기</a>에 넣으면 돼요.</p>`)}</div>`, `const run=()=>{};Papers.split();`, '<script src="/papers.js"></script><script src="/pages.js"></script><script src="/split.js"></script>');
 const tool = (t, label, i) => `<button type="button" class="ds-button ds-button--ghost tool-btn" data-tool="${t}" aria-pressed="false">${icon(i, 'medium')}<span>${label}</span></button>`;
@@ -1086,9 +1093,10 @@ page('photo-resize.html', '사진 용량 줄이기 - 증명사진 50KB·100KB·2
   const list = []; for (let y = 24e6; y <= 2e8; y += y < 6e7 ? 1e6 : y < 1e8 ? 2e6 : 1e7) list.push(y);
   const tr = y => { const o = { month: S.monthly(y), free: 200000 }, a = S.pay({ ...o, year: 2027 }), b = S.pay({ ...o, year: 2026 }), d = a.net - b.net; return `<tr${y % 5e6 && y !== 24e6 || y > 1e8 && y % 5e7 ? '' : ' class="is-main"'}><td><button type="button" data-pay="${y}">${man(y)}</button></td><td>${n(a.month)}</td><td>${n(a.total)}</td><td><strong>${n(a.net)}</strong></td><td>${d > 0 ? '+' : d < 0 ? '−' : ''}${n(Math.abs(d))}</td></tr>`; };
   const people = Array.from({ length: 11 }, (_, i) => `<option value="${i + 1}">${i ? `${i + 1}명` : '1명 (나만)'}</option>`).join(''), kids = Array.from({ length: 11 }, (_, i) => `<option value="${i}">${i ? i + '명' : '없음'}</option>`).join('');
-  page('salary.html', '2027 연봉 실수령액 계산기·실수령액 표 - 4대보험, 세금 뗀 월급', '연봉이나 월급을 넣으면 2027년 4대보험과 세금을 뗀 월 실수령액이 바로 나와요. 연봉 2,400만 원부터 2억 원까지 실수령액 표와 2026년보다 줄어든 금액도 볼 수 있어요.', `<form class="calc"><div class="panel stack">${select('by', '무엇으로 계산할까요?', '<option value="year">연봉</option><option value="month">월급</option>')}
+  page('salary.html', '2027 연봉 실수령액 계산기·실수령액 표 - 4대보험, 세금 뗀 월급', '연봉이나 월급을 넣으면 2027년 4대보험과 세금을 뗀 월 실수령액이 바로 나와요. 연봉 2,400만 원부터 2억 원까지 실수령액 표와 2026년보다 줄어든 금액도 볼 수 있어요.', `<form class="calc"><div class="panel stack">${select('by', '무엇으로 계산할까요?', '<option value="year">연봉</option><option value="month">월급</option><option value="net">실수령액</option>')}
 <div data-by="year">${number('year', '연봉 (원)', 'inputmode="numeric" min="1000000" max="10000000000" value="40000000"', [[30000000, '3,000만'], [40000000, '4,000만'], [50000000, '5,000만'], [60000000, '6,000만']])}</div>
 <div data-by="month" hidden>${number('month', '세전 월급 (원)', 'inputmode="numeric" min="100000" max="1000000000" value="3000000"', [[2236300, '최저임금'], [2500000, '250만'], [3000000, '300만'], [4000000, '400만']])}</div>
+<div data-by="net" hidden>${number('net', '한 달에 받고 싶은 실수령액 (원)', 'inputmode="numeric" min="100000" max="500000000" value="3000000"', [[2500000, '250만'], [3000000, '300만'], [4000000, '400만'], [5000000, '500만']])}</div>
 <details class="faq"><summary>비과세·부양가족 바꾸기${icon('down', 'small')}</summary><div class="stack">${number('free', '비과세 금액, 한 달 (원)', 'inputmode="numeric" min="0" max="100000000" value="200000"', [[0, '없음'], [200000, '식대 20만']])}
 <div class="two">${select('family', '부양가족 (나 포함)', people)}${select('kids', '그중 8~20세 자녀', kids)}</div>${select('retire', '퇴직금', '<option value="">따로 받아요</option><option value="1">연봉에 들어 있어요</option>')}${select('share', '소득세 떼는 비율', '<option value="80">80%</option><option value="100" selected>100%</option><option value="120">120%</option>')}${select('job', '고용보험', '<option value="9">지금 0.9%</option><option value="10">인상안 1.0%</option>')}</div></details>
 <p class="peek" id="peek" aria-hidden="true"></p></div>
@@ -1096,21 +1104,22 @@ page('photo-resize.html', '사진 용량 줄이기 - 증명사진 50KB·100KB·2
 <div class="prose is-table is-pay"><h2>2027년 연봉 실수령액 표</h2><p class="hint">혼자, 식대 20만 원 기준이에요. 연봉을 누르면 자세히 나와요.</p><table class="is-long"><thead><tr><th scope="col">연봉</th><th scope="col">세전 월급</th><th scope="col">떼는 돈</th><th scope="col">월 실수령액</th><th scope="col">2026년보다</th></tr></thead><tbody>${list.map(tr).join('')}</tbody></table><button type="button" class="ds-button ds-button--medium ds-button--secondary long-more" data-long>${list.length}줄 모두 보기</button></div>
 <div class="prose">${fold(`<h2>연봉은 그대로인데 왜 실수령액이 줄었나요?</h2><p>2027년 1월부터 국민연금을 월급의 4.75%에서 5%로, 장기요양보험을 건강보험료의 13.14%에서 13.90%로 더 떼요. 세전 월급 300만 원에 식대 20만 원이면 한 달에 ${n(S.pay({ month: 3e6, free: 2e5, year: 2026 }).net - S.pay({ month: 3e6, free: 2e5 }).net)}원 줄어요.</p>
 <h2>2027년 4대보험은 몇 %를 떼나요?</h2><p>국민연금 5%, 건강보험 3.595%, 장기요양보험은 건강보험료의 13.90%, 고용보험 0.9%예요. 같은 금액을 회사도 내요. 국민연금은 월급 659만 원까지만 계산해서 한 달 329,500원이 가장 많아요(2027년 6월까지).</p>
-<h2>고용보험은 0.9%인가요, 1.0%인가요?</h2><p>2026년 12월 26일에 확인한 기준은 0.9%예요. 2027년부터 1.0%로 올리는 시행령 개정안이 입법예고됐지만, 확정됐다는 발표는 아직 찾지 못했어요. '더 고르기'에서 바꿔 비교할 수 있어요.</p>
-<h2>2027년 최저임금 실수령액은 얼마인가요?</h2><p>시급 10,700원, 주 40시간이면 세전 월급은 2,236,300원이에요. 혼자이고 비과세가 없으면 실수령액은 약 ${n(S.pay({ month: 2236300 }).net)}원이에요.</p>
+<h2>고용보험은 0.9%인가요, 1.0%인가요?</h2><p>2026년 12월 26일에 확인한 기준은 0.9%예요. 2027년부터 1.0%로 올리는 시행령 개정안이 입법예고됐지만, 확정됐다는 발표는 아직 찾지 못했어요. '비과세·부양가족 바꾸기'에서 바꿔 비교할 수 있어요.</p>
+<h2>2027년 최저임금 실수령액은 얼마인가요?</h2><p>시급 10,700원, 주 40시간이면 세전 월급은 2,236,300원이에요. 혼자이고 비과세가 없으면 실수령액은 약 ${n(S.pay({ month: 2236300 }).net)}원, 그 안에 식대 20만 원이 들어 있으면 약 ${n(S.pay({ month: 2236300, free: 2e5 }).net)}원이에요. 시급이 다르거나 일하는 시간이 짧으면 <a href="/weekly-holiday-pay">주휴수당 계산기</a>에서 월급부터 보세요.</p>
+<h2>세후 300만 원을 받으려면 연봉이 얼마여야 하나요?</h2><p>혼자이고 식대 20만 원이 들어 있으면 세전 월급 ${n(S.grossFor(3e6, { free: 2e5 }))}원, 연봉으로는 ${n(S.grossFor(3e6, { free: 2e5 }) * 12)}원이에요. 위에서 '실수령액'을 고르면 다른 금액도 거꾸로 계산해 드려요.</p>
 <h2>비과세 금액에는 무엇을 넣나요?</h2><p>월급 안에 들어 있는 비과세 금액이에요. 식대는 한 달 20만 원까지예요. 급여명세서의 비과세 칸을 보고 넣으세요.</p>
-<h2>부양가족은 누구를 세나요?</h2><p>나와, 연 소득 100만 원 이하인 배우자와 가족이에요. 자녀는 '부양가족'에 넣고, 8~20세라면 '그중 8~20세 자녀'에도 넣으세요.</p>
+<h2>부양가족은 누구를 세나요?</h2><p>나와, 연 소득 300만 원 이하인 배우자와 가족이에요. 월급만 받는 가족은 총급여 750만 원까지예요. 2027년부터 100만 원(총급여 500만 원)에서 올랐어요. 자녀는 '부양가족'에 넣고, 8~20세라면 '그중 8~20세 자녀'에도 넣으세요.</p>
 <h2>실제 월급과 왜 다른가요?</h2><p>국민연금과 건강보험은 회사가 신고한 지난 소득으로 떼는 때가 많고, 4월에는 건강보험료 정산이 있어요. 상여금, 노조비, 회사 대출 같은 공제는 계산하지 않았어요. 소득세는 연말정산에서 다시 맞춰요. 돌려받을 돈은 <a href="/year-end-tax">연말정산 계산기</a>에서 볼 수 있어요.</p>
 <p class="note">소득세는 소득세법 시행령 별표 2 근로소득 간이세액표(2026년 2월 27일 개정) 금액이고, 지방소득세는 소득세의 10%예요. 10원 미만은 버려요. 새 간이세액표가 나오면 1월 뒤 금액이 달라질 수 있어요.</p>`)}</div>`, `
 const DOWN=${JSON.stringify(icon('down', 'small'))};
 $('kids').addEventListener('input',()=>{$('family').value=Math.min(11,Math.max($('family').value,Number($('kids').value)+1))});$('family').addEventListener('input',()=>{$('kids').value=Math.min($('kids').value,$('family').value-1)});
 document.querySelectorAll('[data-pay]').forEach(b=>b.addEventListener('click',()=>{$('by').value='year';$('year').value=b.dataset.pay;tidy();run();document.querySelector('.calc').scrollIntoView({behavior:'smooth'})}));
 function run(){$('peek').textContent='';const by=$('by').value;document.querySelectorAll('[data-by]').forEach(e=>{e.hidden=e.dataset.by!==by});
-const v=num(by),free=num('free');if(v===null)return bad(by==='year'?'연봉을 100만 원 이상으로 넣어 주세요.':'월급을 10만 원 이상으로 넣어 주세요.');if(free===null)return bad('비과세 금액을 0원 이상으로 넣어 주세요.');
+const v=num(by),free=num('free');if(v===null&&tooMuch(by))return bad(by==='year'?'연봉은 100억 원까지 계산할 수 있어요.':by==='net'?'실수령액은 한 달 5억 원까지 계산할 수 있어요.':'월급은 10억 원까지 계산할 수 있어요.');if(v===null)return bad(by==='year'?'연봉을 100만 원 이상으로 넣어 주세요.':by==='net'?'실수령액을 10만 원 이상으로 넣어 주세요.':'월급을 10만 원 이상으로 넣어 주세요.');if(free===null)return bad('비과세 금액을 0원 이상으로 넣어 주세요.');
 const family=Number($('family').value),kids=Number($('kids').value);
-const o={month:by==='year'?Salary.monthly(v,$('retire').value):v,free,family,kids,share:Number($('share').value),job:Number($('job').value)},a=Salary.pay(o),b=Salary.pay({...o,year:2026,job:9}),d=b.net-a.net;
+const o={free,family,kids,share:Number($('share').value),job:Number($('job').value)};o.month=by==='year'?Salary.monthly(v,$('retire').value):by==='net'?Salary.grossFor(v,o):v;const back=by==='net',year=won(o.month*($('retire').value?13:12)),a=Salary.pay(o),b=Salary.pay({...o,year:2026,job:9}),d=b.net-a.net;
 document.querySelectorAll('[data-pay]').forEach(e=>e.closest('tr').classList.toggle('is-on',by==='year'&&Number(e.dataset.pay)===v));
-const open=$('r').querySelector('details')?.open;$('peek').innerHTML='월 실수령액 <strong>'+won(a.net)+'</strong>';$('r').innerHTML=main('2027년 월 실수령액',won(a.net))+(d?'<p class="diff">2026년보다 한 달에 <strong>'+won(Math.abs(d))+(d>0?' 적어요':' 많아요')+'</strong></p>':'')+rows(row('세전 월급',won(a.month))+row('떼는 돈',won(a.total))+row('1년 실수령액',won(a.net*12)))+'<details class="faq"'+(open?' open':'')+'><summary>떼는 돈 자세히'+DOWN+'</summary>'+rows(row('국민연금 5%',won(a.pension))+row('건강보험 3.595%',won(a.health))+row('장기요양보험',won(a.care))+row('고용보험 '+(o.job/10).toFixed(1)+'%',won(a.job))+row('소득세',won(a.income))+row('지방소득세',won(a.local)))+'</details>'+(free>=o.month?warn('비과세 금액이 월급보다 많아요. 금액을 확인하세요.'):'')}`, '<script src="/salary.js"></script>');
+const open=$('r').querySelector('details')?.open;$('peek').innerHTML=back?'세전 연봉 <strong>'+year+'</strong>':'월 실수령액 <strong>'+won(a.net)+'</strong>';$('r').innerHTML=(back?main('이만큼 받으려면 세전 연봉',year):main('2027년 월 실수령액',won(a.net)))+(d&&!back?'<p class="diff">2026년보다 한 달에 <strong>'+won(Math.abs(d))+(d>0?' 적어요':' 많아요')+'</strong></p>':'')+rows(row('세전 월급',won(a.month))+(by==='month'?row('세전 연봉',year):'')+row('떼는 돈',won(a.total))+(back?row('한 달 실수령액',won(a.net)):'')+row('1년 실수령액',won(a.net*12)))+'<details class="faq"'+(open?' open':'')+'><summary>떼는 돈 자세히'+DOWN+'</summary>'+rows(row('국민연금 5%',won(a.pension))+row('건강보험 3.595%',won(a.health))+row('장기요양보험',won(a.care))+row('고용보험 '+(o.job/10).toFixed(1)+'%',won(a.job))+row('소득세',won(a.income))+row('지방소득세',won(a.local)))+'</details>'+(free>=o.month?warn('비과세 금액이 월급보다 많아요. 금액을 확인하세요.'):'')}`, '<script src="/salary.js"></script>');
 }
 // 2026년 귀속 연말정산. 계산은 settle.js, 표도 그 파일로 만든다. 해마다 할 일은 README
 { const T = require('./site/settle.js'), n = v => v.toLocaleString('ko-KR'), man = v => v >= 1e8 ? `${v / 1e8 | 0}억${v % 1e8 ? ' ' + n(v % 1e8 / 1e4) + '만' : ''}` : n(v / 1e4) + '만';
@@ -1121,14 +1130,14 @@ const open=$('r').querySelector('details')?.open;$('peek').innerHTML='월 실수
   const line = w => `<tr><td>${man(w)}</td><td>${man(w / 4)}</td><td>${man(w * 3 / 100)}</td><td>${T.rentCredit(w, 1e7) ? n(T.rentCredit(w, 1e7) * 1.1 / 1e4) + '만' : '없음'}</td><td>${n(T.pensionCredit(w, 6e6, 3e6) * 1.1 / 1e4)}만</td></tr>`;
   page('year-end-tax.html', '연말정산 계산기 2026년 귀속 - 환급금 미리 계산, 엑셀 저장', '총급여와 카드, 월세, 의료비, 연금저축을 넣으면 2027년 초에 돌려받을 연말정산 환급금이 바로 나와요. 수식이 든 엑셀 파일로도 저장돼요. 2026년 귀속 기준이고, 회원가입 없이 무료예요.', `<form class="calc"><div class="panel stack">${number('wage', '2026년 총급여 (원)', 'inputmode="numeric" min="1000000" max="10000000000" value="40000000"', [[3e7, '3,000만'], [4e7, '4,000만'], [5e7, '5,000만'], [6e7, '6,000만']], '<p class="hint">연봉에서 식대 같은 비과세를 뺀 금액이에요.</p>')}
 <div class="folds">${group('card', '카드·현금영수증', money('credit', '신용카드') + money('debit', '체크카드·현금영수증') + `<div class="two">${money('market', '전통시장')}${money('transit', '대중교통')}</div>` + money('culture', '책·공연·헬스장·수영장') + say('card'))}
-${group('kin', '가족', `<p class="hint">한 해 소득이 100만 원 이하인 가족만 넣으세요. 월급만 받는다면 총급여 500만 원까지예요.</p>${check('spouse', '배우자')}<div>${count('older', '자녀 (2006~2016년생)')}${count('younger', '자녀 (2017년 이후생)')}${count('sixty', '부모님 (1957~1966년생)', 4)}${count('seventy', '부모님 (1956년 이전생)', 4)}${count('disabled', '장애인 (나 포함)')}</div>${select('born', '2026년에 태어났거나 입양한 자녀', '<option value="0">없음</option><option value="300000">첫째</option><option value="500000">둘째</option><option value="700000">셋째 이상</option>')}${check('wed', '2026년에 혼인신고를 했어요')}${select('lone', '한부모·부녀자 공제', '<option value="">해당 없음</option><option value="parent">한부모</option><option value="woman">부녀자</option>')}`)}
+${group('kin', '가족', `<p class="hint">한 해 소득이 100만 원 이하인 가족만 넣으세요. 월급만 받는다면 총급여 500만 원까지예요. 2027년 소득부터는 300만 원(총급여 750만 원)으로 올라요.</p>${check('spouse', '배우자')}<div>${count('older', '자녀 (2006~2016년생)')}${count('younger', '자녀 (2017년 이후생)')}${count('sixty', '부모님 (1957~1966년생)', 4)}${count('seventy', '부모님 (1956년 이전생)', 4)}${count('disabled', '장애인 (나 포함)')}</div>${select('born', '2026년에 태어났거나 입양한 자녀', '<option value="0">없음</option><option value="300000">첫째</option><option value="500000">둘째</option><option value="700000">셋째 이상</option>')}${check('wed', '2026년에 혼인신고를 했어요')}${select('lone', '한부모·부녀자 공제', '<option value="">해당 없음</option><option value="parent">한부모</option><option value="woman">부녀자</option>')}${say('lone')}`)}
 ${group('old', '연금저축·IRP', money('annuity', '연금저축') + money('irp', 'IRP (퇴직연금에 내가 더 넣은 돈)') + say('old'))}
 ${group('home', '월세·청약·주택대출', money('rent', '1년 월세') + money('saving', '주택청약 넣은 돈') + money('lease', '전세대출 원금과 이자') + money('mortgage', '주택담보대출 이자') + `<div id="kind" hidden>${select('limit', '주택담보대출 종류', '<option value="20000000">15년 이상, 고정금리이고 나눠 갚기</option><option value="18000000">15년 이상, 고정금리이거나 나눠 갚기</option><option value="8000000">15년 이상, 그 밖</option><option value="6000000">10년 이상, 고정금리이거나 나눠 갚기</option>')}</div>` + say('home'))}
 ${group('care', '의료비', money('own', '나·6세 이하·65세 이상·장애인') + money('family', '그 밖의 가족') + money('baby', '난임 시술') + say('care'))}
 ${group('study', '교육비', money('me', '내 교육비') + `<ul class="kids" id="kids"></ul><div class="two"><button type="button" class="ds-button ds-button--large ds-button--secondary" data-kid="school">${icon('plus', 'small')}유치원·초중고</button><button type="button" class="ds-button ds-button--large ds-button--secondary" data-kid="college">${icon('plus', 'small')}대학생</button></div>` + say('study'))}
 ${group('give', '보험료·기부금', money('insurance', '보장성 보험료 (실손·암·자동차)') + money('hometown', '고향사랑 기부금') + money('church', '종교단체 기부금') + money('other', '그 밖의 기부금'))}
 ${group('small', '중소기업 취업자 감면', select('cutrate', '감면받고 있나요?', '<option value="0">아니요</option><option value="90">청년 90%</option><option value="70">그 밖 70%</option>'))}
-${group('paid', '이미 낸 세금과 4대보험', money('tax', '1년 동안 뗀 소득세') + `<div class="two">${money('pension', '국민연금')}${money('health', '건강·고용보험')}</div><p class="hint">비워 두면 총급여로 어림해요. 급여명세서의 1년 합계를 넣으면 더 정확해요.</p>`)}</div>
+${group('paid', '이미 낸 세금과 4대보험', select('months', '2026년에 월급 받은 달 수', Array.from({ length: 12 }, (_, i) => `<option value="${12 - i}">${12 - i}달</option>`).join('')) + money('tax', '1년 동안 뗀 소득세') + `<div class="two">${money('pension', '국민연금')}${money('health', '건강·고용보험')}</div><p class="hint">비워 두면 총급여와 달 수로 어림해요. 급여명세서의 1년 합계를 넣으면 더 정확해요.</p>`)}</div>
 <p class="peek" id="peek" aria-hidden="true"></p></div>
 <section class="panel result is-sticky" aria-label="계산 결과"><div id="r" aria-live="polite"></div><div id="more"><button type="button" class="ds-button ds-button--large ds-button--primary keep" id="excel">${icon('save')}엑셀 파일로 저장</button><p class="hint" id="made" role="status"></p><div class="tips" id="tips"></div><details class="faq"><summary>계산 과정${icon('down', 'small')}</summary><div id="flow"></div></details></div></section></form>
 <div class="prose is-table is-num"><h2>총급여별 공제 기준</h2><table><thead><tr><th scope="col">총급여</th><th scope="col">카드</th><th scope="col">의료비</th><th scope="col">월세</th><th scope="col">연금</th></tr></thead><tbody>${wages.map(line).join('')}</tbody></table><p class="hint">카드와 의료비는 이 금액을 넘게 쓴 만큼 공제돼요. 월세와 연금은 월세 1,000만 원, 연금저축·IRP 900만 원을 냈을 때 가장 많이 줄어드는 세금이에요(지방소득세 포함).</p></div>
@@ -1148,19 +1157,19 @@ li.innerHTML='<label class="ds-field-label" for="'+id+'">'+name+'</label><span c
 li.querySelector('button').addEventListener('click',()=>{li.remove();run()});$('kids').append(li);$(id).focus();run()}));
 const PARTS={card:['credit','debit','culture','market','transit'],kin:['spouse','older','younger','sixty','seventy','disabled','lone','born','wed'],old:['annuity','irp'],home:['rent','saving','lease','mortgage'],care:['own','family','baby'],study:['me','school'],give:['insurance','hometown','church','other'],small:['small']};
 const LATE=Date.now()>=Date.parse('2027-01-01T00:00:00+09:00');
-function run(){const wage=num('wage');$('more').hidden=wage===null;$('peek').textContent='';if(wage===null)return bad('총급여를 100만 원 이상으로 넣어 주세요.');
+function run(){const wage=num('wage');$('more').hidden=wage===null;$('peek').textContent='';if(wage===null)return bad(tooMuch('wage')?'총급여는 100억 원까지 계산할 수 있어요.':'총급여를 100만 원 이상으로 넣어 주세요.');
 const o={wage,spouse:$('spouse').checked?1:0,lone:$('lone').value,wed:$('wed').checked?1:0,small:Number($('cutrate').value),paid:num('tax'),pension:num('pension'),health:num('health'),school:[...$('kids').children].map(e=>({kind:e.dataset.kind,amount:v(e.querySelector('input').id)}))};
-['credit','debit','culture','market','transit','rent','saving','lease','mortgage','annuity','irp','insurance','own','family','baby','me','church','other','hometown'].forEach(k=>o[k]=v(k));['older','younger','sixty','seventy','disabled','born','limit'].forEach(k=>o[k]=Number($(k).value));
+['credit','debit','culture','market','transit','rent','saving','lease','mortgage','annuity','irp','insurance','own','family','baby','me','church','other','hometown'].forEach(k=>o[k]=v(k));['older','younger','sixty','seventy','disabled','born','limit','months'].forEach(k=>o[k]=Number($(k).value));
 now=o;$('made').textContent='';const a=Settle.settle(o),u=a.used,rich=wage>7e7;let any=false;
 for(const k in PARTS){const cut=Settle.saved(o,PARTS[k]),on=PARTS[k].some(p=>p==='school'?o.school.some(s=>s.amount):o[p]);any=any||on;$('cut-'+k).textContent=on?(cut>0?'−':'')+won(cut):'';$('cut-'+k).classList.toggle('is-none',!cut)}
 $('say-card').textContent=(u.all<=u.least?(u.all?won(u.least-u.all)+' 더 쓰면 그때부터 공제돼요. (총급여의 25%)':won(u.least)+'을 넘게 쓴 금액부터 공제돼요. (총급여의 25%)'):'소득에서 '+won(u.amount)+'을 빼요.'+(u.raw>=u.cap+u.extra&&u.raw>u.cap?' 한도를 다 채웠어요.':''))+(rich&&o.culture?' 총급여가 7,000만 원을 넘으면 문화비는 신용카드로 계산해요.':'');
 const back5=wage<=55e6;$('say-old').textContent='연금저축 600만 원, IRP와 합쳐 900만 원까지 '+(back5?'16.5%':'13.2%')+'만큼 세금이 줄어요. 연금으로 받지 않고 중간에 찾으면 16.5%를 떼요.';
 $('say-home').textContent=o.rent&&wage>8e7?'월세 공제는 총급여 8,000만 원까지 받을 수 있어요.':o.saving&&rich?'청약 공제는 총급여 7,000만 원까지 받을 수 있어요.':'집이 없는 세대만 월세·청약·전세대출 공제를 받아요.';$('kind').hidden=!o.mortgage;
 $('say-care').textContent=won(Math.floor(wage*3/100))+'을 넘은 금액부터 공제돼요. (총급여의 3%) 실손보험으로 받은 돈은 빼고 넣으세요.';
-$('say-study').textContent='자녀 1명마다 유치원·초중고 300만 원, 대학교 900만 원까지예요.';
+$('say-lone').textContent=Settle.alone(o,a.income).why;$('say-study').textContent='자녀 1명마다 유치원·초중고 300만 원, 대학교 900만 원까지예요.';
 $('tax').placeholder=o.paid===null?won(a.paid).slice(0,-1):'0';$('pension').placeholder=o.pension===null?won(a.pension).slice(0,-1):'0';$('health').placeholder=o.health===null?won(a.health).slice(0,-1):'0';
 const get=a.back>=0,label=get?'돌려받을 돈':'더 낼 돈',sum=won(Math.abs(a.back));$('peek').innerHTML=label+' <strong>'+sum+'</strong>';
-$('r').innerHTML=main(label,sum)+(any?'':'<p class="diff">카드, 가족, 월세를 넣으면 달라져요.</p>')+rows(row('이미 낸 세금'+(o.paid===null?' (어림)':''),won(a.paid+Math.floor(a.paid/100)*10))+row('내가 낼 세금',won(a.due+a.local)));
+$('r').innerHTML=main(label,sum)+(any?'':'<p class="diff">카드, 가족, 월세를 넣으면 달라져요.</p>')+rows(row('이미 낸 세금'+(o.paid===null?' (어림)':''),won(a.paid+Math.floor(a.paid/100)*10))+row('내가 낼 세금',won(a.due+a.local)))+(o.paid===null&&o.months===12?"<p class='hint'>2026년 중간에 입사했으면 '이미 낸 세금과 4대보험'에서 월급 받은 달 수를 고르세요.</p>":'');
 const after=p=>{const b=Settle.settle({...o,...p});return a.due+a.local-b.due-b.local},room=Math.max(0,9e6-Math.min(o.annuity,6e6)-o.irp),tips=[];
 if(room){const p={irp:o.irp+room},g=after(p);if(g>=1e4)tips.push(['IRP에 '+(room/1e4).toLocaleString('ko-KR')+'만 원 더 넣기',g,'irp',p.irp])}
 if(o.hometown<1e5){const g=after({hometown:1e5});if(g>=1e4)tips.push(['고향사랑 기부 10만 원 하기',g,'hometown',1e5])}
@@ -1187,7 +1196,7 @@ ${select('by', '회사 기준', '<option value="hire">입사일</option><option 
 <div class="prose">${fold(`<h2>연차는 언제 생기나요?</h2><p>1년 동안 80% 이상 출근하면 1년을 채운 다음 날 15일이 생겨요. 3년을 채운 때부터 2년마다 하루씩 늘고, 25일이 가장 많아요. 생긴 날부터 1년 안에 써야 해요.</p>
 <h2>1년 미만 신입사원의 연차는 며칠인가요?</h2><p>한 달을 개근할 때마다 하루씩, 모두 11일까지 생겨요. 이 연차는 입사 1년이 되기 전날까지 써야 해요. 1년을 채우고 계속 다니면 15일이 따로 생겨요.</p>
 <h2>입사일 기준과 회계연도 기준은 무엇이 다른가요?</h2><p>법은 사람마다 입사일로 세요. 직원이 많은 회사는 관리하기 쉽게 모두 1월 1일에 연차를 주기도 해요. 이때 입사한 다음 해 1월 1일에는 일한 날만큼 비례한 연차를 줘요. 회사가 어느 쪽인지는 취업규칙이나 인사팀에서 확인하세요.</p>
-<h2>퇴사할 때 연차를 더 받을 수 있나요?</h2><p>회계연도 기준으로 받은 연차가 입사일 기준보다 적으면, 모자란 날만큼 수당으로 받아요. '더 고르기'에 퇴사일을 넣으면 두 기준을 모두 더해 비교해 드려요.</p>
+<h2>퇴사할 때 연차를 더 받을 수 있나요?</h2><p>회계연도 기준으로 받은 연차가 입사일 기준보다 적으면, 모자란 날만큼 수당으로 받아요. '쓴 날·기준일·퇴사일 넣기'에 퇴사일을 넣으면 두 기준을 모두 더해 비교해 드려요.</p>
 <h2>딱 1년만 일하고 그만두면 며칠인가요?</h2><p>11일이에요. 15일은 1년을 채운 다음 날에도 근무하고 있어야 생겨요. 2025년 1월 1일에 입사해 12월 31일에 그만두면 11일, 하루 더 다니면 26일이에요. 2021년 대법원 판결(2021다227100)에 따른 거예요.</p>
 <h2>작은 가게나 아르바이트도 연차가 있나요?</h2><p>직원이 늘 5명 이상인 곳에서 일하고, 일주일에 15시간 이상 일하기로 했다면 있어요. 주 40시간보다 적게 일하면 일하는 시간에 비례해서 줄어요. 이 계산기는 주 40시간 기준이에요.</p>
 <h2>연차를 시간 단위로 쓸 수 있나요?</h2><p>2027년 6월 10일부터는 법에 따라 시간 단위로 나눠 달라고 할 수 있어요. 몇 시간씩, 며칠까지 나눌 수 있는지는 대통령령으로 정해요. 2026년 12월 27일에 확인한 시행령에는 아직 그 내용이 없어요. 그 전에는 회사 규칙에 따라요.</p>
@@ -1330,7 +1339,8 @@ page('allergy-label.html', '알레르기 표시 대상 22종 확인, 표시 문�
 <div class="al-acts" id="acts"><button type="button" class="ds-button ds-button--large ds-button--primary" id="cp">${icon('copy')}<span>문구 복사</span></button><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="keep">라벨 저장</button><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="pic"><span>그림 복사</span></button><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="print">A4에 인쇄</button></div><p id="status" role="status"></p>
 <dl class="rows al-why" id="why"></dl>
 <div class="al-part" id="later" hidden><p class="result-label">2028년 1월 1일부터 추가</p><p></p></div><div class="checks al-soon" id="soon-box" hidden>${check('soon', '추가되는 것도 지금 넣기')}</div>
-<div class="al-part" id="ask" hidden><p class="result-label">납품처에 확인할 것</p><ul class="where"></ul></div></section></form>
+<div class="al-part" id="ask" hidden><p class="result-label">납품처에 확인할 것</p><ul class="where"></ul></div>
+<div class="al-part" id="left" hidden><p class="result-label">이름으로 못 알아본 재료</p><p id="left-say"></p><p class="hint">표시 대상이 들었는지 직접 확인하고, 들었으면 '표시 대상 더하거나 빼기'에서 고르세요.</p></div></section></form>
 <div class="prose">${fold(`<h2>표시 대상은 무엇인가요?</h2><p>알류(가금류), 우유, 메밀, 땅콩, 대두, 밀, 고등어, 게, 새우, 돼지고기, 복숭아, 토마토, 아황산류, 호두, 닭고기, 쇠고기, 오징어, 조개류(굴, 전복, 홍합 포함), 잣이에요. 아황산류는 최종 제품에 이산화황이 1kg당 10mg 이상일 때만 표시해요.</p>
 <h2>2028년에 무엇이 추가되나요?</h2><p>참깨, 들깨, 아몬드, 캐슈너트가 2028년 1월 1일부터 추가돼요. 원하면 지금부터 표시해도 돼요.</p>
 <h2>조금만 넣어도 표시하나요?</h2><p>네. 양과 관계없이 표시해요. 그 재료에서 뽑은 성분이나, 그 재료가 들어간 소스를 써도 표시해요.</p>
