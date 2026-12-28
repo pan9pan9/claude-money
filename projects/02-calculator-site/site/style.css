@@ -738,6 +738,30 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 @media (prefers-reduced-motion:reduce){.cut-pic.is-wait,.cut-stage.is-busy .cut-view{animation:none}}
 @media (max-width:767px){.cut-tools .two{grid-template-columns:minmax(0,1fr)}.cut-scroll,.cut-view{max-height:56vh}}
 
+/* 날짜 계산기: 음력 고르는 칸, 디데이 목록 */
+.date-tool .result-value small{margin-left:var(--ds-space-8);font-size:var(--ds-type-section);font-weight:var(--ds-weight-strong);letter-spacing:0}
+.date-moon{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:var(--ds-space-8);margin-top:var(--ds-gap-label)}
+.date-moon.is-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.date-sub{margin-top:var(--ds-space-32)}
+.date-tool .date-near{gap:var(--ds-space-8);margin-top:var(--ds-space-12)}
+.date-tool .date-off{margin-top:var(--ds-space-16)}
+.date-save{margin-top:var(--ds-space-24)}
+.date-list{margin-block:var(--ds-space-8) var(--ds-space-24);padding:0;list-style:none}
+.date-list li{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:var(--ds-space-8);padding-block:var(--ds-space-12);border-bottom:var(--ds-hair) solid var(--ds-line)}
+.date-list li>div{display:grid;gap:var(--ds-space-2);min-width:0}
+.date-list strong{font-weight:var(--ds-weight-strong);overflow-wrap:anywhere}
+.date-list span{font-size:var(--ds-type-small);line-height:var(--ds-line-ui);color:var(--ds-text-sub)}
+.date-list b{font-size:var(--ds-type-section);font-weight:var(--ds-weight-title);letter-spacing:-.02em;white-space:nowrap;color:var(--ds-text-brand);font-variant-numeric:tabular-nums}
+.date-list .ds-button{width:44px;height:44px;margin-right:calc(-1*var(--ds-space-12));padding:0}
+@media (max-width:1023px){
+  .date-moon{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .date-moon>.unit{grid-column:1/-1}
+}
+@media (max-width:767px){
+  .date-list b{font-size:var(--ds-type-large)}
+  .date-feast :is(th,td):nth-child(2){display:none}
+}
+
 /* 뽑기 도구(사다리타기·돌림판·핀볼): 판, 안내 한 줄, 단추 줄 */
 .board{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16);align-content:start;min-width:0}
 .board .step{padding:0;gap:var(--ds-space-16)}
