@@ -18,14 +18,14 @@
   const api = { runs, duplex, choose };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
-  const P = root.Papers, { open, shot, pdfLib, drop, save, stem, banner, why, encode, jpeg, el, free, shrink } = P.inside, { sorter, board, follow, sender, blank, thumb } = root.Pages, $ = id => document.getElementById(id);
+  const P = root.Papers, { open, shot, pdfLib, mover, crop, drop, save, stem, banner, why, encode, jpeg, el, free, shrink } = P.inside, { sorter, board, follow, sender, blank, thumb } = root.Pages, $ = id => document.getElementById(id);
   const PHOTO = { max: 2400, q: .86 }, TIGHT = [{ max: 2400, q: .82 }, { max: 1800, q: .72 }, { max: 1300, q: .6 }, { max: 1000, q: .5 }, { max: 800, q: .42 }];
 
   // 쪽 목록대로 새 PDF를 만든다. flat이 있으면 PDF 쪽을 그 해상도의 그림으로 바꾼다
   async function build(pages, set, flat, tell) {
-    const L = await pdfLib(), { PDFDocument, degrees } = L, out = await PDFDocument.create(), ready = new Map(); let pics = 0, done = 0;
+    const L = await pdfLib(), { PDFDocument, degrees } = L, out = await PDFDocument.create(), move = mover(L), ready = new Map(); let pics = 0, done = 0;
     // 같은 파일의 쪽은 한꺼번에 옮겨야 글꼴과 그림이 겹쳐 들어가지 않는다
-    if (!flat) for (const it of new Set(pages.map(p => p.it).filter(it => it && it.lib))) { const mine = pages.filter(p => p.it === it); (await out.copyPages(it.lib, mine.map(p => p.n - 1))).forEach((c, i) => ready.set(mine[i].id, c)); }
+    if (!flat) for (const it of new Set(pages.map(p => p.it).filter(it => it && it.lib))) { const all = pages.filter(p => p.it === it), bad = await move.risky(it, all.map(p => p.n)), mine = all.filter(p => !bad.has(p.n)); if (mine.length) (await move.carry(out, it, mine.map(p => p.n), { crop: crop(it.doc) })).forEach((c, i) => ready.set(mine[i].id, c)); }
     let last = [595.28, 841.89];
     for (const p of pages) {
       const c = ready.get(p.id);
@@ -42,7 +42,7 @@
       tell(++done, pages.length);
     }
     if (set.num) await root.PageMark.numbers(L, out, set.num);
-    return { blob: new Blob([await out.save()], { type: 'application/pdf' }), pics };
+    return { blob: new Blob([await move.finish(out)], { type: 'application/pdf' }), pics };
   }
   // 사진을 놓을 종이. 여백을 두거나, A4에 꽉 차게, 또는 사진 모양 그대로
   function sheet(w, h, fit) {

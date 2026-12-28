@@ -5,16 +5,17 @@
   const api = { groups };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
-  const P = root.Papers, { open, shot, pdfLib, drop, save, stem, banner, why, jpeg, free } = P.inside, { board, follow, sender, shift } = root.Pages, $ = id => document.getElementById(id);
-  // 고른 쪽을 새 PDF로. pages: [{ n, rot }]
+  const P = root.Papers, { open, shot, pdfLib, mover, crop, drop, save, stem, banner, why, jpeg, free } = P.inside, { board, follow, sender, shift } = root.Pages, $ = id => document.getElementById(id);
+  // 고른 쪽을 새 PDF로. pages: [{ n, rot }]. 뺀 쪽의 내용이 섞여 있는 쪽은 보이는 만큼만 그림으로 담는다. pics는 그림이 된 쪽 수
   async function bind(it, pages) {
-    const { PDFDocument, degrees } = await pdfLib(), out = await PDFDocument.create();
-    if (it.lib) (await out.copyPages(it.lib, pages.map(p => p.n - 1))).forEach((p, i) => { p.setRotation(degrees((p.getRotation().angle + pages[i].rot + 360) % 360)); out.addPage(p); });
-    else for (const p of pages) {
+    const L = await pdfLib(), { PDFDocument, degrees } = L, out = await PDFDocument.create(), move = mover(L), bad = it.lib && await move.risky(it, pages.map(p => p.n)), as = bad ? pages.filter(p => !bad.has(p.n)) : [], made = as.length ? await move.carry(out, it, as.map(p => p.n), { crop: crop(it.doc) }) : []; let pics = 0;
+    for (const p of pages) {
+      const ready = made[as.indexOf(p)]; if (ready) { ready.setRotation(degrees((ready.getRotation().angle + p.rot + 360) % 360)); out.addPage(ready); continue; }
+      pics++;
       const c = await shot(it, p.n, 200, p.rot), v = (await it.doc.getPage(p.n)).getViewport({ scale: 1 }), side = p.rot % 180, W = side ? v.height : v.width, H = side ? v.width : v.height;
       const im = await out.embedJpg(await (await jpeg(c, .85)).arrayBuffer()); free(c); out.addPage([W, H]).drawImage(im, { x: 0, y: 0, width: W, height: H });
     }
-    return out.save();
+    return { bytes: await move.finish(out), pics };
   }
 
   P.split = () => {
@@ -55,12 +56,12 @@
       if (!chosen.length) { status('남는 쪽이 없어요. 지울 쪽을 줄여 주세요.'); return; }
       busy = true; stale(); mark();
       try {
-        const parts = how === 'sets' ? groups($('pages').value, it.pages, P.range).map(g => pages.filter(p => g.includes(p.n))) : how === 'each' || how === 'every' ? Array.from({ length: Math.ceil(chosen.length / step) }, (_, i) => chosen.slice(i * step, i * step + step)) : [chosen], files = [], name = P.unique();
+        const parts = how === 'sets' ? groups($('pages').value, it.pages, P.range).map(g => pages.filter(p => g.includes(p.n))) : how === 'each' || how === 'every' ? Array.from({ length: Math.ceil(chosen.length / step) }, (_, i) => chosen.slice(i * step, i * step + step)) : [chosen], files = [], name = P.unique(); let pics = 0;
         const called = s => how === 'sets' ? `${base}_${s[0].n}${s.length > 1 ? '-' + s.at(-1).n : ''}쪽` : null;
-        for (const [i, s] of parts.entries()) { status(parts.length > 1 ? `나누는 중 ${i + 1}/${parts.length}` : 'PDF 만드는 중'); files.push({ name: name(called(s) || (parts.length > 1 ? `${base}_${String(i + 1).padStart(String(parts.length).length, '0')}` : base + '_정리'), '.pdf'), bytes: await bind(it, s) }); await new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = r; m.port2.postMessage(0); }); }
+        for (const [i, s] of parts.entries()) { status(parts.length > 1 ? `나누는 중 ${i + 1}/${parts.length}` : 'PDF 만드는 중'); const r = await bind(it, s); pics += r.pics; files.push({ name: name(called(s) || (parts.length > 1 ? `${base}_${String(i + 1).padStart(String(parts.length).length, '0')}` : base + '_정리'), '.pdf'), bytes: r.bytes }); await new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = r; m.port2.postMessage(0); }); }
         made = files.length > 1 ? { blob: new Blob(P.zip(files), { type: 'application/zip' }), name: base + '_나눔.zip' } : { blob: new Blob([files[0].bytes], { type: 'application/pdf' }), name: files[0].name };
         $('out').textContent = files.length > 1 ? `파일 ${files.length}개` : `${chosen.length}쪽`; $('detail').textContent = P.size(made.blob.size) + (files.length > 1 ? ' · ZIP으로 묶음' : '');
-        $('note').hidden = !!it.lib; $('note').firstElementChild.textContent = '이 PDF는 쪽을 그림으로 바꿨어요. 글자를 선택하거나 검색할 수 없어요.';
+        $('note').hidden = !pics; $('note').firstElementChild.textContent = it.lib ? `${pics}쪽은 그림으로 바꿨어요. 안 보이는 곳에 다른 쪽 내용이 함께 들어 있던 쪽이에요. 그 쪽의 글자는 선택하거나 검색할 수 없어요.` : '이 PDF는 쪽을 그림으로 바꿨어요. 글자를 선택하거나 검색할 수 없어요.';
         $('done').hidden = false; status(''); show(); $('get').click();
       } catch (e) { console.error(e); made = null; status('PDF를 만들지 못했어요. 다른 파일로 다시 해 주세요.'); }
       busy = false; mark();

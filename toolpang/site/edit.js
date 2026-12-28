@@ -44,7 +44,7 @@
   const api = { lines, colors, inverse, rows, signs, spots };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
-  const { open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free, toast, sizer } = P.inside;
+  const { open, shot, pageCanvas, mover, crop, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free, toast, sizer } = P.inside;
   const $ = id => document.getElementById(id);
   const FONT = { sans: '"Pretendard Variable",Pretendard,sans-serif', serif: '"Nanum Myeongjo",serif' };
   const M = root.PageMark, DIGIT = 'Helvetica,Arial,sans-serif', RISE = .95;
@@ -314,17 +314,20 @@
 
     // ---- 저장 ----
     async function make() {
-      const lib = await pdfLib(), { PDFDocument, PDFName, PDFNumber, PDFOperator } = lib, byPage = new Map();
+      const lib = await pdfLib(), { PDFDocument, PDFName, PDFNumber, PDFOperator } = lib, byPage = new Map(), move = mover(lib);
       // 형광펜은 화면처럼 맨 위에 겹친다
       for (const o of [...objs.filter(o => !o.mark), ...objs.filter(o => o.mark)]) { if (o.type === 'text') await ready(o); byPage.set(o.p, [...byPage.get(o.p) || [], o]); }
-      const hidden = p => (byPage.get(p) || []).some(o => o.type === 'box' && !o.mark), flat = sheets.filter(s => !it.lib || hidden(s.n));
+      const hidden = p => (byPage.get(p) || []).some(o => o.type === 'box' && !o.mark), hid = sheets.filter(s => hidden(s.n)).length, also = it.lib && hid ? await move.risky(it, sheets.filter(s => !hidden(s.n)).map(s => s.n)) : new Set(), flat = sheets.filter(s => !it.lib || hidden(s.n) || also.has(s.n));
       let doc = it.lib ? await PDFDocument.load(it.data, { updateMetadata: false }) : null, blank;
       const cm = m => PDFOperator.of('cm', m.map(v => PDFNumber.of(Math.round(v * 1e5) / 1e5))), op = (n, ...a) => PDFOperator.of(n, a.map(v => typeof v === 'number' ? PDFNumber.of(Math.round(v * 1e4) / 1e4) : v)), rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
       const hex = s => [...s].map(c => c.codePointAt(0)).filter(c => c > 31 && c < 65536).map(c => c.toString(16).padStart(4, '0')).join('');
       // 같은 도장과 글자는 파일에 한 번만 담는다. 투명한 곳이 없는 사진은 JPG로 담아 가볍게 한다
       const had = new Map(), embed = async (key, get) => { if (!had.has(key)) { const c = get(), photo = solid(c), b = await (await (photo ? jpeg(c, .92) : encode(c, 'image/png'))).arrayBuffer(); had.set(key, await (photo ? doc.embedJpg(b) : doc.embedPng(b))); if (c !== key) free(c); } return had.get(key); }; let digit = null;
       if (doc) for (const [p, list] of byPage) {
-        if (hidden(p)) continue; const page = doc.getPage(p - 1), ops = [op('q'), cm(inverse(sheets[p - 1].view.transform))];
+        if (hidden(p) || also.has(p)) continue; const page = doc.getPage(p - 1), view = sheets[p - 1].view, form = doc.catalog.lookup(PDFName.of('AcroForm'));
+        // 서식 칸과 도장은 쪽 내용보다 위에 그려져서, 그 자리에 쓴 글자를 덮는다. 겹치는 것만 먼저 쪽에 새긴다
+        await move.still(doc, page, { need: move.need(doc), form: form instanceof lib.PDFDict ? form : null, crop: r => crop(it.doc)(p, r), pick: (a, r) => { if (!/^\/(Widget|FreeText|Stamp|Square|Circle|Polygon)$/.test(String(a.lookup(PDFName.of('Subtype'))))) return false; const v = view.convertToViewportRectangle(r), x0 = Math.min(v[0], v[2]), x1 = Math.max(v[0], v[2]), y0 = Math.min(v[1], v[3]), y1 = Math.max(v[1], v[3]); return list.some(o => [o, o.cover].some(b => b && b.x < x1 && b.x + b.w > x0 && b.y < y1 && b.y + b.h > y0)); } });
+        const ops = [op('q'), cm(inverse(sheets[p - 1].view.transform))];
         const image = async (key, get, x, y, w, h) => { const im = await embed(key, get), name = page.node.newXObject('Tp', im.ref); ops.push(op('q'), cm([w, 0, 0, -h, x, y + h]), op('Do', name), op('Q')); };
         const box = (b, c) => ops.push(op('rg', ...rgb(c)), op('re', b.x, b.y, b.w, b.h), op('f'));
         for (const o of list) {
@@ -343,18 +346,18 @@
         }
         page.pushOperators(...ops, op('Q'));
       }
-      if (!flat.length) return { bytes: await doc.save(), flat: 0 };
+      if (!flat.length) return { bytes: await doc.save(), hid, also: 0, flat: 0 };
       // 가린 쪽은 통째로 그림으로 바꾼다. 원래 글자가 새 파일에 남지 않게 원본 쪽을 비우고 새 문서로 옮긴다
       const out = await PDFDocument.create(), whole = sheets.filter(s => !flat.includes(s)), pics = new Map();
       for (const s of flat) {
         status(`가린 쪽 처리하는 중 ${pics.size + 1}/${flat.length}`);
         const c = await shot(it, s.n, 200), x = c.getContext('2d'); x.scale(c.width / s.w, c.height / s.h); for (const o of byPage.get(s.n) || []) paint(x, o);
-        pics.set(s.n, await (await jpeg(c, .9)).arrayBuffer()); free(c);
-        if (doc) { const node = doc.getPage(s.n - 1).node; ['Contents', 'Resources', 'Annots', 'Thumb', 'PieceInfo', 'Metadata', 'B', 'AA'].forEach(k => node.delete(PDFName.of(k))); }
+        const im = await out.embedJpg(await (await jpeg(c, .9)).arrayBuffer()), p = out.addPage([s.w, s.h]); free(c); p.drawImage(im, { x: 0, y: 0, width: s.w, height: s.h }); pics.set(s.n, p.ref);
       }
-      const moved = doc && whole.length ? await out.copyPages(doc, whole.map(s => s.n - 1)) : [];
-      for (const s of sheets) { if (pics.has(s.n)) out.addPage([s.w, s.h]).drawImage(await out.embedJpg(pics.get(s.n)), { x: 0, y: 0, width: s.w, height: s.h }); else out.addPage(moved[whole.indexOf(s)]); }
-      return { bytes: await out.save(), flat: flat.length };
+      // 책갈피 이름에도 가린 내용이 있을 수 있어 옮기지 않는다
+      const moved = doc && whole.length ? await move.carry(out, { lib: doc, doc: it.doc }, whole.map(s => s.n), { crop: crop(it.doc), also: pics, marks: false }) : [];
+      whole.forEach((s, i) => out.insertPage(s.n - 1, moved[i]));
+      return { bytes: await move.finish(out), hid, also: also.size, flat: flat.length };
     }
     let made = null;
     toast(); sizer(); status('');
@@ -362,7 +365,7 @@
       if (!it) return nudge(); if (busy) return; document.activeElement?.blur?.(); sel = 0; choose('move'); busy = true; tools(); status('PDF 만드는 중');
       try {
         const r = await make(); made = { blob: new Blob([r.bytes], { type: 'application/pdf' }), name: stem(it.name) + '_편집.pdf' }; clean = true; save(made.blob, made.name);
-        $('out').textContent = '저장했어요'; $('detail').textContent = `${sheets.length}쪽 · ${P.size(made.blob.size)}`; const over = objs.some(o => o.cover && !sheets.some(s => s.n === o.p && objs.some(b => b.p === o.p && b.type === 'box' && !b.mark))); $('note').hidden = !r.flat && !(it.lib && over); $('note').firstElementChild.textContent = [r.flat && (it.lib ? `가린 ${r.flat}쪽은 그림으로 바꿔서 뒤에 있던 글자까지 지웠어요. 그 쪽의 글자는 선택하거나 검색할 수 없어요.` : '이 PDF는 쪽을 그림으로 바꿔 저장했어요. 글자를 선택하거나 검색할 수 없어요.'), it.lib && over && "'글자 고치기'로 덮은 원래 글자는 보이지 않지만 파일 안에 남아 있어요. 완전히 지우려면 가리기를 쓰세요."].filter(Boolean).join(' '); $('done').hidden = false; status('저장했어요');
+        $('out').textContent = '저장했어요'; $('detail').textContent = `${sheets.length}쪽 · ${P.size(made.blob.size)}`; const over = objs.some(o => o.cover && !sheets.some(s => s.n === o.p && objs.some(b => b.p === o.p && b.type === 'box' && !b.mark))); $('note').hidden = !r.flat && !(it.lib && over); $('note').firstElementChild.textContent = [r.flat && (it.lib ? `가린 ${r.hid}쪽은 그림으로 바꿔서 뒤에 있던 글자까지 지웠어요.${r.also ? ` 가린 쪽의 내용이 안 보이게 섞여 있던 ${r.also}쪽도 그림으로 바꿨어요.` : ''} 그림이 된 쪽의 글자는 선택하거나 검색할 수 없어요.` : '이 PDF는 쪽을 그림으로 바꿔 저장했어요. 글자를 선택하거나 검색할 수 없어요.'), it.lib && over && "'글자 고치기'로 덮은 원래 글자는 보이지 않지만 파일 안에 남아 있어요. 완전히 지우려면 가리기를 쓰세요."].filter(Boolean).join(' '); $('done').hidden = false; status('저장했어요');
       } catch (e) { console.error(e); made = null; status('저장하지 못했어요. 다시 해 주세요.'); }
       busy = false; tools();
     });

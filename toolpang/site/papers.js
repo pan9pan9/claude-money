@@ -77,7 +77,130 @@
   }
   // 같은 이름이 겹치지 않게 번호를 붙인다
   const unique = () => { const seen = new Map(); return (base, ext) => { const n = (seen.get(base) || 0) + 1; seen.set(base, n); return base + (n > 1 ? ` (${n})` : '') + ext; }; };
-  const api = { range, ranges, crc32, zip, unique, kind, size, safeName, STEPS, a4, bestQuality };
+  // ---- PDF 쪽을 새 파일로 옮기기. 합치기, 나누기, 편집, 한글 PDF 변환이 함께 쓴다. L은 pdf-lib, it은 { lib: pdf-lib 문서, doc: pdf.js 문서 } ----
+  // pdf-lib의 copyPages는 서식 묶음과 링크를 따라가서, 고르지 않은 쪽과 가린 쪽까지 파일에 담는다. 그래서 직접 옮기고, 저장할 때 아무도 쓰지 않는 것을 지운다.
+  // 서식 칸은 보이는 모양 그대로 쪽에 새긴다(더는 채울 수 없다). 고치면 tests/test-pdf-left.js를 꼭 돌린다
+  const PAGE = new Set('Type MediaBox CropBox BleedBox TrimBox ArtBox Rotate Resources Contents Group UserUnit Annots'.split(' '));
+  const NOTE = new Set('Type Subtype Rect Contents NM M F AP AS Border C CA ca BS BE QuadPoints InkList Vertices L LE LL LLE LLO IC Cap IT CO CP RD Q DA DS RC T Subj CreationDate Name Sy Path FS Open State StateModel RT A Dest H RO BM OverlayText Repeat Sound Movie MK RichMediaContent RichMediaSettings 3DD 3DV 3DA 3DI'.split(' '));
+  const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+  const around = (m, [a, b, c, d]) => { const p = [[a, b], [c, b], [a, d], [c, d]].map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]), xs = p.map(q => q[0]), ys = p.map(q => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+  function mover(L) {
+    const { PDFDict, PDFArray, PDFRef, PDFStream, PDFNumber, PDFString, PDFHexString, PDFNull } = L, N = s => L.PDFName.of(s), is = (x, ...l) => l.some(t => x instanceof t);
+    const get = (d, k) => { const v = d.get(N(k)); return is(v, PDFRef) ? d.context.lookup(v) : v; }, sub = (d, k = 'Subtype') => { const v = get(d, k); return is(v, L.PDFName) ? v.decodeText() : ''; };
+    const nums = a => is(a, PDFArray) ? a.asArray().map(x => is(x, PDFRef) ? a.context.lookup(x) : x).map(x => is(x, PDFNumber) ? x.asNumber() : 0) : null, num = (d, k) => { const v = get(d, k); return is(v, PDFNumber) ? v.asNumber() : 0; };
+    const sorted = r => [Math.min(r[0], r[2]), Math.min(r[1], r[3]), Math.max(r[0], r[2]), Math.max(r[1], r[3])], need = doc => { const f = get(doc.catalog, 'AcroForm'), v = is(f, PDFDict) && get(f, 'NeedAppearances'); return !!v && String(v) === 'true'; };
+    const latin = b => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return s; };
+    const read = s => latin(s.getUnencodedContents ? s.getUnencodedContents() : L.decodePDFRawStream(s).decode());
+    const body = node => { const c = get(node, 'Contents'); return (is(c, PDFArray) ? c.asArray().map(r => node.context.lookup(r)) : [c]).filter(s => is(s, PDFStream)).map(read).join('\n'); };
+    const plain = s => s.replace(/#([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+    const names = t => { const out = new Set(), re = /\/([^\0\t\n\f\r ()<>[\]{}\/%]+)/g; let m; while ((m = re.exec(t))) out.add(plain(m[1])); return out; };
+
+    // ---- 쪽이 부르는 그림과 글꼴만 남긴다. 여러 쪽이 자원 목록 하나를 함께 쓰는 PDF가 많다 ----
+    const strokes = f => { const c = get(f, 'CharProcs'); return is(c, PDFDict) ? c.keys().map(k => c.lookup(k)).filter(s => is(s, PDFStream)) : []; };
+    function prune(res, t, done) {
+      const used = names(t), out = res.context.obj({}), queue = [...used], had = new Set();
+      // 자원 목록이 없는 조각은 부른 쪽 것을 빌려 쓴다. 그 조각이 부르는 이름도 센다
+      while (queue.length) { const n = queue.pop(); for (const k of ['XObject', 'Pattern', 'Font']) { const d = get(res, k), x = is(d, PDFDict) && get(d, n), own = is(x, PDFStream) ? x.dict : x; if (!is(own, PDFDict) || own.has(N('Resources')) || had.has(x)) continue; had.add(x); const list = is(x, PDFStream) ? (k === 'Pattern' || sub(own) === 'Form' ? [x] : []) : sub(own) === 'Type3' ? strokes(own) : []; for (const s of list) for (const m of names(read(s))) if (!used.has(m)) { used.add(m); queue.push(m); } } }
+      if (res.has(N('ProcSet'))) out.set(N('ProcSet'), res.get(N('ProcSet')));
+      for (const k of ['XObject', 'Font', 'Pattern', 'Shading', 'ExtGState', 'ColorSpace', 'Properties']) { const d = get(res, k); if (!is(d, PDFDict)) continue; const keep = res.context.obj({}); for (const [key, v] of d.entries()) { const n = key.decodeText(); if (used.has(n) || /^Default/.test(n)) { keep.set(key, v); inner(is(v, PDFRef) ? res.context.lookup(v) : v, done); } } out.set(N(k), keep); }
+      return out;
+    }
+    function inner(v, done) {
+      const d = is(v, PDFStream) ? v.dict : v; if (!is(d, PDFDict) || done.has(v)) return; done.add(v);
+      ['PieceInfo', 'Metadata', 'OPI', 'Alternates', 'Ref', 'StructParent', 'StructParents', 'LastModified'].forEach(k => d.delete(N(k)));
+      const r = get(d, 'Resources'), m = get(d, 'SMask'); if (is(m, PDFDict)) inner(get(m, 'G'), done);
+      if (is(r, PDFDict)) try { d.set(N('Resources'), prune(r, is(v, PDFStream) ? read(v) : strokes(d).map(read).join('\n'), done)); } catch (e) { /* 풀 수 없는 조각은 그대로 둔다. 뺀 쪽이 있으면 risky가 먼저 걸러 그림으로 바꾼다 */ }
+    }
+
+    // ---- 서식 칸과 도장 주석을 보이는 모양 그대로 쪽에 새긴다. o: { pick(주석) 새길지, need, crop(자리) 모양이 없는 값을 그린 PNG, form 원래 서식에서도 뺄 때 } ----
+    const inherit = (d, k) => { for (let i = 0; is(d, PDFDict) && i < 32; i++) { const v = get(d, k); if (v) return v; d = get(d, 'Parent'); } };
+    const unhook = (form, ref, a) => { const up = get(a, 'Parent'), l = is(up, PDFDict) ? get(up, 'Kids') : get(form, 'Fields'); if (!is(l, PDFArray)) return; const i = l.asArray().indexOf(ref); if (i >= 0) l.remove(i); if (is(up, PDFDict) && !l.size()) unhook(form, a.get(N('Parent')), up); };
+    async function still(doc, page, o) {
+      const cx = doc.context, node = page.node, list = get(node, 'Annots'), keep = [], ops = [], op = (n, ...a) => L.PDFOperator.of(n, a), real = v => PDFNumber.of(Math.round(v * 1e5) / 1e5); if (!is(list, PDFArray)) return 0; let n = 0;
+      for (const ref of list.asArray()) {
+        const a = is(ref, PDFRef) ? cx.lookup(ref) : ref, box = is(a, PDFDict) && nums(get(a, 'Rect')); if (!box || !o.pick(a, sorted(box))) { keep.push(ref); continue; }
+        n++; if (o.form && sub(a) === 'Widget') { unhook(o.form, ref, a); o.form.delete(N('XFA')); }
+        const F = num(a, 'F'), R = sorted(box), W = R[2] - R[0], H = R[3] - R[1]; if (F & 2 || (F & 36) === 32 || W <= 0 || H <= 0) continue;
+        const ap = get(a, 'AP'), put = (x, m) => ops.push(op('q'), op('cm', ...m.map(real)), op('Do', node.newXObject('TpW', x)), op('Q'));
+        let look = is(ap, PDFDict) ? ap.get(N('N')) : null, s = is(look, PDFRef) ? cx.lookup(look) : look; if (is(s, PDFDict)) { look = s.get(N(sub(a, 'AS') || 'Off')); s = is(look, PDFRef) ? cx.lookup(look) : look; } if (!is(s, PDFStream) || !is(look, PDFRef)) s = null;
+        // 값은 있는데 모양이 파일에 없는 칸. 이런 칸은 보는 프로그램이 그때그때 그린다
+        if (sub(a) === 'Widget' && o.crop) { const type = inherit(a, 'FT'), kind = type ? type.decodeText() : '', v = inherit(a, 'V'), t = is(v, PDFString, PDFHexString) ? v.decodeText() : is(v, L.PDFName) ? v.decodeText().replace(/^Off$/, '') : is(v, PDFArray, PDFStream) ? '1' : '', mk = get(a, 'MK'), trim = is(mk, PDFDict) && (mk.has(N('BC')) || mk.has(N('BG'))), text = kind === 'Tx' || kind === 'Ch';
+          if (text && t.trim() && (!s || o.need || !s.dict.has(N('Resources'))) || !s && (t.trim() && kind !== 'Btn' && kind !== 'Sig' || trim || kind === 'Btn' && sub(a, 'AS').replace(/^Off$/, ''))) { const png = await o.crop(R); if (png) { put((await doc.embedPng(png)).ref, [W, 0, 0, H, R[0], R[1]]); continue; } } }
+        if (!s) continue;
+        const b = around(nums(get(s.dict, 'Matrix')) || [1, 0, 0, 1, 0, 0], sorted(nums(get(s.dict, 'BBox')) || [0, 0, W, H])), w = b[2] - b[0], h = b[3] - b[1]; if (!(w > 0 && h > 0)) continue;
+        s.dict.set(N('Type'), N('XObject')); s.dict.set(N('Subtype'), N('Form')); put(look, [W / w, 0, 0, H / h, R[0] - b[0] * W / w, R[1] - b[1] * H / h]);
+      }
+      if (n) node.set(N('Annots'), cx.obj(keep)); if (ops.length) page.pushOperators(...ops); return n;
+    }
+
+    // ---- 남길 쪽 안에 뺀 쪽의 내용이 보이지 않게 들어 있는지 ----
+    // 긴 그림 하나를 쪽마다 자리만 옮겨 보여 주는 PDF, 쪽 밖에 다른 쪽 글자를 둔 PDF가 있다. 이런 쪽은 보이는 만큼만 그림으로 바꿔야 남지 않는다. 바꿀 쪽 번호를 돌려준다
+    const DRAW = /\((?:[^()\\]|\\[^]|\((?:[^()\\]|\\[^])*\))*\)|((?:[-+.\d]+\s+){6})cm(?![A-Za-z*])|\/([^\0\t\n\f\r ()<>[\]{}\/%]+)\s*Do(?![A-Za-z*])|(?<![^\s\])>])([qQ])(?![^\s[(<\/])/g;
+    const frame = leaf => { const m = sorted(nums(leaf.getInheritableAttribute(N('MediaBox')) && leaf.MediaBox()) || [0, 0, 612, 792]), c = nums(leaf.CropBox()), r = c ? sorted(c) : m; return [Math.max(m[0], r[0]), Math.max(m[1], r[1]), Math.min(m[2], r[2]), Math.min(m[3], r[3])]; };
+    function drawn(leaf) {
+      const v = frame(leaf), W = v[2] - v[0], H = v[3] - v[1], out = [];
+      const walk = (t, res, m, deep) => {
+        const xs = is(res, PDFDict) && get(res, 'XObject'), stack = []; let h; const re = new RegExp(DRAW.source, 'g');
+        while ((h = re.exec(t))) {
+          if (h[1]) m = mul(m, h[1].trim().split(/\s+/).map(Number)); else if (h[3]) { if (h[3] === 'q') stack.push(m); else m = stack.pop() || m; }
+          else if (h[2]) { const x = is(xs, PDFDict) && get(xs, plain(h[2])); if (!is(x, PDFStream)) continue; const form = sub(x.dict) === 'Form', k = form ? mul(m, nums(get(x.dict, 'Matrix')) || [1, 0, 0, 1, 0, 0]) : m, b = around(k, form ? nums(get(x.dict, 'BBox')) || [0, 0, 1, 1] : [0, 0, 1, 1]);
+            out.push({ key: [form, num(x.dict, 'Width'), num(x.dict, 'Height'), x.getContentsSize()].join(), x: (b[0] - v[0]) / W, y: (b[1] - v[1]) / H, over: v[0] - b[0] > W * .1 || b[2] - v[2] > W * .1 || v[1] - b[1] > H * .1 || b[3] - v[3] > H * .1 }); if (form && deep < 6) walk(read(x), get(x.dict, 'Resources') || res, k, deep + 1); }
+        }
+      };
+      walk(body(leaf), leaf.Resources(), [1, 0, 0, 1, 0, 0], 0); return out;
+    }
+    async function risky(it, keep) {
+      const all = it.lib.getPages(), on = new Set(keep), left = all.map((_, i) => i + 1).filter(n => !on.has(n)), bad = new Set(); if (!left.length) return bad;
+      const memo = it.memo ||= { draw: new Map(), text: new Map() }, draws = n => { if (!memo.draw.has(n)) { let r = null; try { r = drawn(all[n - 1].node); } catch (e) { /* 풀 수 없는 쪽 */ } memo.draw.set(n, r); } return memo.draw.get(n); };
+      const words = async n => { if (!memo.text.has(n)) { const p = await it.doc.getPage(n), [a, b, c, d] = p.view, r = { on: new Set(), off: new Set() }; for (const i of (await p.getTextContent()).items) { const s = (i.str || '').trim(); if (s.length < 2) continue; const [, , , , x, y] = i.transform, q = Math.max(i.width, i.height); r[x > c || x + q < a || y > d || y + q < b ? 'off' : 'on'].add(s); } memo.text.set(n, r); } return memo.text.get(n); };
+      for (const n of on) {
+        const mine = draws(n), over = mine && mine.filter(d => d.over); if (!mine || over.length && left.some(m => (draws(m) || []).some(d => over.some(o => o.key === d.key && (Math.abs(o.x - d.x) > .02 || Math.abs(o.y - d.y) > .02))))) { bad.add(n); continue; }
+        if (it.doc) { const { off } = await words(n); if (off.size) for (const m of left) if ([...(await words(m)).on].some(s => off.has(s))) { bad.add(n); break; } }
+      }
+      return bad;
+    }
+
+    // ---- 옮기기 ----
+    // 이름으로 적힌 갈 곳. 새 파일에는 이름표를 옮기지 않으니 진짜 쪽으로 바꾼다
+    const bytes = s => is(s, L.PDFName) ? s.decodeText() : latin(s.asBytes());
+    const named = it => it.named ||= (() => { const m = new Map(), old = get(it.lib.catalog, 'Dests'), top = get(it.lib.catalog, 'Names'), walk = (d, deep) => { if (!is(d, PDFDict) || deep > 30) return; const l = get(d, 'Names'), k = get(d, 'Kids'); if (is(l, PDFArray)) for (let i = 0; i + 1 < l.size(); i += 2) { const s = l.lookup(i); if (is(s, PDFString, PDFHexString)) m.set(bytes(s), l.lookup(i + 1)); } if (is(k, PDFArray)) for (let i = 0; i < k.size(); i++) walk(k.lookup(i), deep + 1); }; if (is(old, PDFDict)) for (const k of old.keys()) m.set(k.decodeText(), old.lookup(k)); if (is(top, PDFDict)) walk(get(top, 'Dests'), 0); return m; })();
+    // nums쪽을 out으로 옮겨 PDFPage 목록을 돌려준다. 쪽을 넣는 것은 부른 쪽이 한다. o: { crop(쪽, 자리), also: Map(쪽 번호 → 이미 넣은 쪽), marks: false면 책갈피를 옮기지 않는다 }
+    async function carry(out, it, list, o = {}) {
+      const src = it.lib, cx = out.context, leaves = src.getPages(), copier = L.PDFObjectCopier.for(src.context, cx), refs = list.map(() => cx.nextRef()), seat = new Map(o.also || []), done = new Set(), made = [], fill = need(src); await src.flush();
+      list.forEach((n, i) => { if (!seat.has(n)) seat.set(n, refs[i]); }); const spots = new Set(seat.values()), page = new Map(leaves.map((p, i) => [p.ref, i + 1])); leaves.forEach((p, i) => copier.traversedObjects.set(p.ref, seat.get(i + 1) || PDFNull));
+      // 갈 곳을 새 쪽으로. 뺀 쪽이면 null
+      const go = (d, at) => { if (is(d, PDFRef)) d = at.lookup(d); if (is(d, L.PDFName, PDFString, PDFHexString)) { d = named(it).get(bytes(d)); at = src.context; } if (is(d, PDFDict)) d = get(d, 'D'); if (!is(d, PDFArray) || !d.size()) return null; const f = d.get(0), to = is(f, PDFNumber) ? seat.get(f.asNumber() + 1) : at === cx ? spots.has(f) && f : seat.get(page.get(f)); return to ? cx.obj([to, ...d.asArray().slice(1).filter(x => !is(x, PDFRef))]) : null; };
+      for (const [i, n] of list.entries()) {
+        const node = copier.copy(leaves[n - 1].node), p = L.PDFPage.of(node, refs[i], out); cx.assign(refs[i], node); for (const k of node.keys()) if (!PAGE.has(k.decodeText())) node.delete(k);
+        await still(out, p, { pick: a => sub(a) === 'Widget', need: fill, crop: o.crop && (r => o.crop(n, r)) });
+        const notes = get(node, 'Annots'), all = is(notes, PDFArray) ? notes.asArray().filter(r => is(is(r, PDFRef) ? cx.lookup(r) : r, PDFDict)) : [], own = new Set(all);
+        node.set(N('Annots'), cx.obj(all.filter(r => {
+          const a = is(r, PDFRef) ? cx.lookup(r) : r, kind = sub(a), act = get(a, 'A'), what = is(act, PDFDict) ? sub(act, 'S') : '', inside = a.has(N('Dest')) || what === 'GoTo', to = inside && go(a.has(N('Dest')) ? a.get(N('Dest')) : act.get(N('D')), cx), url = what === 'URI' && get(act, 'URI');
+          a.delete(N('A')); a.delete(N('Dest')); if (to) a.set(N('Dest'), to); if (url) a.set(N('A'), cx.obj({ S: 'URI', URI: url }));
+          for (const [k, v] of a.entries()) { const s = k.decodeText(); if (/^(Popup|IRT|Parent)$/.test(s) ? !own.has(v) || s === 'Parent' && kind !== 'Popup' : !NOTE.has(s)) a.delete(k); }
+          const ap = get(a, 'AP'); if (is(ap, PDFDict)) for (const k of ap.keys()) { const x = ap.lookup(k); if (is(x, PDFStream)) inner(x, done); else if (is(x, PDFDict)) x.keys().forEach(q => inner(x.lookup(q), done)); }
+          a.set(N('P'), refs[i]); return !(inside && !to && kind === 'Link') && !(kind === 'Popup' && !a.has(N('Parent')));
+        })));
+        const res = get(node, 'Resources'); if (is(res, PDFDict)) try { node.set(N('Resources'), prune(res, body(node), done)); } catch (e) { /* 풀 수 없는 쪽은 그대로. 뺀 쪽이 있으면 risky가 먼저 그림으로 바꾼다 */ }
+        made.push(p);
+      }
+      // 책갈피. 뺀 쪽을 가리키던 것은 빼고 그 아래 것을 한 칸 올린다
+      if (o.marks !== false) { const top = get(src.catalog, 'Outlines'), seen = new Set(), whole = seat.size >= leaves.length, walk = d => { const l = []; for (let x = get(d, 'First'); is(x, PDFDict) && !seen.has(x) && seen.size < 5000; x = get(x, 'Next')) { seen.add(x); const act = get(x, 'A'), d2 = x.get(N('Dest')) || is(act, PDFDict) && sub(act, 'S') === 'GoTo' && act.get(N('D')), to = d2 && go(d2, src.context), t = get(x, 'Title'), kids = walk(x); if (is(t, PDFString, PDFHexString) && (to || whole)) l.push({ t: t.decodeText(), to, kids, open: num(x, 'Count') > 0 }); else l.push(...kids); } return l; }; if (is(top, PDFDict)) shelf.set(out, [...shelf.get(out) || [], ...walk(top)]); }
+      return made;
+    }
+    // 저장. 책갈피를 적고, 아무도 쓰지 않는 것(뺀 쪽의 값과 글자)을 지운다
+    async function finish(out) {
+      const cx = out.context, list = shelf.get(out), row = (l, up) => { const r = l.map(() => cx.nextRef()); l.forEach((m, i) => { const k = m.kids.length ? row(m.kids, r[i]) : null, d = cx.obj({ Title: PDFHexString.fromText(m.t), Parent: up }); if (m.to) d.set(N('Dest'), m.to); if (i) d.set(N('Prev'), r[i - 1]); if (r[i + 1]) d.set(N('Next'), r[i + 1]); if (k) { d.set(N('First'), k[0]); d.set(N('Last'), k.at(-1)); d.set(N('Count'), PDFNumber.of(m.open ? shown(m.kids) : -shown(m.kids))); } cx.assign(r[i], d); }); return r; }, shown = l => l.reduce((n, m) => n + 1 + (m.open ? shown(m.kids) : 0), 0);
+      if (list?.length) { const top = cx.nextRef(), r = row(list, top); cx.assign(top, cx.obj({ Type: 'Outlines', First: r[0], Last: r.at(-1), Count: shown(list) })); out.catalog.set(N('Outlines'), top); }
+      await out.flush(); const seen = new Set(), todo = Object.values(cx.trailerInfo).filter(Boolean);
+      while (todo.length) { const v = todo.pop(); if (is(v, PDFRef)) { if (!seen.has(v)) { seen.add(v); const x = cx.lookup(v); if (x) todo.push(x); } } else if (is(v, PDFStream)) todo.push(v.dict); else for (const x of is(v, PDFDict) ? v.values() : is(v, PDFArray) ? v.asArray() : []) todo.push(x); }
+      for (const [r] of cx.enumerateIndirectObjects()) if (!seen.has(r)) cx.delete(r);
+      return out.save();
+    }
+    return { still, risky, carry, finish, need };
+  }
+  const shelf = new WeakMap();
+  const api = { range, ranges, crc32, zip, unique, kind, size, safeName, STEPS, a4, bestQuality, mover };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   // ---- 그림 ----
@@ -108,6 +231,11 @@
     page.cleanup();
     return c;
   }
+  // 쪽의 한 자리를 보이는 그대로 그린 PNG. 모양이 파일에 없는 서식 값을 옮길 때 쓴다(mover의 crop)
+  const crop = doc => async (n, [x0, y0, x1, y1]) => {
+    const page = await doc.getPage(n), k = Math.min(4, Math.sqrt(8e6 / ((x1 - x0) * (y1 - y0)))), at = page.getViewport({ scale: k, rotation: 0 }), [a, b] = at.convertToViewportPoint(x0, y1), [c, d] = at.convertToViewportPoint(x1, y0), cv = canvas(c - a, d - b);
+    await page.render({ canvasContext: cv.getContext('2d'), viewport: page.getViewport({ scale: k, rotation: 0, offsetX: -a, offsetY: -b }), background: '#fff' }).promise; page.cleanup(); const png = new Uint8Array(await (await encode(cv, 'image/png')).arrayBuffer()); free(cv); return png;
+  };
   class Say extends Error {}
   const head = async f => new Uint8Array(await f.slice(0, 1024).arrayBuffer());
 
@@ -147,13 +275,13 @@
   }
 
   async function build(items, limit, tick) {
-    const { PDFDocument, degrees } = await pdfLib();
+    const L = await pdfLib(), { PDFDocument, degrees } = L, move = mover(L);
     const make = async step => {
       const out = await PDFDocument.create(); let flat = false;
       const put = async (c, q, box) => { const im = await out.embedJpg(await (await jpeg(c, q)).arrayBuffer()); free(c); out.addPage([box.W, box.H]).drawImage(im, { x: box.x, y: box.y, width: box.w, height: box.h }); };
       for (const it of items) {
         if (it.photo) { const b = await createImageBitmap(it.master), c = draw(b, step.max, it.rot); b.close(); await put(c, step.q, a4(c.width, c.height)); }
-        else if (it.lib && !step.pdf) for (const p of await out.copyPages(it.lib, it.lib.getPageIndices())) { p.setRotation(degrees((((p.getRotation().angle + it.rot) % 360) + 360) % 360)); out.addPage(p); }
+        else if (it.lib && !step.pdf) for (const p of await move.carry(out, it, Array.from({ length: it.pages }, (_, i) => i + 1), { crop: crop(it.doc) })) { p.setRotation(degrees((((p.getRotation().angle + it.rot) % 360) + 360) % 360)); out.addPage(p); }
         else {
           flat = true;
           for (let n = 1; n <= it.pages; n++) {
@@ -163,7 +291,7 @@
         }
         tick();
       }
-      const blob = new Blob([await out.save()], { type: 'application/pdf' });
+      const blob = new Blob([await move.finish(out)], { type: 'application/pdf' });
       return { blob, flat, pages: out.getPageCount() };
     };
     let best;
@@ -295,6 +423,6 @@
     return pageCanvas(it.doc, n, k, rot);
   }
 
-  api.inside = { give, read, toast, sizer, Say, hangul, build, open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free };
+  api.inside = { give, read, toast, sizer, Say, hangul, build, open, shot, pageCanvas, mover, crop, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free };
   root.Papers = api;
 })(globalThis);
