@@ -94,11 +94,11 @@
       } catch (e) { console.error(e); $('status').textContent = '저장하지 못했어요. 다시 눌러 주세요.'; } $('dl').disabled = false;
     });
     $('copy').addEventListener('click', async () => L.say($('copy'), await L.copy(() => L.png($('cv'))) ? '복사했어요' : '복사 안 됨'));
-    $('mine').addEventListener('input', e => {
-      e.stopPropagation(); const text = $('mine').value.trim().replace(/\s+/g, ' '), o = check(text);
+    $('own').addEventListener('input', e => {
+      e.stopPropagation(); const text = $('own').value.trim().replace(/\s+/g, ' '), o = check(text);
       $('mr').replaceChildren(...(o === null ? [] : o.length ? o.map(t => { const d = el('div', 'ds-banner'); d.append(el('p', 'ds-banner__message', t)); return d; }) : [el('p', '', '문제가 될 만한 표현을 찾지 못했어요. 넣는 위치와 글자 크기도 함께 확인하세요.')])); $('use').hidden = !text || !!o.length;
     });
-    $('use').addEventListener('click', () => { own = $('mine').value.trim().replace(/\s+/g, ' '); draw(); $('cv').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    $('use').addEventListener('click', () => { own = $('own').value.trim().replace(/\s+/g, ' '); draw(); $('cv').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
     addEventListener('pageshow', run); run();
   };
   root.Disclosure = api;

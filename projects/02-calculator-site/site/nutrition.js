@@ -28,6 +28,77 @@
     if (sales === 'under') return { need: 'later', since: '2028년 1월 1일', why: '3단계 품목이고, 2022년 업종별 매출액이 120억 원 이하예요.' };
     return { need: 'ask', why: '3단계 품목은 2022년 업종별 매출액으로 시작일이 갈려요. 2022년 이후에 시작했다면 관할 시·군·구 위생 부서에 확인하세요.' };
   }
-  const api = { ITEMS, check };
-  if (typeof module !== 'undefined') module.exports = api; else root.Nutrition = api;
+  // 이름이 다르게 불리는 식품. 식품공전의 유형 이름으로 이어 준다
+  const ALIAS = { 쿠키: '과자', 비스킷: '과자', 크래커: '과자', 스낵: '과자', 케이크: '빵류', 식빵: '빵류', 도넛: '빵류', 카스텔라: '빵류', 젤리: '캔디류', 사탕: '캔디류', 껌: '추잉껌', 꿀: '벌꿀', 라면: '면류', 국수: '면류', 파스타: '면류', 요거트: '발효유', 요구르트: '발효유', 도시락: '즉석섭취', 김밥: '즉석섭취', 샌드위치: '즉석섭취', 소주: '주류', 맥주: '주류', 와인: '주류', 막걸리: '주류', 육포: '건조저장육류', 원두: '볶은커피', 참치: '기타수산물', 계란: '달걀', 청: '당류가공품', 김: '조미김', 밀키트: '밀키트', 식초: '발효식초', 소금: '소금', 드레싱: '소스' };
+  /** 식품 이름으로 품목 찾기. 여덟 개까지 */
+  function find(q) {
+    const s = q.replace(/\s/g, ''); if (!s) return []; const more = ALIAS[s] || Object.entries(ALIAS).find(([k]) => k.length > 1 && s.includes(k))?.[1], hit = w => w && flat.map(f => f[0]).filter(n => n.replace(/\s/g, '').includes(w));
+    return [...new Set([...(more ? hit(more) : []), ...hit(s)])].slice(0, 8);
+  }
+  const stage = item => flat.find(i => i[0] === item)?.[1];
+
+  // ---- 영양성분표. 근거: 식약처 「한눈에 보는 영양표시 가이드라인」(2024.12), 「식품등의 표시기준」 별지 1 ----
+  const near = (n, k) => Math.round(n / k + 1e-9) * k, tenth = n => Math.round(n * 10 + 1e-9) / 10;
+  const gram = n => n < .5 ? [0, '0g'] : n < 1 ? [n, '1g 미만'] : [near(n, 1), near(n, 1) + 'g'], fatty = n => { const v = n <= 5 ? tenth(n) : near(n, 1); return [v, v + 'g']; };
+  const FACTS = [
+    ['na', '나트륨', 2000, n => { const v = n < 5 ? 0 : near(n, n <= 120 ? 5 : 10); return [v, v.toLocaleString('ko-KR') + 'mg']; }], ['carb', '탄수화물', 324, gram], ['sugar', '당류', 100, gram, 1], ['fat', '지방', 54, n => n < .5 ? [0, '0g'] : fatty(n)],
+    ['trans', '트랜스지방', 0, n => n < .2 ? [0, '0g'] : n < .5 ? [n, '0.5g 미만'] : fatty(n), 1], ['sat', '포화지방', 15, n => n < .5 ? [0, '0g'] : fatty(n), 1], ['chol', '콜레스테롤', 300, n => n < 2 ? [0, '0mg'] : n < 5 ? [n, '5mg 미만'] : [near(n, 5), near(n, 5) + 'mg']], ['prot', '단백질', 55, gram]
+  ];
+  /** v: 성적서 값 {na, carb, …}(없으면 null), from·to: 'total' 총 내용량당, '100' 100g당 */
+  function facts({ v, total, from = '100', to = 'total', kcal = null }) {
+    const base = x => x === '100' ? 100 : total, k = base(to) / base(from), warn = [], rows = FACTS.map(([id, name, day, show, sub]) => { if (v[id] == null) return { id, name, sub, value: null, text: '-', pct: '' }; const [value, text] = show(v[id] * k); return { id, name, sub, value, text, pct: day ? Math.round(value / day * 100 + 1e-9) + '%' : '' }; });
+    const g = id => rows.find(r => r.id === id).value, sum = g('carb') * 4 + g('prot') * 4 + g('fat') * 9, real = kcal == null ? sum : kcal * k, cal = real < 5 ? 0 : near(real, 5);
+    if (v.sugar > v.carb) warn.push('당류가 탄수화물보다 많아요. 당류는 탄수화물에 들어가는 값이에요.'); if ((v.trans || 0) + (v.sat || 0) > v.fat) warn.push('트랜스지방과 포화지방을 더한 값이 지방보다 많아요.');
+    if ((v.carb || 0) + (v.prot || 0) + (v.fat || 0) > base(from) * 1.01) warn.push(`탄수화물, 단백질, 지방을 더하면 ${from === '100' ? '100g을' : '총 내용량을'} 넘어요. 값의 기준을 확인하세요.`);
+    if (kcal != null && Math.abs(real - sum) > Math.max(20, sum * .2)) warn.push(`넣은 열량이 성분으로 계산한 ${near(sum, 5).toLocaleString('ko-KR')}kcal와 많이 달라요.`);
+    if (to === '100' && total <= 100) warn.push('100g당은 총 내용량이 100g을 넘을 때만 쓸 수 있어요. 총 내용량당으로 바꿔 주세요.');
+    const blank = rows.filter(r => r.value == null).map(r => r.name); if (blank.length) warn.push(`${blank.join(', ')}: 비워 둬서 ‘-’로 적었어요. 시험에서 나오지 않은 것만 비워 두세요.`);
+    return { rows, kcal: cal, warn, total: total < 10 ? tenth(total) : near(total, 1) };
+  }
+  const api = { ITEMS, check, find, stage, FACTS, facts };
+  if (typeof module !== 'undefined') { module.exports = api; return; }
+
+  api.start = ICON => {
+    const $ = id => document.getElementById(id), L = root.Label, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, FACE = '"Pretendard Variable", Pretendard, sans-serif', PT = 25.4 / 72, D = 23.622; // D: 600dpi에서 1mm의 점 수
+    $('i').append(...ITEMS.map(([name, list]) => { const g = document.createElement('optgroup'); g.label = name; g.append(...list.map(x => new Option(x[0]))); return g; }));
+    const wide = () => Number($('w').value), unit = () => $('unit').value; let said = '', turn = 0;
+    function answer() {
+      const list = find($('q').value); $('hits').replaceChildren(...list.map(n => { const b = el('button', 'ds-button ds-button--small ds-button--secondary', n); b.type = 'button'; b.setAttribute('aria-pressed', $('i').value === n); b.addEventListener('click', () => { $('i').value = n; run(); }); return b; }));
+      $('no-hit').hidden = !$('q').value.trim() || !!list.length;
+      const item = $('i').value, out = $('sm').checked || $('mt').checked || $('m').value !== 'maker'; $('s-box').hidden = stage(item) !== 3 || out;
+      const x = check({ item, maker: $('m').value, sales: $('s').value, small: $('sm').checked, material: $('mt').checked }), t = { yes: '영양표시 의무 대상이에요', later: '2028년부터 의무 대상이에요', no: '영양표시 대상이 아니에요', ask: '시작일을 확인해야 해요' }[x.need];
+      $('v').className = 'verdict is-' + x.need; $('v').innerHTML = ICON[x.need]; $('v').append(t); $('for').textContent = item; $('y').textContent = x.why; $('since').hidden = !x.since; $('since').querySelector('dd').textContent = x.since || ''; $('go').hidden = x.need === 'no'; $('peek').textContent = t; said = `${item}: ${t}${x.since ? ` (시작일 ${x.since})` : ''}\n${x.why}`;
+    }
+    const num = id => { const s = $(id).value.replace(/,/g, '').trim(), n = Number(s); return s === '' || !(n >= 0) ? null : n; };
+    const SAMPLE = { v: { na: 510, carb: 62, sugar: 24, fat: 15, trans: 0, sat: 7, chol: 12, prot: 8 }, total: 100 };
+    /** 가이드라인의 기본 도안. 글자는 모두 10포인트 이상 */
+    function draw(o, to, u) {
+      const c = $('cv'), x = c.getContext('2d'), W = Math.round(wide() * D), px = 10 * PT * D, pad = px * .7, F = (w, k = 1) => { x.font = `${w} ${px * k}px ${FACE}`; }, row = px * 1.62, line = Math.round(D * .12), won = n => n.toLocaleString('ko-KR'), head = px * 3.3, per = to === '100' ? `100${u}당` : '총 내용량당';
+      const lead = '1일 영양성분 기준치에 대한 비율(%)', foot = lead + '은 2,000kcal 기준이므로 개인의 필요 열량에 따라 다를 수 있습니다.'; F(700); const boldW = x.measureText(lead).width; F(500);
+      const footL = []; { let l = ''; for (const ch of foot) { if (x.measureText(l + ch).width * 1.03 > W - pad * 2) { const cut = l.lastIndexOf(' '); footL.push(l.slice(0, cut)); l = l.slice(cut + 1); } l += ch; } footL.push(l); }
+      F(500); const r2 = ['1일 영양성분', '기준치에 대한 비율'], H = Math.ceil(head + px * 3 + o.rows.length * row + footL.length * px * 1.4 + pad * 1.4); c.width = W; c.height = H;
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H); x.fillStyle = '#111111'; x.fillRect(0, 0, W, head); x.fillStyle = '#ffffff'; x.textBaseline = 'middle';
+      F(800, 1.55); x.fillText('영양정보', pad, head / 2); x.textAlign = 'right'; F(500); x.fillText(`총 내용량 ${won(o.total)}${u}`, W - pad, head * .31); F(700, to === '100' ? 1 : 1.2); x.fillText(`${to === '100' ? `100${u}당 ` : ''}${won(o.kcal)}kcal`, W - pad, head * .7);
+      let y = head; x.fillStyle = '#111111'; x.textAlign = 'left'; F(700); x.fillText(per, pad, y + px * 1.5); x.textAlign = 'right'; F(500); r2.forEach((t, i) => x.fillText(t, W - pad, y + px * (.88 + i * 1.24))); y += px * 3; x.fillRect(pad, y - line * 1.5, W - pad * 2, line * 3);
+      o.rows.forEach((r, i) => { const Y = y + row * (i + .5), X = pad + (r.sub ? px * .9 : 0); x.textAlign = 'left'; F(r.sub ? 500 : 700); x.fillText(r.name, X, Y); const w = x.measureText(r.name + ' ').width; F(500); x.fillText(r.text, X + w, Y); x.textAlign = 'right'; F(700); x.fillText(r.pct, W - pad, Y); if (i < o.rows.length - 1) x.fillRect(X, y + row * (i + 1) - line / 2, W - pad - X, line); });
+      y += o.rows.length * row; x.fillRect(pad, y - line * 1.5, W - pad * 2, line * 3); x.textAlign = 'left'; let used = 0; footL.forEach((t, i) => { let X = pad; const Y = y + pad * .7 + px * 1.4 * (i + .5), bold = t.slice(0, Math.max(0, lead.length - used)), rest = t.slice(bold.length); if (bold) { F(700); x.fillText(bold, X, Y); X += x.measureText(bold).width; } F(500); x.fillText(rest, X, Y); used += t.length + 1; });
+      x.strokeStyle = '#111111'; x.lineWidth = line * 3; x.strokeRect(x.lineWidth / 2, x.lineWidth / 2, W - x.lineWidth, H - x.lineWidth); c.style.width = wide() * 5 + 'px';
+      c.setAttribute('aria-label', `영양정보 총 내용량 ${o.total}${u}, ${per} ${o.kcal}kcal, ` + o.rows.map(r => `${r.name} ${r.text} ${r.pct}`).join(', '));
+    }
+    async function label() {
+      const id = ++turn, v = Object.fromEntries(FACTS.map(f => [f[0], num('n-' + f[0])])), total = num('total'), u = unit(), ready = total > 0 && v.carb != null && v.prot != null && v.fat != null, to = $('to').value, o = ready ? facts({ v, total, from: $('from').value, to, kcal: num('n-kcal') }) : facts({ v: SAMPLE.v, total: SAMPLE.total });
+      try { await document.fonts.load(`700 20px ${FACE}`, '영양정보'); } catch (e) {} if (id !== turn) return; draw(o, ready ? to : 'total', u); $('cv').classList.toggle('is-sample', !ready); $('need').hidden = ready; $('acts').hidden = !ready;
+      $('nf-warn').hidden = !ready || !o.warn.length; $('nf-warn').replaceChildren(...(ready ? o.warn : []).map(t => el('li', '', u === 'mL' ? t.replace(/100g/g, '100mL') : t)));
+    }
+    function run() { const make = $('mode').value === 'label'; document.querySelectorAll('[data-mode]').forEach(e => { e.hidden = e.dataset.mode !== $('mode').value; }); document.querySelectorAll('.nf-g').forEach(e => { e.textContent = unit(); }); document.querySelectorAll('[data-seg=from] [data-v="100"],[data-seg=to] [data-v="100"]').forEach(e => { e.textContent = `100${unit()}당`; }); $('peek').textContent = ''; if (make) label(); else answer(); }
+    $('q').addEventListener('input', () => { const n = find($('q').value)[0]; if (n) $('i').value = n; });
+    $('i').addEventListener('change', () => { $('q').value = ''; });
+    document.querySelector('form').addEventListener('input', run);
+    $('go').addEventListener('click', () => { document.querySelector('[data-seg=mode] [data-v=label]').click(); $('total').focus(); });
+    $('cp').addEventListener('click', async () => { let ok = true; try { await navigator.clipboard.writeText(said); } catch (e) { ok = false; } L.say($('cp'), ok ? '복사했어요' : '복사 안 됨'); });
+    const act = (id, go) => $(id).addEventListener('click', async () => { $('status').textContent = ''; try { await go($(id)); } catch (e) { console.error(e); $('status').textContent = '만들지 못했어요. 다시 눌러 주세요.'; } }), png = () => L.png($('cv'), wide());
+    act('keep', async () => L.save(await png(), '영양성분표.png')); act('pic', async b => L.say(b, await L.copy(png) ? '복사했어요' : '복사 안 됨')); act('print', async () => { const g = await L.print([$('cv')], wide(), wide() * $('cv').height / $('cv').width); if (g.shrunk) $('status').textContent = '종이에 맞게 줄였어요.'; });
+    addEventListener('pageshow', run); run();
+  };
+  root.Nutrition = api;
 })(globalThis);
