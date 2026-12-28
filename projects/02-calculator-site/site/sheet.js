@@ -146,7 +146,7 @@
 
     // 저장과 미리보기
     const title = () => o.title(s, !o.any(s)); let busy = false;
-    const job = (b, make) => async () => { if (busy) return; busy = true; const t = b.querySelector('[data-t]'), was = t.textContent; document.activeElement?.blur?.(); t.textContent = '만드는 중'; try { const [blob, ext] = await make(x => { t.textContent = x; }); I.save(blob, `${title()}.${ext}`); t.textContent = '저장했어요'; } catch (e) { console.error(e); t.textContent = '다시 눌러 주세요'; } setTimeout(() => { t.textContent = was; busy = false; }, 1600); };
+    const job = (b, make) => async () => { if (busy) return; busy = true; const t = b.querySelector('[data-t]'), was = b._was ||= t.textContent; clearTimeout(b._back); document.activeElement?.blur?.(); t.textContent = '만드는 중'; try { const [blob, ext] = await make(x => { t.textContent = x; }); I.save(blob, `${title()}.${ext}`); t.textContent = '저장했어요'; } catch (e) { console.error(e); t.textContent = '다시 눌러 주세요'; } busy = false; b._back = setTimeout(() => { t.textContent = was; }, 1600); }; // 저장이 끝나면 다른 저장 단추를 바로 누를 수 있다
     // PDF는 따로 그린 종이로 만든다. 글꼴을 받는 동안 쪽수를 다시 세면서 $('real')이 바뀌어도 깨지지 않는다
     ui.pdf = async () => { const box = el('div', 'cv cv-hide'); box.setAttribute('aria-hidden', 'true'); $('real').after(box); try { return await pdf(() => paper(box, 0), title()); } finally { box.remove(); } }; ui.hwp = async (tell = () => {}) => { const mod = await import('/hwp.js'), Doc = await mod.load(p => tell(`받는 중 ${p}%`)); tell('만드는 중'); const e = Doc.createEmpty(); try { o.hwp(e, s, !o.any(s)); return new Blob([e.exportHwp()], { type: 'application/x-hwp' }); } finally { e.free(); } };
     // 워드는 받을 것이 없어 바로 만든다. 배치는 한글파일과 같은 것을 쓴다
