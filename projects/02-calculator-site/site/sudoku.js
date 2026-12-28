@@ -53,10 +53,13 @@
   function make(level, any = Math.random, time = 4000) {
     const [least, most, low, high] = LEVEL[level], end = Date.now() + time; let best = null; do { const { g, n, full } = dig(any, least + Math.floor(any() * 3)), w = walk(g); if (!w.done || n > most) continue; if (w.level >= low && w.level <= high) return { puzzle: g, answer: full, level: w.level, given: n }; if (w.level <= high && (!best || w.level > best.level)) best = { puzzle: g, answer: full, level: w.level, given: n }; } while (Date.now() < end); return best || make(level, any, time);
   }
+  // 오늘의 문제. 날짜와 난이도가 같으면 누구에게나 같은 문제가 나온다. 시간을 재지 않고 맞는 문제가 나올 때까지 찾는다(기기가 느려도 같아야 해서)
+  const dice = text => { let h = 2166136261; for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = h + 0x6d2b79f5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  const daily = (date, level) => make(level, dice(`${date} ${level}`), Infinity);
   const text = g => g.join(''), read = s => typeof s === 'string' && /^[0-9]{81}$/.test(s) ? [...s].map(Number) : null;
 
-  const api = { LEVELS: Object.keys(LEVEL), CELLS, UNITS, PEERS, row, col, box, bit, list, solve, clash, open, next, walk, make, text, read, say };
+  const api = { LEVELS: Object.keys(LEVEL), CELLS, UNITS, PEERS, row, col, box, bit, list, solve, clash, open, next, walk, make, daily, text, read, say };
   if (typeof module !== 'undefined') module.exports = api; else root.Sudoku = api;
   // 일꾼으로 열렸으면 부탁받은 수만큼 만들어 하나씩 돌려준다
-  if (typeof document === 'undefined' && typeof root.postMessage === 'function' && typeof module === 'undefined') root.onmessage = ({ data }) => { for (let i = 0; i < data.n; i++) root.postMessage({ id: data.id, i, ...make(data.level) }); };
+  if (typeof document === 'undefined' && typeof root.postMessage === 'function' && typeof module === 'undefined') root.onmessage = ({ data }) => { for (let i = 0; i < data.n; i++) root.postMessage({ id: data.id, i, ...data.day ? daily(data.day, data.level) : make(data.level) }); };
 })(typeof self !== 'undefined' ? self : globalThis);
