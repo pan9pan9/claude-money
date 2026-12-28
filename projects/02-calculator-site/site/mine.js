@@ -8,7 +8,7 @@
   const clean = o => { const l = v => Array.isArray(v) ? [...new Set(v.filter(u => typeof u === 'string' && /^\/[a-z0-9-]+$/.test(u)))] : []; return { stars: l(o?.stars), recent: l(o?.recent) }; };
   if (typeof module !== 'undefined') { module.exports = { pick, opened, starred, clean }; return; }
   const read = () => { try { return clean(JSON.parse(localStorage.getItem('mine'))); } catch (e) { return clean(); } }, write = o => { try { localStorage.setItem('mine', JSON.stringify(o)); return true; } catch (e) { return false; } };
-  const $ = id => document.getElementById(id), star = $('star'), box = $('mine');
+  const $ = id => document.getElementById(id), star = $('star'), box = $('mine-clear') && $('mine'); // 대진표 쪽의 #mine(내 경기)은 건드리지 않는다
   if (star) {
     const url = star.dataset.url, show = () => star.setAttribute('aria-pressed', read().stars.includes(url)); write(opened(read(), url)); show();
     star.addEventListener('click', () => { write(starred(read(), url)); show(); }); addEventListener('storage', show); addEventListener('pageshow', show);
