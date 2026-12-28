@@ -241,6 +241,8 @@ fs.writeFileSync(path.join(__dirname, 'site', 'style.css'), css);
 const esc = o => JSON.stringify(o).replace(/</g, '\\u003c');
 // 링크로 받은 이름은 광고·통계 코드가 주소를 읽기 전에 주소창에서 지운다. 새로 고쳐도 남게 history에 둔다
 const GIVEN = `<script>if(location.hash.startsWith('#s='))history.replaceState({made:location.hash.slice(3)},'',location.pathname)</script>`, SHARED = ['/kdk', '/tournament', '/league', '/group-stage', '/badminton', '/double-elimination', '/ladder', '/wheel', '/pinball', '/typing', '/sudoku'];
+// 화면 밀림(CLS) 막기: 광고 코드는 style.css를 기다리지 않아서, 먼저 오면 꾸밈 없는 화면을 재고, style.css가 온 뒤 화면 전체가 밀린다. 바로 앞의 빈 코드가 style.css를 기다려 준다. 광고 코드는 그대로다
+const STEADY = '<script>0</script>';
 const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js"></script>') => {
   const url = file === 'index.html' ? '/' : '/' + file.replace('.html', '');
   const tool = TOOLS.find(t => t[0] === url), home = url === '/';
@@ -258,7 +260,7 @@ const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js
     : `<div class="wrap"><div class="page-head is-read-head">${head}</div><div class="prose is-read">${body}</div></div>`;
   fs.writeFileSync(path.join(__dirname, 'site', file), `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">${MOVED}${SHARED.includes(url) ? GIVEN : ''}<meta name="viewport" content="width=device-width,initial-scale=1">${home ? '\n<meta name="google-site-verification" content="a7QVqE_ehbyUNJhFDichtT2tL5zk9As3MV9b3iSi0ps">\n<meta name="google-site-verification" content="_gDxZUg4k4iXl9OYR-gLVED8PVmUqQBIxtKONZ79Osc">\n<meta name="naver-site-verification" content="e8317d4afae44a7d8b4a10418da02138140e1a2c" />' : ''}
-<title>${title} | ${NAME}</title><meta name="description" content="${desc}">${seo}${ICON_LINKS}<link rel="stylesheet" href="${FONT}"><link rel="stylesheet" href="/style.css">${ADSENSE && file !== '404.html' ? `<meta name="google-adsense-account" content="${ADSENSE}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>` : ''}</head>
+<title>${title} | ${NAME}</title><meta name="description" content="${desc}">${seo}${ICON_LINKS}<link rel="stylesheet" href="${FONT}"><link rel="stylesheet" href="/style.css">${ADSENSE && file !== '404.html' ? `<meta name="google-adsense-account" content="${ADSENSE}">${STEADY}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>` : ''}</head>
 <body><header class="site-header"><div class="wrap"><a class="logo" href="/">${LOGO}${NAME}</a><nav class="site-nav" aria-label="주 메뉴"><a href="/">전체 도구</a><a href="/about">소개</a></nav></div></header>
 <main>${main}</main>
 <footer class="site-footer"><div class="wrap"><p>참고용이며 세무·노무·법률 자문이 아닙니다. 기준 확인일 2026년 12월 22일</p><nav aria-label="사이트 정보"><a href="/">전체 도구</a><a href="/about">소개</a><a href="/privacy">개인정보처리방침</a></nav></div></footer>

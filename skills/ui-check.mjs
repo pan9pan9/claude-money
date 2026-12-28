@@ -182,10 +182,17 @@ function inspect() {
   return out.filter(o => { const k = o.join('|'); return !once.has(k) && once.add(k); });
 }
 
-const server = http.createServer((q, r) => {
-  const p = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = path.join(SITE, p === '/' ? 'index.html' : path.extname(p) ? p : p + '.html');
+// 처음 여는 사람의 나쁜 경우를 늘 만든다: style.css는 늦게 오고, 광고 코드가 먼저 와서 그 자리에 무엇이 있는지 묻는다(elementFromPoint). 크기만 물으면 밀림이 안 잡힌다. 2026-12-28에 이 순서로 화면 전체가 밀렸다(CLS 1.0)
+const AD = `const t=setInterval(()=>document.elementFromPoint(9,9),5);addEventListener('load',()=>clearInterval(t))`;
+const SHIFT = `window.SHIFT=[];new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)SHIFT.push([e.value,...e.sources.map(s=>s.node?s.node.nodeName.toLowerCase()+(s.node.id?'#'+s.node.id:''):'지워진 것')])}).observe({type:'layout-shift',buffered:true})`;
+const server = http.createServer(async (q, r) => {
+  const p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
+  if (p === '/__ad.js') { r.writeHead(200, { 'content-type': TYPES.js }); return r.end(AD); }
+  if (p === '/style.css') await sleep(200);
+  const f = path.join(SITE, p === '/' ? 'index.html' : path.extname(p) ? p : p + '.html');
   if (!f.startsWith(SITE) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
-  r.writeHead(200, { 'content-type': TYPES[path.extname(f).slice(1)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
+  r.writeHead(200, { 'content-type': TYPES[path.extname(f).slice(1)] || 'application/octet-stream' });
+  r.end(f.endsWith('.html') ? fs.readFileSync(f, 'utf8').replace(/https:\/\/pagead2[^"]*adsbygoogle\.js[^"]*/, '/__ad.js') : fs.readFileSync(f));
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const HOST = `http://127.0.0.1:${server.address().port}`;
@@ -211,7 +218,7 @@ async function worker() {
   const { browserContextId } = await send('Target.createBrowserContext'), { targetId } = await send('Target.createTarget', { url: 'about:blank', newWindow: true, browserContextId });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   const cmd = (m, p) => send(m, p, sessionId), run = async (code) => { const r = await cmd('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
-  await cmd('Page.enable'); await cmd('Emulation.setFocusEmulationEnabled', { enabled: true }); await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await cmd('Page.enable'); await cmd('Page.addScriptToEvaluateOnNewDocument', { source: SHIFT }); await cmd('Emulation.setFocusEmulationEnabled', { enabled: true }); await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   while (queue.length) {
     const [p, w] = queue.shift();
     await cmd('Emulation.setDeviceMetricsOverride', { width: w, height: w < 768 ? 780 : 900, deviceScaleFactor: 1, mobile: w < 768 });
@@ -220,6 +227,8 @@ async function worker() {
     await cmd('Storage.clearDataForOrigin', { origin: HOST, storageTypes: 'local_storage,indexeddb' }); await cmd('Page.navigate', { url: `${HOST}/${p === 'index' ? '' : p}` });
     for (let i = 0; i < 100; i++) { await sleep(40); if (await run(`location.href!=='about:blank'&&document.readyState==='complete'`).catch(() => false)) break; }
     await run(`Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,4000))]).then(()=>1)`); await sleep(150);
+    // 구글 기준: 0.1까지 좋음, 0.25 넘으면 나쁨
+    const moved = await run('SHIFT'), cls = moved.reduce((a, m) => a + m[0], 0); if (cls > .1) bad.push([p, w, '', '처음 열 때 화면이 밀림', [...new Set(moved.flatMap(m => m.slice(1)))].slice(0, 4).join(', '), `CLS ${cls.toFixed(2)}`]);
     for (const [say, code] of [['', ''], ...(SOME.includes(w) ? STATES[p] || [] : []), ...STATES['*']]) {
       if (code) { await run(`(async()=>{${KIT}${code}})()`).catch(e => bad.push([p, w, say, '누르다 오류', e.message.slice(0, 140).replace(/\s+/g, ' '), ''])); await sleep(200); }
       for (const o of await run(`(${inspect})()`)) bad.push([p, w, say, ...o]);
