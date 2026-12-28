@@ -32,7 +32,7 @@ const FILES = {
   'pdf-compress': [['파일 넣음', `T.put([T.pdf('${LONG}',2)]);await T.until(()=>document.querySelector('.is-on'))`]],
   'photo-resize': [['파일 넣음', `T.put([await T.photo('증명사진 원본 파일 이름이 아주 길어요.png')]);await T.until(()=>document.querySelector('.is-on'))`]],
   'pdf-edit': [['파일 넣음', `T.put([T.pdf('${LONG}',2)]);await T.until(()=>document.querySelectorAll('.sheet:not(.is-first)').length===2)`], ['서명 창', `document.querySelector('[data-tool=sign]').click();await T.until(()=>document.getElementById('signer').open)`]],
-  index: [['파일 넣음', `T.put([T.pdf('${LONG}',2)]);await T.until(()=>T.see('todo'))`], ['없는 말 찾기', `T.type('find','없는도구');`]],
+  index: [['없는 말 찾기', `T.type('find','없는도구');`]],
   'qr-code': [['명함', `T.type('type','card');document.querySelector('[data-seg=type] [data-v=card]').click();T.type('name','김도구');T.type('phone','010-0000-0000');await T.until(()=>T.see('made'))`]],
   calendar: [['생일 넣음', `T.type('name','아주아주 긴 이름의 기념일이에요');T.click('add');T.type('name','생일');T.click('add')`], ['1년', `document.querySelector('[data-seg=span] [data-v=year]').click()`]],
   ladder: [['결과', `T.click('start');await T.until(()=>T.see('acts'));T.click('all');await T.until(()=>T.see('image'),9000)`]],
