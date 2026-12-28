@@ -1,4 +1,4 @@
-/* 색 고르기와 QR코드 */
+/* 색 고르기 */
 .colors{display:grid;gap:var(--ds-space-12)}
 .sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:var(--ds-space-4);border-radius:var(--ds-radius-control);background:var(--ds-fill)}
 .sides button{display:flex;align-items:center;justify-content:center;gap:var(--ds-space-8);height:var(--ds-control-medium);border:0;border-radius:var(--ds-radius-inner);background:none;color:var(--ds-text-sub);font:inherit;font-weight:var(--ds-weight-name);cursor:pointer}
@@ -31,7 +31,6 @@
 .logo-pick{position:relative;overflow:hidden}
 .logo-pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .logo-pick:focus-within{box-shadow:var(--ds-focus)}
-#qr{display:block;width:min(100%,280px);margin-inline:auto;border-radius:var(--ds-radius-control);image-rendering:pixelated}
 @media (max-width:767px){
   .colors:not(.props *) .rgb .ds-button{flex:1 1 auto}
 }

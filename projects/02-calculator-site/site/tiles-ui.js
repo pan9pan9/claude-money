@@ -1,6 +1,6 @@
-// 2048 화면. 규칙과 추천은 merge.js, 함께 쓰는 것은 game.js와 party.js, 모양은 tools/merge.css
+// 2048 화면. 규칙과 추천은 tiles.js, 함께 쓰는 것은 game.js와 party.js, 모양은 tools/tiles.css
 (root => {
-  const M = typeof module !== 'undefined' ? require('./merge.js') : root.Merge, SIZES = [3, 4, 5, 6], WAY = ['왼쪽으로', '위로', '오른쪽으로', '아래로'], whole = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
+  const M = typeof module !== 'undefined' ? require('./tiles.js') : root.Tiles, SIZES = [3, 4, 5, 6], WAY = ['왼쪽으로', '위로', '오른쪽으로', '아래로'], whole = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
   // 저장해 둔 것. 크기마다 하던 판과 최고 점수를 따로 둔다
   function read(o) {
     const s = { v: 1, n: 4, best: {}, top: {}, games: {} }; if (!o || o.v !== 1) return s; if (SIZES.includes(o.n)) s.n = o.n;
@@ -8,7 +8,7 @@
   }
   if (typeof module !== 'undefined') { module.exports = { read }; return; }
   function start() {
-    const { $, note } = root.Game, sound = root.Party.sound, disk = root.Game.store('toolpang-2048', read), brain = root.Game.helper('/merge.js', d => ({ d: M.think(d.b, d.n, { time: 60 }) })), host = $('board'), tiles = $('tiles'), still = () => matchMedia('(prefers-reduced-motion:reduce)').matches; let s = disk.load(), g, nodes = [], busy = null, next = -1, hint = -1, auto = false, ended = false; const keep = () => disk.save(s);
+    const { $, note } = root.Game, sound = root.Party.sound, disk = root.Game.store('toolpang-2048', read), brain = root.Game.helper('/tiles.js', d => ({ d: M.think(d.b, d.n, { time: 60 }) })), host = $('board'), tiles = $('tiles'), still = () => matchMedia('(prefers-reduced-motion:reduce)').matches; let s = disk.load(), g, nodes = [], busy = null, next = -1, hint = -1, auto = false, ended = false; const keep = () => disk.save(s);
     const fresh = () => ({ b: M.start(s.n), score: 0, past: [] }), spot = (e, p) => { e.style.setProperty('--x', p % s.n); e.style.setProperty('--y', p / s.n | 0); };
     function tile(p, v, cls = '') { const e = document.createElement('div'), f = document.createElement('b'); e.className = `mg-tile ${cls}`; f.className = `is-${Math.min(v, 12)}`; f.textContent = 2 ** v; f.dataset.len = String(2 ** v).length; e.append(f); spot(e, p); return e; }
     function paint(born = -1, joined = []) { nodes = g.b.map((v, p) => v ? tile(p, v, p === born ? 'is-born' : joined.includes(p) ? 'is-joined' : '') : null); tiles.replaceChildren(...nodes.filter(Boolean)); }
@@ -32,7 +32,7 @@
     document.addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea,select,dialog,[role=group]')) return; const d = { ArrowLeft: 0, ArrowUp: 1, ArrowRight: 2, ArrowDown: 3, a: 0, w: 1, d: 2, s: 3, ㅁ: 0, ㅈ: 1, ㅇ: 2, ㄴ: 3 }[e.key]; if (d === undefined) return; e.preventDefault(); if (auto) { stop(); say(); } go(d); });
     // 손가락이나 마우스로 민다. 한 번 누른 채로 여러 번 밀어도 된다
     let from = null; host.addEventListener('pointerdown', e => { if (e.button) return; from = [e.clientX, e.clientY]; try { host.setPointerCapture(e.pointerId); } catch (x) { /* 옛 브라우저 */ } }); host.addEventListener('pointermove', e => { if (!from) return; const x = e.clientX - from[0], y = e.clientY - from[1]; if (Math.max(Math.abs(x), Math.abs(y)) < 26) return; from = null; if (auto) { stop(); say(); } go(Math.abs(x) > Math.abs(y) ? x < 0 ? 0 : 2 : y < 0 ? 1 : 3); }); for (const k of ['pointerup', 'pointercancel']) host.addEventListener(k, () => { from = null; });
-    root.Party.button(); g = s.games[s.n] ||= fresh(); keep(); show(); root.MergeUI.now = { get g() { return g; }, get s() { return s; }, get ended() { return ended; }, go, settle, set: (b, score = 0) => { stop(); if (busy) settle(); s.n = Math.sqrt(b.length); g = s.games[s.n] = { b, score, past: [] }; show(); } };
+    root.Party.button(); g = s.games[s.n] ||= fresh(); keep(); show(); root.TilesUI.now = { get g() { return g; }, get s() { return s; }, get ended() { return ended; }, go, settle, set: (b, score = 0) => { stop(); if (busy) settle(); s.n = Math.sqrt(b.length); g = s.games[s.n] = { b, score, past: [] }; show(); } };
   }
-  root.MergeUI = { start };
+  root.TilesUI = { start };
 })(typeof self !== 'undefined' ? self : globalThis);

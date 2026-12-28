@@ -1,5 +1,5 @@
-// 2048의 규칙과 추천 검사: node test-merge.js (node test.js가 함께 돌린다)
-const assert = require('assert/strict'), M = require('./site/merge.js'), { read } = require('./site/merge-ui.js');
+// 2048의 규칙과 추천 검사: node test-tiles.js (node test.js가 함께 돌린다)
+const assert = require('assert/strict'), M = require('./site/tiles.js'), { read } = require('./site/tiles-ui.js');
 // 정해진 차례로 나오는 난수. 검사가 돌 때마다 같다
 let seed = 7; const any = () => (seed = seed * 48271 % 2147483647) / 2147483647;
 const row = (l, d = 0) => { const n = l.length, b = [...l, ...new Array(n * n - n).fill(0)], m = M.move(b, n, d); return m && [m.b.slice(0, n), m.gain]; };

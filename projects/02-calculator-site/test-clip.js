@@ -1,0 +1,34 @@
+// 동영상 자르기, 움짤, 화면 녹화의 셈 검사: node test-clip.js
+const assert = require('assert'), C = require('./site/clip.js'), G = require('./site/gif.js'), R = require('./site/record.js'), r = (a, b) => ({ a, b });
+assert.deepStrictEqual([0, 3.24, 59.96, 63.2, 3661.5].map(C.clock), ['0:00.0', '0:03.2', '1:00.0', '1:03.2', '1:01:01.5']);
+// 남길 곳: 겹치면 하나로, 빼기를 고르면 나머지
+assert.deepStrictEqual(C.kept([r(5, 8), r(1, 3), r(2, 4)], false, 10), [r(1, 4), r(5, 8)]); assert.deepStrictEqual(C.kept([r(5, 8), r(1, 3)], true, 10), [r(0, 1), r(3, 5), r(8, 10)]); assert.deepStrictEqual(C.kept([r(0, 10)], true, 10), []); assert.deepStrictEqual(C.kept([r(0, 4)], true, 10), [r(4, 10)]);
+for (let n = 0; n < 500; n++) { const sec = 5 + Math.random() * 100, list = Array.from({ length: 1 + n % 4 }, () => { const a = Math.random() * sec; return r(a, Math.min(sec, a + Math.random() * 20)); }), all = C.span(C.kept(list, false, sec)) + C.span(C.kept(list, true, sec)); assert.ok(Math.abs(all - sec) < .3, 'in과 out을 더하면 전체 길이'); }
+const keys = [0, 2, 4, 6]; assert.deepStrictEqual([-1, .9, 1.1, 5.2, 99].map(t => C.key(keys, t)), [0, 0, 2, 6, 6]); assert.strictEqual(C.key([], 1), null);
+assert.ok(C.clean([r(0, 3), r(4.01, 5)], keys)); assert.ok(!C.clean([r(0, 3), r(4.1, 5)], keys)); assert.ok(!C.clean([r(0, 1)], []));
+// 화면 비율 네모는 화면 안의 짝수 크기
+for (const [w, h] of [[1920, 1080], [1080, 1920], [641, 359], [100, 100]]) for (const k of [0, 1, 9 / 16, 16 / 9, .8]) { const b = C.box(k, w, h), c = C.cut(b, w, h); assert.ok(b.w <= w + 1e-9 && b.h <= h + 1e-9 && (!k || Math.abs(b.w / b.h - k) < 1e-9)); assert.ok(c.width % 2 === 0 && c.height % 2 === 0 && c.left >= 0 && c.top >= 0 && c.left + c.width <= w && c.top + c.height <= h); }
+assert.deepStrictEqual(C.shots([r(1, 2), r(5, 6)], 2), [1, 1.5, 5, 5.5]); assert.strictEqual(C.shots([r(0, 3)], 15).length, 45); for (const t of C.shots([r(1, 1.5), r(3, 3.4), r(7, 9)], 15)) assert.ok(t >= 1 && t < 1.5 || t >= 3 && t < 3.4 || t >= 7 && t < 9, String(t));
+for (const fps of [10, 15, 20]) for (const n of [1, 7, 45, 150]) assert.ok(Math.abs(G.delays(n, fps).reduce((a, b) => a + b, 0) - n * 100 / fps) <= 1);
+
+{ // avc3 한 장에서 크기 정보를 떼어 머리말로 옮긴다
+  const nal = (...b) => [0, 0, 0, b.length, ...b], d = Uint8Array.from([...nal(0x67, 77, 0, 31, 9), ...nal(0x68, 5, 6), ...nal(0x65, 1, 2, 3)]), c = C.avc1({ codec: 'avc3.4d001f' }, d); assert.strictEqual(C.nals(d).length, 3); assert.deepStrictEqual([...C.bare(d)], nal(0x65, 1, 2, 3)); assert.strictEqual(c.codec, 'avc1.4d001f'); assert.deepStrictEqual([...c.description], [1, 77, 0, 31, 255, 0xe1, 0, 5, 0x67, 77, 0, 31, 9, 1, 0, 3, 0x68, 5, 6]); assert.deepStrictEqual(C.nals(Uint8Array.from([0, 0, 0, 1, 9, 9])), []); }
+// 만든 GIF를 직접 풀어 원래 그림과 견준다
+function read(b) {
+  let p = 0; const u8 = () => b[p++], u16 = () => u8() | u8() << 8; assert.strictEqual(Buffer.from(b.subarray(0, 6)).toString(), 'GIF89a'); p = 6; const w = u16(), h = u16(), f = u8(); p += 2; const table = b.subarray(p, p += 3 << (f & 7) + 1), shown = new Uint8Array(w * h * 3), out = []; let cs = 0, none = -1;
+  for (;;) { const t = u8(); if (t === 59) break; if (t === 33) { const k = u8(); if (k === 249) { u8(); const g = u8(); cs = u16(); none = g & 1 ? u8() : (u8(), -1); u8(); } else for (let n; (n = u8());) p += n; continue; } assert.strictEqual(t, 44);
+    const x = u16(), y = u16(), W = u16(), H = u16(), g = u8(), c = g & 128 ? b.subarray(p, p += 3 << (g & 7) + 1) : table, min = u8(), data = []; for (let n; (n = u8());) { data.push(...b.subarray(p, p + n)); p += n; } assert.ok(x + W <= w && y + H <= h);
+    let size = min + 1, acc = 0, bits = 0, i = 0, dict = [], old = null; const CL = 1 << min, px = []; for (;;) { while (bits < size) { acc |= data[i++] << bits; bits += 8; } const code = acc & (1 << size) - 1; acc >>>= size; bits -= size; if (code === CL) { dict = Array.from({ length: CL + 2 }, (_, v) => [v]); size = min + 1; old = null; continue; } if (code === CL + 1) break; const s = dict[code] || (assert.ok(old && code === dict.length, 'LZW'), [...old, old[0]]); for (const v of s) px.push(v); if (old && dict.length < 4096) { dict.push([...old, s[0]]); if (dict.length === 1 << size && size < 12) size++; } old = s; }
+    assert.strictEqual(px.length, W * H); px.forEach((v, n) => { if (v === none) return; const q = ((y + (n / W | 0)) * w + x + n % W) * 3; for (let k = 0; k < 3; k++) shown[q + k] = c[v * 3 + k]; }); out.push({ cs, rgb: shown.slice() }); }
+  return { w, h, out };
+}
+const W = 90, H = 64, pic = f => { const d = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) d.set([...f(x, y), 255], (y * W + x) * 4); return d; }, bytes = list => Uint8Array.from(Buffer.concat(list));
+{ // 움직이는 네모, 잡티, 장면 바뀜
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, frames = Array.from({ length: 12 }, (_, i) => pic((x, y) => i < 8 ? (x > i * 6 && x < i * 6 + 20 && y > 20 && y < 40 ? [220, 40, 30] : [x * 2, y * 3, 90]) : [30 + rnd() * 60, 200 - y, 255 - x * 2])), m = G.maker(W, H, G.palette(frames.slice(0, 4))); frames.forEach(f => m.add(f, 7)); const g = read(bytes(m.end())); assert.deepStrictEqual([g.w, g.h, g.out.length], [W, H, 12]); assert.ok(g.out.every(o => o.cs === 7));
+  g.out.forEach((o, i) => { let e = 0; for (let k = 0; k < W * H; k++) for (let c = 0; c < 3; c++) e += Math.abs(o.rgb[k * 3 + c] - frames[i][k * 4 + c]); assert.ok(e / W / H / 3 < 9, `${i}번째 장 색 차이 ${e / W / H / 3}`); }); }
+{ const same = pic(() => [10, 20, 30]), m = G.maker(W, H, G.palette([same])); for (let i = 0; i < 5; i++) m.add(same, 10); const g = read(bytes(m.end())); assert.strictEqual(g.out.length, 1); assert.strictEqual(g.out[0].cs, 50, '멈춘 화면은 한 장으로 합친다'); }
+
+const UA = { win: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', mac: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', saf: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15', fox: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:150.0) Gecko/20100101 Firefox/150.0', ios: 'Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) AppleWebKit/605.1.15 Version/27.0 Mobile/15E148 Safari/604.1', gal: 'Mozilla/5.0 (Linux; Android 16; SM-S948N) AppleWebKit/537.36 Chrome/159.0.0.0 Mobile Safari/537.36' };
+assert.deepStrictEqual(['win', 'mac', 'saf', 'fox'].map(k => R.sound(UA[k]).can), [true, true, false, false]); assert.deepStrictEqual([R.phone(UA.ios, 5), R.phone(UA.gal, 5), R.phone(UA.saf, 5), R.phone(UA.saf, 0), R.phone(UA.win, 10)], ['iphone', 'galaxy', 'iphone', '', '']);
+assert.strictEqual(R.label(new Date(2026, 11, 28, 9, 5)), '화면녹화_2026-12-28_0905'); assert.ok(R.rate(1920, 1080, 30) > 5e6 && R.rate(3840, 2160, 60) === 2e7);
+console.log('동영상 자르기와 화면 녹화 셈 통과');
