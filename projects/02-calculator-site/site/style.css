@@ -608,6 +608,44 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
   .ap-head .draw-say{font-size:var(--ds-type-label)}
 }
 
+/* 숫자야구. 부를 수, 숫자판, 부른 수와 답 */
+.is-baseball .game-main{max-width:480px}
+.is-baseball .game-main [hidden]{display:none}
+.is-baseball .game-now .draw-say{text-align:center;word-break:keep-all;text-wrap:balance}
+.bb-slots{display:flex;justify-content:center;gap:var(--ds-space-8)}
+.bb-slots span{display:grid;place-items:center;width:72px;height:88px;border-radius:var(--ds-radius-control);background:var(--ds-fill);font-size:var(--ds-type-display);font-weight:var(--ds-weight-title);font-variant-numeric:tabular-nums}
+.bb-slots .is-now{box-shadow:inset 0 0 0 2px var(--ds-palette-brand-300)}
+.bb-slots .is-end{background:var(--ds-picked);color:var(--ds-picked-text)}
+.bb-pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--ds-space-8)}
+.bb-pad button{display:grid;place-items:center;height:56px;padding:0;border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill);color:var(--ds-text);font:inherit;font-size:var(--ds-type-large);font-weight:var(--ds-weight-strong);cursor:pointer;touch-action:manipulation}
+.bb-pad button:hover:enabled{background:var(--ds-fill-hover)}
+.bb-pad button:disabled{color:var(--ds-palette-gray-400);cursor:default}
+.bb-pad button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.bb-pad .is-out{background:none;color:var(--ds-palette-gray-400);text-decoration:line-through}
+.bb-pad :is(#rub,#memo){font-size:var(--ds-type-small)}
+.bb-pad [aria-pressed=true]{background:var(--ds-picked);color:var(--ds-picked-text)}
+.is-baseball .game-acts{flex-wrap:wrap}
+.is-baseball .game-acts .ds-button--primary{flex:1 1 180px}
+.bb-lists{display:grid;gap:var(--ds-space-24)}
+.bb-lists.is-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bb-list{margin:0;padding:0;list-style:none}
+.bb-list li{display:flex;align-items:center;gap:var(--ds-space-12);min-height:48px;border-bottom:var(--ds-hair) solid var(--ds-line)}
+.bb-list i{min-width:18px;font-style:normal;font-size:var(--ds-type-small);color:var(--ds-text-mute);font-variant-numeric:tabular-nums}
+.bb-num{font-size:var(--ds-type-large);font-weight:var(--ds-weight-strong);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.bb-say{display:flex;gap:var(--ds-space-4);margin-left:auto}
+.bb-say b{display:grid;place-items:center;min-width:36px;height:28px;padding-inline:var(--ds-space-8);border-radius:var(--ds-radius-inner);font-size:var(--ds-type-small);font-weight:var(--ds-weight-strong)}
+.bb-say .is-s{background:var(--ds-palette-accent-500);color:var(--ds-palette-gray-900)}
+.bb-say .is-b{background:var(--ds-palette-brand-100);color:var(--ds-palette-brand-700)}
+.bb-say .is-out{background:var(--ds-fill);color:var(--ds-text-mute)}
+@media (max-width:767px){
+  .bb-slots span{width:60px;height:72px}
+  .bb-lists.is-two{gap:var(--ds-space-16)}
+  .is-two .bb-list li{gap:var(--ds-space-8)}
+  .is-two .bb-list i{display:none}
+  .is-two .bb-num{font-size:var(--ds-type-strong);letter-spacing:.06em}
+  .is-two .bb-say b{min-width:28px;padding-inline:var(--ds-space-4)}
+}
+
 /* 달력 만들기. .cal, .cal-top은 뽑기 도구도 함께 쓴다 */
 .cal{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--ds-gap-part);align-items:start}
 .cal .colors.is-compact,.cal .colors.is-compact .dots{flex-wrap:wrap}
@@ -1078,6 +1116,23 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
   #zoom-n{display:none}
   #p-one{order:-1;margin-left:0;flex-direction:row-reverse}
 }
+
+/* 사목. 구멍 뚫린 판. 1은 남색, 2는 주황 */
+.is-four .game-main{max-width:max(320px,min(640px,calc((100vh - 310px)*1.16)))}
+.is-four .game-board{aspect-ratio:7/6;overflow:hidden;background:var(--ds-surface)}
+.is-four .gm-dot{background:var(--ds-palette-brand-700)}
+.is-four .gm-dot.is-2{background:var(--ds-palette-accent-500);box-shadow:none}
+.fr-board{fill:var(--ds-palette-brand-300)}
+.fr-col{fill:var(--ds-palette-brand-100)}
+.fr-man.is-1{fill:var(--ds-palette-brand-700)}
+.fr-man.is-2{fill:var(--ds-palette-accent-500)}
+.fr-in{fill:none;stroke:var(--ds-palette-gray-0);stroke-width:.03;opacity:.45}
+.fr-last{fill:var(--ds-palette-gray-0)}
+.fr-win{fill:none;stroke:var(--ds-palette-gray-0);stroke-width:.09;animation:gm-hop .5s ease-in-out 2;transform-box:fill-box;transform-origin:center}
+.fr-ghost{opacity:.35;pointer-events:none}
+.fr-ghost.is-1{fill:var(--ds-palette-brand-700)}
+.fr-ghost.is-2{fill:var(--ds-palette-accent-500)}
+@media (prefers-reduced-motion:reduce){.fr-win{animation:none}}
 
 /* 판에서 두는 놀이(오목). 왼쪽에 판, 오른쪽에 고를 것. 판이 화면 높이를 넘지 않는다. 체스나 오델로를 만들면 함께 쓴다 */
 .game{position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--ds-side);gap:var(--ds-gap-part);align-items:start}
@@ -1673,6 +1728,42 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
   .mn-bar{position:sticky;top:0;z-index:5;display:grid;gap:var(--ds-space-4);padding-block:var(--ds-space-8);background:var(--ds-surface)}
 }
 
+/* 네모로직. 왼쪽과 위에 숫자, 다섯 칸마다 굵은 줄 */
+.is-nono .game-main{max-width:max(320px,min(640px,calc((100vh - 330px)*1.05)))}
+.is-nono .nn-board{width:min(100%,calc((100vh - 330px)*var(--wide,1)));min-width:min(100%,320px);margin-inline:auto;border-radius:0;background:none;cursor:pointer}
+.is-nono .nn-board[data-n="5"]{max-width:440px}
+.is-nono .nn-board.is-won{cursor:default}
+.nn-sheet{fill:var(--ds-surface)}
+.nn-thin{fill:none;stroke:var(--ds-palette-gray-300);stroke-width:.03}
+.nn-thick{fill:none;stroke:var(--ds-palette-gray-600);stroke-width:.06;stroke-linecap:square}
+.nn-on{fill:var(--ds-palette-brand-600);transform-box:fill-box;transform-origin:center}
+.nn-x{fill:none;stroke:var(--ds-palette-gray-400);stroke-width:.08;stroke-linecap:round}
+.nn-clue rect{fill:var(--ds-palette-gray-100)}
+.nn-clue text{font-family:var(--ds-font-family);font-size:.62px;font-weight:600;fill:var(--ds-text)}
+.nn-clue.is-done text{fill:var(--ds-palette-gray-400)}
+.nn-clue.is-here rect{fill:var(--ds-palette-brand-100)}
+.nn-clue.is-hint rect{fill:var(--ds-palette-accent-300)}
+.nn-hint{fill:var(--ds-palette-accent-500);fill-opacity:.25;stroke:var(--ds-palette-accent-500);stroke-width:.08}
+.nn-hint.is-bad{fill:var(--ds-palette-red-600);stroke:var(--ds-palette-red-600)}
+.nn-board.is-won :is(.nn-thin,.nn-thick){opacity:.25}
+.nn-board.is-won .nn-clue{opacity:.4}
+.is-won[data-color=red] .nn-on,.nn-pic.is-red path{fill:var(--ds-palette-apple-500)}
+.is-won[data-color=green] .nn-on,.nn-pic.is-green path{fill:var(--ds-palette-felt-500)}
+.is-won[data-color=gold] .nn-on,.nn-pic.is-gold path{fill:var(--ds-palette-accent-500)}
+.is-won[data-color=blue] .nn-on,.nn-pic.is-blue path{fill:var(--ds-palette-brand-500)}
+.nn-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--ds-space-4)}
+.nn-pic{display:grid;place-items:center;aspect-ratio:1;padding:var(--ds-space-4);border:0;border-radius:var(--ds-radius-inner);background:var(--ds-fill);color:var(--ds-text-mute);font:inherit;font-size:var(--ds-type-small);cursor:pointer}
+.nn-pic:hover{background:var(--ds-fill-hover)}
+.nn-pic[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ds-palette-brand-600);color:var(--ds-text)}
+.nn-pic:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.nn-pic svg{width:100%;height:100%}
+.nn-tools{width:100%;max-width:320px;margin-inline:auto}
+.nn-tools .game-label{display:none}
+.is-nono .game-main [hidden]{display:none}
+.is-nono #made{width:100%;margin-top:var(--ds-space-12)}
+@media (max-width:1023px){.nn-list{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media (max-width:767px){.is-nono .game-main{max-width:none}.is-nono .nn-board{width:auto;max-width:none;margin-inline:calc(var(--ds-space-8)*-1) 0}.nn-tools{max-width:none}}
+
 /* 오델로. 판과 돌 */
 .is-othello .game-main{max-width:max(320px,min(620px,calc(100vh - 330px)))}
 .is-othello .game-board{overflow:hidden;background:var(--ds-palette-felt-500)}
@@ -2138,6 +2229,22 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
   .is-sudoku .game-acts .ds-button{gap:var(--ds-space-4);padding-inline:var(--ds-space-4);font-size:var(--ds-type-label)}
 }
 
+/* 틱택토. O는 남색, X는 주황 */
+.is-tictactoe .game-main{max-width:max(300px,min(480px,calc(100vh - 320px)))}
+.is-tictactoe .game-board{background:var(--ds-fill)}
+.is-tictactoe .gm-dot{background:var(--ds-palette-brand-600)}
+.is-tictactoe .gm-dot.is-2{background:var(--ds-palette-accent-500);box-shadow:none}
+.tt-grid{fill:none;stroke:var(--ds-palette-gray-300);stroke-width:.025;stroke-linecap:round}
+:is(.tt-o,.tt-x){fill:none;stroke-width:.13;stroke-linecap:round;transform-box:fill-box;transform-origin:center}
+.tt-o{stroke:var(--ds-palette-brand-600)}
+.tt-x{stroke:var(--ds-palette-accent-500)}
+:is(.tt-o,.tt-x).is-new{animation:gm-put .2s ease-out}
+:is(.tt-o,.tt-x).is-old{opacity:.3}
+.is-tictactoe .gm-win{stroke:var(--ds-palette-gray-900);stroke-width:.05}
+.tt-hint{fill:var(--ds-palette-accent-500);fill-opacity:.15;stroke:var(--ds-palette-accent-500);stroke-width:.03}
+.tt-cursor{fill:none;stroke:var(--ds-palette-brand-600);stroke-width:.025}
+@media (prefers-reduced-motion:reduce){:is(.tt-o,.tt-x).is-new{animation:none}}
+
 /* 타자연습. 왼쪽에 치는 곳, 오른쪽에 고를 것. 틀은 game.css의 .game을 쓴다 */
 .tp .game-main{grid-template-columns:minmax(0,1fr);max-width:none}
 .tp .game-side{padding-top:0}
@@ -2346,3 +2453,78 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
   .yc-card .is-sum :is(th,td){height:32px}
 }
 @media (prefers-reduced-motion:reduce){.yc-die,.yc-cube{transition:none}}
+
+/* 윷놀이. 말판과 윷가락. 편은 0 남색 1 빨강 2 초록 3 주황 */
+.is-yut{--yt-0:var(--ds-palette-brand-600);--yt-1:var(--ds-palette-apple-500);--yt-2:var(--ds-palette-felt-500);--yt-3:var(--ds-palette-accent-500)}
+.is-yut .game-main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"board say" "board throw" "board teams";grid-template-rows:auto auto 1fr;gap:var(--ds-space-16) var(--ds-space-32);max-width:none}
+.is-yut .game-now{grid-area:say;min-height:56px}
+.is-yut .game-now .draw-say{text-align:center;word-break:keep-all;text-wrap:balance}
+.is-yut .game-board{grid-area:board;align-self:start}
+.yt-throw{grid-area:throw;display:grid;gap:var(--ds-space-12)}
+.is-yut .game-main [hidden]{display:none}
+.yt-road{fill:none;stroke:var(--ds-palette-board-300);stroke-width:.09}
+.yt-spot{fill:var(--ds-palette-accent-50);stroke:var(--ds-palette-board-600);stroke-width:.06}
+.yt-ring{fill:none;stroke:var(--ds-palette-board-300);stroke-width:.05}
+.yt-home{font-family:var(--ds-font-family);font-size:.42px;font-weight:700;text-anchor:middle;fill:var(--ds-palette-board-600)}
+.yt-man{transition:transform .14s ease-in-out}
+.yt-shade{fill:var(--ds-palette-gray-900);opacity:.25}
+.yt-in{fill:none;stroke:var(--ds-palette-gray-0);stroke-width:.05;opacity:.55}
+.yt-man text{font-family:var(--ds-font-family);font-size:.56px;font-weight:700;text-anchor:middle;fill:var(--ds-palette-gray-0)}
+.yt-man.is-0 .yt-body{fill:var(--yt-0)}
+.yt-man.is-1 .yt-body{fill:var(--yt-1)}
+.yt-man.is-2 .yt-body{fill:var(--yt-2)}
+.yt-man.is-3 .yt-body{fill:var(--yt-3)}
+.yt-man.is-on{cursor:pointer}
+.yt-man.is-on .yt-body{stroke:var(--ds-palette-gray-0);stroke-width:.1}
+.yt-to{fill-opacity:.18;stroke-width:.1;stroke-dasharray:.3 .16;cursor:pointer}
+.yt-to.is-here{fill-opacity:.5}
+.yt-to.is-0{fill:var(--yt-0);stroke:var(--yt-0)}
+.yt-to.is-1{fill:var(--yt-1);stroke:var(--yt-1)}
+.yt-to.is-2{fill:var(--yt-2);stroke:var(--yt-2)}
+.yt-to.is-3{fill:var(--yt-3);stroke:var(--yt-3)}
+.yt-tray{display:flex;align-items:center;justify-content:center;gap:var(--ds-space-16);min-height:148px;border-radius:var(--ds-radius-control);background:var(--ds-fill);perspective:600px}
+.yt-sticks{display:flex;gap:var(--ds-space-12)}
+.yt-stick{position:relative;width:26px;height:108px;transform-style:preserve-3d;transform:rotateY(180deg)}
+.yt-stick.is-up{transform:none}
+.yt-stick i{position:absolute;inset:0;display:grid;place-items:center;border-radius:var(--ds-radius-inner);font-style:normal;backface-visibility:hidden}
+.yt-flat{background:var(--ds-palette-board-100);box-shadow:inset 0 0 0 1px var(--ds-palette-board-300)}
+.yt-flat.is-back::after{content:"";width:10px;height:10px;border-radius:var(--ds-radius-full);background:var(--ds-palette-apple-500)}
+.yt-round{background:var(--ds-palette-board-600);color:var(--ds-palette-board-100);writing-mode:vertical-rl;font-size:var(--ds-type-label);letter-spacing:.3em;transform:rotateY(180deg)}
+.yt-shout{flex:none;min-width:56px;text-align:center;font-size:var(--ds-type-large);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight)}
+.yt-shout.is-big{color:var(--ds-palette-accent-700)}
+.yt-throw>.ds-button{width:100%}
+.yt-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds-space-8)}
+:is(.yt-pad,.yt-got) button{min-height:var(--ds-control-medium);padding-inline:var(--ds-space-12);border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill);color:var(--ds-text);font:inherit;font-weight:var(--ds-weight-strong);cursor:pointer}
+:is(.yt-pad,.yt-got) button:hover:enabled{background:var(--ds-fill-hover)}
+:is(.yt-pad,.yt-got) button:disabled{color:var(--ds-palette-gray-400);cursor:default}
+:is(.yt-pad,.yt-got) button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.yt-got{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--ds-space-8);min-height:var(--ds-control-medium)}
+.yt-got button[aria-pressed=true]{background:var(--ds-picked);color:var(--ds-picked-text)}
+.yt-teams{grid-area:teams;display:grid;align-content:start}
+.yt-team{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:var(--ds-space-8);min-height:48px;padding-inline:var(--ds-space-8);border-bottom:var(--ds-hair) solid var(--ds-line);color:var(--ds-text-mute)}
+.yt-team.is-now{color:var(--ds-text);background:var(--ds-palette-gray-50)}
+.yt-team b{font-weight:var(--ds-weight-strong)}
+.yt-team em{font-style:normal;font-size:var(--ds-type-small)}
+.yt-rest{display:flex;align-items:center;gap:var(--ds-space-4)}
+.yt-rest>*{width:24px;height:24px;padding:0;border:0;border-radius:var(--ds-radius-full);background:var(--yt-c)}
+.yt-rest>button{position:relative;width:44px;height:44px;margin:calc(-1*var(--ds-space-8));background:none;cursor:pointer}
+.yt-rest>button::before{content:"";position:absolute;inset:50% auto auto 50%;width:24px;height:24px;border-radius:var(--ds-radius-full);background:var(--yt-c);box-shadow:0 0 0 2px var(--ds-palette-gray-0),0 0 0 4px var(--ds-palette-accent-500);transform:translate(-50%,-50%)}
+.yt-rest>button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.yt-team.is-0{--yt-c:var(--yt-0)}
+.yt-team.is-1{--yt-c:var(--yt-1)}
+.yt-team.is-2{--yt-c:var(--yt-2)}
+.yt-team.is-3{--yt-c:var(--yt-3)}
+.is-yut .game-side .ds-button{width:100%}
+@media (max-width:767px){
+  .is-yut .game-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"say" "board" "throw" "teams";grid-template-rows:auto;gap:var(--ds-space-8)}
+  .is-yut .game-now{min-height:40px}
+  .is-yut .game-board{width:min(100%,calc(100svh - 380px));min-width:min(100%,280px);margin-inline:auto}
+  .yt-throw{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:var(--ds-space-8)}
+  .yt-tray{gap:var(--ds-space-4);min-height:104px}
+  .yt-sticks{gap:var(--ds-space-4)}
+  .yt-stick{width:18px;height:80px}
+  .yt-round{font-size:var(--ds-type-tiny)}
+  .yt-got{grid-column:1/-1;min-height:0}
+  .yt-pad{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){.yt-man{transition:none}}

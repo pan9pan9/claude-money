@@ -1,7 +1,7 @@
 // 둘이 번갈아 두는 놀이(오델로, 장기, 사목)가 함께 쓰는 뼈대: 차례, 컴퓨터 상대, 무르기, 힌트, 되짚어 보기, 이긴 횟수, 저장.
 // 규칙은 놀이마다 다른 파일에 있고, 판 그리기도 놀이가 한다. 저장·알림·일꾼은 game.js, 소리는 party.js
 (root => {
-  const LEVEL = { easy: '쉬움', normal: '보통', hard: '어려움', best: '최강' }, em = (s, a, b) => s + ((s.charCodeAt(s.length - 1) - 0xac00) % 28 ? a : b);
+  const LEVEL = { easy: '쉬움', normal: '보통', hard: '어려움', best: '최강' }, em = (s, a, b) => { const c = s.charCodeAt(s.length - 1) - 0xac00; return s + (c >= 0 && c % 28 ? a : b); };
   /* k: 놀이가 주는 것
      key 저장 이름, url 일꾼 파일, slow(data) 일꾼이 없을 때, names ['흑','백'], opts { 이름: { of: [고를 값], live: 바꿔도 두던 판을 잇나 } }
      play(moves, s) 판 { turn 1|2|0, end null|{ win 0|1|2, say 비긴 까닭이나 이긴 까닭 } } 또는 null(틀린 수), max 수의 한도

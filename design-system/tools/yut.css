@@ -1,0 +1,74 @@
+/* 윷놀이. 말판과 윷가락. 편은 0 남색 1 빨강 2 초록 3 주황 */
+.is-yut{--yt-0:var(--ds-palette-brand-600);--yt-1:var(--ds-palette-apple-500);--yt-2:var(--ds-palette-felt-500);--yt-3:var(--ds-palette-accent-500)}
+.is-yut .game-main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"board say" "board throw" "board teams";grid-template-rows:auto auto 1fr;gap:var(--ds-space-16) var(--ds-space-32);max-width:none}
+.is-yut .game-now{grid-area:say;min-height:56px}
+.is-yut .game-now .draw-say{text-align:center;word-break:keep-all;text-wrap:balance}
+.is-yut .game-board{grid-area:board;align-self:start}
+.yt-throw{grid-area:throw;display:grid;gap:var(--ds-space-12)}
+.is-yut .game-main [hidden]{display:none}
+.yt-road{fill:none;stroke:var(--ds-palette-board-300);stroke-width:.09}
+.yt-spot{fill:var(--ds-palette-accent-50);stroke:var(--ds-palette-board-600);stroke-width:.06}
+.yt-ring{fill:none;stroke:var(--ds-palette-board-300);stroke-width:.05}
+.yt-home{font-family:var(--ds-font-family);font-size:.42px;font-weight:700;text-anchor:middle;fill:var(--ds-palette-board-600)}
+.yt-man{transition:transform .14s ease-in-out}
+.yt-shade{fill:var(--ds-palette-gray-900);opacity:.25}
+.yt-in{fill:none;stroke:var(--ds-palette-gray-0);stroke-width:.05;opacity:.55}
+.yt-man text{font-family:var(--ds-font-family);font-size:.56px;font-weight:700;text-anchor:middle;fill:var(--ds-palette-gray-0)}
+.yt-man.is-0 .yt-body{fill:var(--yt-0)}
+.yt-man.is-1 .yt-body{fill:var(--yt-1)}
+.yt-man.is-2 .yt-body{fill:var(--yt-2)}
+.yt-man.is-3 .yt-body{fill:var(--yt-3)}
+.yt-man.is-on{cursor:pointer}
+.yt-man.is-on .yt-body{stroke:var(--ds-palette-gray-0);stroke-width:.1}
+.yt-to{fill-opacity:.18;stroke-width:.1;stroke-dasharray:.3 .16;cursor:pointer}
+.yt-to.is-here{fill-opacity:.5}
+.yt-to.is-0{fill:var(--yt-0);stroke:var(--yt-0)}
+.yt-to.is-1{fill:var(--yt-1);stroke:var(--yt-1)}
+.yt-to.is-2{fill:var(--yt-2);stroke:var(--yt-2)}
+.yt-to.is-3{fill:var(--yt-3);stroke:var(--yt-3)}
+.yt-tray{display:flex;align-items:center;justify-content:center;gap:var(--ds-space-16);min-height:148px;border-radius:var(--ds-radius-control);background:var(--ds-fill);perspective:600px}
+.yt-sticks{display:flex;gap:var(--ds-space-12)}
+.yt-stick{position:relative;width:26px;height:108px;transform-style:preserve-3d;transform:rotateY(180deg)}
+.yt-stick.is-up{transform:none}
+.yt-stick i{position:absolute;inset:0;display:grid;place-items:center;border-radius:var(--ds-radius-inner);font-style:normal;backface-visibility:hidden}
+.yt-flat{background:var(--ds-palette-board-100);box-shadow:inset 0 0 0 1px var(--ds-palette-board-300)}
+.yt-flat.is-back::after{content:"";width:10px;height:10px;border-radius:var(--ds-radius-full);background:var(--ds-palette-apple-500)}
+.yt-round{background:var(--ds-palette-board-600);color:var(--ds-palette-board-100);writing-mode:vertical-rl;font-size:var(--ds-type-label);letter-spacing:.3em;transform:rotateY(180deg)}
+.yt-shout{flex:none;min-width:56px;text-align:center;font-size:var(--ds-type-large);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight)}
+.yt-shout.is-big{color:var(--ds-palette-accent-700)}
+.yt-throw>.ds-button{width:100%}
+.yt-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds-space-8)}
+:is(.yt-pad,.yt-got) button{min-height:var(--ds-control-medium);padding-inline:var(--ds-space-12);border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill);color:var(--ds-text);font:inherit;font-weight:var(--ds-weight-strong);cursor:pointer}
+:is(.yt-pad,.yt-got) button:hover:enabled{background:var(--ds-fill-hover)}
+:is(.yt-pad,.yt-got) button:disabled{color:var(--ds-palette-gray-400);cursor:default}
+:is(.yt-pad,.yt-got) button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.yt-got{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--ds-space-8);min-height:var(--ds-control-medium)}
+.yt-got button[aria-pressed=true]{background:var(--ds-picked);color:var(--ds-picked-text)}
+.yt-teams{grid-area:teams;display:grid;align-content:start}
+.yt-team{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:var(--ds-space-8);min-height:48px;padding-inline:var(--ds-space-8);border-bottom:var(--ds-hair) solid var(--ds-line);color:var(--ds-text-mute)}
+.yt-team.is-now{color:var(--ds-text);background:var(--ds-palette-gray-50)}
+.yt-team b{font-weight:var(--ds-weight-strong)}
+.yt-team em{font-style:normal;font-size:var(--ds-type-small)}
+.yt-rest{display:flex;align-items:center;gap:var(--ds-space-4)}
+.yt-rest>*{width:24px;height:24px;padding:0;border:0;border-radius:var(--ds-radius-full);background:var(--yt-c)}
+.yt-rest>button{position:relative;width:44px;height:44px;margin:calc(-1*var(--ds-space-8));background:none;cursor:pointer}
+.yt-rest>button::before{content:"";position:absolute;inset:50% auto auto 50%;width:24px;height:24px;border-radius:var(--ds-radius-full);background:var(--yt-c);box-shadow:0 0 0 2px var(--ds-palette-gray-0),0 0 0 4px var(--ds-palette-accent-500);transform:translate(-50%,-50%)}
+.yt-rest>button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.yt-team.is-0{--yt-c:var(--yt-0)}
+.yt-team.is-1{--yt-c:var(--yt-1)}
+.yt-team.is-2{--yt-c:var(--yt-2)}
+.yt-team.is-3{--yt-c:var(--yt-3)}
+.is-yut .game-side .ds-button{width:100%}
+@media (max-width:767px){
+  .is-yut .game-main{grid-template-columns:minmax(0,1fr);grid-template-areas:"say" "board" "throw" "teams";grid-template-rows:auto;gap:var(--ds-space-8)}
+  .is-yut .game-now{min-height:40px}
+  .is-yut .game-board{width:min(100%,calc(100svh - 380px));min-width:min(100%,280px);margin-inline:auto}
+  .yt-throw{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:var(--ds-space-8)}
+  .yt-tray{gap:var(--ds-space-4);min-height:104px}
+  .yt-sticks{gap:var(--ds-space-4)}
+  .yt-stick{width:18px;height:80px}
+  .yt-round{font-size:var(--ds-type-tiny)}
+  .yt-got{grid-column:1/-1;min-height:0}
+  .yt-pad{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){.yt-man{transition:none}}

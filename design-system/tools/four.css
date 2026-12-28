@@ -1,0 +1,16 @@
+/* 사목. 구멍 뚫린 판. 1은 남색, 2는 주황 */
+.is-four .game-main{max-width:max(320px,min(640px,calc((100vh - 310px)*1.16)))}
+.is-four .game-board{aspect-ratio:7/6;overflow:hidden;background:var(--ds-surface)}
+.is-four .gm-dot{background:var(--ds-palette-brand-700)}
+.is-four .gm-dot.is-2{background:var(--ds-palette-accent-500);box-shadow:none}
+.fr-board{fill:var(--ds-palette-brand-300)}
+.fr-col{fill:var(--ds-palette-brand-100)}
+.fr-man.is-1{fill:var(--ds-palette-brand-700)}
+.fr-man.is-2{fill:var(--ds-palette-accent-500)}
+.fr-in{fill:none;stroke:var(--ds-palette-gray-0);stroke-width:.03;opacity:.45}
+.fr-last{fill:var(--ds-palette-gray-0)}
+.fr-win{fill:none;stroke:var(--ds-palette-gray-0);stroke-width:.09;animation:gm-hop .5s ease-in-out 2;transform-box:fill-box;transform-origin:center}
+.fr-ghost{opacity:.35;pointer-events:none}
+.fr-ghost.is-1{fill:var(--ds-palette-brand-700)}
+.fr-ghost.is-2{fill:var(--ds-palette-accent-500)}
+@media (prefers-reduced-motion:reduce){.fr-win{animation:none}}

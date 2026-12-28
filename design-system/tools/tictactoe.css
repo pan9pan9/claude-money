@@ -1,0 +1,15 @@
+/* 틱택토. O는 남색, X는 주황 */
+.is-tictactoe .game-main{max-width:max(300px,min(480px,calc(100vh - 320px)))}
+.is-tictactoe .game-board{background:var(--ds-fill)}
+.is-tictactoe .gm-dot{background:var(--ds-palette-brand-600)}
+.is-tictactoe .gm-dot.is-2{background:var(--ds-palette-accent-500);box-shadow:none}
+.tt-grid{fill:none;stroke:var(--ds-palette-gray-300);stroke-width:.025;stroke-linecap:round}
+:is(.tt-o,.tt-x){fill:none;stroke-width:.13;stroke-linecap:round;transform-box:fill-box;transform-origin:center}
+.tt-o{stroke:var(--ds-palette-brand-600)}
+.tt-x{stroke:var(--ds-palette-accent-500)}
+:is(.tt-o,.tt-x).is-new{animation:gm-put .2s ease-out}
+:is(.tt-o,.tt-x).is-old{opacity:.3}
+.is-tictactoe .gm-win{stroke:var(--ds-palette-gray-900);stroke-width:.05}
+.tt-hint{fill:var(--ds-palette-accent-500);fill-opacity:.15;stroke:var(--ds-palette-accent-500);stroke-width:.03}
+.tt-cursor{fill:none;stroke:var(--ds-palette-brand-600);stroke-width:.025}
+@media (prefers-reduced-motion:reduce){:is(.tt-o,.tt-x).is-new{animation:none}}

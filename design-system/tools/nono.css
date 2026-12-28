@@ -1,0 +1,35 @@
+/* 네모로직. 왼쪽과 위에 숫자, 다섯 칸마다 굵은 줄 */
+.is-nono .game-main{max-width:max(320px,min(640px,calc((100vh - 330px)*1.05)))}
+.is-nono .nn-board{width:min(100%,calc((100vh - 330px)*var(--wide,1)));min-width:min(100%,320px);margin-inline:auto;border-radius:0;background:none;cursor:pointer}
+.is-nono .nn-board[data-n="5"]{max-width:440px}
+.is-nono .nn-board.is-won{cursor:default}
+.nn-sheet{fill:var(--ds-surface)}
+.nn-thin{fill:none;stroke:var(--ds-palette-gray-300);stroke-width:.03}
+.nn-thick{fill:none;stroke:var(--ds-palette-gray-600);stroke-width:.06;stroke-linecap:square}
+.nn-on{fill:var(--ds-palette-brand-600);transform-box:fill-box;transform-origin:center}
+.nn-x{fill:none;stroke:var(--ds-palette-gray-400);stroke-width:.08;stroke-linecap:round}
+.nn-clue rect{fill:var(--ds-palette-gray-100)}
+.nn-clue text{font-family:var(--ds-font-family);font-size:.62px;font-weight:600;fill:var(--ds-text)}
+.nn-clue.is-done text{fill:var(--ds-palette-gray-400)}
+.nn-clue.is-here rect{fill:var(--ds-palette-brand-100)}
+.nn-clue.is-hint rect{fill:var(--ds-palette-accent-300)}
+.nn-hint{fill:var(--ds-palette-accent-500);fill-opacity:.25;stroke:var(--ds-palette-accent-500);stroke-width:.08}
+.nn-hint.is-bad{fill:var(--ds-palette-red-600);stroke:var(--ds-palette-red-600)}
+.nn-board.is-won :is(.nn-thin,.nn-thick){opacity:.25}
+.nn-board.is-won .nn-clue{opacity:.4}
+.is-won[data-color=red] .nn-on,.nn-pic.is-red path{fill:var(--ds-palette-apple-500)}
+.is-won[data-color=green] .nn-on,.nn-pic.is-green path{fill:var(--ds-palette-felt-500)}
+.is-won[data-color=gold] .nn-on,.nn-pic.is-gold path{fill:var(--ds-palette-accent-500)}
+.is-won[data-color=blue] .nn-on,.nn-pic.is-blue path{fill:var(--ds-palette-brand-500)}
+.nn-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--ds-space-4)}
+.nn-pic{display:grid;place-items:center;aspect-ratio:1;padding:var(--ds-space-4);border:0;border-radius:var(--ds-radius-inner);background:var(--ds-fill);color:var(--ds-text-mute);font:inherit;font-size:var(--ds-type-small);cursor:pointer}
+.nn-pic:hover{background:var(--ds-fill-hover)}
+.nn-pic[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ds-palette-brand-600);color:var(--ds-text)}
+.nn-pic:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.nn-pic svg{width:100%;height:100%}
+.nn-tools{width:100%;max-width:320px;margin-inline:auto}
+.nn-tools .game-label{display:none}
+.is-nono .game-main [hidden]{display:none}
+.is-nono #made{width:100%;margin-top:var(--ds-space-12)}
+@media (max-width:1023px){.nn-list{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media (max-width:767px){.is-nono .game-main{max-width:none}.is-nono .nn-board{width:auto;max-width:none;margin-inline:calc(var(--ds-space-8)*-1) 0}.nn-tools{max-width:none}}

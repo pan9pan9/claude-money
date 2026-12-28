@@ -1,0 +1,37 @@
+/* 숫자야구. 부를 수, 숫자판, 부른 수와 답 */
+.is-baseball .game-main{max-width:480px}
+.is-baseball .game-main [hidden]{display:none}
+.is-baseball .game-now .draw-say{text-align:center;word-break:keep-all;text-wrap:balance}
+.bb-slots{display:flex;justify-content:center;gap:var(--ds-space-8)}
+.bb-slots span{display:grid;place-items:center;width:72px;height:88px;border-radius:var(--ds-radius-control);background:var(--ds-fill);font-size:var(--ds-type-display);font-weight:var(--ds-weight-title);font-variant-numeric:tabular-nums}
+.bb-slots .is-now{box-shadow:inset 0 0 0 2px var(--ds-palette-brand-300)}
+.bb-slots .is-end{background:var(--ds-picked);color:var(--ds-picked-text)}
+.bb-pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--ds-space-8)}
+.bb-pad button{display:grid;place-items:center;height:56px;padding:0;border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill);color:var(--ds-text);font:inherit;font-size:var(--ds-type-large);font-weight:var(--ds-weight-strong);cursor:pointer;touch-action:manipulation}
+.bb-pad button:hover:enabled{background:var(--ds-fill-hover)}
+.bb-pad button:disabled{color:var(--ds-palette-gray-400);cursor:default}
+.bb-pad button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.bb-pad .is-out{background:none;color:var(--ds-palette-gray-400);text-decoration:line-through}
+.bb-pad :is(#rub,#memo){font-size:var(--ds-type-small)}
+.bb-pad [aria-pressed=true]{background:var(--ds-picked);color:var(--ds-picked-text)}
+.is-baseball .game-acts{flex-wrap:wrap}
+.is-baseball .game-acts .ds-button--primary{flex:1 1 180px}
+.bb-lists{display:grid;gap:var(--ds-space-24)}
+.bb-lists.is-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bb-list{margin:0;padding:0;list-style:none}
+.bb-list li{display:flex;align-items:center;gap:var(--ds-space-12);min-height:48px;border-bottom:var(--ds-hair) solid var(--ds-line)}
+.bb-list i{min-width:18px;font-style:normal;font-size:var(--ds-type-small);color:var(--ds-text-mute);font-variant-numeric:tabular-nums}
+.bb-num{font-size:var(--ds-type-large);font-weight:var(--ds-weight-strong);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.bb-say{display:flex;gap:var(--ds-space-4);margin-left:auto}
+.bb-say b{display:grid;place-items:center;min-width:36px;height:28px;padding-inline:var(--ds-space-8);border-radius:var(--ds-radius-inner);font-size:var(--ds-type-small);font-weight:var(--ds-weight-strong)}
+.bb-say .is-s{background:var(--ds-palette-accent-500);color:var(--ds-palette-gray-900)}
+.bb-say .is-b{background:var(--ds-palette-brand-100);color:var(--ds-palette-brand-700)}
+.bb-say .is-out{background:var(--ds-fill);color:var(--ds-text-mute)}
+@media (max-width:767px){
+  .bb-slots span{width:60px;height:72px}
+  .bb-lists.is-two{gap:var(--ds-space-16)}
+  .is-two .bb-list li{gap:var(--ds-space-8)}
+  .is-two .bb-list i{display:none}
+  .is-two .bb-num{font-size:var(--ds-type-strong);letter-spacing:.06em}
+  .is-two .bb-say b{min-width:28px;padding-inline:var(--ds-space-4)}
+}
