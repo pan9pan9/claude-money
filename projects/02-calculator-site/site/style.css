@@ -1197,6 +1197,30 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 }
 @media (prefers-reduced-motion:reduce){.gm-stone:is(.is-new,.is-win)>circle,.gm-win{animation:none}}
 
+/* 이자 계산기: 불어나는 그래프와 표 */
+.grow{margin-top:var(--ds-space-32)}
+.grow-say{display:flex;flex-wrap:wrap;gap:var(--ds-space-2) var(--ds-space-12);font-size:var(--ds-type-label);line-height:var(--ds-line-ui);color:var(--ds-text-sub);font-variant-numeric:tabular-nums}
+.grow-say strong{color:var(--ds-text)}
+.grow-plot{display:block;width:100%;height:160px;margin-top:var(--ds-space-16);touch-action:pan-y}
+.grow-plot .hit{fill:transparent}
+.grow-plot .paid{fill:var(--ds-picked)}
+.grow-plot .gain{fill:var(--ds-palette-accent-400)}
+.grow-plot g{transition:opacity .16s ease}
+.grow-plot .is-off{opacity:.35}
+.grow-ends{display:flex;justify-content:space-between;margin-top:var(--ds-space-8);padding-top:var(--ds-space-4);font-size:var(--ds-type-small);color:var(--ds-text-mute)}
+.grow-key{display:flex;gap:var(--ds-space-16);margin-top:var(--ds-space-12);font-size:var(--ds-type-small);color:var(--ds-text-sub)}
+.grow-key span{display:inline-flex;align-items:center;gap:var(--ds-space-8)}
+.grow-key i{width:12px;height:12px;border-radius:var(--ds-radius-tag);background:var(--ds-picked)}
+.grow-key .is-gain{background:var(--ds-palette-accent-400)}
+.result .grow .faq{margin-top:var(--ds-space-12)}
+.grow-box{max-height:360px;overflow:auto}
+.grow-list{width:100%;border-collapse:collapse;font-size:var(--ds-type-small);line-height:1.5;font-variant-numeric:tabular-nums}
+.grow-list :is(th,td){padding:var(--ds-space-8) 0 var(--ds-space-8) var(--ds-space-8);border-bottom:var(--ds-hair) solid var(--ds-line);text-align:right;white-space:nowrap}
+.grow-list :is(th,td):first-child{padding-left:0;text-align:left}
+.grow-list thead th{position:sticky;top:0;background:var(--ds-surface-sub);font-weight:var(--ds-weight-name);color:var(--ds-text-mute)}
+.grow-list tbody th{font-weight:var(--ds-weight-name)}
+.grow-list td:last-child{font-weight:var(--ds-weight-strong)}
+
 /* 차용증. 제목, 표, 서명 자리는 resign.css, 여백은 mandate.css와 함께 쓴다. 여기에는 다른 것만 적는다 */
 .is-iou{--cv-won:calc(var(--pt)*18);--cv-small:calc(var(--pt)*10)}
 .is-resign.is-mandate.is-iou{--cv-cell:calc(var(--pt)*11.5);padding-top:calc(var(--gap)*17);padding-bottom:calc(var(--gap)*14)}
@@ -1380,6 +1404,36 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 @media (max-width:767px){
   .leave-list :is(th,td):nth-child(2){display:none}
   .leave-list tbody th{max-width:132px}
+}
+
+/* 대출이자 계산기: 방식 비교와 달마다 갚는 표 */
+.loan-pick .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.loan-way{margin-top:var(--ds-space-8)}
+.loan-less{margin-top:var(--ds-space-16);color:var(--ds-text-sub)}
+.loan-less strong{color:var(--ds-palette-accent-700)}
+.loan-title{margin-top:var(--ds-space-32);font-size:var(--ds-type-label);font-weight:var(--ds-weight-name);color:var(--ds-text-sub)}
+.loan-ways{display:grid;gap:var(--ds-space-4);margin:var(--ds-space-8) calc(-1*var(--ds-space-12)) 0}
+.loan-ways button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--ds-space-8);padding:var(--ds-space-8) var(--ds-space-12);border:0;border-radius:var(--ds-radius-control);background:none;color:var(--ds-text-sub);font:inherit;line-height:var(--ds-line-ui);text-align:left;cursor:pointer}
+.loan-ways button:hover{background:var(--ds-fill-hover)}
+.loan-ways button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.loan-ways strong{font-weight:var(--ds-weight-name);font-variant-numeric:tabular-nums}
+.loan-ways i{grid-column:1/-1;width:var(--w);height:6px;border-radius:var(--ds-radius-full);background:var(--ds-palette-brand-300)}
+.loan-ways [aria-pressed=true]{color:var(--ds-text)}
+.loan-ways [aria-pressed=true] :is(span,strong){font-weight:var(--ds-weight-title)}
+.loan-ways [aria-pressed=true] i{background:var(--ds-picked)}
+.loan-fold{margin-top:var(--ds-space-32)}
+.loan-box{max-height:520px;margin-bottom:var(--ds-space-32);overflow:auto}
+.loan-list{width:100%;border-collapse:collapse;font-size:var(--ds-type-label);line-height:1.5;font-variant-numeric:tabular-nums}
+.loan-list :is(th,td){padding:var(--ds-space-8) 0 var(--ds-space-8) var(--ds-space-8);border-bottom:var(--ds-hair) solid var(--ds-line);text-align:right;white-space:nowrap}
+.loan-list :is(th,td):first-child{padding-left:0;text-align:left}
+.loan-list thead th{position:sticky;top:0;background:var(--ds-surface);font-weight:var(--ds-weight-name);color:var(--ds-text-mute)}
+.loan-list tbody th{font-weight:var(--ds-weight-name);color:var(--ds-text-mute)}
+.loan-list td:nth-child(2){font-weight:var(--ds-weight-strong)}
+.loan-list .is-year>*{border-bottom-color:var(--ds-text-mute)}
+.loan-list .is-extra>*{color:var(--ds-palette-accent-700)}
+@media (max-width:767px){
+  .loan-list{font-size:var(--ds-type-small)}
+  .loan-list :is(th,td):nth-child(3){display:none}
 }
 
 /* 위임장. 제목, 표, 서명 자리는 resign.css와 함께 쓴다. 여기에는 다른 것만 적는다 */
@@ -1718,6 +1772,38 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
   .is-full :is(#slide,.mt-say){display:none}
   .is-full .mt-bpm span{display:none}
 }
+
+/* 돈 계산기(부가세, 퇴직금, 이자, 대출, 퍼센트)가 함께 쓰는 모양 */
+/* 누르면 복사되는 금액 줄 */
+.copy-row{display:flex;align-items:center;gap:var(--ds-space-8);width:calc(100% + 2*var(--ds-space-12));min-height:48px;margin-inline:calc(-1*var(--ds-space-12));padding:var(--ds-space-8) var(--ds-space-12);border:0;border-radius:var(--ds-radius-control);background:none;color:inherit;font:inherit;line-height:var(--ds-line-ui);text-align:left;cursor:pointer}
+.copy-row:hover{background:var(--ds-fill-hover)}
+.copy-row:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.copy-k{flex:1;color:var(--ds-text-sub)}
+.copy-v{font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums}
+.copy-v small{font-size:inherit}
+.copy-row .ds-system-icon{color:var(--ds-text-mute)}
+.copy-say:empty{display:none}
+.copy-say{order:-1;position:absolute;right:var(--ds-space-32);padding:var(--ds-space-4) var(--ds-space-12);border-radius:var(--ds-radius-tag);background:var(--ds-picked);color:var(--ds-picked-text);font-size:var(--ds-type-small);font-weight:var(--ds-weight-name)}
+.copy-row{position:relative}
+.copy-row.is-big{display:grid;grid-template-columns:minmax(0,1fr) auto;margin-block:calc(-1*var(--ds-space-8)) var(--ds-space-16)}
+.copy-row.is-big .copy-k{grid-column:1/-1;font-size:var(--ds-type-label);font-weight:var(--ds-weight-name)}
+.copy-row.is-big .copy-v{font-size:var(--ds-type-answer);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);letter-spacing:-.04em;color:var(--ds-text-brand)}
+.copy-row.is-big .copy-say{top:0}
+/* 긴 금액은 한 줄에 들어가게 단계로 줄인다. 답 칸이 좁은 태블릿 폭에서는 한 단계 더 */
+.result :is(.result-value,.copy-v):is(.is-fit-1,.is-fit-2,.is-fit-3){white-space:nowrap}
+.result :is(.result-value,.copy-v).is-fit-2{font-size:var(--ds-type-title)}
+.result :is(.result-value,.copy-v).is-fit-3{font-size:var(--ds-type-section)}
+@media (min-width:768px) and (max-width:1023px){
+  .result :is(.result-value,.copy-v).is-fit-1{font-size:var(--ds-type-title)}
+  .result :is(.result-value,.copy-v):is(.is-fit-2,.is-fit-3){font-size:var(--ds-type-section)}
+}
+@media (max-width:767px){
+  .result :is(.result-value,.copy-v).is-fit-1{font-size:var(--ds-type-display)}
+}
+/* 마지막에 남는 금액. 위의 줄들을 빼거나 더한 결과 */
+.money-net{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ds-space-16);margin-top:var(--ds-space-16);padding-top:var(--ds-space-16);line-height:var(--ds-line-ui)}
+.money-net span{font-weight:var(--ds-weight-strong)}
+.money-net strong{font-size:var(--ds-type-large);font-weight:var(--ds-weight-title);color:var(--ds-text-brand);font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* 종이에 바로 쓰는 서식(이력서, 사직서)이 함께 쓴다. 종이가 곧 화면이다. 길이는 모두 종이의 1mm(--u)와 1pt(--pt)로 적어서, 종이가 작아져도 모양이 그대로다. 화면·미리보기·PDF가 같은 모양을 쓴다.
    PDF는 글자와 .cv-rule(선), .cv-dot(점), .cv-img(그림)만 그린다. 종이에 새 모양을 더하면 이 셋으로 만든다 */
@@ -2283,6 +2369,17 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
   .cv-main .cv-item:focus-within>.cv-acts{display:flex}
 }
 
+/* 퇴직금 계산기: 달마다 받은 돈 */
+:is(.sev-head,.sev-month){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:var(--ds-space-8);align-items:center}
+.sev-head{padding-bottom:var(--ds-space-8);font-size:var(--ds-type-small);font-weight:var(--ds-weight-name);color:var(--ds-text-mute)}
+.sev-month{padding-block:var(--ds-space-4)}
+.sev-month>span{font-size:var(--ds-type-label);line-height:var(--ds-line-ui);color:var(--ds-text-sub)}
+.sev-month .ds-input{padding-inline:var(--ds-space-12);font-weight:var(--ds-weight-strong)}
+.sev-irp{margin-top:var(--ds-space-16)}
+.sev-irp:empty{display:none}
+.result .sev-how{gap:var(--ds-space-16);padding-top:var(--ds-space-8)}
+.result .sev-how .rows{margin-top:0}
+
 /* 가게·부업 도구: 공정위 문구, 알레르기 표시, 영양성분표, 통신판매업 신고 */
 .ad-pic{display:grid;place-items:center}
 .ad-pic canvas{display:block;max-width:100%;height:auto}
@@ -2775,6 +2872,41 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
   .tp-sign{gap:var(--ds-space-8);font-size:var(--ds-type-small)}
 }
 @media (prefers-reduced-motion:reduce){.tp-stage.is-hit,.tp-drop.is-gone,.tp-cap,.tp-done .tp-big{animation:none}}
+
+/* 부가세 계산기: 여러 줄 */
+.vat-many{margin-top:var(--ds-gap-part)}
+.vat-top{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-16)}
+.vat-top .ds-button{margin-right:calc(-1*var(--ds-space-16))}
+.vat-top h2{font-size:var(--ds-type-section);line-height:var(--ds-line-title);letter-spacing:-.02em}
+.vat-many>.hint:not(#made){margin-top:var(--ds-space-4)}
+:is(.vat-head,.vat-line){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,1.2fr) var(--ds-control-medium);gap:var(--ds-space-12);align-items:center}
+.vat-head{margin-top:var(--ds-space-24);padding-bottom:var(--ds-space-8);font-size:var(--ds-type-small);font-weight:var(--ds-weight-name);color:var(--ds-text-mute)}
+.vat-head span:nth-child(n+2){text-align:right}
+.vat-line{padding-block:var(--ds-space-4)}
+.vat-line input:nth-child(2){font-weight:var(--ds-weight-strong);text-align:right}
+.vat-line span{font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+.vat-out{display:contents}
+.vat-line .vat-cut{margin-left:var(--ds-space-12);width:var(--ds-control-medium);height:var(--ds-control-medium);padding:0;color:var(--ds-text-mute)}
+.vat-cut .ds-system-icon,.vat-cut svg{width:18px;height:18px;color:inherit}
+#add{margin-top:var(--ds-space-12)}
+.vat-sum{max-width:480px;margin:var(--ds-space-32) 0 var(--ds-space-24) auto}
+.vat-count{margin-bottom:var(--ds-space-4);font-size:var(--ds-type-label);color:var(--ds-text-sub)}
+.vat-sum .copy-row:last-child :is(.copy-k,.copy-v){font-size:var(--ds-type-large);font-weight:var(--ds-weight-title);color:var(--ds-text-brand)}
+.vat-many>.ds-button--primary{display:flex;margin-left:auto}
+#made:not(:empty){text-align:right}
+@media (max-width:767px){
+  .vat-head{display:none}
+  #lines{margin-top:var(--ds-space-16)}
+  .vat-line{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) var(--ds-control-medium);gap:var(--ds-space-8);padding-block:var(--ds-space-8)}
+  .vat-line input{padding-inline:var(--ds-space-12)}
+  .vat-line .vat-cut{grid-area:1/3;margin-left:var(--ds-space-8)}
+  .vat-line .vat-out{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--ds-space-2) var(--ds-space-12);grid-area:2/1/3/3;font-size:var(--ds-type-small);color:var(--ds-text-sub)}
+  .vat-line span::before{content:attr(data-t) " "}
+  .vat-line.is-empty .vat-out{display:none}
+  .vat-sum{max-width:none;margin-top:var(--ds-space-24)}
+  .vat-many>.ds-button--primary{width:100%}
+  #made:not(:empty){text-align:left}
+}
 
 /* 주휴수당 계산기: 요일 단추, 요일마다 다른 시간, 결근을 누르는 달력 */
 .wage-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--ds-space-4)}
