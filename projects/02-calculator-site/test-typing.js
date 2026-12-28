@@ -31,4 +31,18 @@ for (let i = 1; i < 30; i++) { const a = T.rain(i), b = T.rain(i + 1); assert.ok
 assert.equal(new Set(T.WORDS).size, T.WORDS.length); assert.ok(T.WORDS.filter(w => w.length <= 2).length >= 40); assert.ok(T.WORDS.every(w => /^[가-힣]{1,6}$/.test(w)));
 assert.equal(new Set(T.KO).size, T.KO.length); assert.ok(T.KO.every(s => /^[가-힣 ]+\.$/.test(s) && s.length <= 32)); assert.ok(T.EN.every(s => /^[A-Za-z ,]+\.$/.test(s)));
 assert.deepEqual([...T.mix([1, 2, 3, 4])].sort(), [1, 2, 3, 4]);
+// 틀린 글쇠: 처음 어긋난 글쇠까지만 세고, 조금 쳐 본 것과 드물게 틀린 것은 약한 글자로 보지 않는다
+assert.deepEqual(T.slip({}, '값', '갓'), { ㄱ: [1, 0], ㅏ: [1, 0], ㅂ: [1, 1] }); assert.deepEqual(T.slip({}, ' ', 'a'), {}); assert.deepEqual(T.pile({ ㄱ: [198, 40] }, { ㄱ: [4, 2], ㄴ: [1, 1] }), { ㄱ: [101, 21], ㄴ: [1, 1] });
+assert.deepEqual(T.weak({ ㄱ: [10, 5], ㄴ: [4, 4], ㅏ: [100, 2], ㅂ: [10, 1], '.': [10, 9], a: [10, 9] }, 'ko'), ['ㄱ', 'ㅂ']); assert.deepEqual(T.weak({ ㄱ: [10, 5], a: [10, 9] }, 'en'), ['a']);
+// 다음에 누를 글쇠
+assert.deepEqual([T.press('가나', ''), T.press('가나', 'ㄱ'), T.press('가나', '가'), T.press('가나', '간'), T.press('가나', '가나'), T.press('가나', '거'), T.press('Hi', 'H')], ['ㄱ', 'ㅏ', 'ㄴ', 'ㅏ', '', null, 'i']);
+assert.equal(T.BOARD.length, 30); assert.equal(new Set(T.BOARD.map(k => k.code)).size, 30); assert.deepEqual([T.find('ㄲ', 'ko').key.code, T.find('ㄲ', 'ko').shift, T.find('ㅏ', 'ko').shift, T.find('A', 'en').shift, T.find('1', 'ko')], ['KeyR', true, false, true, null]);
+// 자리 연습: 같은 글쇠가 잇달아 나오지 않고, 그 단계의 글쇠만 나온다. 약한 글자가 하나뿐이어도 끝난다
+for (const lang of ['ko', 'en']) { for (const stage of ['base', 'up', 'down', 'shift', 'all']) { const l = T.drill(stage, lang), set = stage === 'all' ? T.STAGES[lang].base + T.STAGES[lang].up + T.STAGES[lang].down : T.STAGES[lang][stage]; assert.equal(l.length, 40); assert.ok(l.every((c, i) => set.includes(c) && c !== l[i - 1] && T.find(c, lang)), stage); } assert.ok(T.drill('weak', lang, { only: [T.STAGES[lang].up[0]] }).filter(c => c === T.STAGES[lang].up[0]).length >= 10); }
+// 내 글: 따옴표를 바꾸고 문장으로 나누고 긴 문장은 빈칸에서 자른다
+assert.deepEqual(T.cut('첫 줄이에요. “둘째”예요…\n\n새 문단'), [['첫 줄이에요.', '"둘째"예요...'], ['새 문단']]); { const long = '가나다 '.repeat(60).trim(), l = T.cut(long)[0]; assert.ok(l.length > 1 && l.every(s => s.length <= 90)); assert.equal(l.join(' '), long); assert.equal(T.cut('가'.repeat(200))[0].join(''), '가'.repeat(200)); } assert.deepEqual(T.cut('  \n '), []); assert.deepEqual([T.open('가'), T.open('가.'), T.open('a')], [true, false, false]);
+// 이어서 한 날과 다음 목표
+{ let d = T.day(null, '2026-12-30'); assert.deepEqual(d, { d: '2026-12-30', n: 1, run: 1 }); d = T.day(d, '2026-12-30'); assert.equal(d.n, 2); d = T.day(T.day(d, '2026-12-31'), '2027-01-01'); assert.deepEqual(d, { d: '2027-01-01', n: 1, run: 3 }); assert.equal(T.day(d, '2027-01-03').run, 1); assert.deepEqual([T.aim(312), T.aim(350)], [350, 400]); }
+// 긴 글: 자판으로 칠 수 있는 글자만 있고, 한글 문장은 한글로 끝나지 않는다(쓰는 중인 글자가 깨지지 않게)
+{ const B = require('./site/typing-text.js'); assert.equal(new Set(B.map(b => b.id)).size, B.length); for (const b of B) { assert.ok(b.name && b.by && b.body.length, b.id); for (const l of b.body.flat()) { assert.ok(l === l.trim() && l.length <= 200 && !T.open(l), b.id + ': ' + l); assert.match(l, b.lang === 'ko' ? /^[가-힣0-9 .,!?"'()~-]+$/ : /^[ -~]+$/, b.id); } } }
 console.log('타자연습 검사 통과');

@@ -18,13 +18,48 @@
   }
   /** 맞고 틀린 글자를 센다. 다음 글자로 넘어간 뒤에만 세고, 지우고 다시 치면 다시 센다 */
   function tally() {
-    const t = { right: 0, wrong: 0, at: 0 };
+    const t = { right: 0, wrong: 0, at: 0, slips: {} };
     t.see = (want, got, end) => {
       const a = [...want], b = [...got], n = Math.min(end ? b.length : b.length - 1, a.length); if (n < t.at) { t.at = Math.max(0, n); return t; }
-      for (; t.at < n; t.at++) b[t.at] === a[t.at] ? t.right++ : t.wrong++; return t;
+      for (; t.at < n; t.at++) { b[t.at] === a[t.at] ? t.right++ : t.wrong++; slip(t.slips, a[t.at], b[t.at]); } return t;
     };
     t.next = () => { t.at = 0; }; t.rate = () => t.right + t.wrong ? Math.round(t.right / (t.right + t.wrong) * 100) : 100; return t;
   }
+  // ── 자주 틀리는 글쇠 ──
+  const bump = (map, key, bad) => { if (key && key !== ' ') { const v = map[key] ||= [0, 0]; v[0]++; if (bad) v[1]++; } return map; };
+  /** 글자 하나를 맞게 쳤는지에 따라 글쇠마다 [친 횟수, 틀린 횟수]를 센다. 틀렸으면 처음 어긋난 글쇠까지만 */
+  function slip(map, want, got) { const a = keys(want), b = keys(got); for (let i = 0; i < a.length; i++) { const bad = a[i] !== b[i]; bump(map, a[i], bad); if (bad) break; } return map; }
+  /** 새로 센 것을 쌓는다. 옛 버릇이 오래 남지 않게 200번이 넘으면 반으로 줄인다 */
+  const pile = (map, more) => { for (const k in more) { const v = map[k] ||= [0, 0]; v[0] += more[k][0]; v[1] += more[k][1]; if (v[0] > 200) { v[0] = Math.round(v[0] / 2); v[1] = Math.round(v[1] / 2); } } return map; };
+  const ENGLISH = /^[ -~]$/, STOP = /^[,.;]$/;
+  /** 자주 틀리는 글쇠. 다섯 번은 쳐 봐야 하고, 스무 번에 한 번보다 자주 틀린 것만 */
+  const weak = (map, lang, most = 6) => Object.entries(map).filter(([k, [n, bad]]) => !STOP.test(k) && ENGLISH.test(k) === (lang === 'en') && n >= 5 && bad / n > .05).sort((a, b) => b[1][1] / b[1][0] - a[1][1] / a[1][0]).slice(0, most).map(([k]) => k);
+  /** 다음에 누를 글쇠. 방금 친 글자가 틀렸으면 null */
+  function press(want, got) { const a = [...want], b = [...got], n = b.length; if (!n) return keys(a[0] || '')[0] || ''; if (n > a.length) return null; if (b[n - 1] === a[n - 1]) return keys(a[n] || '')[0] || ''; const k = keys(a.slice(n - 1).join('')), g = keys(b[n - 1]); return k.startsWith(g) ? k[g.length] || '' : null; }
+
+  // ── 자판과 자리 연습 ── 글쇠마다 [글쇠 이름, 한글, 시프트 한글, 영어, 줄, 왼쪽에서 몇 칸, 손가락]. 손가락 0~3 왼손 새끼에서 검지, 4~7 오른손 검지에서 새끼
+  const FINGER = ['왼손 새끼', '왼손 약지', '왼손 중지', '왼손 검지', '오른손 검지', '오른손 중지', '오른손 약지', '오른손 새끼'], HAND = [0, 1, 2, 3, 3, 4, 4, 5, 6, 7];
+  const BOARD = [['qwertyuiop', 'ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ', 'ㅃㅉㄸㄲㅆㅛㅕㅑㅒㅖ', .5], ['asdfghjkl;', 'ㅁㄴㅇㄹㅎㅗㅓㅏㅣ;', 'ㅁㄴㅇㄹㅎㅗㅓㅏㅣ;', .75], ['zxcvbnm,./', 'ㅋㅌㅊㅍㅠㅜㅡ,./', 'ㅋㅌㅊㅍㅠㅜㅡ,./', 1.25]].flatMap(([en, ko, up, x], row) => [...en].map((c, i) => ({ code: { ';': 'Semicolon', ',': 'Comma', '.': 'Period', '/': 'Slash' }[c] || 'Key' + c.toUpperCase(), ko: ko[i], up: up[i], en: c, row, x: x + i, finger: HAND[i] })));
+  /** 글자를 칠 글쇠. { key, shift } 없으면 null */
+  function find(c, lang) { if (c === ' ') return { key: { code: 'Space', row: 3, finger: -1 }, shift: false }; if (lang === 'en') { const key = BOARD.find(k => k.en === c.toLowerCase()); return key ? { key, shift: c !== key.en } : null; } const plain = BOARD.find(k => k.ko === c), key = plain || BOARD.find(k => k.up === c); return key ? { key, shift: !plain } : null; }
+  const STAGES = { ko: { base: 'ㅁㄴㅇㄹㅎㅗㅓㅏㅣ', up: 'ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ', down: 'ㅋㅌㅊㅍㅠㅜㅡ', shift: 'ㅃㅉㄸㄲㅆㅒㅖ' }, en: { base: 'asdfghjkl', up: 'qwertyuiop', down: 'zxcvbnm', shift: 'ASDFGHJKLQWERTYUIOPZXCVBNM' } };
+  /** 자리 연습에서 칠 글쇠들. 같은 글쇠가 이어 나오지 않는다. only는 '약한 글자'에서 고를 글쇠 */
+  function drill(stage, lang, { only = [], n = 40, rnd = Math.random } = {}) {
+    const S = STAGES[lang], base = [...S.base], set = stage === 'weak' && only.length ? only : stage === 'all' ? Object.values(S).slice(0, 3).flatMap(s => [...s]) : [...(S[stage] || S.base)], pick = a => a[Math.floor(rnd() * a.length)], out = [];
+    while (out.length < n) { const c = pick(set.length > 2 || out.length % 2 ? set : base); if (c !== out.at(-1)) out.push(c); } return out;
+  }
+
+  // ── 긴 글과 기록 ──
+  const TIDY = [[/[“”„]/g, '"'], [/[‘’]/g, "'"], [/…/g, '...'], [/[—–]/g, '-'], [/[^\S\n]+/g, ' ']];
+  /** 사람이 넣은 글을 칠 만큼씩 나눈다. 자판으로 칠 수 없는 따옴표와 줄표는 바꾼다. [[문단의 문장들]] */
+  function cut(text) { let t = String(text).normalize('NFC').slice(0, 5000); for (const [a, b] of TIDY) t = t.replace(a, b); return t.split(/\n+/).map(p => p.trim()).filter(Boolean).map(p => p.split(/(?<=[.!?]["')]?) +/).flatMap(s => { const out = []; while ([...s].length > 90) { const a = [...s], k = a.slice(0, 80).lastIndexOf(' '), n = k > 20 ? k : 80; out.push(a.slice(0, n).join('')); s = a.slice(k > 20 ? n + 1 : n).join(''); } if (s) out.push(s); return out; })); }
+  /** 한글로 끝나는 줄은 스페이스나 엔터를 눌러야 넘어간다. 조합하는 중에 칸을 비우면 글자가 깨진다 */
+  const open = s => /[가-힣ㄱ-ㅎㅏ-ㅣ]$/.test(s);
+  /** 날마다 이어서 한 날. now는 '2026-12-28' 꼴. { d 마지막 날, n 그날 몇 번, run 며칠째 } */
+  function day(old, now) { if (old?.d === now) return { d: now, n: old.n + 1, run: old.run }; const next = old && new Date(Date.parse(old.d) + 864e5).toISOString().slice(0, 10) === now; return { d: now, n: 1, run: next ? old.run + 1 : 1 }; }
+  /** 다음에 노릴 타수. 50씩 올린다 */
+  const aim = best => Math.floor(best / 50) * 50 + 50;
+
   const speed = (hits, sec) => sec > 0 ? Math.round(hits / Math.max(sec, 1) * 60) : 0; // 1초가 안 되면 1초로 본다
 
   // ── 지하철 ──
@@ -41,7 +76,7 @@
   function along(names, got) {
     const want = names.map(n => keys(plain(n))), all = want.join(''), k = keys(plain(got)); let i = 0; while (i < k.length && i < all.length && k[i] === all[i]) i++;
     let at = 0, sum = 0; while (at < want.length && sum + want[at].length <= i) sum += want[at++].length;
-    return { at, typed: k.slice(sum), part: i - sum, ok: i === k.length || at === want.length, hits: i, all: all.length, done: at === want.length };
+    return { at, typed: k.slice(sum), part: i - sum, ok: i === k.length || at === want.length, hits: i, next: all[i] || '', all: all.length, done: at === want.length };
   }
   /** 누른 개수로 역 이름 가운데 몇 글자가 채워졌는지. 가운뎃점은 앞 글자와 함께 채워진다 */
   function filled(name, part) { let n = 0; const out = []; for (const c of name) { const k = plain(c) ? keys(c).length : 0; out.push(part >= n + k ? 1 : part > n ? .5 : 0); n += k; } return out; }
@@ -57,6 +92,6 @@
   /** 겹치지 않게 섞는다 */
   const mix = (list, rnd = Math.random) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  const api = { keys, check, tally, speed, plain, ride, shorter, along, filled, clock, rain, LEVEL_UP, KO, EN, WORDS, mix };
+  const api = { keys, check, tally, bump, slip, pile, weak, press, BOARD, FINGER, STAGES, find, drill, cut, open, day, aim, speed, plain, ride, shorter, along, filled, clock, rain, LEVEL_UP, KO, EN, WORDS, mix };
   if (typeof module !== 'undefined') module.exports = api; else root.Typing = api;
 })(typeof self !== 'undefined' ? self : this);
