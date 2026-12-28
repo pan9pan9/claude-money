@@ -201,6 +201,11 @@
 - 라벨지는 `barcode.js`의 `SHEETS`에 [칸 수, 가로 칸, 세로 칸, 칸 가로, 칸 세로]로 더한다. 여백은 제조사가 적어 두지 않아 남는 폭을 고르게 나눈 값이다. 도구 그림은 Fluent `scan_type`(MIT)을 고친 것.
 - 확인(2026-12-29): 바코드 일곱 가지 320개를 맥의 Vision으로 읽어 모두 맞음. 진짜 프린터와 스캐너로는 안 해 봤다. 검사는 `tests/test-age.js`, `tests/test-barcode.js`.
 
+## 4대보험, 사진 PDF, 시계 (2026-12-29)
+- `/insurance-calculator`: 셈은 `site/insurance.js`, 화면은 `site/insurance-ui.js`. 고용보험 요율은 `salary.js`의 `RATES`를 같이 쓴다. 산재 업종 요율은 2026년 고시다. **2027년 산재 요율, 고용보험 1.0%, 건강보험료 상한·하한이 고시되면 바꾼다.** 2027년 장기요양 요율(건강보험료의 13.90%)은 시행령 공포를 아직 확인하지 못했다. 검사: `tests/test-insurance.js`(법 조문대로 따로 계산한 값과 30,000건).
+- `/jpg-to-pdf`: PDF는 `site/photo-pdf.js`가 직접 쓴다. 화면은 `site/photo-pdf-ui.js`. JPG와 PNG는 다시 줄이지 않고 넣고, 다른 형식은 브라우저가 읽어 바꾼다. 미리보기와 PDF가 같은 `place()` 좌표를 쓰니 한쪽만 고치지 않는다. 검사: `tests/test-photo-pdf.js`.
+- `/clock`: 시각 맞추기는 `site/clock.js`, 화면은 `site/clock-ui.js`. 우리 사이트 응답의 Date 머리글을 많아야 8번 물어 기기 시계의 오차를 구한다. 인터넷이 없으면 기기 시계를 쓴다. 크게 보기의 글자 크기는 화면 높이로 정한다. 검사: `tests/test-clock.js`.
+
 ## 내 도구 (2026-12-28)
 - `mine.js`: 즐겨찾기와 최근 쓴 도구. 도구 주소만 `localStorage`의 `mine`에 둔다. 첫 화면의 `#mine`은 남은 것이 있을 때만 보인다.
 

@@ -987,6 +987,78 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 @media (prefers-reduced-motion:reduce){.rec-time i{animation:none}}
 @media (max-width:767px){.rec-start{padding-block:var(--ds-space-32)}.clip-times{gap:var(--ds-space-8)}.clip-stage{width:min(100%,calc(44vh*var(--r,1.78)))}}
 
+/* 현재 시간 시계. 글자 크기는 숫자 줄의 너비(--len, em)로 정해 칸을 가득 채운다. 색 이름은 타이머 화면과 같다 */
+.ck{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-24)}
+.ck-stage{--bg:var(--ds-surface-sub);--ink:var(--ds-text-brand);--sub:var(--ds-text-sub);--plate:var(--ds-palette-gray-200);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(min-content,1fr) auto;gap:var(--ds-space-16);min-height:480px;padding:var(--ds-space-32);border-radius:var(--ds-radius-surface);background:var(--bg);color:var(--ink);text-align:center;transition:background-color .2s ease}
+.ck-stage.is-dark{--bg:var(--ds-palette-brand-800);--ink:var(--ds-palette-gray-0);--sub:var(--ds-palette-brand-300);--plate:var(--ds-palette-brand-600)}
+.ck-note{grid-row:1;font-size:var(--ds-type-title);font-weight:var(--ds-weight-title);line-height:var(--ds-line-title);letter-spacing:-.02em;overflow-wrap:anywhere}
+.ck-main{grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-items:center;gap:var(--ds-space-48)}
+.ck-side{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16);width:100%}
+.ck-read{width:100%;container-type:inline-size}
+.ck-digits{--size:min(calc(100cqi/var(--len,4.5)),280px);display:flex;justify-content:center;align-items:baseline;font-size:var(--size);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ck-dot{position:relative;top:-.07em}
+.ck-half{--tiny:.3em;margin-right:var(--ds-space-16);font-size:var(--tiny);letter-spacing:0}
+.ck-tenth{--tiny:.5em;font-size:var(--tiny);opacity:.7}
+.ck-date{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--ds-space-4) var(--ds-space-16);font-size:var(--ds-type-section);font-weight:var(--ds-weight-name);line-height:var(--ds-line-title);font-variant-numeric:tabular-nums}
+.ck-date #moon{color:var(--sub)}
+.ck-dial{display:block;width:min(100%,400px);height:auto;aspect-ratio:1}
+.ck-dial .plate{fill:var(--plate)}
+.ck-dial .tick{stroke:var(--sub);stroke-width:1;opacity:.6}
+.ck-dial .tick.is-big{stroke-width:2;opacity:1}
+.ck-dial text{fill:var(--ink);font-family:inherit;font-weight:var(--ds-weight-strong)}
+.ck-dial .hand{stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.ck-dial .is-hour{stroke-width:7}
+.ck-dial .is-sec{stroke:var(--ds-palette-accent-500);stroke-width:2}
+.ck-dial .pin{fill:var(--ds-palette-accent-500)}
+.ck-stage[data-view=digits] .ck-dial,.ck-stage[data-view=dial] .ck-read{display:none}
+.ck-stage[data-view=both] .ck-main{grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+.ck-foot{grid-row:3;display:grid;justify-items:center;gap:var(--ds-space-16)}
+.ck-fit{min-height:24px;font-size:var(--ds-type-body);line-height:24px;color:var(--sub)}
+.ck-stage.is-dark #full{background:var(--ds-palette-gray-0);color:var(--ds-palette-brand-600)}
+.ck-set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds-space-24)}
+.ck-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-32);align-items:start}
+/* 크게 보기 */
+.ck-lock{overflow:hidden}
+.ck-stage.is-full{position:fixed;inset:0;z-index:var(--ds-z-overlay);min-height:0;border-radius:0;padding:var(--ds-space-32) var(--ds-space-48);overflow:auto}
+.is-full .ck-note{--big:max(28px,6vh);font-size:var(--big)}
+.is-full .ck-digits{--size:min(calc(100cqi/var(--len,4.5)),calc(70vh - 176px))}
+.is-full .ck-date{--big:max(24px,4.5vh);font-size:var(--big)}
+.is-full .ck-dial{width:min(100%,calc(80vh - 252px))}
+.is-full[data-view=both] .ck-dial{width:min(100%,calc(80vh - 180px))}
+.ck-stage.is-full[data-view=both] .ck-main{grid-template-columns:minmax(0,min(40vw,calc(80vh - 180px))) minmax(0,1fr);gap:4vw}
+.is-full .ck-foot{transition:opacity .3s ease}
+.is-full.is-calm{cursor:none}
+.is-full.is-calm .ck-foot{opacity:0}
+.is-tall .ck-digits{--size:min(calc(100cqi/1.3),calc(54vh/var(--rows,3)));display:grid;justify-items:center;justify-content:center;line-height:1}
+.is-tall .ck-dot{display:none}
+.is-tall .ck-half{margin:0}
+.is-low .ck-fit{display:none}
+.is-low .ck-digits{--size:min(calc(100cqi/var(--len,4.5)),calc(80vh - 148px))}
+.ck-stage.is-low .ck-main{gap:var(--ds-space-16)}
+.ck-stage.is-low .ck-dial{width:min(100%,calc(80vh - 140px))}
+.ck-stage.is-low[data-view=both] .ck-dial{width:min(100%,calc(80vh - 90px))}
+.ck-stage.is-low{padding-block:var(--ds-space-12);gap:var(--ds-space-4)}
+@media (min-width:768px) and (max-width:1023px){
+  .ck-stage[data-view=both] .ck-main{grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:var(--ds-space-32)}
+  .ck-set{gap:var(--ds-space-16)}
+}
+@media (max-width:767px){
+  .ck{gap:var(--ds-space-16)}
+  .ck-stage{min-height:400px;padding:var(--ds-space-24) var(--ds-space-16)}
+  .ck-stage[data-view=both] .ck-main{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-24)}
+  .ck-dial{width:min(100%,280px)}
+  .ck-date{display:grid;font-size:var(--ds-type-large)}
+  .ck-note{font-size:var(--ds-type-section)}
+  .ck-foot #full{width:100%}
+  .ck-set,.ck-more{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16)}
+  .ck-stage.is-full{padding:var(--ds-space-24) var(--ds-space-16)}
+  .ck-stage.is-full[data-view=both]:not(.is-low) .ck-main{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-24);align-content:center}
+  .is-full:not(.is-low) .ck-dial{width:min(100%,46vh)}
+  .is-full:not(.is-low)[data-view=both] .ck-dial{width:min(100%,38vh)}
+  .is-full:not(.is-low)[data-view=both] .ck-digits{--size:min(calc(100cqi/var(--len,4.5)),11.5vh)}
+  .is-full :is(.ck-note,.ck-date){--big:24px}
+}
+
 /* 사진 합치기: 순서 번호, 끌어서 옮기기, 칸 배치 고르기 */
 .join-plans{display:flex;gap:var(--ds-space-8);overflow-x:auto;padding:var(--ds-space-4)}
 .join-plan{flex:none;display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill-hover);cursor:pointer}
@@ -1684,6 +1756,37 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
   .gpa-goal .calc{gap:var(--ds-gap-field)}
 }
 .gpa-dialog textarea{margin-top:var(--ds-space-16)}
+
+/* 4대보험 계산기: 직원과 회사 금액을 나란히, 보험마다 한 줄 */
+.ins-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-8)}
+.ins-big{margin-top:var(--ds-space-4);font-size:var(--ds-type-title);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);letter-spacing:-.04em;color:var(--ds-text-brand);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ins-two>:first-child .ins-big{color:var(--ds-text)}
+.ins-two.is-long .ins-big{font-size:var(--ds-type-section)}
+.ins-two.is-huge .ins-big{font-size:var(--ds-type-large)}
+.ins-list tbody th{max-width:none;white-space:normal}
+.ins-list small{display:block;font-size:var(--ds-type-small);font-weight:var(--ds-weight-body);color:var(--ds-text-mute)}
+.ins-list td:last-child{font-weight:var(--ds-weight-strong)}
+.ins-box+.hint{margin-top:var(--ds-space-12)}
+.money-net small{display:block;font-size:var(--ds-type-small);font-weight:var(--ds-weight-body);color:var(--ds-text-mute)}
+.ins-cost{margin-top:0}
+.ins-items.pay-items li{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ins-items .ins-kind{grid-column:1/-1}
+.ins-items .ds-select{width:100%}
+.ins-who{display:block;font-size:var(--ds-type-small);color:var(--ds-text-mute)}
+.ins-acts{display:flex;align-items:center;gap:var(--ds-space-8);margin-top:var(--ds-space-16)}
+.ins-acts #add{margin:0}
+#peek span{color:var(--ds-text-sub);font-variant-numeric:tabular-nums}
+@media (min-width:768px) and (max-width:1023px){
+  .ins-big{font-size:var(--ds-type-section)}
+  .ins-two.is-long .ins-big{font-size:var(--ds-type-large)}
+  .ins-two.is-huge{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:767px){
+  .ins-two{gap:var(--ds-space-8)}
+  .ins-big{font-size:var(--ds-type-section)}
+  .ins-two.is-long .ins-big{font-size:var(--ds-type-large)}
+  .ins-two.is-huge{grid-template-columns:minmax(0,1fr)}
+}
 
 /* 이자 계산기: 불어나는 그래프와 표 */
 .grow{margin-top:var(--ds-space-32)}
@@ -2754,6 +2857,24 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
 }
 .prose.pct-prose td:first-child{white-space:normal}
 .prose.pct-prose :is(th,td):last-child{padding-left:var(--ds-space-16);white-space:nowrap}
+
+/* 사진 PDF 변환: 저장될 쪽을 크게 보는 자리 */
+.pdfpic-view{display:grid;place-items:center;height:400px;padding:var(--ds-space-12);border-radius:var(--ds-radius-control);background:var(--ds-palette-gray-100)}
+.pdfpic-view canvas{max-width:100%;max-height:376px;display:block;box-shadow:var(--ds-shadow-paper)}
+.pdfpic-pager{display:flex;align-items:center;justify-content:center;gap:var(--ds-space-16);margin-top:var(--ds-space-12);font-weight:var(--ds-weight-name);font-variant-numeric:tabular-nums}
+.pdfpic-pager[hidden],.pdfpic-sorts[hidden]{display:none}
+.pdfpic-top{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-8);margin-bottom:var(--ds-space-12)}
+.pdfpic-top .page-say{margin:0}
+.pdfpic-sorts{display:flex;gap:var(--ds-space-8);white-space:nowrap}
+#make #sum{margin-bottom:var(--ds-space-12)}
+@media (max-width:767px){
+  .pdfpic-view{height:360px}
+  .pdfpic-view canvas{max-height:336px}
+}
+@media (min-width:768px) and (max-width:1023px){
+  .pdfpic-view{height:300px}
+  .pdfpic-view canvas{max-height:276px}
+}
 
 /* 사진 용량 줄이기: 자르는 자리, 원본과 견주기 */
 .photo-stage{display:grid;gap:var(--ds-space-16)}

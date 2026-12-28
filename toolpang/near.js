@@ -4,7 +4,7 @@ const near = `
 hwp-edit: hwp-to-pdf pdf-edit signature hwpx-to-hwp pdf-merge
 hwp-to-pdf: pdf-merge pdf-compress hwp-edit pdf-to-hwp pdf-password
 hwpx-to-hwp: hwp-edit hwp-to-pdf pdf-to-hwp document-converter resume
-pdf-merge: pdf-split pdf-compress pdf-edit hwp-to-pdf photo-merge
+pdf-merge: pdf-split pdf-compress jpg-to-pdf pdf-edit hwp-to-pdf
 pdf-edit: signature pdf-merge pdf-split pdf-to-word pdf-password
 pdf-compress: pdf-merge pdf-split pdf-to-jpg photo-resize video-compress
 pdf-split: pdf-merge pdf-edit pdf-to-jpg pdf-compress pdf-password
@@ -17,7 +17,7 @@ image-converter: photo-resize pdf-to-jpg photo-merge remove-background document-
 video-converter: video-compress video-trim video-to-mp3 audio-converter image-converter
 audio-converter: mp3-cutter video-to-mp3 video-converter video-trim metronome
 photo-resize: remove-background photo-merge image-converter pdf-compress resume
-photo-merge: photo-resize remove-background pdf-merge image-converter video-trim
+photo-merge: photo-resize jpg-to-pdf remove-background image-converter video-trim
 remove-background: photo-resize photo-merge signature image-converter price-margin
 video-compress: video-trim video-to-mp3 video-converter photo-resize pdf-compress
 video-trim: video-compress video-to-mp3 video-converter photo-merge ad-disclosure
@@ -29,7 +29,7 @@ resignation: severance-pay annual-leave resume cover-letter power-of-attorney
 power-of-attorney: signature iou hwp-edit pdf-edit resignation
 quotation: vat-calculator price-margin signature kmong-fee freelancer-tax
 iou: interest-calculator loan-calculator signature power-of-attorney date-calculator
-salary: year-end-tax severance-pay annual-leave weekly-holiday-pay freelancer-tax
+salary: year-end-tax insurance-calculator severance-pay annual-leave weekly-holiday-pay
 year-end-tax: salary other-income-tax freelancer-tax severance-pay annual-leave
 annual-leave: severance-pay weekly-holiday-pay salary date-calculator resignation
 weekly-holiday-pay: salary annual-leave severance-pay freelancer-tax year-end-tax
@@ -54,13 +54,16 @@ age-calculator: date-calculator calendar bmi-calculator english-address salary
 barcode: qr-code price-margin allergy-label nutrition-label-check quotation
 excel-csv: document-converter pdf-to-word hwp-to-pdf character-count pdf-merge
 mp3-cutter: audio-converter video-to-mp3 video-trim metronome video-converter
-calendar: date-calculator annual-leave timer photo-merge salary
+calendar: date-calculator annual-leave clock photo-merge salary
 character-count: cover-letter special-characters typing resume calendar
 special-characters: character-count typing keyboard-test ad-disclosure qr-code
 qr-code: barcode english-address photo-resize signature allergy-label
 english-address: special-characters qr-code unit-converter date-calculator character-count
 keyboard-test: typing special-characters character-count snake scientific-calculator
-timer: metronome date-calculator calendar gpa-calculator random-number
+timer: clock metronome date-calculator calendar random-number
+insurance-calculator: salary weekly-holiday-pay severance-pay year-end-tax annual-leave
+jpg-to-pdf: pdf-merge photo-resize pdf-compress photo-merge pdf-to-jpg
+clock: timer calendar date-calculator metronome age-calculator
 metronome: timer audio-converter video-to-mp3 random-number typing
 typing: keyboard-test character-count timer omok sudoku
 random-number: wheel ladder pinball number-baseball timer
