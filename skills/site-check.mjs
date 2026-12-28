@@ -13,7 +13,9 @@ const files = fs.readdirSync(SITE, { recursive: true }).filter(f => f !== '404.h
 const urlOf = f => BASE + '/' + (f === 'index.html' ? '' : f.replace(/\.html$/, ''));
 const titles = new Map();
 
-await Promise.all(files.map(async f => {
+// 파일이 천 개가 넘어 한꺼번에 받으면 시간이 넘는다. 24개씩 받는다
+const each = async (list, n, job) => { const it = list.values(); await Promise.all(Array.from({ length: n }, async () => { for (const x of it) await job(x); })); };
+await each(files, 24, async f => {
   const url = urlOf(f), local = fs.readFileSync(SITE + f), live = await get(url);
   if (live.status !== 200) return bad.push(`${url} 안 열림 (${live.status})`);
   if (!live.body.equals(local)) bad.push(`${url} 공개된 내용이 로컬과 다름`);
@@ -27,7 +29,7 @@ await Promise.all(files.map(async f => {
   if (!h.includes('google-adsense-account')) bad.push(`${url} 애드센스 태그 없음`);
   if (f === 'index.html' && !h.includes('google-site-verification')) bad.push('첫 화면에 서치콘솔 확인 태그 없음');
   if (f === 'index.html' && !h.includes('naver-site-verification')) bad.push('첫 화면에 네이버 확인 태그 없음');
-}));
+});
 
 const map = [...fs.readFileSync(SITE + 'sitemap.xml', 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
 const pages = files.filter(f => f.endsWith('.html')).map(urlOf);
