@@ -170,8 +170,12 @@
 #status{margin-top:var(--ds-gap-label);color:var(--ds-text-sub)}
 #go{margin-top:0}
 #low:empty{display:none}
-/* 만들기가 끝나면 '저장하기'가 가장 눈에 띄게 */
-.result:has(#done:not([hidden])) #go{color:var(--ds-text);background:var(--ds-surface)}
+/* 추천값으로 정해 두고 접어 둔 고를 것 */
+.opts{border-bottom:0}
+.opts summary{color:var(--ds-text-sub);font-size:var(--ds-type-body)}
+.opts>.stack{padding-bottom:var(--ds-space-8)}
+.split-acts{display:grid;gap:var(--ds-space-8)}
+.split-every{margin-top:var(--ds-gap-near)}
 .phrase{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-16)}
 .phrase+.phrase{margin-top:var(--ds-space-32)}
 .phrase>div{min-width:0;overflow-wrap:anywhere}

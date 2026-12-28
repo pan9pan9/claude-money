@@ -213,7 +213,7 @@
     const whose = v => Number.isInteger(v) && v >= 0 && live && v < live.names.length ? v : -1;
     function load() {
       const s = D.kept(KEY), names = Array.isArray(s?.names) && s.names.every(v => typeof v === 'string') ? s.names : []; crew.set(names, Number.isInteger(s?.n) ? s.n : names.length || crew.n);
-      seg('courts', [1, 2, 3, 4].includes(s?.courts) ? s.courts : 1); seg('game', s?.game === 4 ? 4 : 6); seg('per', s?.per === 3 ? 3 : 4); live = read(s?.live); me = whose(s?.me);
+      seg('courts', [1, 2, 3, 4].includes(s?.courts) ? s.courts : 1); seg('game', s?.game === 4 ? 4 : 6); seg('per', s?.per === 3 ? 3 : 4); $('setup').querySelector('.opts').open = s?.game === 4 || s?.per === 3; live = read(s?.live); me = whose(s?.me);
     }
     addEventListener('hashchange', () => { if (location.hash.startsWith('#s=')) location.reload(); });
     if (!(matchMedia('(pointer: coarse)').matches && navigator.share)) $('link').querySelector('[data-t]').textContent = '링크 복사';
