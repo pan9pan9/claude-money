@@ -361,3 +361,5 @@
 - 서명란 찾는 규칙은 `edit.js`와 `hwp-edit.js`에 하나씩 있다. 한쪽을 고치면 다른 쪽도 고친다(`test-pdf.js`가 같은지 본다).
 - 특수문자 모음: 자료와 찾기는 `site/special.js`, 화면은 `special-ui.js`, 모양은 `tools/special.css`. 글자는 `글자 이름:찾는 말`을 두 칸씩 띄워 더한다. 색 있는 이모지로만 나오는 글자는 넣지 않는다(`test-special.js`가 막는다).
 - 키보드 테스트: 자판 자리와 셈은 `site/keys.js`, 화면은 `keys-ui.js`, 모양은 `tools/keyboard.css`. 자판 그림이 보이는 동안 모든 키를 가로채고, Esc를 1초 넘게 누르거나 그림이 화면 밖으로 나가면 멈춘다. Fn과 전원 키는 브라우저가 알 수 없다.
+- 동영상 자르기: 편집 화면은 `site/clip.js`, 모양은 `tools/clip.css`, GIF는 `site/gif.js`, 셈 검사는 `test-clip.js`. 시작이 키프레임에 있을 때만 다시 압축하지 않고 자른다.
+- 화면 녹화(`site/record.js`)는 만들어 두고 쪽은 공개하지 않았다. 개인정보처리방침 글이 바뀌어 사용자 허락이 필요하다. 허락하면 "화면 녹화 쪽은 허락받을 때까지 빼 둠" 커밋에서 `build.js`만 되돌리고 다시 만든다. 녹화는 avc3로 받는다(avc1은 녹화 중 화면 크기가 바뀌면 파일이 깨진다). 저장할 때 avc1로 바꿔야 맥에서 열린다. 조각은 IndexedDB `toolpang-rec`에 있고, 저장한 녹화는 다음에 그 쪽을 열 때 지운다.

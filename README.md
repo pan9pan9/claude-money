@@ -4,7 +4,7 @@
 
 [![도구팡 첫 화면](.github/home.png)](https://tool.pangpang.me)
 
-한글파일과 PDF를 열고 고치고, 사진 배경을 지우고, 이력서와 견적서를 만드는 도구 55개가 있습니다. 가입과 설치가 없고, 넣은 파일은 브라우저 안에서만 처리합니다.
+한글파일과 PDF를 열고 고치고, 사진 배경을 지우고, 이력서와 견적서를 만드는 도구 56개가 있습니다. 가입과 설치가 없고, 넣은 파일은 브라우저 안에서만 처리합니다.
 
 ## 도구
 
@@ -12,7 +12,7 @@
 |---|---|
 | PDF·한글파일 | [한글파일 편집·서명](https://tool.pangpang.me/hwp-edit) · [한글파일 PDF 변환](https://tool.pangpang.me/hwp-to-pdf) · [HWPX HWP 변환](https://tool.pangpang.me/hwpx-to-hwp) · [PDF 합치기](https://tool.pangpang.me/pdf-merge) · [편집·서명](https://tool.pangpang.me/pdf-edit) · [용량 줄이기](https://tool.pangpang.me/pdf-compress) · [나누기](https://tool.pangpang.me/pdf-split) · [비밀번호](https://tool.pangpang.me/pdf-password) · [워드 변환](https://tool.pangpang.me/pdf-to-word) · [JPG 변환](https://tool.pangpang.me/pdf-to-jpg) |
 | 파일 변환 | [음원](https://tool.pangpang.me/audio-converter) · [동영상](https://tool.pangpang.me/video-converter) · [사진](https://tool.pangpang.me/image-converter) · [문서](https://tool.pangpang.me/document-converter) |
-| 사진·동영상 | [사진 배경 지우기](https://tool.pangpang.me/remove-background) · [사진 합치기](https://tool.pangpang.me/photo-merge) · [사진 용량 줄이기](https://tool.pangpang.me/photo-resize) · [동영상 용량 줄이기](https://tool.pangpang.me/video-compress) · [동영상 MP3 변환](https://tool.pangpang.me/video-to-mp3) |
+| 사진·동영상 | [사진 배경 지우기](https://tool.pangpang.me/remove-background) · [사진 합치기](https://tool.pangpang.me/photo-merge) · [사진 용량 줄이기](https://tool.pangpang.me/photo-resize) · [동영상 자르기·움짤](https://tool.pangpang.me/video-trim) · [동영상 용량 줄이기](https://tool.pangpang.me/video-compress) · [동영상 MP3 변환](https://tool.pangpang.me/video-to-mp3) |
 | 서식 | [이력서](https://tool.pangpang.me/resume) · [자기소개서](https://tool.pangpang.me/cover-letter) · [사직서](https://tool.pangpang.me/resignation) · [위임장](https://tool.pangpang.me/power-of-attorney) · [견적서](https://tool.pangpang.me/quotation) · [차용증](https://tool.pangpang.me/iou) |
 | 급여·세금 | [연봉 실수령액](https://tool.pangpang.me/salary) · [연말정산](https://tool.pangpang.me/year-end-tax) · [연차](https://tool.pangpang.me/annual-leave) · [주휴수당](https://tool.pangpang.me/weekly-holiday-pay) · [프리랜서 3.3%](https://tool.pangpang.me/freelancer-tax) · [기타소득 8.8%](https://tool.pangpang.me/other-income-tax) |
 | 대진표 | [토너먼트](https://tool.pangpang.me/tournament) · [리그전](https://tool.pangpang.me/league) · [조별리그](https://tool.pangpang.me/group-stage) · [더블 엘리미네이션](https://tool.pangpang.me/double-elimination) · [배드민턴](https://tool.pangpang.me/badminton) · [KDK](https://tool.pangpang.me/kdk) |

@@ -1,7 +1,7 @@
 // 공학용 계산기. 셈은 site/sci.js, 화면은 site/sci-ui.js
 module.exports = {
   tool: ['/scientific-calculator', '공학용 계산기', '식 그대로 쓰고, 분수 답과 그래프까지', '계산기', 'sci', '공학용 계산기 공학계산기 과학용 계산기 온라인 계산기 분수 계산기 루트 계산기 제곱근 로그 계산기 ln log 삼각함수 sin cos tan 라디안 팩토리얼 순열 조합 ncr npr 거듭제곱 최대공약수 최소공배수 함수 그래프 그리기 수학 시험 카시오 scientific calculator'],
-  art: 'options', changed: '2026-12-28', before: '대진표', order: 3, app: true,
+  art: 'calculator', changed: '2026-12-28', before: '대진표', order: 3, app: true,
   check: [
     ['긴 식', `T.type('sci-q','(1+2×3)÷(4−5÷6)+√(3²+4²)×sin(30)^2+log(1000)−10C3÷5!+2π');document.querySelector('[data-do=equal]').click()`],
     ['큰 정수', `T.type('sci-q','100!');document.querySelector('[data-do=equal]').click();document.querySelector('.sci-digits').open=true`],

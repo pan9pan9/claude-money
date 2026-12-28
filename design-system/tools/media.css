@@ -6,3 +6,8 @@
 .media-bar{display:block;height:8px;margin-top:var(--ds-space-8);border-radius:var(--ds-radius-full);background:var(--ds-fill-hover);overflow:hidden}
 .media-bar i{display:block;width:0;height:100%;border-radius:var(--ds-radius-full);background:var(--ds-picked);transition:width .2s linear}
 .media-bar[hidden]{display:none}
+
+/* 소리만 있는 파일은 검은 화면 없이 재생 줄만 */
+.media-play.is-sound{height:54px;background:none}
+.media-here{margin-top:var(--ds-space-8)}
+@media (max-width:767px){.file.is-media .file-acts{grid-column:auto}}
