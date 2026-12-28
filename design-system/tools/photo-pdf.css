@@ -6,7 +6,7 @@
 .pdfpic-top{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-8);margin-bottom:var(--ds-space-12)}
 .pdfpic-top .page-say{margin:0}
 .pdfpic-sorts{display:flex;gap:var(--ds-space-8);white-space:nowrap}
-#make #sum{margin-bottom:var(--ds-space-12)}
+.pdfpic-app #sum{margin-bottom:var(--ds-space-12)}
 @media (max-width:767px){
   .pdfpic-view{height:360px}
   .pdfpic-view canvas{max-height:336px}

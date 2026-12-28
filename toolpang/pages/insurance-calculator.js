@@ -14,7 +14,7 @@ module.exports = {
   build(k) {
     const { icon, select, number, fold, page } = k, won = n => n.toLocaleString('ko-KR'), pct = v => (v / 100).toLocaleString('ko-KR', { maximumFractionDigits: 4 }) + '%', opt = (v, t, on) => `<option value="${v}"${on ? ' selected' : ''}>${t}</option>`;
     const risks = I.RISKS.map(([n, v], i) => opt(n, `${n} ${pct(v + I.RIDE)}`, !i)).join('') + opt('own', '요율 직접 넣기');
-    const body = `<form class="calc"><div class="panel stack">${select('md', '누구를 계산할까요?', opt('one', '직원 한 명', true) + opt('many', '여러 명'))}
+    const body = `<form class="calc ins-app"><div class="panel stack">${select('md', '누구를 계산할까요?', opt('one', '직원 한 명', true) + opt('many', '여러 명'))}
 <div data-md="many" hidden><div class="ds-field-label-row"><span class="ds-field-label">직원</span></div><ul class="pay-items ins-items" id="items"></ul><p class="hint pay-hint">엑셀에서 이름, 월급, 비과세 칸을 복사해 아무 칸에 붙여도 돼요.</p><div class="ins-acts"><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="add">${icon('plus', 'small')}직원 더하기</button><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="wipe">모두 지우기</button></div></div>
 <div data-md="one">${number('month', '한 달 월급, 세금 떼기 전 (원)', 'inputmode="numeric" min="1" max="1000000000" value="3000000"', [[2236300, '최저임금'], [2500000, '250만'], [3000000, '300만'], [4000000, '400만']])}</div>
 <div data-md="one">${number('free', '그중 비과세 (원)', 'inputmode="numeric" min="0" max="1000000000" value="200000"', [[0, '없음'], [200000, '식대 20만']])}</div>
