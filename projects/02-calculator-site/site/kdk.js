@@ -134,22 +134,15 @@
   api.start = () => {
     const $ = id => document.getElementById(id), KEY = 'kdk';
     const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-    // names는 고치는 중인 명단, live는 치고 있는 대진 { names, courts, game, per, scores }
-    let names = [], live = null, games = [], given = false, me = -1, at = -1, pad = [-1, -1];
+    // live는 치고 있는 대진 { names, courts, game, per, scores }. 고치는 중인 명단은 crew에 있다
+    let live = null, games = [], given = false, me = -1, at = -1, pad = [-1, -1];
     const num = id => Number($(id).value), two = t => t.map(i => live.names[i]), many = () => courtsOf(live.names.length, live.courts);
     const pack = () => ({ n: live.names, c: live.courts, g: live.game, p: live.per, s: live.scores.map(s => s || 0) });
-    const store = () => given ? history.replaceState({ made: D.pack(pack()), me }, '') : D.keep(KEY, { text: $('names').value, names, n: crowd.n, courts: num('courts'), game: num('game'), per: num('per'), live: live && pack(), me });
+    const store = () => given ? history.replaceState({ made: D.pack(pack()), me }, '') : D.keep(KEY, { names: crew.names, n: crew.n, courts: num('courts'), game: num('game'), per: num('per'), live: live && pack(), me });
     const seg = (id, v) => { $(id).value = v; document.querySelectorAll(`[data-seg=${id}] button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); };
 
-    // 명단. names는 적은 이름, all()은 고른 인원만큼 번호를 채운 줄
-    const crowd = D.crowd({ min: MIN, max: MAX, change: () => { roster(); store(); } }), all = () => D.numbered(names, crowd.n, '명'), settle = () => { crowd.least(names.length); if (names.length) crowd.set(names.length, true); };
-    const write = l => { names = l.every(D.isNumber) ? [] : [...l]; $('names').value = names.join('\n'); crowd.least(names.length); crowd.set(l.length, true); };
-    function roster() {
-      const n = crowd.n, much = names.length > MAX, per = perOf(n, num('per')); $('found').textContent = much ? `${names.length}명이에요. ${MAX}명까지 할 수 있어요` : n > names.length ? `이름 ${names.length}명, 나머지 ${n - names.length}명은 번호로 나와요` : `${n}명 모두 이름이 있어요`;
-      $('found-box').hidden = !names.length; $('mix').hidden = names.length < 2; $('make').disabled = much; $('box-per').hidden = n % 4 > 0 || n === 4; $('sum').textContent = much ? '' : `한 사람 ${per}경기, 모두 ${n * per / 4}경기`;
-      $('who').replaceChildren(...names.map((s, i) => { const e = make('li'); e.append(make('span', '', i + 1), make('b', '', s)); return e; }));
-      $('few').textContent = num('courts') > courtsOf(n, 4) ? `${n}명은 한 번에 ${courtsOf(n, 4)}면까지 써요.` : '';
-    }
+    const crew = D.roster({ min: MIN, max: MAX, unit: '명', people, change: () => { roster(); store(); } });
+    function roster() { const n = crew.n, per = perOf(n, num('per')); $('box-per').hidden = n % 4 > 0 || n === 4; $('sum').textContent = `한 사람 ${per}경기, 모두 ${n * per / 4}경기`; $('few').textContent = num('courts') > courtsOf(n, 4) ? `${n}명은 한 번에 ${courtsOf(n, 4)}면까지 써요.` : ''; }
 
     // 경기 목록
     const where = (g, i) => many() > 1 ? `${g.round + 1}라운드 ${g.court + 1}코트` : `${i + 1}경기`;
@@ -193,18 +186,17 @@
     const put = v => { live.scores[at] = v; $('pad').close(); store(); show(); $('games').querySelector(`[data-id="${at}"]`).focus({ preventScroll: true }); };
     $('pad-save').addEventListener('click', () => put([...pad])); $('pad-clear').addEventListener('click', () => put(null)); $('pad-close').addEventListener('click', () => $('pad').close()); $('pad').addEventListener('click', e => { if (e.target === $('pad')) $('pad').close(); });
 
-    $('blank-image').addEventListener('click', async e => { const b = e.currentTarget; D.image(b, await api.sheet(crowd.n, num('courts'), num('per')), `${crowd.n}명 KDK 대진표.png`); });
+    $('blank-image').addEventListener('click', async e => { const b = e.currentTarget; D.image(b, await api.sheet(crew.n, num('courts'), num('per')), `${crew.n}명 KDK 대진표.png`); });
 
     // 단추와 칸
-    const form = $('setup'), type = () => { names = people($('names').value); settle(); roster(); store(); };
-    form.addEventListener('submit', e => e.preventDefault()); $('names').addEventListener('input', type); form.addEventListener('input', e => { if (e.target.id !== 'names') { roster(); store(); } });
-    $('mix').addEventListener('click', () => { names = D.shuffle(names); $('names').value = names.join('\n'); roster(); store(); });
+    const form = $('setup');
+    form.addEventListener('submit', e => e.preventDefault()); form.addEventListener('input', e => { if (['courts', 'game', 'per'].includes(e.target.id)) { roster(); store(); } });
     $('make').addEventListener('click', () => {
-      const l = all(), now = { names: l, courts: courtsOf(l.length, num('courts')), game: num('game'), per: perOf(l.length, num('per')) }, keep = live && live.courts === now.courts && live.per === now.per && same(live.names, l);
+      const l = crew.all, now = { names: l, courts: courtsOf(l.length, num('courts')), game: num('game'), per: perOf(l.length, num('per')) }, keep = live && live.courts === now.courts && live.per === now.per && same(live.names, l);
       if (!keep && live?.scores.some(Boolean) && !confirm('넣은 점수가 지워져요. 대진표를 새로 만들까요?')) return;
       if (!keep) me = -1; live = { ...now, scores: keep ? live.scores : Array(l.length * now.per / 4).fill(null) }; store(); view(true); scrollTo({ top: 0 });
     });
-    $('edit').addEventListener('click', () => { if (given) { given = false; D.forget(); load(); } else write(live.names); view(false); scrollTo({ top: 0 }); });
+    $('edit').addEventListener('click', () => { if (given) { given = false; D.forget(); load(); } view(false); scrollTo({ top: 0 }); });
     $('me').addEventListener('change', () => { me = $('me').value === '' ? -1 : num('me'); store(); show(); });
     const text = () => ['KDK 대진표', ...games.map((g, i) => { const s = live.scores[i]; return `${many() > 1 ? `${g.round + 1}R ${g.court + 1}코트` : `${i + 1}.`} ${two(g.a).join('·')} ${s ? s.join(':') : '대'} ${two(g.b).join('·')}`; }), ...live.scores.some(Boolean) ? ['', $('rank-title').textContent, ...rank(games, live.scores, live.names.length).map(r => `${r.rank}위 ${live.names[r.who]} ${tally(r)} (${signed(r.diff)})`)] : []].join('\n');
     $('copy').addEventListener('click', e => D.copy(e.currentTarget, text())); $('link').addEventListener('click', e => D.link(e.currentTarget, 'KDK 대진표', pack())); $('image').addEventListener('click', async e => { const b = e.currentTarget; D.image(b, await picture(), 'KDK 대진표.png'); });
@@ -220,7 +212,7 @@
 
     const whose = v => Number.isInteger(v) && v >= 0 && live && v < live.names.length ? v : -1;
     function load() {
-      const s = D.kept(KEY); $('names').value = typeof s?.text === 'string' ? s.text : ''; names = Array.isArray(s?.names) && s.names.every(v => typeof v === 'string') ? s.names : people($('names').value); crowd.least(names.length); crowd.set(Number.isInteger(s?.n) ? s.n : names.length || crowd.n, true); if (names.length) $('names-box').open = true;
+      const s = D.kept(KEY), names = Array.isArray(s?.names) && s.names.every(v => typeof v === 'string') ? s.names : []; crew.set(names, Number.isInteger(s?.n) ? s.n : names.length || crew.n);
       seg('courts', [1, 2, 3, 4].includes(s?.courts) ? s.courts : 1); seg('game', s?.game === 4 ? 4 : 6); seg('per', s?.per === 3 ? 3 : 4); live = read(s?.live); me = whose(s?.me);
     }
     addEventListener('hashchange', () => { if (location.hash.startsWith('#s=')) location.reload(); });
