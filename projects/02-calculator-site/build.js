@@ -106,7 +106,6 @@ const ART = {
   wallet: 'briefcase',
   receipt: 'mic',
   clock: 'clock_alarm',
-  folder: 'document_folder',
 };
 // 도구 한 칸. find는 첫 화면에서 찾을 때 쓰는 말을 붙인다
 const art = (n, cls = '', size = 32) => { if (!ART[n]) throw new Error('도구 그림 없음: ' + n); return `<img class="tool-icon${cls}" src="/i/${ART[n]}.svg" width="${size}" height="${size}" alt="">`; };
@@ -202,26 +201,14 @@ const lead = (what, n) => `${art(n, ' is-big', 56)}<span class="lead"><span clas
 const safe = `<span class="safe">${icon('lock', 'small')}파일은 내 기기 밖으로 나가지 않아요</span>`;
 const dropzone = (what, accept, many, n) => `<label class="drop" id="drop"><input id="file" type="file" accept="${accept}"${many ? ' multiple' : ''}><span class="ask">${lead(what, n)}<span class="ds-button ds-button--large ds-button--primary">${icon('folder')}파일 찾기</span>${safe}</span><strong class="more">${icon('plus')}${many ? '파일 더 넣기' : '다른 파일 열기'}</strong></label>`;
 page('index.html', '한글파일 열기·편집·변환, PDF 합치기·편집, 글자수 세기 무료', '한글파일을 열어 고치고 서명하고 PDF로 바꿔요. PDF를 합치고 나누고 용량을 줄여요. 설치와 가입 없이 무료이고 파일은 기기 밖으로 나가지 않아요. 프리랜서 세금과 수수료도 계산해요.',
-  `<div class="wrap home"><section class="hello"><div class="hello-say"><h1>무엇을 도와드릴까요?</h1><form role="search"><span class="search">${icon('find')}<input class="ds-input ds-input--large" id="find" type="search" aria-label="도구 검색" placeholder="예: 합치기, 3.3, 알레르기" autocomplete="off"></span></form></div>
-<div class="hello-file">${dropzone('한글 파일, PDF, 사진을', '.hwp,.hwpx,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,image/*', true, 'folder')}<div id="todo" hidden><p class="panel-title" id="todo-name"></p><div class="todo" id="todo-list"></div><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="todo-x">다른 파일 고르기</button></div></div></section>
+  `<div class="wrap home"><section class="hello"><h1>무엇을 도와드릴까요?</h1><form role="search"><span class="search">${icon('find')}<input class="ds-input ds-input--large" id="find" type="search" aria-label="도구 검색" placeholder="예: 합치기, 3.3, 알레르기" autocomplete="off"></span></form></section>
 <p id="none" role="status"></p>${GROUPS.map(g => `<section class="group"><h2>${g}</h2><ul class="tools">${TOOLS.filter(t => t[3] === g).map(t => link(t, true)).join('')}</ul></section>`).join('')}</div>`, `
 function run(){const w=$('find').value.toLowerCase().replace(/[ㄱ-ㅎㅏ-ㅣ]+$/,'').split(' ').filter(Boolean);let n=0;
 document.querySelectorAll('.group').forEach(g=>{let k=0;g.querySelectorAll('li').forEach(li=>{li.hidden=!w.every(x=>li.dataset.s.includes(x));if(!li.hidden)k++});g.hidden=!k;n+=k});
 $('none').textContent=n?'':'맞는 도구가 없어요. 다른 말로 찾아보세요.'}
 addEventListener('pageshow',run);
-// 파일을 놓으면 할 수 있는 일을 보여 주고, 고르면 그 파일이 열린 채로 넘어간다
-const JOBS=${JSON.stringify([['/hwp-edit', '고치기·서명 넣기', 'h', 0], ['/hwp-to-pdf', 'PDF로 바꾸기', 'h', 1], ['/hwpx-to-hwp', 'hwp·hwpx 서로 바꾸기', 'h', 1], ['/pdf-edit', '글자·서명 넣기', 'p', 0], ['/pdf-merge', '하나로 합치기', 'hpi', 1], ['/pdf-compress', '용량 줄이기', 'p', 1], ['/pdf-split', '나누기·쪽 지우기', 'p', 0], ['/photo-resize', '용량 줄이기·자르기', 'i', 0], ['/pdf-to-jpg', '그림(JPG)으로 바꾸기', 'hp', 1]].map(j => [...j, ART[TOOLS.find(t => t[0] === j[0])[4]]]))};
-let files=[];const zone=$('drop'),input=$('file'),reset=()=>{files=[];zone.hidden=false;$('todo').hidden=true};Hand.clear();
-function choose(list){files=list;if(!files.length)return;const kinds=[...new Set(files.map(f=>/\\.hwpx?$/i.test(f.name)?'h':/\\.pdf$/i.test(f.name)?'p':/^image\\/|\\.(heic|heif)$/i.test(f.type||f.name)||/\\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)?'i':'x'))];
-const jobs=JOBS.filter(j=>kinds.every(k=>j[2].includes(k))&&(files.length===1||j[3])),name=files[0].name;
-$('todo-name').textContent=!jobs.length?'한글 파일, PDF, 사진만 열 수 있어요':files.length>1?name+' 외 '+(files.length-1)+'개':name;
-$('todo-list').replaceChildren(...jobs.map(j=>{const b=document.createElement('button'),t=j[0]==='/pdf-merge'&&files.length===1?(kinds[0]==='i'?'PDF로 만들기':'다른 파일과 합치기'):j[1];b.type='button';b.className='job';b.innerHTML='<img class="tool-icon" src="/i/'+j[4]+'.svg" width="24" height="24" alt="">';b.append(t);
-b.addEventListener('click',async()=>{b.disabled=true;let ok=true;try{await Hand.put(files)}catch(e){ok=false}location.href=j[0]+(ok?'#file':'')});return b}));
-zone.hidden=true;$('todo').hidden=false}
-input.addEventListener('change',()=>{choose([...input.files]);input.value=''});$('todo-x').addEventListener('click',reset);addEventListener('pageshow',e=>{if(e.persisted)reset()});
-const has=e=>[...e.dataTransfer.types].includes('Files');['dragover','drop'].forEach(t=>document.addEventListener(t,e=>{if(has(e))e.preventDefault()}));
-document.addEventListener('dragover',e=>{if(has(e))zone.classList.add('is-over')});document.addEventListener('dragleave',e=>{if(!e.relatedTarget)zone.classList.remove('is-over')});
-document.addEventListener('drop',e=>{zone.classList.remove('is-over');choose([...e.dataTransfer.files])});`, '<script src="/hand.js"></script>');
+// 전에 첫 화면에서 파일을 넘기던 보관함. 남아 있는 파일이 없게 지운다
+try{indexedDB.deleteDatabase('toolpang')}catch(e){}`);
 
 // 편집기 머리줄: 파일 열기, 파일 이름, 되돌리기, 저장
 const small = (id, label, i, attrs = '') => `<button type="button" class="ds-button ds-button--ghost file-act" id="${id}" title="${label}" aria-label="${label}" ${attrs}>${icon(i, 'medium')}</button>`;
@@ -256,13 +243,13 @@ page('hwp-to-pdf.html', '한글파일 PDF 변환 무료 - 한글 PDF로 바꾸�
 <h2>서명을 넣어서 PDF로 만들 수 있나요?</h2><p>네. <a href="/hwp-edit">한글파일 편집·서명</a>에서 서명란에 서명이나 도장을 넣고 바로 PDF로 저장하세요.</p>
 <h2>hwpx를 hwp로 바꿀 수도 있나요?</h2><p><a href="/hwpx-to-hwp">HWPX HWP 변환</a>에서 두 형식을 서로 바꿀 수 있어요.</p>
 <h2>쪽수가 달라질 수도 있나요?</h2><p>글과 그림이 많은 문서는 한 쪽쯤 다를 수 있어요. 쪽수가 정해진 서류라면 꼭 확인하세요.</p>
-<p class="note">한글 파일을 여는 데 오픈소스 rhwp(MIT)를 써요. 한글, HWP, HWPX는 한글과컴퓨터의 등록 상표이고, 도구팡은 한글과컴퓨터와 관계가 없어요.</p>`), `const run=()=>{};Papers.merge();`, '<script src="/hand.js"></script><script src="/papers.js"></script>');
+<p class="note">한글 파일을 여는 데 오픈소스 rhwp(MIT)를 써요. 한글, HWP, HWPX는 한글과컴퓨터의 등록 상표이고, 도구팡은 한글과컴퓨터와 관계가 없어요.</p>`), `const run=()=>{};Papers.merge();`, '<script src="/papers.js"></script>');
 page('pdf-merge.html', 'PDF 합치기 무료 - 사진 JPG·한글파일 병합, 용량 줄이기', 'PDF, 사진(JPG), 한글파일을 한 번에 넣어 하나의 PDF로 합쳐요. 5MB, 10MB처럼 제출 용량에 맞춰 줄이고, 파일을 서버에 올리지 않아요.', papers('한글 파일, PDF, 사진을', 'files', 10, 'value="제출서류"', act('up', '위로', 'up') + act('down', '아래로', 'down') + act('turn', '돌리기', 'turn'), `<h2>파일이 서버에 올라가나요?</h2><p>아니요. 합치기와 줄이기는 지금 쓰는 기기 안에서만 해요. 이력서나 신분증 사본도 밖으로 보내지 않아요.</p>
 <h2>용량은 어떻게 줄이나요?</h2><p>먼저 사진의 화질만 낮추고 PDF는 그대로 둬요. 그래도 크면 PDF 쪽을 그림으로 바꿔 줄여요. 이때는 글자를 선택할 수 없어서 알려드려요.</p>
 <h2>한글 파일도 되나요?</h2><p>네. hwp와 hwpx를 그대로 넣으면 PDF로 바꿔서 합쳐요. 글꼴이 조금 달라 보일 수 있으니 완성된 파일을 확인하세요.</p>
 <h2>아이폰 사진도 되나요?</h2><p>네. HEIC 사진도 바로 넣으면 돼요.</p>
 <h2>온라인에서 발급받은 증명서도 합쳐도 되나요?</h2><p>합치면 전자서명이나 위조 방지 확인이 안 될 수 있어요. 원본 파일을 따로 내라고 하면 합치지 말고 그대로 내세요.</p>
-<p class="note">한글, HWP, HWPX는 한글과컴퓨터의 등록 상표이고, 도구팡은 한글과컴퓨터와 관계가 없어요.</p>`), `const run=()=>{};Papers.merge();`, '<script src="/hand.js"></script><script src="/papers.js"></script>');
+<p class="note">한글, HWP, HWPX는 한글과컴퓨터의 등록 상표이고, 도구팡은 한글과컴퓨터와 관계가 없어요.</p>`), `const run=()=>{};Papers.merge();`, '<script src="/papers.js"></script>');
 
 page('pdf-compress.html', 'PDF 용량 줄이기 무료 - 글자는 선명하게, 10MB·5MB 맞추기', 'PDF 용량을 무료로 줄여요. 글자는 그대로 두고 안에 든 사진만 줄여서 선명해요. 5MB, 10MB처럼 제출 용량에 맞출 수 있고 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF나 한글 파일을', '.pdf,.hwp,.hwpx,application/pdf', true, 'zip')}<ul class="files" id="list"></ul><div id="errs"></div></div>
 <section class="panel result stack is-sticky" aria-label="용량 줄이기"><p class="panel-title" id="sum"></p>${select('level', '얼마나 줄일까요?', '<option value="good">선명하게 (추천)</option><option value="small">더 작게</option><option value="limit">정한 용량 아래로</option>')}<div id="want" hidden>${number('mb', '용량 제한 (MB)', 'inputmode="decimal" min="0.1" step="0.1" value="10"', [[2, '2MB'], [5, '5MB'], [10, '10MB'], [20, '20MB']])}</div>
@@ -272,7 +259,7 @@ page('pdf-compress.html', 'PDF 용량 줄이기 무료 - 글자는 선명하게,
 <h2>왜 용량이 안 줄어드나요?</h2><p>사진이 없고 글자만 있는 PDF는 이미 작아서 거의 줄지 않아요.</p>
 <h2>전자서명이 있는 PDF도 줄여도 되나요?</h2><p>줄이면 서명 확인이 깨져요. 계약서나 증명서 원본을 내야 하는 곳에는 원본을 내세요.</p>
 <h2>파일 개수나 횟수 제한이 있나요?</h2><p>없어요. 여러 파일을 한 번에 넣어도 돼요.</p>
-<h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 줄여요.</p>`)}</div>`, `const run=()=>{};Papers.compress();`, '<script src="/hand.js"></script><script src="/papers.js"></script><script src="/compress.js"></script>');
+<h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 줄여요.</p>`)}</div>`, `const run=()=>{};Papers.compress();`, '<script src="/papers.js"></script><script src="/compress.js"></script>');
 page('hwpx-to-hwp.html', 'HWPX HWP 변환 무료 - 한글파일 hwpx to hwp, 여러 개 한 번에', '열리지 않는 한글파일 hwpx를 hwp로, hwp를 hwpx로 무료로 바꿔요. 한컴오피스 설치나 가입 없이 여러 파일을 한 번에 넣으세요. 파일을 서버에 올리지 않고, 바꾼 뒤 글과 쪽수가 같은지도 확인해요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('한글 파일을', '.hwp,.hwpx', true, 'swap')}<ul class="files" id="list"></ul><div id="errs"></div></div>
 <section class="panel result stack is-sticky" aria-label="변환">${select('to', '어떤 파일로 바꿀까요?', '<option value="hwp">hwp</option><option value="hwpx">hwpx</option>')}<p id="status" role="status"></p>${done('바꾼 파일')}</section></form>
 <template id="row"><li class="file"><span class="file-pic"></span><span class="file-body"><strong></strong><span class="file-info"></span></span><span class="file-acts">${act('get', '저장', 'save')}${act('del', '빼기', 'close')}</span></li></template>
@@ -282,7 +269,7 @@ page('hwpx-to-hwp.html', 'HWPX HWP 변환 무료 - 한글파일 hwpx to hwp, 여
 <h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 바꿔요. 처음 한 번은 한글 파일을 여는 기능(약 9MB)을 내려받아요.</p>
 <h2>바꿀 수 없는 파일도 있나요?</h2><p>고칠 수 없게 만든 배포용 문서는 바꾸지 않아요. 비밀번호가 걸린 파일은 <a href="/hwp-edit">한글파일 편집·서명</a>에서 비밀번호를 넣고 열어 저장하세요.</p>
 <h2>PDF로도 바꿀 수 있나요?</h2><p><a href="/hwp-to-pdf">한글파일 PDF 변환</a>에서 hwp와 hwpx를 PDF로 바꿀 수 있어요.</p>`)}
-<p class="note">한글 파일을 읽고 쓰는 데 오픈소스 rhwp(MIT)를 써요. 한글, HWP, HWPX는 한글과컴퓨터의 등록 상표이고, 도구팡은 한글과컴퓨터와 관계가 없어요.</p></div>`, `const run=()=>{};Papers.swap();`, '<script src="/hand.js"></script><script src="/papers.js"></script><script src="/swap.js"></script>');
+<p class="note">한글 파일을 읽고 쓰는 데 오픈소스 rhwp(MIT)를 써요. 한글, HWP, HWPX는 한글과컴퓨터의 등록 상표이고, 도구팡은 한글과컴퓨터와 관계가 없어요.</p></div>`, `const run=()=>{};Papers.swap();`, '<script src="/papers.js"></script><script src="/swap.js"></script>');
 const input = (id, label, attrs = '') => field(id, label, `<input class="ds-input ds-input--large" id="${id}" autocomplete="off" ${attrs}>`);
 page('qr-code.html', 'QR코드 만들기 무료 - 유효기간 없이, 로고·와이파이·명함', '링크, 와이파이, 명함 QR코드를 무료로 만들어요. 유효기간과 가입이 없고 로고와 색을 넣을 수 있어요. 인쇄용 큰 PNG와 SVG로 저장해요.', `<form class="calc"><div class="panel stack">${select('type', '무엇을 담을까요?', '<option value="link">링크</option><option value="wifi">와이파이</option><option value="card">명함·연락처</option><option value="tel">전화 걸기</option><option value="text">글</option>')}
 <div data-kind="link">${input('link', '주소', 'type="text" inputmode="url" placeholder="예: tool.pangpang.me"')}</div>
@@ -324,7 +311,7 @@ ${colorPicker('tone', [['ink', 'QR 색'], ['back', '바탕색']])}
 <h2>사진과 생일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 만들어요. 생일과 고른 모양은 다음에 다시 쓰도록 이 브라우저에만 남고, 사진은 남기지 않아요.</p>
 <h2>노동절과 제헌절도 빨간 날인가요?</h2><p>네. 두 날 모두 공휴일이에요. ${Y}년에는 둘 다 토요일이라 5월 3일(월)과 7월 19일(월)이 대체공휴일이에요. 현충일(6월 6일)은 일요일이지만 대체공휴일이 없어요.</p>
 <h2>가게나 회사에서 나눠 줘도 되나요?</h2><p>네. 만든 달력은 자유롭게 인쇄하고 나눠 줄 수 있어요. 직접 넣은 사진은 써도 되는 사진인지 확인하세요.</p>
-<p class="note">공휴일·음력·절기는 한국천문연구원 ${Y}년 달력자료(2026년 12월 26일 확인) 기준이에요. 임시공휴일이 새로 정해지면 달라질 수 있어요. 글꼴은 Pretendard(OFL)예요.</p>`)}</div>`, `const run=()=>{};Calendar.start();`, '<script src="/color.js"></script><script src="/hand.js"></script><script src="/papers.js"></script><script src="/xlsx.js"></script><script src="/calendar.js"></script>');
+<p class="note">공휴일·음력·절기는 한국천문연구원 ${Y}년 달력자료(2026년 12월 26일 확인) 기준이에요. 임시공휴일이 새로 정해지면 달라질 수 있어요. 글꼴은 Pretendard(OFL)예요.</p>`)}</div>`, `const run=()=>{};Calendar.start();`, '<script src="/color.js"></script><script src="/papers.js"></script><script src="/xlsx.js"></script><script src="/calendar.js"></script>');
 }
 // 사다리타기, 돌림판, 핀볼 뽑기. 계산은 ladder.js, wheel.js, pinball.js, 함께 쓰는 것은 draw.js
 { const act = (id, label, i, kind = 'secondary', attrs = '') => `<button type="button" class="ds-button ds-button--large ds-button--${kind}" id="${id}" ${attrs}>${icon(i, 'small')}<span data-t>${label}</span></button>`;
@@ -524,7 +511,7 @@ page('pdf-split.html', 'PDF 나누기 무료 - 분할, 페이지 삭제, 순서 
 <h2>돌린 방향 그대로 저장되나요?</h2><p>네. 쪽 아래의 돌리기를 누르고 저장하면 다음에 열어도 그 방향으로 보여요.</p>
 <h2>화질이 나빠지나요?</h2><p>아니요. 원래 쪽을 그대로 옮겨서 글자와 그림이 똑같아요. 일부 보호된 PDF만 그림으로 바뀌고, 그때는 알려 드려요.</p>
 <h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 처리해요.</p>
-<h2>나눈 PDF를 다시 합칠 수 있나요?</h2><p>네. <a href="/pdf-merge">PDF 합치기</a>에 넣으면 돼요.</p>`)}</div>`, `const run=()=>{};Papers.split();`, '<script src="/hand.js"></script><script src="/papers.js"></script>');
+<h2>나눈 PDF를 다시 합칠 수 있나요?</h2><p>네. <a href="/pdf-merge">PDF 합치기</a>에 넣으면 돼요.</p>`)}</div>`, `const run=()=>{};Papers.split();`, '<script src="/papers.js"></script>');
 const tool = (t, label, i) => `<button type="button" class="ds-button ds-button--ghost tool-btn" data-tool="${t}" aria-pressed="false">${icon(i, 'medium')}<span>${label}</span></button>`;
 page('pdf-edit.html', 'PDF 편집 무료 - 글자 넣기, 수정, 서명, 형광펜, 가리기', 'PDF에 글자와 서명, 도장, 체크 표시를 넣고 이미 있는 글자도 고쳐요. 가입과 횟수 제한 없이 무료이고 한글파일도 열려요. 파일을 서버에 올리지 않아요.', `<div class="editor"><div id="desk"><div class="bar-top" id="bar">${fileBar('.pdf,.hwp,.hwpx,application/pdf', '', '', `<button type="button" class="ds-button ds-button--medium ds-button--primary" id="save">${icon('save')}저장하기</button>`)}<div class="tool-row" role="toolbar" aria-label="편집 도구">${tool('move', '선택', 'move')}${tool('text', '글자', 'text')}${tool('fix', '글자 고치기', 'fix')}${tool('sign', '서명', 'sign')}${tool('image', '도장·사진', 'picture')}${tool('check', '체크', 'check')}${tool('mark', '형광펜', 'mark')}${tool('hide', '가리기', 'hide')}${tool('pen', '펜', 'pen')}${zoomer}</div>
 <div class="props" id="props"><p id="hint" role="status"></p><div id="p-text"><input class="ds-input" id="size" type="number" min="4" max="200" step="0.5" aria-label="글자 크기"><select class="ds-input" id="font" aria-label="글꼴"><option value="sans">고딕</option><option value="serif">명조</option></select><button type="button" class="ds-button ds-button--small ds-button--secondary" id="bold" aria-pressed="false">굵게</button></div>${colorPicker('p-color', [['color', '색']], true)}<div id="p-clean">${check('clean', '흰 바탕 지우기')}</div><div id="p-one"><button type="button" class="ds-button ds-button--small ds-button--secondary" id="p-all">모든 쪽에 넣기</button>${small('p-del', '지우기', 'trash')}</div></div><div id="errs"></div></div>
@@ -536,7 +523,7 @@ ${signer()}
 <h2>도장 사진도 넣을 수 있나요?</h2><p>네. 흰 종이에 찍은 도장 사진을 넣고 '흰 바탕 지우기'를 켜면 도장만 남아요.</p>
 <h2>한글파일도 편집할 수 있나요?</h2><p>hwp와 hwpx를 넣으면 PDF로 바꿔서 열어요. 저장도 PDF로 해요. 한글파일로 저장하거나 서명란에 서명을 넣으려면 <a href="/hwp-edit">한글파일 편집·서명</a>을 쓰세요.</p>
 <h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 고치고 저장해요.</p>
-<h2>여기서 넣은 서명도 효력이 있나요?</h2><p>서명 그림을 넣는 기능이에요. 누가 언제 서명했는지 증명하는 전자계약 서비스와는 달라요. 받는 곳에서 어떤 서명을 인정하는지 먼저 확인하세요.</p>`)}</div>`, `const run=()=>{};Papers.edit();`, '<script src="/hand.js"></script><script src="/papers.js"></script><script src="/color.js"></script><script src="/sign.js"></script><script src="/edit.js"></script>');
+<h2>여기서 넣은 서명도 효력이 있나요?</h2><p>서명 그림을 넣는 기능이에요. 누가 언제 서명했는지 증명하는 전자계약 서비스와는 달라요. 받는 곳에서 어떤 서명을 인정하는지 먼저 확인하세요.</p>`)}</div>`, `const run=()=>{};Papers.edit();`, '<script src="/papers.js"></script><script src="/color.js"></script><script src="/sign.js"></script><script src="/edit.js"></script>');
 const press = (k, label, i, on = true) => `<button type="button" class="ds-button ds-button--ghost tool-btn" data-do="${k}"${on ? ' aria-pressed="false"' : ''}>${icon(i, 'medium')}<span>${label}</span></button>`;
 const mini = (attrs, label) => `<button type="button" class="ds-button ds-button--small ds-button--secondary" ${attrs}>${label}</button>`;
 // 종이에 바로 쓰는 서식: 왼쪽에 종이, 오른쪽에 저장과 고를 것. 동작은 sheet.js, 한글파일 부품은 sheet-hwp.js
@@ -545,7 +532,7 @@ const desk = (more, fit) => `<div class="cv-desk"><div class="cv cv-main" id="sh
 <div class="cv-state"><p class="cv-say" id="say" role="status"></p>${fit ? '<button type="button" class="ds-button ds-button--medium ds-button--secondary" id="fit" hidden></button>' : ''}</div>${more}<button type="button" class="cv-clear" id="clear">모두 지우고 새로 쓰기</button></div></div>
 <div class="cv cv-hide" id="real" aria-hidden="true"></div><div class="cv-note" id="note" role="status" hidden></div>
 <dialog class="cv-look" id="look" aria-label="미리보기"><div class="cv-look-bar"><strong>미리보기</strong><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="look-x">닫기</button><button type="button" class="ds-button ds-button--medium ds-button--primary" id="look-pdf"><span data-t>PDF로 저장</span></button></div><div class="cv" id="look-page" tabindex="-1"></div></dialog>
-`, deskLib = '<script src="/hand.js"></script><script src="/papers.js"></script><script src="/sheet.js"></script><script src="/sheet-hwp.js"></script><script src="/sheet-docx.js"></script>';
+`, deskLib = '<script src="/papers.js"></script><script src="/sheet.js"></script><script src="/sheet-hwp.js"></script><script src="/sheet-docx.js"></script>';
 // 이력서: 종이 위 글자를 눌러 바로 쓴다. 종이는 resume.js, 동작과 저장은 resume-ui.js, 한글파일은 resume-hwp.js
 page('resume.html', '이력서 양식 무료 - 바로 써서 한글(hwp)·워드(word)·PDF로 저장', '이력서를 종이 위에 바로 쓰고 PDF, 한글파일, 워드로 저장하세요. 가입 없이 무료예요. 날짜와 전화번호는 저절로 정리되고, 경력 기간도 계산해 줘요. 쓴 내용은 내 기기에만 남아요.', desk(`<div><p class="cv-label">색</p><div class="cv-tones" id="tones" role="group" aria-label="색"></div></div><div><p class="cv-label">넣을 항목</p><div class="cv-parts" id="parts" role="group" aria-label="넣을 항목"></div></div>`, true) + `<div class="prose">${fold(`<h2>쓴 내용은 어디에 저장되나요?</h2><p>지금 쓰는 기기의 브라우저에만 저장돼요. 서버로 보내지 않아요. 다음에 같은 브라우저로 열면 이어서 쓸 수 있어요. 여럿이 쓰는 컴퓨터라면 다 쓴 뒤 '모두 지우고 새로 쓰기'를 누르세요.</p><h2>한글이나 워드로 저장하면 고칠 수 있나요?</h2><p>네. 글자와 표가 그대로 들어 있어 이어서 고칠 수 있어요. 글꼴은 한글파일은 함초롬돋움, 워드는 맑은 고딕이에요. 글꼴이 달라서 줄이 바뀌는 자리는 PDF와 조금 다를 수 있어요. 낼 때는 PDF가 가장 안전해요.</p><h2>빈 이력서 양식만 받을 수 있나요?</h2><p>네. 아무것도 쓰지 않고 저장을 누르면 예시가 든 양식이 저장돼요. 한글이나 워드에서 예시를 지우고 쓰세요.</p><h2>사진은 꼭 넣어야 하나요?</h2><p>아니요. 넣지 않으면 사진 자리도 빠져요. 회사가 사진을 요구하지 않으면 비워 두세요.</p><h2>두 쪽이 넘으면 어떻게 하나요?</h2><p>'한 장에 맞추기'가 나와요. 누르면 여백과 글씨를 조금 줄여요. 너무 작아질 만큼 많으면 두 쪽으로 두는 편이 읽기 좋아요.</p>`)}<p class="note">한글, HWP는 한글과컴퓨터의 등록 상표이고, 도구팡은 한글과컴퓨터와 관계가 없어요.</p></div>` + '' + deskLib + '<script src="/resume.js"></script><script src="/resume-hwp.js"></script><script src="/resume-ui.js"></script>');
 // 사직서: 문장 속 사유와 날짜를 눌러 바꾼다. 종이는 resign.js. 도움말과 질문의 근거는 README
@@ -572,7 +559,7 @@ ${signer(`<div id="sign-where" hidden><div class="seg" role="group" aria-label="
 <h2>글꼴이 다르게 보이면요?</h2><p>한컴 글꼴이 없는 기기에서는 비슷한 무료 글꼴로 보여 줘요. 파일 안의 글꼴 이름은 그대로라서 한글 프로그램에서 열면 원래 글꼴로 나와요.</p>
 <h2>고칠 수 없는 곳도 있나요?</h2><p>머리말, 꼬리말, 각주, 수식은 눌러서 고칠 수 없어요. 만든 사람이 잠근 배포용 문서는 보기와 PDF 저장만 돼요.</p>
 <h2>비밀번호가 걸린 파일도 되나요?</h2><p>비밀번호를 알면 열 수 있어요. 한글 파일로 저장하면 같은 비밀번호가 걸리고, PDF에는 걸리지 않아요.</p>
-<p class="note">한글 파일을 읽고 쓰는 데 오픈소스 rhwp(MIT)를 써요. 한글, HWP, HWPX는 한글과컴퓨터의 등록 상표이고, 도구팡은 한글과컴퓨터와 관계가 없어요.</p>`)}</div>`, `const run=()=>{};Papers.hwp();`, '<script src="/hand.js"></script><script src="/papers.js"></script><script src="/color.js"></script><script src="/sign.js"></script><script src="/hwp-edit.js"></script>');
+<p class="note">한글 파일을 읽고 쓰는 데 오픈소스 rhwp(MIT)를 써요. 한글, HWP, HWPX는 한글과컴퓨터의 등록 상표이고, 도구팡은 한글과컴퓨터와 관계가 없어요.</p>`)}</div>`, `const run=()=>{};Papers.hwp();`, '<script src="/papers.js"></script><script src="/color.js"></script><script src="/sign.js"></script><script src="/hwp-edit.js"></script>');
 page('pdf-to-jpg.html', 'PDF JPG 변환 무료 - 고화질 이미지로, 한글파일도 가능', 'PDF를 JPG나 PNG 이미지로 바꿔요. 한글파일(hwp·hwpx)도 바로 그림으로 저장해요. 설치와 횟수 제한 없이 무료이고 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('PDF나 한글 파일을', '.pdf,.hwp,.hwpx,application/pdf', true, 'image')}<ul class="files" id="list"></ul><div id="errs"></div><ul class="pages" id="shots"></ul></div>
 <section class="panel result stack is-sticky" aria-label="그림 만들기"><p class="panel-title" id="sum"></p>${select('type', '그림 종류', '<option value="jpg">JPG</option><option value="png">PNG (글자가 많은 문서)</option>')}${select('dpi', '화질', '<option value="150">보통 (150dpi)</option><option value="200" selected>고화질 (200dpi)</option><option value="300">인쇄용 (300dpi)</option>')}${range(' (비워 두면 모두)')}
 <div><button type="button" class="ds-button ds-button--large ds-button--primary wide" id="go" disabled>그림으로 바꾸기</button><p id="status" role="status"></p></div>${done('완성된 그림')}</section></form>
@@ -581,7 +568,7 @@ page('pdf-to-jpg.html', 'PDF JPG 변환 무료 - 고화질 이미지로, 한글�
 <h2>JPG와 PNG 중 무엇을 고르나요?</h2><p>보통은 JPG가 용량이 작아요. 글자가 많고 또렷해야 하면 PNG를 고르세요.</p>
 <h2>한글 파일도 이미지로 바꿀 수 있나요?</h2><p>네. hwp와 hwpx를 그대로 넣으면 돼요. 글꼴은 비슷한 무료 글꼴로 바뀔 수 있어요.</p>
 <h2>반대로 사진을 PDF로 만들 수도 있나요?</h2><p>네. <a href="/pdf-merge">PDF 합치기</a>에 사진을 넣으면 한 파일이 돼요.</p>
-<h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 바꿔요.</p>`)}</div>`, `const run=()=>{};Papers.images();`, '<script src="/hand.js"></script><script src="/papers.js"></script>');
+<h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 바꿔요.</p>`)}</div>`, `const run=()=>{};Papers.images();`, '<script src="/papers.js"></script>');
 page('character-count.html', '글자수 세기 - 공백 포함·제외, 생기부 나이스 바이트', '자기소개서와 생기부 글자수를 바로 세요. 공백 포함, 공백 제외, 나이스(NEIS) 바이트를 한 번에 보고 500자, 1,500바이트 제한까지 남은 양을 알려드려요.', calc(
   field('t', '글 붙여넣기', '<textarea class="ds-input ds-input--large" id="t" rows="14" placeholder="여기에 글을 쓰거나 붙여넣으세요"></textarea>') +
   select('u', '세는 방법', '<option value="all">글자수 (공백 포함)</option><option value="bare">글자수 (공백 제외)</option><option value="neis">나이스 바이트 (한글 3바이트)</option><option value="euc">바이트 (한글 2바이트)</option>') +
@@ -602,7 +589,7 @@ ${number('px', '가로 픽셀 (선택)', 'inputmode="numeric" min="50" max="6000
 <div class="prose">${fold(`<h2>원서접수 사진은 몇 KB로 해야 하나요?</h2><p>시험마다 달라요. 접수 화면에 적힌 용량을 위에 그대로 넣으면 그보다 작게 만들어요.</p>
 <h2>얼굴 위치를 옮길 수 있나요?</h2><p>네. 비율을 고른 뒤 확대하고, 사진을 끌어서 맞추세요.</p>
 <h2>사진이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 처리해요.</p>
-<h2>아이폰 사진도 JPG로 바뀌나요?</h2><p>네. HEIC, PNG, WebP 사진을 넣어도 JPG로 저장돼요.</p>`)}</div>`, `const run=()=>{};Papers.photo();`, '<script src="/hand.js"></script><script src="/papers.js"></script>');
+<h2>아이폰 사진도 JPG로 바뀌나요?</h2><p>네. HEIC, PNG, WebP 사진을 넣어도 JPG로 저장돼요.</p>`)}</div>`, `const run=()=>{};Papers.photo();`, '<script src="/papers.js"></script>');
 
 // 2027 연봉 실수령액. 표는 salary.js로 계산해서 넣는다(가족 1명, 비과세 월 20만 원)
 { const S = require('./site/salary.js'), n = v => v.toLocaleString('ko-KR'), man = v => v >= 1e8 ? `${v / 1e8 | 0}억${v % 1e8 ? ' ' + n(v % 1e8 / 1e4) + '만' : ''}` : n(v / 1e4) + '만';
@@ -864,7 +851,7 @@ page('about.html', '도구팡 소개', '서류 정리부터 세금 계산까지,
 <p>도구팡은 크몽, 공정거래위원회, 식품의약품안전처, 고용노동부를 비롯한 기관·회사와 관련이 없는 개인 운영 사이트예요. 상표와 서비스 이름은 각 소유자의 것이에요.</p>`);
 page('privacy.html', '개인정보처리방침', '도구팡이 다루는 정보와 다루지 않는 정보를 알려드려요.', `<h2>입력한 금액과 시간</h2><p>계산은 사용 중인 기기 안에서만 이뤄져요. 입력한 값을 저장하거나 전송하지 않아요.</p>
 <h2>이어서 쓰려고 남기는 내용</h2><p>이력서와 사직서에 쓴 내용과 사진·서명, 대진표와 뽑기에 넣은 이름, 달력에 넣은 생일은 다음에 이어서 쓰도록 이 브라우저에만 남겨요. 도구팡 서버로 보내지 않아요. 이력서와 사직서는 '모두 지우고 새로 쓰기'를 누르면 지워지고, 나머지는 브라우저에서 이 사이트의 데이터를 지우면 없어져요. 여럿이 쓰는 컴퓨터라면 다 쓴 뒤 지워 주세요.</p>
-<h2>넣은 파일</h2><p>한글 파일, PDF, 사진도 사용 중인 기기 안에서만 처리해요. 도구팡 서버로 보내거나 저장하지 않아요. 첫 화면에서 넣은 파일은 고른 도구로 넘기려고 이 브라우저 안에 잠깐 두고, 도구가 열리면 지워요. 처리에 필요한 프로그램만 jsDelivr에서 불러와요. 한글 파일을 넣거나 PDF 편집에서 명조 글꼴을 쓰면 필요한 글꼴을 Google Fonts에서 불러와요. 이때 IP 주소 같은 접속 정보가 Google에 전달될 수 있고, 파일 내용은 보내지 않아요.</p>
+<h2>넣은 파일</h2><p>한글 파일, PDF, 사진도 사용 중인 기기 안에서만 처리해요. 도구팡 서버로 보내거나 저장하지 않아요. 처리에 필요한 프로그램만 jsDelivr에서 불러와요. 한글 파일을 넣거나 PDF 편집에서 명조 글꼴을 쓰면 필요한 글꼴을 Google Fonts에서 불러와요. 이때 IP 주소 같은 접속 정보가 Google에 전달될 수 있고, 파일 내용은 보내지 않아요.</p>
 <h2>접속 정보</h2><p>사이트를 제공하는 Cloudflare가 보안과 서비스 운영을 위해 IP 주소 같은 접속 정보를 처리할 수 있어요. 자세한 내용은 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 개인정보처리방침</a>에서 볼 수 있어요.</p>
 <p>글꼴은 jsDelivr에서 불러와요. 이때 IP 주소 같은 접속 정보가 jsDelivr에 전달될 수 있고, 입력한 값은 전달되지 않아요. 자세한 내용은 <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net">jsDelivr 개인정보처리방침</a>에서 볼 수 있어요.</p>
 <h2 id="count">방문 통계</h2><p>어떤 도구가 많이 쓰이는지 알려고 <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>로 방문 수를 세요. 열어 본 페이지 주소, 들어온 사이트, 나라, 기기와 브라우저 종류, 페이지가 열리는 데 걸린 시간을 봐요. 통계에 쿠키를 쓰지 않고, 누구인지 알아보지 않아요. 넣은 파일과 입력한 값은 보내지 않아요.</p>

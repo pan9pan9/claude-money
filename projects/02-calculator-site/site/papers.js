@@ -193,9 +193,6 @@
     // 앱으로 설치한 뒤 파일을 두 번 누르면 이리로 온다
     root.launchQueue?.setConsumer(async p => { const files = await Promise.all((p.files || []).map(h => h.getFile())); if (files.length) onFiles(files); });
     document.addEventListener('drop', e => { over(false); if (e.dataTransfer.files.length) onFiles([...e.dataTransfer.files]); });
-    // 첫 화면에서 고른 파일을 들고 왔으면 바로 연다
-    if (location.hash === '#file') { history.replaceState(null, '', location.pathname); Hand.take().then(f => onFiles(f)); return true; }
-    return false;
   }
   // 편집기의 저장 알림
   function toast() { $('done-x').addEventListener('click', () => { $('done').hidden = true; }); }

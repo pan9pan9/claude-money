@@ -436,7 +436,7 @@
     // 들어오면 빈 종이를 미리 준비한다. 그동안 연 파일이 있으면 그 파일이 먼저다
     async function warm() { if (doc || began) return; try { await load(); } catch (e) { status(''); $('errs').replaceChildren(banner(why(e))); return; } if (!doc && !began) await empty(true); }
     function wake() { eager = true; early(); if (!opening) { status('편집기 준비하는 중'); warm(); } }
-    const coming = drop(function take(files) { const f = files[0]; if (!f) return void warm(); if (opening) { queue = () => take(files); return; } start(f.name, async () => {
+    drop(function take(files) { const f = files[0]; if (!f) return void warm(); if (opening) { queue = () => take(files); return; } start(f.name, async () => {
       const type = kind(await head(f), f.name); if (type === 'pdf') throw new Say('PDF는 PDF 편집 도구에서 열어 주세요.'); if (type !== 'hwp') throw new Say('한글 파일(hwp, hwpx)만 열 수 있어요.');
       const bytes = new Uint8Array(await f.arrayBuffer()); let d, pw = null;
       const bad = m => new Say(m.includes('EMPTY_FILE') ? '내용이 없는 파일이에요.' : '이 한글 파일은 열지 못했어요. 파일이 깨졌거나 오래된 형식일 수 있어요.');
@@ -508,7 +508,7 @@
     const tint = () => { const r = Number($('t-rows').value), c = Number($('t-cols').value); cells.forEach((x, i) => x.classList.toggle('is-on', i / 10 < r && i % 10 < c)); }; tint();
     $('t-grid').addEventListener('pointermove', size2); $('t-grid').addEventListener('click', e => { if (size2(e)) $('tabler').close('ok'); }); ['t-rows', 't-cols'].forEach(i => $(i).addEventListener('input', tint));
     // 컴퓨터에서는 들어오자마자, 휴대폰에서는 종이를 누를 때 준비한다(약 9MB)
-    if (!coming && matchMedia('(pointer:fine)').matches && !navigator.connection?.saveData) warm();
+    if (matchMedia('(pointer:fine)').matches && !navigator.connection?.saveData) warm();
     let wide = 0; new ResizeObserver(() => { if (doc && view.clientWidth !== wide) { wide = view.clientWidth; refresh(); } }).observe(view);
     document.fonts.addEventListener('loadingdone', () => { if (doc) refresh(); }); // 새로 쓴 글자의 글꼴이 늦게 오면 다시 그린다
     addEventListener('beforeunload', e => { if (!clean) e.preventDefault(); });
