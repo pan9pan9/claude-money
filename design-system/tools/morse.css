@@ -1,0 +1,89 @@
+/* 모스부호 번역기. 점은 동그라미, 줄은 긴 막대로 그리고 글자는 그 안에 숨겨 둔다(복사와 화면 읽기용) */
+.mo-sig{--c:var(--ds-text-brand);display:inline-flex;align-items:center;gap:var(--ds-space-4);min-height:12px}
+.mo-sig i{flex:none;min-width:6px;height:6px;border-radius:var(--ds-radius-full);background:var(--c);color:transparent;font-size:var(--ds-type-tiny);font-style:normal;line-height:6px}
+.mo-sig .is-long{min-width:16px}
+.mo-txt{min-height:148px;font-size:var(--ds-type-strong)}
+.mo #write .chips .ds-button{padding-inline:var(--ds-space-12)}
+.mo #write .chips #wipe{padding-inline:var(--ds-space-8)}
+.mo-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--ds-space-8) var(--ds-space-16);min-height:var(--ds-control-medium)}
+.mo-head .seg button{min-height:var(--ds-control-small);padding:var(--ds-space-4) var(--ds-space-12);font-size:var(--ds-type-label)}
+.mo-out{max-height:320px;margin-top:var(--ds-space-12);overflow-y:auto;font-size:var(--ds-type-section);font-weight:var(--ds-weight-title);line-height:var(--ds-line-title);letter-spacing:-.02em;color:var(--ds-text-brand);white-space:pre-wrap;overflow-wrap:anywhere}
+.mo-out.is-code{letter-spacing:.06em;font-variant-ligatures:none;word-spacing:.24em}
+.mo-one{white-space:nowrap}
+.mo-out.is-empty{font-size:var(--ds-type-strong);font-weight:var(--ds-weight-body);letter-spacing:0;word-spacing:0;color:var(--ds-text-mute)}
+.mo-turn{display:inline-block;min-width:var(--ds-space-32);padding:var(--ds-space-2) 0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-decoration:underline dotted 2px;text-decoration-color:var(--ds-palette-accent-500);text-underline-offset:6px;cursor:pointer}
+.mo-turn:hover{background:var(--ds-fill-hover)}
+.mo-turn:focus-visible{outline:none;border-radius:var(--ds-radius-tag);box-shadow:var(--ds-focus)}
+.mo-acts{display:flex;flex-wrap:wrap;gap:var(--ds-space-8)}
+.mo #copy,.mo #play{flex:1 1 140px}
+#read>.mo-acts{margin-top:var(--ds-space-24)}
+.mo-cells{position:relative;display:flex;flex-wrap:wrap;gap:var(--ds-space-16);max-height:264px;margin-top:var(--ds-space-24);padding:0;overflow-y:auto;list-style:none}
+.mo-cells:empty{display:none}
+.mo-cells li{display:grid;justify-items:center;align-content:start;gap:var(--ds-space-4);padding:var(--ds-space-4) var(--ds-space-8);border-radius:var(--ds-radius-inner)}
+.mo-cells .is-gap{width:var(--ds-space-8);padding:0}
+.mo-cells b{font-size:var(--ds-type-large);line-height:var(--ds-line-title)}
+.mo-parts{display:flex;gap:var(--ds-space-12)}
+.mo-part{display:grid;justify-items:center;gap:var(--ds-space-2)}
+.mo-part small{font-size:var(--ds-type-small);line-height:var(--ds-line-ui);color:var(--ds-text-sub)}
+.mo-cells .is-now,.mo-key.is-now{background:var(--ds-palette-accent-100)}
+.mo-cells .is-now .mo-sig,.mo-key.is-now .mo-sig{--c:var(--ds-palette-accent-700)}
+.mo-row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ds-space-8)}
+.mo-row output{font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums}
+.mo .opts{margin-top:var(--ds-space-16)}
+.mo .opts .hint{margin:0}
+/* 눌러서 치기 */
+.mo-pad{display:grid;align-content:center;justify-items:center;gap:var(--ds-space-8);width:100%;min-height:240px;padding:var(--ds-space-16);border:0;border-radius:var(--ds-radius-surface);background:var(--ds-fill);color:var(--ds-text);font:inherit;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mo-pad strong{font-size:var(--ds-type-strong)}
+.mo-pad .by-mouse{color:var(--ds-text-sub)}
+.mo-pad:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.mo-pad.is-down{background:var(--ds-palette-accent-100)}
+.mo-live{display:flex;align-items:center;min-height:32px}
+.mo-live .mo-sig i{min-width:12px;height:12px;line-height:12px}
+.mo-live .mo-sig .is-long{min-width:32px}
+#tap .mo-acts{margin-top:var(--ds-gap-near)}
+.mo-hand{display:grid;gap:var(--ds-gap-label);margin-top:var(--ds-space-24)}
+/* 연습 */
+.mo-score{font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums;color:var(--ds-text-sub)}
+.mo-big{font-size:var(--ds-type-answer);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);text-align:center;color:var(--ds-text-brand)}
+.mo-hint{display:flex;justify-content:center;margin-top:var(--ds-space-16)}
+.mo-hint .mo-sig{gap:var(--ds-space-8);min-height:16px}
+.mo-hint .mo-sig i{min-width:12px;height:12px;line-height:12px}
+.mo-hint .mo-sig .is-long{min-width:32px}
+.mo-hint.is-blind{visibility:hidden}
+.mo-say{min-height:48px;margin-block:var(--ds-space-16);text-align:center;font-weight:var(--ds-weight-strong)}
+.mo-say.is-ok{color:var(--ds-palette-felt-700)}
+.mo-say.is-no{color:var(--ds-palette-accent-700)}
+.mo-mid{justify-content:center}
+.mo-drill{display:grid;gap:var(--ds-space-16)}
+.mo-drill[hidden]{display:none}
+/* 부호표 */
+.mo-table{margin-top:var(--ds-gap-section)}
+.mo-table h2{font-size:var(--ds-type-section);line-height:var(--ds-line-title);letter-spacing:-.02em}
+.mo-sets{display:grid;gap:var(--ds-space-32);margin-top:var(--ds-space-24)}
+.mo-set h3{margin-bottom:var(--ds-space-8);font-size:var(--ds-type-label);font-weight:var(--ds-weight-name);color:var(--ds-text-sub)}
+.mo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:var(--ds-space-4)}
+.mo-key{display:flex;align-items:center;gap:var(--ds-space-16);min-height:var(--ds-control-medium);padding:var(--ds-space-4) var(--ds-space-12);border:0;border-radius:var(--ds-radius-control);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.mo-key b{min-width:20px;font-size:var(--ds-type-strong)}
+.mo-key:hover{background:var(--ds-fill)}
+.mo-key:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.mo-code{font-family:inherit;font-weight:var(--ds-weight-strong);letter-spacing:.06em;font-variant-ligatures:none;color:var(--ds-text)}
+/* 화면 번쩍임. 단추를 눌렀을 때만 덮는다 */
+.mo-lock{overflow:hidden}
+.mo-flash{position:fixed;inset:0;z-index:var(--ds-z-overlay);display:grid;align-items:end;background:var(--ds-palette-gray-900)}
+.mo-flash.is-on{background:var(--ds-surface)}
+.mo-flash-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-16);padding:var(--ds-space-16) var(--ds-gutter);background:var(--ds-palette-gray-100);color:var(--ds-text-sub)}
+.mo-flash-bar b{min-width:48px;font-size:var(--ds-type-title);line-height:var(--ds-line-tight);color:var(--ds-text-brand)}
+.mo-flash-bar span{flex:1}
+@media (max-width:767px){
+  /* 연습에서는 고르는 단추, 낼 글자, 누르는 판 차례로 한 화면에 둔다 */
+  .mo.is-drill>.panel:first-child{display:contents}
+  .mo.is-drill .result{order:1}
+  .mo.is-drill #tap{order:2}
+  .mo-say{min-height:24px;margin-block:var(--ds-space-8)}
+  textarea.mo-txt{height:104px;min-height:104px}
+  .mo-pad{min-height:200px}
+  #tap-acts .ds-button{padding-inline:var(--ds-space-12)}
+  .mo-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .mo-key{gap:var(--ds-space-12);padding-inline:var(--ds-space-4)}
+  .mo-cells{gap:var(--ds-space-8)}
+}
