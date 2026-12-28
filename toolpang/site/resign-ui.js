@@ -3,7 +3,7 @@
   const R = root.Resign, L = root.Letter, { el, ro } = root.Sheet, $ = id => document.getElementById(id);
   const help = ui => { $('help').replaceChildren(...R.help(ui.s).map(t => el('p', '', t))); };
   root.SheetUI = root.Sheet.app({
-    key: 'toolpang-resign', blank: R.blank, read: R.read, any: R.any, sheet: R.sheet, blocks: () => [], hwp: root.ResignHwp, hello: '문장에서 색이 있는 곳을 누르면 사유와 날짜를 고를 수 있어요.',
+    key: 'toolpang-resign', blank: R.blank, read: R.read, any: R.any, sheet: R.sheet, blocks: R.blocks, fits: R.FITS, hwp: root.ResignHwp, hello: '문장에서 색이 있는 곳을 누르면 사유와 날짜를 고를 수 있어요.',
     title: (s, none) => none ? '사직서 양식' : s.name.trim() ? s.name.trim() + ' 사직서' : '사직서',
     on: (ui, f) => { if (!f || f.k === 'why') ui.page.querySelector('.rs-ro').textContent = ro(ui.s.why || '사유'); if (!f || f.k === 'why' || f.k === 'leave') help(ui); },
     act: ui => ({ known: L.known, ...L.signing(ui) }),
