@@ -1030,7 +1030,8 @@ page('audio-converter.html', 'WAV MP3 변환 무료 - m4a·wma·flac 음원 파�
 <h2>WAV를 MP3로 바꾸면 음질이 떨어지나요?</h2><p>조금 줄지만 '좋게'(192kbps)면 귀로 구별하기 어려워요. 대신 용량이 크게 줄어요. 3분짜리 노래가 WAV로 약 32MB라면 MP3로는 약 4MB예요. 원본은 지우지 말고 보관하세요.</p>
 <h2>MP3를 WAV나 FLAC으로 바꾸면 음질이 좋아지나요?</h2><p>아니요. 한 번 줄인 소리는 되살아나지 않고 용량만 커져요. WAV만 받는 프로그램에 넣을 때 쓰세요.</p>
 <h2>음원을 MP4 동영상으로 만들 수 있나요?</h2><p>네. 바꿀 형식에서 MP4를 고르세요. 유튜브처럼 영상만 받는 곳에 올릴 수 있어요. 사진을 고르면 그 사진이 화면에 나오고, 고르지 않으면 까만 화면이에요.</p>
-<h2>아이폰 벨소리로 쓸 수 있나요?</h2><p>M4R을 고르고 '음질·자르기'에서 쓸 부분만 자르세요. 만든 파일은 컴퓨터에서 아이폰으로 옮겨야 해요.</p>
+<h2>아이폰 벨소리로 쓸 수 있나요?</h2><p>벨소리는 30초까지라서 쓸 곳을 골라야 해요. <a href="/mp3-cutter">MP3 자르기·합치기</a>에서 들으면서 자르고 '벨소리'로 저장하세요. 만든 파일은 컴퓨터에서 아이폰으로 옮겨야 해요.</p>
+<h2>여러 음원을 한 파일로 이을 수 있나요?</h2><p>여기서는 파일마다 따로 바꿔요. 이어 붙이려면 <a href="/mp3-cutter">MP3 자르기·합치기</a>에 한꺼번에 넣으세요. 형식이 달라도 이어져요.</p>
 <h2>멜론 같은 앱에서 받은 노래도 되나요?</h2><p>잠긴(DRM) 파일은 바꿀 수 없어요. 잠기지 않은 파일만 돼요.</p>
 ${FFMPEG}` }));
 page('video-converter.html', 'MOV MP4 변환 무료 - avi·wmv·mkv 동영상 변환기, GIF', 'MOV를 MP4로, AVI와 WMV도 MP4로 무료로 바꿔요. 영상을 GIF로, GIF를 MP4로도 만들어요. 워터마크와 가입이 없고 영상을 서버에 올리지 않아요.', ...converter({ now: 'video', start: 'film', art: 'clip', what: '동영상을', accept: 'video/*,image/gif,.mp4,.mov,.m4v,.avi,.wmv,.asf,.mkv,.webm,.ts,.mts,.m2ts,.flv,.mpg,.mpeg,.3gp,.vob,.gif',
@@ -1046,13 +1047,14 @@ page('video-converter.html', 'MOV MP4 변환 무료 - avi·wmv·mkv 동영상 �
 ${FFMPEG}` }));
 page('image-converter.html', 'HEIC·WEBP JPG 변환 무료 - png·tiff·psd 이미지 변환기', '아이폰 HEIC 사진과 WEBP, PNG를 JPG로 무료로 바꿔요. psd, tiff, svg, avif도 되고 ico 아이콘과 PDF로도 저장해요. 100장까지 한 번에 바꾸고, 사진을 서버에 올리지 않아요.', ...converter({ now: 'image', start: 'photo', photo: true, art: 'pictures', what: '사진을', accept: 'image/*,.jpg,.jpeg,.jfif,.png,.webp,.heic,.heif,.avif,.gif,.bmp,.tif,.tiff,.svg,.ico,.psd,.tga,.jp2',
   from: [['', ['heic', 'webp', 'png', 'jpg', 'avif', 'gif', 'bmp', 'tiff', 'psd', 'svg', 'ico', 'tga', 'jp2']]], to: [['', ['jpg', 'png', 'webp', 'gif', 'bmp', 'tiff', 'ico', 'pdf']]],
-  pairs: [['heic', 'jpg'], ['webp', 'jpg'], ['png', 'jpg'], ['jpg', 'png'], ['avif', 'jpg'], ['png', 'ico'], ['svg', 'png'], ['tiff', 'jpg'], ['psd', 'jpg'], ['jpg', 'webp']], more: '화질', opts: only('jpg webp pdf', select('q', '화질', '<option value="0.8">보통</option><option value="0.92" selected>좋게</option><option value="1">가장 좋게</option>')) + only('png gif bmp tiff ico', '<p class="hint">이 형식은 화질을 고를 것이 없어요.</p>'),
+  pairs: [['heic', 'jpg'], ['webp', 'jpg'], ['png', 'jpg'], ['jpg', 'png'], ['avif', 'jpg'], ['png', 'ico'], ['svg', 'png'], ['tiff', 'jpg'], ['psd', 'jpg'], ['jpg', 'webp']], more: '크기·화질', opts: select('long', '긴 쪽 크기', '<option value="0">원본</option><option value="1920">1920</option><option value="1280">1280</option><option value="800">800</option>') + only('jpg webp pdf', select('q', '화질', '<option value="0.8">보통</option><option value="0.92" selected>좋게</option><option value="1">가장 좋게</option>')),
   faq: `<h2>사진이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 바꿔요.</p>
 <h2>투명한 배경은 어떻게 되나요?</h2><p>PNG, WebP, GIF, TIFF, ICO는 투명한 곳이 그대로 남아요. JPG, BMP, PDF는 투명을 담지 못해서 흰색이 돼요.</p>
 <h2>움직이는 GIF도 되나요?</h2><p>여기서는 첫 장면만 저장해요. 움직임까지 바꾸려면 <a href="/video-converter#gif-mp4">동영상 파일 변환기</a>에서 MP4로 바꾸세요.</p>
 <h2>찍은 날짜와 위치 정보도 남나요?</h2><p>아니요. 사진을 새로 그려서 저장하기 때문에 빠져요. 남에게 보낼 때는 이쪽이 안전하고, 보관할 사진은 원본을 지우지 마세요.</p>
 <h2>JPG를 SVG로 바꿀 수 있나요?</h2><p>아니요. SVG는 선으로 그린 그림이라 사진을 그대로 옮길 수 없어요. 반대로 SVG를 PNG나 JPG로 바꾸는 것은 돼요.</p>
-<h2>여러 장을 PDF 한 파일로 묶을 수 있나요?</h2><p>여기서는 한 장씩 PDF가 돼요. 한 파일로 묶으려면 <a href="/pdf-merge">PDF 합치기</a>를 쓰세요. 용량을 맞추려면 <a href="/photo-resize">사진 용량 줄이기</a>가 좋아요.</p>
+<h2>여러 장을 PDF 한 파일로 묶을 수 있나요?</h2><p>여기서는 한 장씩 PDF가 돼요. 한 파일로 묶으려면 <a href="/pdf-merge">PDF 합치기</a>를 쓰세요. </p>
+<h2>몇 KB보다 작게 맞출 수 있나요?</h2><p>200KB처럼 정해진 용량이 있으면 <a href="/photo-resize">사진 용량 줄이기</a>에서 맞추세요. 여기서는 '크기·화질'에서 긴 쪽의 픽셀 수를 줄일 수 있어요.</p>
 ${FFMPEG}` }));
 const WAYS = { hwp: { pdf: '/hwp-to-pdf', hwpx: '/hwpx-to-hwp', jpg: '/pdf-to-jpg' }, hwpx: { hwp: '/hwpx-to-hwp', pdf: '/hwp-to-pdf', jpg: '/pdf-to-jpg' }, pdf: { docx: '/pdf-to-word', hwp: '/pdf-to-hwp', jpg: '/pdf-to-jpg', png: '/pdf-to-jpg' }, jpg: { pdf: '/pdf-merge' }, png: { pdf: '/pdf-merge' }, heic: { pdf: '/pdf-merge' } };
 page('document-converter.html', '문서 변환 무료 - 한글 HWP·PDF·워드·JPG 파일 변환기', '한글파일을 PDF로, HWPX를 HWP로, PDF를 워드·한글·JPG로 무료로 바꿔요. 형식을 고르고 파일을 넣으면 맞는 도구가 바로 열려요. 가입이 없고 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${convTop('document', [['', Object.keys(WAYS)]], [['', Object.keys(WAYS.hwp)]], [['hwp', 'pdf'], ['hwpx', 'hwp'], ['pdf', 'docx'], ['pdf', 'hwp'], ['pdf', 'jpg'], ['jpg', 'pdf'], ['hwp', 'jpg']])}${dropzone('문서를', DOCS, true, 'folder')}<div id="errs"></div><p id="status" role="status"></p></div></form>

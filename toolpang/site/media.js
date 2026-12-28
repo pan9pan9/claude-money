@@ -89,6 +89,13 @@
     if (!c.isValid || o.keep && c.discardedTracks.some(d => d.track === o.keep)) throw Error('discarded ' + c.discardedTracks.map(d => d.reason)); let halted = false; stop(() => { halted = true; c.cancel(); }); c.onProgress = p => tell(p); await c.execute(); if (halted) throw Error('halt'); return big ? big.blob() : target.buffer;
   }
 
+  // 다시 압축하지 않고 소리 묶음(0.02초쯤)을 그대로 옮겨 담는다. 부품의 자르기(trim)는 처음이 묶음 중간이면 다시 압축해서 쓰지 않는다
+  async function carry(M, track, codec, format, r, size, tell, stop) {
+    let off = false; stop(() => { off = true; }); const sec = r.b - r.a, big = size > 2e8 ? pages(M) : null, target = big ? big.target : new M.BufferTarget(), out = new M.Output({ format, target }), src = new M.EncodedAudioPacketSource(codec), s = new M.EncodedPacketSink(track), dc = await track.getDecoderConfig(); out.addAudioTrack(src); await out.start(); let zero = null;
+    try { for await (const p of s.packets(await s.getPacket(r.a) || await s.getFirstPacket())) { if (off) throw Error('halt'); if (p.timestamp >= r.b - .002) break; if (p.timestamp + p.duration <= r.a + .002) continue; zero ??= p.timestamp; await src.add(p.clone({ timestamp: Math.max(0, p.timestamp - zero) }), { decoderConfig: dc }); tell(Math.min(.99, (p.timestamp - zero) / sec)); } src.close(); await out.finalize(); } catch (e) { await out.cancel().catch(() => {}); throw e; }
+    return big ? big.blob() : target.buffer;
+  }
+
   api.shrink = () => {
     const goal = () => { const s = $('mb').value; return s === '' || !(Number(s) >= 1) || Number(s) > 1500 ? 0 : Number(s) * 1e6; };
     // 목표를 직접 고르기 전에는 넣은 파일에 맞춰 둔다. 그대로 눌러도 줄어들게 한다
@@ -127,7 +134,7 @@
       const M = await bunny(), s = part(it), way = $('kind').value, rate = Number($('rate').value) * 1000, can = typeof AudioDecoder !== 'undefined' && await it.a.canDecode().catch(() => false); let buf, ext, type;
       if (way === 'same') {
         const m = { aac: ['Mp4OutputFormat', '.m4a', 'audio/mp4'], mp3: ['Mp3OutputFormat', '.mp3', 'audio/mpeg'], opus: ['OggOutputFormat', '.ogg', 'audio/ogg'], vorbis: ['OggOutputFormat', '.ogg', 'audio/ogg'], flac: ['FlacOutputFormat', '.flac', 'audio/flac'] }[it.codec]; if (!m) throw new Say('이 소리는 그대로 꺼낼 수 없어요. MP3로 바꿔 주세요.');
-        [, ext, type] = m; buf = await convert(M, { input: it.input, format: new M[m[0]](), big: it.sound * (s.b - s.a) / 8, span: s, keep: it.a, video: { discard: true }, audio: {} }, tell, stop);
+        [, ext, type] = m; buf = await carry(M, it.a, it.codec, new M[m[0]](), s, it.sound * (s.b - s.a) / 8, tell, stop);
       } else {
         const codec = way === 'mp3' ? 'mp3' : 'pcm-s16', format = way === 'mp3' ? new M.Mp3OutputFormat() : new M.WavOutputFormat(); [ext, type] = way === 'mp3' ? ['.mp3', 'audio/mpeg'] : ['.wav', 'audio/wav']; if (way === 'mp3') await mp3();
         buf = can ? await convert(M, { input: it.input, format, big: (way === 'mp3' ? rate : 1536000) * (s.b - s.a) / 8, span: s, keep: it.a, video: { discard: true }, audio: { codec, numberOfChannels: Math.min(2, await it.a.getNumberOfChannels()), forceTranscode: true, ...(way === 'mp3' ? { quality: new M.Quality({ bitrate: rate }) } : {}) } }, tell, stop) : await byWeb(M, it, s, format, codec, way === 'mp3' ? rate : 0, tell);
@@ -137,6 +144,6 @@
     ['kind', 'rate'].forEach(k => $(k).addEventListener('input', q.stale));
   };
   // 파일 변환기(convert.js)가 함께 쓴다
-  api.kit = { queue, open, convert, part, bunny, mp3, clock, span };
+  api.kit = { queue, open, convert, carry, part, bunny, mp3, clock, span };
   api.inside = { bunny, open, pages }; root.Media = api;
 })(globalThis);

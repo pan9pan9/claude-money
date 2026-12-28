@@ -60,7 +60,7 @@
   const api = { ext, label, ro, probe, recipe, bmp, ico, first, SOUND, FILM, MIME };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
-  const CDN = 'https://cdn.jsdelivr.net/npm/', $ = id => document.getElementById(id), I = root.Papers.inside, { size, zip, kind } = root.Papers, Say = I.Say, { queue, open, convert, part, bunny, mp3, clock, span } = root.Media.kit;
+  const CDN = 'https://cdn.jsdelivr.net/npm/', $ = id => document.getElementById(id), I = root.Papers.inside, { size, zip, kind } = root.Papers, Say = I.Say, { queue, open, convert, carry, part, bunny, mp3, clock, span } = root.Media.kit;
   const once = f => { let p; return () => p ||= f().catch(e => { p = null; throw e; }); };
 
   // ---- ffmpeg. 처음 쓸 때 한 번 받는다(받는 크기 약 11MB) ----
@@ -94,6 +94,12 @@
     if (r.code || !r.bytes?.length) { console.warn(r.log); throw new Say('이 파일은 바꾸지 못했어요. 파일이 깨졌거나 잠긴(DRM) 파일일 수 있어요.'); } return { bytes: r.bytes, sec };
   }
 
+  // 파일 하나를 다른 형식으로. 자르거나 고르는 화면이 없는 곳(소리 자르기)에서 쓴다
+  api.turn = async (file, to, rate, tell, stop) => {
+    const src = alias(file, ext(file.name)), at = '/in/' + src.name, info = probe((await ffmpeg([src], ['-i', at], '', { tell, stop })).log); if (!info.audio) throw new Say(info.video ? '소리가 없는 파일이에요.' : '읽을 수 없는 파일이에요. 파일이 깨졌거나 이름만 다른 형식일 수 있어요.');
+    const out = '/out.' + to, r = await ffmpeg([src], recipe(to, at, out, { rate, info }), out, { tell, stop, sec: info.sec }); if (r.code || !r.bytes?.length) { console.warn(r.log); throw new Say('이 파일은 읽지 못했어요. 파일이 깨졌거나 잠긴(DRM) 파일일 수 있어요.'); } return r.bytes;
+  };
+
   // ---- 고르는 줄: [WAV]에서 [MP3]로 ----
   function picker(kind, after) {
     const src = $('src'), dst = $('dst'); let mine = false;
@@ -120,7 +126,8 @@
   async function quickSound(it, to, rate, tell, stop) {
     const M = await bunny(), s = part(it), sec = s.b - s.a, copy = to === 'm4a' && it.codec === 'aac', codec = { mp3: 'mp3', wav: 'pcm-s16', m4a: 'aac' }[to], ch = Math.min(2, await it.a.getNumberOfChannels());
     if (!copy && !await it.a.canDecode()) throw Error('decode'); if (to === 'mp3') await mp3(); else if (to === 'm4a' && !copy && !await M.canEncodeAudio('aac', { numberOfChannels: ch, sampleRate: await it.a.getSampleRate() })) throw Error('aac');
-    const buf = await convert(M, { input: it.input, format: to === 'mp3' ? new M.Mp3OutputFormat() : to === 'wav' ? new M.WavOutputFormat() : new M.Mp4OutputFormat({ fastStart: 'in-memory' }), span: s, keep: it.a, video: { discard: true }, audio: copy ? {} : { codec, numberOfChannels: ch, forceTranscode: true, ...(to === 'wav' ? {} : { quality: new M.Quality({ bitrate: rate * 1000 }) }) } }, tell, stop); return { bytes: buf, sec };
+    if (copy) return { bytes: await carry(M, it.a, 'aac', new M.Mp4OutputFormat({ fastStart: 'in-memory' }), s, 0, tell, stop), sec };
+    const buf = await convert(M, { input: it.input, format: to === 'mp3' ? new M.Mp3OutputFormat() : to === 'wav' ? new M.WavOutputFormat() : new M.Mp4OutputFormat({ fastStart: 'in-memory' }), span: s, keep: it.a, video: { discard: true }, audio: { codec, numberOfChannels: ch, forceTranscode: true, ...(to === 'wav' ? {} : { quality: new M.Quality({ bitrate: rate * 1000 }) }) } }, tell, stop); return { bytes: buf, sec };
   }
   // 소리만 있는 파일을 동영상으로 만들 때 띄울 화면. 사진을 고르지 않으면 까만 화면
   async function screen(file) {
@@ -177,11 +184,11 @@
   }
   api.photo = () => {
     let P; const q = queue({ open: async f => { if (!f.size) throw new Say('빈 파일이에요.'); return { file: f, name: f.name, ext: ext(f.name) }; }, limit: 100, tail: () => '', look: it => size(it.file.size), ready: (items, busy) => P?.ready(items, busy), run: async (it, tell, stop) => {
-      const to = P.to, quality = Number($('q').value), list = await pages(it.file, it.ext, tell, stop); if (!list.length) throw new Say('그림이 없는 파일이에요.'); const px = `${list[0].width} × ${list[0].height}`; let blob, e = '.' + to; tell(.5);
+      const to = P.to, quality = Number($('q').value), long = Number($('long').value), list = (await pages(it.file, it.ext, tell, stop)).map(c => { const k = long / Math.max(c.width, c.height); if (!long || k >= 1) return c; const s = paint(c, Math.max(1, Math.round(c.width * k)), Math.max(1, Math.round(c.height * k))); I.free(c); return s; }); if (!list.length) throw new Say('그림이 없는 파일이에요.'); const px = `${list[0].width} × ${list[0].height}`; let blob, e = '.' + to; tell(.5);
       if (to === 'pdf') blob = new Blob([await toPdf(list, quality)], { type: MIME.pdf });
       else { const made = []; for (const c of list) { const b = await shape(c, to, quality, tell, stop); made.push(b instanceof Blob ? b : new Blob([b], { type: MIME[to] })); } if (made.length === 1) blob = made[0]; else { e = '.zip'; blob = new Blob(zip(await Promise.all(made.map(async (b, i) => ({ name: `${String(i + 1).padStart(2, '0')}.${to}`, bytes: new Uint8Array(await b.arrayBuffer()) })))), { type: 'application/zip' }); } }
       list.forEach(I.free); return { blob, ext: e, say: [label(to), size(blob.size), to === 'ico' ? '16~256' : px, list.length > 1 ? `${list.length}쪽` : ''].filter(Boolean).join(' · ') };
-    } }); P = picker('photo', q.stale); wire(['q'], q);
+    } }); P = picker('photo', q.stale); wire(['q', 'long'], q);
   };
 
   // ---- 문서: 짝에 맞는 도구로 파일을 들고 간다 ----

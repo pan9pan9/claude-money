@@ -1,0 +1,13 @@
+/* MP3 자르기·합치기: 소리 모양 줄과 곡 목록. 손잡이와 시간 칸은 clip.css를 함께 쓴다 */
+.cs-track{height:112px;border-radius:0}
+.cs-track canvas{color:var(--ds-picked)}
+.cs-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* papers.css가 뒤에 묶여서 .file을 함께 적어야 이긴다 */
+.file.cs-song{grid-template-columns:minmax(0,1fr) auto;cursor:default}
+.cs-pick{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:var(--ds-space-12);padding:0;border:0;border-radius:var(--ds-radius-inner);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cs-pick:focus-visible{outline:none;box-shadow:var(--ds-focus-in)}
+.cs-no{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--ds-radius-full);background:var(--ds-fill-hover);font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums}
+.cs-song.is-now{background:var(--ds-fill)}
+.cs-song.is-now .cs-no{background:var(--ds-picked);color:var(--ds-surface)}
+#hear{margin-top:var(--ds-gap-near)}
+@media (max-width:767px){.cs-track{height:96px}.file.cs-song{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-4)}}
