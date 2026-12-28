@@ -69,7 +69,7 @@ const TOOLS = [
   ['/calendar', '2027 달력 만들기', '공휴일이 든 달력을 PDF·엑셀·한글파일로', '달력·글·QR', 'cal', '2027년 달력 무료 다운로드 공휴일 대체공휴일 음력 절기 인쇄 출력 a4 a3 pdf 엑셀 한글파일 hwp 이미지 사진 달력 제작 탁상 벽걸이 월별 연간 일정표 플래너'],
   ['/remove-background', '사진 배경 지우기', '원본 크기 그대로, 여러 장도 한꺼번에', '사진·동영상', 'cut', '배경 제거 누끼 따기 배경 없애기 투명 png 흰 배경 증명사진 배경색 바꾸기 상품 사진 사이트 무료 고화질 remove bg'],
   ['/photo-merge', '사진 합치기', '이어 붙이거나 격자로, 캡처는 겹친 곳을 빼고', '사진·동영상', 'join', '사진 이어붙이기 이어 붙이기 여러장 한장으로 콜라주 분할 격자 카톡 캡처 스크린샷 이어붙이기 세로 가로 긴 이미지 사이트 무료 어플'],
-  ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞추고, HEIC·PNG는 JPG로', '사진·동영상', 'photo', '증명사진 여권사진 반명함 크기 조절 자르기 압축 원서접수 heic jpg png webp avif 변환 바꾸기 확장자 픽셀 여러장 일괄 이미지 200kb 100kb 50kb'],
+  ['/photo-resize', '사진 용량 줄이기', '원하는 KB에 맞추고, HEIC·PNG는 JPG로', '사진·동영상', 'photo', '사진 크기 줄이기 사이즈 줄이기 증명사진 여권사진 반명함 크기 조절 자르기 압축 원서접수 heic jpg png webp avif 변환 바꾸기 확장자 픽셀 여러장 일괄 이미지 200kb 100kb 50kb'],
   ['/character-count', '글자수 세기', '공백 포함·제외와 나이스 바이트', '달력·글·QR', 'count', '글자수 바이트 byte 자소서 자기소개서 생기부 세특 나이스 neis 공백'],
   ['/special-characters', '특수문자 모음', '누르면 바로 복사, 이모티콘과 글 꾸미기까지', '달력·글·QR', 'special', '특수문자 특수기호 표 복사 붙여넣기 하트 별 화살표 체크 동그라미 숫자 원문자 괄호 도형 단위 제곱미터 전화 이모티콘 이모지 표정 텍스트 카오모지 인스타 글씨체 변환 꾸미기 단축키 한자 키 문자표 가운뎃점 당구장'],
   ['/qr-code', 'QR코드 만들기', '링크·와이파이·명함 QR, 유효기간 없음', '달력·글·QR', 'qr', 'qr 큐알코드 생성기 링크 url 와이파이 wifi 명함 연락처 로고 메뉴판 인쇄 svg'],
@@ -196,7 +196,7 @@ const ART = {
 for (const m of MORE) ART[m.tool[4]] ??= m.art;
 // 도구 한 칸. find는 첫 화면에서 찾을 때 쓰는 말을 붙인다
 const art = (n, cls = '', size = 32) => { if (!ART[n]) throw new Error('도구 그림 없음: ' + n); return `<img class="tool-icon${cls}" src="/i/${ART[n]}.svg" width="${size}" height="${size}" alt="">`; };
-const link = (t, find = false) => `<li${find ? ` data-s="${[t[1], t[2], t[3].includes('·') ? '' : t[3], t[5]].join(' ').replace(/\s/g, '').toLowerCase()}"` : ''}><a class="tool" href="${t[0]}">${art(t[4])}<span class="tool-body"><strong>${t[1].replaceAll('·', '\u2060·<wbr>')}</strong></span></a></li>`;
+const link = (t, find = false) => `<li${find ? ` data-n="${t[1]}" data-g="${t[3]}" data-s="${[t[2], t[3].includes('·') ? '' : t[3], t[5]].join(' ')}"` : ''}><a class="tool" href="${t[0]}">${art(t[4])}<span class="tool-body"><strong>${t[1].replaceAll('·', '\u2060·<wbr>')}</strong></span></a></li>`;
 const GROUPS = [...new Set(TOOLS.map(t => t[3]))];
 // 이어서 쓸 만한 도구. 직접 고른 것(near.js, pages의 near)이 먼저고, 없으면 같은 묶음에서
 const NEAR = require('./near.js'); for (const m of MORE) if (m.near) NEAR[m.tool[0]] = m.near;
@@ -270,8 +270,9 @@ const $=id=>document.getElementById(id),won=n=>n.toLocaleString('ko-KR')+'원';
 const row=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>',rows=h=>'<dl class="rows">'+h+'</dl>';
 const main=(k,v)=>'<p class="result-label">'+k+'</p><p class="result-value">'+v+'</p>';
 const warn=t=>'<div class="ds-banner"><p class="ds-banner__message">'+t+'</p></div>';
-const num=id=>{const e=$(id);if(e.dataset.money===undefined)return e.value!==''&&e.checkValidity()?Number(e.value):null;const s=e.value.replace(/[,\\s]/g,''),n=Number(s);return /^\\d+$/.test(s)&&n>=e.dataset.min&&n<=e.dataset.max?n:null};
-const tidy=()=>{document.querySelectorAll('[data-money]').forEach(e=>{const d=e.value.replace(/\\D/g,'').replace(/^0+(?=\\d)/,''),v=d?Number(d).toLocaleString('ko-KR'):'';if(v===e.value)return;const left=e.value.slice(0,e.selectionStart).replace(/\\D/g,'').length;e.value=v;if(e===document.activeElement){let i=0,n=0;while(i<v.length&&n<left)if(v[i++]!==',')n++;e.setSelectionRange(i,i)}});
+const DOT=/^([^.]*\\d)(\\.\\d*)(?=\\D*$)/,noDot=s=>s.replace(DOT,'$1'); // 금액의 소수점 아래는 버린다. 치는 동안에는 칸에 보이고, 칸을 나가면 지운다
+const num=id=>{const e=$(id);if(e.dataset.money===undefined)return e.value!==''&&e.checkValidity()?Number(e.value):null;const s=noDot(e.value).replace(/[,\\s]/g,''),n=Number(s);return /^\\d+$/.test(s)&&n>=e.dataset.min&&n<=e.dataset.max?n:null};
+const tidy=()=>{document.querySelectorAll('[data-money]').forEach(e=>{const tail=e===document.activeElement?DOT.exec(e.value)?.[2]||'':'',d=noDot(e.value).replace(/\\D/g,'').replace(/^0+(?=\\d)/,''),v=d?Number(d).toLocaleString('ko-KR')+tail:'';if(v===e.value)return;const left=e.value.slice(0,e.selectionStart).replace(tail?/[^\\d.]/g:/\\D/g,'').length;e.value=v;if(e===document.activeElement){let i=0,n=0;while(i<v.length&&n<left)if(v[i++]!==',')n++;e.setSelectionRange(i,i)}});
 document.querySelectorAll('[data-for]').forEach(b=>b.setAttribute('aria-pressed',$(b.dataset.for).value.replace(/,/g,'')===b.dataset.value));
 document.querySelectorAll('[data-seg]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===$(g.dataset.seg).value)))};
 document.querySelectorAll('[data-seg] button').forEach(b=>b.addEventListener('click',()=>{const e=$(b.parentNode.dataset.seg);e.value=b.dataset.v;['input','change'].forEach(t=>e.dispatchEvent(new Event(t,{bubbles:true})))}));
@@ -282,7 +283,7 @@ const RATE=new Date().getFullYear()>=2027?2:3;
 const copyBtn=(b,t)=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(t);b.textContent='복사됨'}catch(e){b.textContent='복사 실패'}setTimeout(()=>b.textContent='복사',1500)});
 const bad=t=>{$('r').innerHTML='<p>'+t+'</p>'};
 ${script}
-document.querySelector('form')?.addEventListener('input',()=>{tidy();run()});addEventListener('pageshow',tidy);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
+document.querySelector('form')?.addEventListener('input',()=>{tidy();run()});addEventListener('pageshow',tidy);addEventListener('focusout',e=>{if(e.target.dataset?.money!==undefined)setTimeout(tidy)});document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;tidy();run()}));tidy();run();
 </script>` : ''}${COUNT}</body></html>
 `);
@@ -296,14 +297,14 @@ const dropzone = (what, accept, many, n) => `<label class="drop" id="drop"><inpu
 page('index.html', '한글파일·PDF·사진·동영상·서식 무료 도구 모음', '한글파일과 PDF를 고치고 바꾸고, 사진 배경을 지우고, 동영상 용량을 줄이고, 이력서와 견적서를 만들어요. 연봉 계산기, 대진표, 사다리타기도 있어요. 설치와 가입 없이 무료이고 파일은 기기 밖으로 나가지 않아요.',
   `<div class="wrap home"><section class="hello"><h1>무엇을 도와드릴까요?</h1><form role="search"><span class="search">${icon('find')}<input class="ds-input ds-input--large" id="find" type="search" aria-label="도구 검색" placeholder="예: 합치기, 3.3, 알레르기" autocomplete="off"></span></form></section>
 <section class="group" id="mine" hidden><div><h2>내 도구</h2><button type="button" class="ds-button ds-button--ghost ds-button--small" id="mine-clear">최근 기록 지우기</button></div><ul class="tools"></ul></section><template id="mine-star"><span class="starred" role="img" aria-label="즐겨찾기">${icon('star', 'small')}</span></template>
-<p id="none" role="status"></p>${GROUPS.map(g => `<section class="group"><h2>${g}</h2><ul class="tools">${TOOLS.filter(t => t[3] === g).map(t => link(t, true)).join('')}</ul></section>`).join('')}</div>`, `
-function run(){const w=$('find').value.toLowerCase().replace(/[ㄱ-ㅎㅏ-ㅣ]+$/,'').split(' ').filter(Boolean);let n=0;
-$('mine').hidden=w.length>0||!!$('mine').dataset.none;
-document.querySelectorAll('.group:not(#mine)').forEach(g=>{let k=0;g.querySelectorAll('li').forEach(li=>{li.hidden=!w.every(x=>li.dataset.s.includes(x));if(!li.hidden)k++});g.hidden=!k;n+=k});
-$('none').textContent=n?'':'맞는 도구가 없어요. 다른 말로 찾아보세요.'}
+<p id="none" role="status"></p><section class="group" id="found" aria-live="polite" hidden><h2>찾은 도구</h2><ul class="tools"></ul></section>${GROUPS.map(g => `<section class="group"><h2>${g}</h2><ul class="tools">${TOOLS.filter(t => t[3] === g).map(t => link(t, true)).join('')}</ul></section>`).join('')}</div>`, `
+const tools=[...document.querySelectorAll('.group:not(#mine):not(#found) li')],groups=[...document.querySelectorAll('.group:not(#mine):not(#found)')],find=Find.ready(tools.map(li=>({name:li.dataset.n,group:li.dataset.g,words:li.dataset.s})));
+function run(){const L=find($('find').value);$('mine').hidden=!!L||!!$('mine').dataset.none;groups.forEach(g=>{g.hidden=!!L});$('found').hidden=!L||!L.length;
+$('found').querySelector('ul').replaceChildren(...(L||[]).map(i=>tools[i].cloneNode(true)));$('none').textContent=L&&!L.length?'맞는 도구가 없어요. 다른 말로 찾아보세요.':''}
+document.querySelector('form').addEventListener('submit',()=>{const a=$('found').querySelector('a');if(a&&!$('found').hidden)location.href=a.href});
 addEventListener('pageshow',run);
 // 전에 첫 화면에서 파일을 넘기던 보관함. 남아 있는 파일이 없게 지운다
-try{indexedDB.deleteDatabase('toolpang')}catch(e){}`);
+try{indexedDB.deleteDatabase('toolpang')}catch(e){}`, '<script src="/find.js"></script>');
 
 // 편집기 머리줄: 파일 열기, 파일 이름, 되돌리기, 저장
 const small = (id, label, i, attrs = '') => `<button type="button" class="ds-button ds-button--ghost file-act" id="${id}" title="${label}" aria-label="${label}" ${attrs}>${icon(i, 'medium')}</button>`;
