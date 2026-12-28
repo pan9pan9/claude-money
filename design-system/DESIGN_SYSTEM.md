@@ -122,7 +122,10 @@
 | 파일로 저장하는 줄 | `fileBtn(id, 이름표, 이름)` | `sheet.js`가 저장, 휴대폰에서는 '다른 파일'을 누르면 뜸(popover) | 서식 여섯 |
 | 하나 고르기 / 켜고 끄기 | `.cv-parts.is-pick` (많으면 `is-grid`) / `.cv-parts` | `Letter.pick`, `Sheet.toggle` | 서식 여섯 |
 | 종이 위 단추: 더하기, 한 줄 더하기, 옮기고 지우기, 서명 | `.cv-add`, `.cv-more`, `.cv-acts`, `.rs-sign` | `Sheet.button([그림, 글자])`, `Sheet.acts`, 그림은 `Sheet.icon` | 서식 여섯 |
-| 판에서 두는 놀이 | `.game`(왼쪽 판, 오른쪽 고를 것), `.game-board`, `.gm-*`(돌, 금수, 이긴 줄) | 함께 쓰는 것은 `game.js`, 고르는 줄은 `pickRow`, 단추는 `playBtn`, 판은 `boardBox`. 고르는 단추는 `data-set="이름:값"` | 오목, 스도쿠, 체스 |
+| 판에서 두는 놀이 | `.game`(왼쪽 판, 오른쪽 고를 것), `.game-board`, `.gm-*`(돌, 금수, 이긴 줄) | 함께 쓰는 것은 `game.js`, 고르는 줄은 `pickRow`, 단추는 `playBtn`, 판은 `boardBox`. 고르는 단추는 `data-set="이름:값"` | 오목, 스도쿠, 체스와 게임 열여섯 |
+| 번갈아 두는 놀이 | `build.js`의 `duel` | `Duel` (`duel.js`): 차례, 컴퓨터, 무르기, 기록 | 장기, 오델로, 사목, 틱택토 |
+| 카드 | `.kd-*` (`tools/klondike.css`) | `Cards` (`cards.js`): 카드 얼굴, 끌기, 되돌리기, 힌트 | 솔리테어, 프리셀, 스파이더 |
+| 저절로 움직이는 놀이 | `.is-arcade`, `.ac-*` (`tools/arcade.css`) | `Arcade` (`arcade.js`): 화면 맞추기, 일정한 걸음, 색 읽기. 시작 단추는 판 가운데 | 지렁이 게임, 벽돌깨기 |
 | 종이에 바로 쓰는 서식 | `desk(고를 것, 한 장에 맞추기)` | `Sheet.app`, `Sheet.field` (`sheet.js`), 한글파일 `SheetHwp.open` (`sheet-hwp.js`), 워드 `SheetDocx.open` (`sheet-docx.js`), 모양 `tools/paper.css`. 편지처럼 쓰는 서식은 `letter.js`와 `tools/resign.css`도 함께 쓴다 | 이력서, 사직서, 위임장 |
 | 대진표 쪽 | `teams`(명단 칸), `make`, `vsPad`(이긴 쪽 고르는 창), `playTop`(맨 위: 남은 경기, 내 이름, 진행 막대, 다음 경기), `strip`(사람마다 언제 치는지), `cupPlay`, `leaguePlay`, `poolPlay` | 셈 `match.js`, 화면 `MatchUI.app`·`steps`·`bracket`·`pad`·`picture`, 리그와 복식은 `games`(복식은 위에서 본 코트, 팀끼리는 점수판)·`table`·`cross`·`strip`·`paper` (`match-ui.js`), 모양 `tools/match.css` | 대진표 여섯 |
 | 대진표의 색 | 남색 = 이긴 쪽과 이긴 길, 주황 = 지금 할 경기와 내가 고른 이름, 연한 회색 = 진 쪽과 아직 모르는 자리 | 저장하는 그림도 같은 색 | 대진표 여섯 |
