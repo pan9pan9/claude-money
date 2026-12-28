@@ -115,6 +115,41 @@
 - 네이버·빙에 알리기: 하루에 한 번, 그날 만들 것을 다 공개한 뒤 `node skills/indexnow.mjs`. 바뀐 쪽만 보낸다. `site/`의 32글자 txt는 이때 쓰는 확인 파일이라 지우지 않는다.
 - 앱 설치(2026-12-23): `app.webmanifest`는 `build.js`가 만든다. 컴퓨터의 크롬·엣지에서 설치하면 hwp·hwpx는 `/hwp-edit`, pdf는 `/pdf-edit`가 연다(`papers.js`의 `launchQueue`). 실제 설치 뒤 두 번 눌러 여는 것은 확인 못 했다.
 
+## 새 도구 만들기: pages/이름.js 하나 (2026-12-28)
+여러 세션이 `build.js`를 함께 고치면 자꾸 부딪혀서, 새 도구는 `pages/이름.js` 파일 하나로 만든다. `build.js`가 저절로 읽는다.
+- `tool`: `['/주소', '이름', '한 줄 설명', '묶음', '그림 이름', '찾는 말']`. `art`: `site/i/`의 파일 이름. `changed`: 바뀐 날.
+- `before`: 묶음이 새것일 때 어느 묶음 앞에 놓을지. `order`: 같은 묶음 안 순서. `app: true`: 제목을 작게(판이나 큰 화면을 쓰는 도구).
+- `check`: `[['이름', '눌러 볼 코드'], …]`. `ui-check.mjs`가 읽는다.
+- `build(k)`: `k.page(파일, 제목, 설명, 본문, 코드, 라이브러리)`를 부른다. `k`에 `calc`, `number`, `select` 같은 부품이 다 들어 있다.
+- 셈은 `site/이름.js`(IIFE + `module.exports`), 검사는 `test-이름.js`(저절로 돌아간다), 모양은 `design-system/tools/이름.css`.
+
+## PDF 한글 변환과 서명·도장 (2026-12-28)
+- `/pdf-to-hwp`: `pdf-to-word.js`의 `read`가 글·표·그림을 읽고, `pdf-hwpx.js`가 HWPX로 쓴다. hwp는 엔진(rhwp)이 다시 저장한다. 쪽수가 원본보다 늘면 줄 사이를 2·4·6%씩 줄여 다시 만든다.
+  - `version.xml`의 버전을 낮게 적으면 엔진이 여백을 절반으로 읽는다. 줄 나눔 값은 KEEP_WORD가 글자 단위, BREAK_WORD가 어절 단위다. 한글의 빈칸 폭은 글자 크기의 절반이다.
+  - 검사: 직접 만든 PDF 15개가 모두 쪽수와 글자 수까지 같았다. 진짜 한컴 한글에서 여는 확인은 못 했다. `tests/test-hwpx.js`.
+- `/signature`: 셈은 `signature.js`(도장 칸 나누기 `cells`, 이름 줄 `sealText`), 펜은 `sign.js`의 `pad`와 `trim`을 PDF·한글 편집과 함께 쓴다. 글씨체는 OFL 것만 쓴다. `tests/test-signature.js`.
+
+## 돈 계산기: 부가세, 퇴직금, 이자, 대출, 퍼센트 (2026-12-28)
+- `money-xlsx.js`와 `design-system/tools/money.css`를 함께 쓴다(엑셀 틀, 복사 줄, 긴 금액 글씨 줄이기). 우리 엑셀 셈이 모르는 `PMT`·거듭제곱은 `put`의 네 번째 인자나 `native`에 적는다. 진짜 엑셀에서 여는 확인은 못 했다.
+- `/vat-calculator`(`vat.js`): 1원 미만은 부가세에만 적용하고 나머지는 빼거나 더해 합이 늘 맞는다. 간이과세 기준은 설명글에만 있다.
+- `/severance-pay`(`severance.js`): 퇴직일은 마지막으로 일한 다음 날, 하루 임금은 소수 둘째 자리로 올림, 퇴직금은 원 단위 반올림(고용노동부 방식). 하루 통상임금 = 한 달 통상임금 ÷ 209 × 8. 정기상여금은 통상임금에 넣지 않고 안내만 한다. 세율·공제는 `served`, `eased`, `RATES`에 있다. 세법이 바뀌면 엑셀 수식도 함께 고친다. 석 달 안의 휴직 기간은 빼지 않는다.
+- `/interest-calculator`(`interest.js`): 돈은 달마다 처음에 넣는다고 본다. 세금은 `TAXES`: 일반 15.4%, 조합 1.4%, 5.9%(2026년 가입), 9.5%(2027년 가입), 비과세. 10원 미만은 버린다. 2028년 말에 비과세 가입 기한이 끝나면 고친다.
+- `/loan-calculator`(`loan.js`): 달마다 이자를 1원 단위로 반올림하고 마지막 달에 남은 돈을 모두 갚는다. 체증식(`rise`)은 공사의 공식 표를 못 찾아 "첫 달은 이자만, 달마다 같은 금액씩 늘림"으로 셈했다. 공식 표를 구하면 맞춘다. 중도상환수수료는 넣지 않는다.
+- `/percent-calculator`(`percent.js`): `LINES`에 줄을 더하면 화면에 줄이 하나 늘어난다. `josa`가 숫자 읽는 소리에 맞춰 조사를 고른다.
+
+## 계산기: 학점, 단위, 공학용, 날짜 (2026-12-28)
+- `/gpa-calculator`(`gpa.js` 셈, `gpa-ui.js` 화면, `gpa-xlsx.js` 엑셀): 평점은 100배, 학점은 10배 정수로 셈해 소수 오차가 없다. 백분율 식은 학교마다 다르니 더할 때 학교 공식 표를 확인한다. 성적은 localStorage `gpa`.
+- `/unit-converter`(`unit.js`, `unit-ui.js`): 단위를 더할 때는 `GROUPS`에 [이름, 기호, 정의 값, 알아듣는 말]을 넣는다. 1평 = 400/121㎡, 1되 = 2401/1331L. 숫자 칸은 길이만큼 넓어지고, 잘리면 `check`가 잡는다.
+- `/scientific-calculator`(`sci.js` 셈, `sci-ui.js` 화면과 그래프): 값은 n/d×√r×π 꼴(BigInt)로 들고 있다가 안 되면 소수로 바꾼다. `eval`은 쓰지 않는다. 함수를 더할 때는 `FN`에 넣는다. `#graph`로 열면 그래프부터 나온다. 기록은 localStorage `sci`.
+- `/date-calculator`(`date.js`, `date-ui.js`): 공휴일은 해마다 `OFF`에 한 해를 더한다. `calendar.js`의 `YEARS`에 있는 해는 저절로 들어온다. 임시공휴일이 정해지면 그해 표에 더하고 다시 build한다. 음력은 `TABLE`(1912~2050)로 바꾸고, 하루 어긋나는 때가 있는 브라우저 음력(dangi)은 쓰지 않는다. 디데이는 localStorage `dday`.
+- 돈 계산기는 넣은 금액을 브라우저에 남기지 않는다. 개인정보처리방침에 "입력한 값을 저장하지 않아요"라고 적혀 있다. 남기는 도구를 새로 만들면 방침의 '이어서 쓰려고 남기는 내용'에 이름을 더한다.
+
+## 시계·소리와 랜덤 숫자 (2026-12-28)
+- `/timer`: 셈은 `timer.js`, 화면은 `timer-ui.js`, 소리는 `timer-sound.js`. 남은 시간은 끝나는 시각에서 빼서 셈하고, 알림은 오디오 시계에 미리 예약한다. 수능 시간표는 해마다 평가원 공고로 고친다. 2028학년도는 아직 안(案)이다. 저장: localStorage `timer`, `timer-pomo`.
+- `/metronome`: 셈은 `metronome.js`, 소리와 화면은 `metronome-ui.js`. 박자는 오디오 시계에 미리 예약하고, 깨우는 일은 Worker가 해서 가려진 탭에서도 이어진다. `ui-check`는 스크립트로 눌러 소리가 켜지지 않으니 "소리를 켜지 못했어요"가 보이는 것이 정상이다.
+- `/random-number`: 숫자만 뽑는다. 이름은 돌림판·사다리·핀볼이 한다. 결과를 먼저 뽑고 공은 보여 주기만 한다. 난수와 복사·저장은 `draw.js`. 저장: localStorage `random-number`. 범위나 중복 설정을 바꾸면 나온 번호를 비운다.
+- 그림 `metronome.svg`, `signature.svg`, `number_balls.svg`는 직접 그렸다. 나머지는 Fluent(MIT)다.
+
 ## 사진과 동영상 (2026-12-28)
 - 배경 지우기: `matte.js`(순수 계산), `cutout-worker.js`(모델 받기와 실행), `cutout.js`(화면). 모델은 `onnx-community/ormbg-ONNX`(Apache-2.0)를 커밋 번호로 못 박아 Hugging Face에서 받고 브라우저의 `toolpang-cutout-1`에 둔다. 컴퓨터의 WebGPU면 88MB로 한 장 0.1초쯤, 아니면 44MB로 6.5초쯤(맥에서 잰 값). 사물과 얼굴이 뚫려서 modnet은 뺐다.
 - 사진 합치기: `collage.js`. `overlap`이 이어진 캡처의 겹친 줄과 위아래 고정된 줄(시계, 입력 칸)을 찾는다.

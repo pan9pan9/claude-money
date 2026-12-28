@@ -1,6 +1,6 @@
 // PDF 워드 변환 화면과, pdf.js가 쪽을 그리는 명령에서 글자·선·그림의 자리를 꺼내는 일. 묶기는 pdf-word.js, 워드 파일은 pdf-docx.js
 (root => {
-  const P = root.Papers, { Say, open, drop, save, stem, banner, why, shot, pageCanvas, encode, jpeg, canvas, free, pdfJs, kind, head } = P.inside, $ = id => document.getElementById(id);
+  const P = root.Papers, { Say, hangul, open, drop, save, stem, banner, why, shot, pageCanvas, encode, jpeg, canvas, free, pdfJs, kind, head } = P.inside, $ = id => document.getElementById(id);
   const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]], to = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
   const boxOf = ps => ({ x1: Math.min(...ps.map(p => p[0])), y1: Math.min(...ps.map(p => p[1])), x2: Math.max(...ps.map(p => p[0])), y2: Math.max(...ps.map(p => p[1])) }), wide = b => b.x2 - b.x1, tall = b => b.y2 - b.y1, area = b => Math.max(0, wide(b)) * Math.max(0, tall(b)), cross = (a, b, m = 0) => a.x1 - m < b.x2 && a.x2 + m > b.x1 && a.y1 - m < b.y2 && a.y2 + m > b.y1, over = (a, b) => ({ x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1), x2: Math.min(a.x2, b.x2), y2: Math.min(a.y2, b.y2) }), sum = (a, b) => ({ x1: Math.min(a.x1, b.x1), y1: Math.min(a.y1, b.y1), x2: Math.max(a.x2, b.x2), y2: Math.max(a.y2, b.y2) });
   const color = a => { if (typeof a[0] === 'string') return a[0]; return '#' + [0, 1, 2].map(i => Math.max(0, Math.min(255, Math.round(a[i] || 0))).toString(16).padStart(2, '0')).join(''); };
@@ -36,8 +36,10 @@
       raw.segs = raw.segs.filter(s => s.y !== undefined ? s.x2 - s.x1 > 1 : s.y2 - s.y1 > 1);
     }
     const done = () => { if (clip && path) { const ps = path.flatMap(s => s.pts); if (ps.length) g.clip = over(g.clip, boxOf(ps)); } clip = false; path = null; };
+    // 그림으로 넣은 글꼴(Type 3)의 눈금. 한 글자를 1000칸이나 2048칸으로 나눈 것은 적힌 크기가 그대로 글자 크기다
+    const em = fm => { const v = Math.abs(fm?.[3] || .001); return [1000, 2048].some(n => Math.abs(v * n - 1) < .05) ? 1 : v * 1000; };
     function text(glyphs) {
-      const f = g.font; if (!f) return; const k = g.size * (f.fontMatrix?.[0] || .001), m = mul(g.m, mul(tm, [1, 0, 0, 1, 0, g.rise])), high = Math.hypot(m[2], m[3]) * Math.abs(g.size) * (f.isType3Font ? Math.abs((f.fontMatrix?.[3] || .001) * 1000) : 1), flat = Math.abs(m[1]) < Math.abs(m[0]) * .02 && m[0] > 0;
+      const f = g.font; if (!f) return; const k = g.size * (f.fontMatrix?.[0] || .001), m = mul(g.m, mul(tm, [1, 0, 0, 1, 0, g.rise])), high = Math.hypot(m[2], m[3]) * Math.abs(g.size) * (f.isType3Font ? em(f.fontMatrix) : 1), flat = Math.abs(m[1]) < Math.abs(m[0]) * .02 && m[0] > 0;
       for (const c of glyphs) {
         if (typeof c === 'number') { x -= c / 1000 * g.size * g.hs; continue; } if (!c) continue;
         const w = c.width * k * g.hs, step = w + (g.cs + (c.isSpace ? g.ws : 0)) * g.hs, [a, b] = to(m, x, y); let t = (c.unicode || '').replace(/[\u00a0\u2000-\u200a\u3000]/g, ' ').replace(/[\u200b-\u200d\ufeff\u00ad]/g, ''); if (/[\ufb00-\ufb06\u2f00-\u2fdf]/.test(t)) t = t.normalize('NFKC');
@@ -104,37 +106,48 @@
       const han = set.filter(c => /[가-힣]/.test(c.t)), n = han.filter(c => c.ink / thin.get(c.base + c.t) > 1.17).length, mean = han.reduce((a, c) => a + c.ink, 0) / (han.length || 1); if (han.length > 1 && (n > han.length * .5 || mean > typical.get(set[0].base) * 1.24)) set.forEach(c => { c.bold = true; }); else for (const r of runs) if (r.bold && r.list.filter(c => /[가-힣]/.test(c.t)).length > 2) r.list.forEach(c => { c.bold = true; }); }
   }
 
-  /** PDF 하나를 워드 파일로. 돌려주는 것: { blob, scans(글자가 없어 그림으로 넣은 쪽), veil(쪽을 덮은 그림을 뺐는지) } */
-  async function convert(it, tell = () => {}) {
+  /** PDF 하나를 덩어리로 읽는다. 돌려주는 것: { doc, scans(글자가 없어 그림으로 넣은 쪽), veil(쪽을 덮은 그림을 뺐는지) } */
+  async function read(it, tell = () => {}) {
     const raws = []; for (let n = 1; n <= it.pages; n++) { tell(n, it.pages); raws.push(await pull(it.doc, n)); }
     const count = raws.reduce((a, r) => a + r.chars.filter(c => c.t.trim()).length, 0), bad = raws.reduce((a, r) => a + r.broken, 0);
     if (!count && !bad) throw new Say('글자가 없는 PDF예요. 종이를 스캔했거나 사진으로 만든 파일은 바꿀 수 없어요.'); if (bad > count * .2) throw new Say('이 PDF는 글자 정보가 빠져 있어 바꾸면 글자가 깨져요.');
     const scans = []; for (const [i, r] of raws.entries()) if (!r.chars.some(c => c.t.trim()) && (r.pics.length || r.fills.length || r.segs.length)) { const c = await shot(it, i + 1, 150); r.pics = [{ x1: 0, y1: 0, x2: r.w, y2: r.h * .985, ext: 'jpeg', bytes: new Uint8Array(await (await jpeg(c, .85)).arrayBuffer()) }]; r.segs = []; r.fills = []; r.dots = []; free(c); scans.push(i + 1); }
     const veil = raws.some(r => r.chars.some(c => c.t.trim()) && r.pics.some(p => area(p) >= r.w * r.h * .8));
-    bolden(raws.flatMap(r => r.chars)); const files = root.PdfDocx.make(root.Reflow.read(raws), stem(it.name)); return { blob: new Blob(P.zip(files), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), scans, veil };
+    bolden(raws.flatMap(r => r.chars)); return { doc: root.Reflow.read(raws), scans, veil };
   }
-  P.toWord = { pull, convert };
+  /** PDF 하나를 워드 파일로. blob이 더 붙는다 */
+  async function convert(it, tell) { const r = await read(it, tell); return { blob: new Blob(P.zip(root.PdfDocx.make(r.doc, stem(it.name))), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), scans: r.scans, veil: r.veil }; }
+  P.toWord = { pull, read, convert };
 
-  P.word = () => {
-    let items = [], busy = false; const errs = [], status = t => { $('status').textContent = t; }, nameOf = it => stem(it.name) + '.docx';
+  /** PDF 하나를 한글 파일로. 돌려주는 것: { hwp, hwpx, scans, veil }. 쪽수가 원본보다 늘면 글자와 줄 사이를 조금씩 좁혀 본다 */
+  async function toHwp(it, tell, load) {
+    const r = await read(it, tell), Doc = await load(), pack = async tight => new Uint8Array(await new Blob(P.zip(root.PdfHwpx.make(r.doc, stem(it.name), { tight }))).arrayBuffer()); let best;
+    for (const tight of [0, 2, 4, 6]) { const bytes = await pack(tight), doc = new Doc(bytes), pages = doc.pageCount(); if (!best || pages < best.pages) { best?.doc.free(); best = { bytes, doc, pages }; } else doc.free(); if (pages <= r.doc.pages.length) break; await new Promise(ok => setTimeout(ok)); }
+    try { return { hwp: new Blob([best.doc.exportHwp()], { type: 'application/x-hwp' }), hwpx: new Blob([best.bytes], { type: 'application/hwp+zip' }), scans: r.scans, veil: r.veil }; } finally { best.doc.free(); }
+  }
+  P.toHwp = toHwp;
+
+  /** 화면. o: name(워드, 한글), zip(묶어 저장할 이름), type()(확장자), blob(it), convert(it, tell, status), change(다시 그리기)(고르는 칸을 이을 때) */
+  function screen(o) {
+    let items = [], busy = false; const errs = [], status = t => { $('status').textContent = t; }, nameOf = it => `${stem(it.name)}.${o.type()}`;
     async function add(f) {
       if (kind(await head(f), f.name) !== 'pdf') throw new Say('PDF 파일만 바꿀 수 있어요.');
       const it = await open(f, () => {}, true);
       try {
         // 복사를 막아 둔 PDF의 글자는 꺼내지 않는다
         const may = await it.doc.getPermissions(); if (may && !may.includes((await pdfJs()).PermissionFlag.COPY)) throw new Say('복사가 막힌 PDF라 바꿀 수 없어요.');
-        const r = await convert(it, (n, all) => status(`${items.length + 1}번째 파일 바꾸는 중 · ${n}/${all}쪽`)); items.push({ name: f.name, pages: it.pages, thumb: await shot(it, 1, 20), ...r });
+        const r = await o.convert(it, (n, all) => status(`${items.length + 1}번째 파일 바꾸는 중 · ${n}/${all}쪽`), status); items.push({ name: f.name, pages: it.pages, thumb: await shot(it, 1, 20), ...r });
       } finally { it.doc.destroy(); }
     }
-    const say = it => `${it.pages}쪽 · ` + (it.scans.length ? `${it.scans.length}쪽은 글자가 없어 그림으로 넣었어요` : it.veil ? '바탕 그림은 빼고 글자만 넣었어요' : '워드로 바꿨어요');
+    const say = it => `${it.pages}쪽 · ` + (it.scans.length ? `${it.scans.length}쪽은 글자가 없어 그림으로 넣었어요` : it.veil ? '바탕 그림은 빼고 글자만 넣었어요' : `${o.name}로 바꿨어요`);
     function paint() {
       $('list').replaceChildren(...items.map((it, i) => {
         const li = $('row').content.firstElementChild.cloneNode(true), [get, del] = li.querySelectorAll('button'); li.querySelector('.file-pic').append(it.thumb); li.querySelector('strong').textContent = nameOf(it); li.querySelector('.file-info').textContent = say(it);
-        get.disabled = busy; get.setAttribute('aria-label', nameOf(it) + ' 저장'); get.addEventListener('click', () => save(it.blob, nameOf(it)));
+        get.disabled = busy; get.setAttribute('aria-label', nameOf(it) + ' 저장'); get.addEventListener('click', () => save(o.blob(it), nameOf(it)));
         del.disabled = busy; del.setAttribute('aria-label', nameOf(it) + ' 빼기'); del.addEventListener('click', () => { if (busy) return; items.splice(i, 1); paint(); }); return li;
       }));
       $('errs').replaceChildren(...errs.map(banner)); $('hint').hidden = busy || !!items.length; $('done').hidden = busy || !items.length; if ($('done').hidden) return;
-      $('out').textContent = items.length > 1 ? `${items.length}개` : `${items[0].pages}쪽`; $('detail').textContent = `워드 파일(docx) · ${P.size(items.reduce((a, i) => a + i.blob.size, 0))}`; $('get').textContent = items.length > 1 ? '모두 저장하기 (ZIP)' : '저장하기';
+      $('out').textContent = items.length > 1 ? `${items.length}개` : `${items[0].pages}쪽`; $('detail').textContent = `${o.name} 파일(${o.type()}) · ${P.size(items.reduce((a, i) => a + o.blob(i).size, 0))}`; $('get').textContent = items.length > 1 ? '모두 저장하기 (ZIP)' : '저장하기';
     }
     drop(async files => {
       if (busy || !files.length) return; busy = true; errs.length = 0; paint(); status('준비하는 중');
@@ -142,9 +155,15 @@
       busy = false; status(''); paint();
     });
     $('get').addEventListener('click', async () => {
-      if (busy || !items.length) return; if (items.length === 1) return save(items[0].blob, nameOf(items[0]));
-      const name = P.unique(), all = []; for (const i of items) all.push({ name: name(stem(i.name), '.docx'), bytes: new Uint8Array(await i.blob.arrayBuffer()) }); save(new Blob(P.zip(all), { type: 'application/zip' }), 'PDF 워드 변환.zip');
+      if (busy || !items.length) return; if (items.length === 1) return save(o.blob(items[0]), nameOf(items[0]));
+      const name = P.unique(), all = []; for (const i of items) all.push({ name: name(stem(i.name), '.' + o.type()), bytes: new Uint8Array(await o.blob(i).arrayBuffer()) }); save(new Blob(P.zip(all), { type: 'application/zip' }), o.zip);
     });
-    paint();
+    o.change?.(paint); paint();
+  }
+  P.word = () => screen({ name: '워드', zip: 'PDF 워드 변환.zip', type: () => 'docx', blob: it => it.blob, convert });
+  P.hangulFrom = () => {
+    const type = () => $('type').value; let doc;
+    const load = tell => doc ||= hangul().then(m => m.load(n => tell(`처음 한 번 준비하는 중 ${n}%`))).catch(() => { doc = null; throw new Say('한글 파일을 만드는 기능을 받지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.'); });
+    screen({ name: '한글', zip: 'PDF 한글 변환.zip', type, blob: it => it[type()], convert: (it, tell, status) => toHwp(it, tell, () => load(status)), change: paint => $('type').addEventListener('change', paint) });
   };
 })(globalThis);

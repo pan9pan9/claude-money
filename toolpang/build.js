@@ -81,6 +81,9 @@ const TOOLS = [
   ['/nutrition-label-check', '영양성분표시 의무대상 확인', '내 식품이 대상인지, 언제부터인지 확인', '가게·부업', 'nutrition', '영양표시 식품 표시사항 칼로리 떡 소스 김치'],
   ['/allergy-label', '알레르기 표시 문구 만들기', '원재료에서 알레르기 표시 대상 찾기', '가게·부업', 'alert', '알러지 알레르겐 식품 표시사항 원재료 함유'],
 ];
+// 새 도구는 pages/이름.js 하나로 만든다. 도구 줄, 그림, 바뀐 날, 화면 검사, 쪽이 그 안에 다 있다(README의 '새 도구 만들기')
+const MORE = fs.readdirSync(path.join(__dirname, 'pages')).filter(f => f.endsWith('.js')).sort().map(f => require('./pages/' + f));
+for (const m of [...MORE].sort((a, b) => (a.order || 0) - (b.order || 0))) { const at = TOOLS.findLastIndex(t => t[3] === m.tool[3]), next = TOOLS.findIndex(t => t[3] === m.before); TOOLS.splice(at >= 0 ? at + 1 : next >= 0 ? next : TOOLS.length, 0, m.tool); }
 const ICONS = {
   flag: '<path d="M6 21V4M6 4.5l12 4-12 5"/>',
   see: '<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
@@ -190,6 +193,7 @@ const ART = {
   receipt: 'mic',
   clock: 'clock_alarm',
 };
+for (const m of MORE) ART[m.tool[4]] ??= m.art;
 // 도구 한 칸. find는 첫 화면에서 찾을 때 쓰는 말을 붙인다
 const art = (n, cls = '', size = 32) => { if (!ART[n]) throw new Error('도구 그림 없음: ' + n); return `<img class="tool-icon${cls}" src="/i/${ART[n]}.svg" width="${size}" height="${size}" alt="">`; };
 const link = (t, find = false) => `<li${find ? ` data-s="${[t[1], t[2], t[3].includes('·') ? '' : t[3], t[5]].join(' ').replace(/\s/g, '').toLowerCase()}"` : ''}><a class="tool" href="${t[0]}">${art(t[4])}<span class="tool-body"><strong>${t[1].replaceAll('·', '\u2060·<wbr>')}</strong></span></a></li>`;
@@ -250,7 +254,7 @@ const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js
   const next = t => tool[3] === '게임' ? (TOOLS.indexOf(t) - TOOLS.indexOf(tool) + TOOLS.length) % TOOLS.length : 0; // 게임은 수가 많아서 내 다음 것부터 돌아가며
   const side = () => `<aside class="side"><h2>다른 도구</h2><ul class="tools">${TOOLS.filter(t => t !== tool).sort((a, b) => far(a) - far(b) || next(a) - next(b)).slice(0, 5).map(t => link(t)).join('')}</ul></aside>`;
   const head = `<h1>${tool ? tool[1] : title}</h1>${tool ? `<button type="button" class="ds-button ds-button--ghost star" id="star" data-url="${url}" aria-pressed="false" title="즐겨찾기" aria-label="즐겨찾기">${icon('star', 'medium')}</button>` : ''}`;
-  const main = home ? body : tool ? `<div class="wrap"><div class="page-head${/-edit$|^\/(resume|resignation|power-of-attorney|cover-letter|quotation|iou|omok|sudoku|chess|special-characters|keyboard-test)$/.test(url) || tool[3] === '게임' || SHARED.includes(url) ? ' is-app' : ''}">${head}</div>${body.slice(0, at)}<div class="below"><div>${body.slice(at)}</div>${side()}</div></div>`
+  const main = home ? body : tool ? `<div class="wrap"><div class="page-head${/-edit$|^\/(resume|resignation|power-of-attorney|cover-letter|quotation|iou|omok|sudoku|chess|special-characters|keyboard-test)$/.test(url) || tool[3] === '게임' || SHARED.includes(url) || MORE.some(m => m.app && m.tool[0] === url) ? ' is-app' : ''}">${head}</div>${body.slice(0, at)}<div class="below"><div>${body.slice(at)}</div>${side()}</div></div>`
     : `<div class="wrap"><div class="page-head is-read-head">${head}</div><div class="prose is-read">${body}</div></div>`;
   fs.writeFileSync(path.join(__dirname, 'site', file), `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">${MOVED}${SHARED.includes(url) ? GIVEN : ''}<meta name="viewport" content="width=device-width,initial-scale=1">${home ? '\n<meta name="google-site-verification" content="a7QVqE_ehbyUNJhFDichtT2tL5zk9As3MV9b3iSi0ps">\n<meta name="google-site-verification" content="_gDxZUg4k4iXl9OYR-gLVED8PVmUqQBIxtKONZ79Osc">\n<meta name="naver-site-verification" content="e8317d4afae44a7d8b4a10418da02138140e1a2c" />' : ''}
@@ -404,6 +408,7 @@ page('pdf-to-word.html', 'PDF 워드 변환 무료 - 표와 문단을 살려 wor
 <h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 바꿔요.</p>
 <h2>휴대폰에서도 되나요?</h2><p>네. 아이폰과 갤럭시의 인터넷 브라우저에서 바로 바꿀 수 있어요.</p>
 <h2>비밀번호가 걸린 PDF는요?</h2><p>비밀번호를 알면 <a href="/pdf-password">PDF 비밀번호 해제·설정</a>에서 풀고 넣으세요. 복사를 막아 둔 PDF는 바꾸지 않아요.</p>
+<h2>한글파일로도 바꿀 수 있나요?</h2><p><a href="/pdf-to-hwp">PDF 한글 변환</a>에서 hwp나 hwpx로 바꿀 수 있어요.</p>
 <h2>글자 몇 개만 고치려면 어떻게 하나요?</h2><p>워드로 바꾸지 않고 <a href="/pdf-edit">PDF 편집·서명</a>에서 바로 고칠 수 있어요.</p>`)}
 <p class="note">PDF를 읽는 데 오픈소스 pdf.js(Apache-2.0)를 써요. Word는 Microsoft의 등록 상표이고, 도구팡은 Microsoft와 관계가 없어요.</p></div>`, `const run=()=>{};Papers.word();`, '<script src="/papers.js"></script><script src="/pdf-gap.js"></script><script src="/pdf-word.js"></script><script src="/pdf-docx.js"></script><script src="/pdf-to-word.js"></script>');
 page('hwpx-to-hwp.html', 'HWPX HWP 변환 무료 - 한글파일 hwpx to hwp, 여러 개 한 번에', '열리지 않는 한글파일 hwpx를 hwp로, hwp를 hwpx로 무료로 바꿔요. 한컴오피스 설치나 가입 없이 여러 파일을 한 번에 넣으세요. 파일을 서버에 올리지 않고, 바꾼 뒤 글과 쪽수가 같은지도 확인해요.', `<form class="calc is-wide"><div class="panel stack">${dropzone('한글 파일을', '.hwp,.hwpx', true, 'swap')}<ul class="files" id="list"></ul><div id="errs"></div></div>
@@ -1049,10 +1054,10 @@ page('image-converter.html', 'HEIC·WEBP JPG 변환 무료 - png·tiff·psd 이�
 <h2>JPG를 SVG로 바꿀 수 있나요?</h2><p>아니요. SVG는 선으로 그린 그림이라 사진을 그대로 옮길 수 없어요. 반대로 SVG를 PNG나 JPG로 바꾸는 것은 돼요.</p>
 <h2>여러 장을 PDF 한 파일로 묶을 수 있나요?</h2><p>여기서는 한 장씩 PDF가 돼요. 한 파일로 묶으려면 <a href="/pdf-merge">PDF 합치기</a>를 쓰세요. 용량을 맞추려면 <a href="/photo-resize">사진 용량 줄이기</a>가 좋아요.</p>
 ${FFMPEG}` }));
-const WAYS = { hwp: { pdf: '/hwp-to-pdf', hwpx: '/hwpx-to-hwp', jpg: '/pdf-to-jpg' }, hwpx: { hwp: '/hwpx-to-hwp', pdf: '/hwp-to-pdf', jpg: '/pdf-to-jpg' }, pdf: { docx: '/pdf-to-word', jpg: '/pdf-to-jpg', png: '/pdf-to-jpg' }, jpg: { pdf: '/pdf-merge' }, png: { pdf: '/pdf-merge' }, heic: { pdf: '/pdf-merge' } };
-page('document-converter.html', '문서 변환 무료 - 한글 HWP·PDF·워드·JPG 파일 변환기', '한글파일을 PDF로, HWPX를 HWP로, PDF를 워드나 JPG로 무료로 바꿔요. 형식을 고르고 파일을 넣으면 맞는 도구가 바로 열려요. 가입이 없고 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${convTop('document', [['', Object.keys(WAYS)]], [['', Object.keys(WAYS.hwp)]], [['hwp', 'pdf'], ['hwpx', 'hwp'], ['pdf', 'docx'], ['pdf', 'jpg'], ['jpg', 'pdf'], ['hwp', 'jpg']])}${dropzone('문서를', DOCS, true, 'folder')}<div id="errs"></div><p id="status" role="status"></p></div></form>
+const WAYS = { hwp: { pdf: '/hwp-to-pdf', hwpx: '/hwpx-to-hwp', jpg: '/pdf-to-jpg' }, hwpx: { hwp: '/hwpx-to-hwp', pdf: '/hwp-to-pdf', jpg: '/pdf-to-jpg' }, pdf: { docx: '/pdf-to-word', hwp: '/pdf-to-hwp', jpg: '/pdf-to-jpg', png: '/pdf-to-jpg' }, jpg: { pdf: '/pdf-merge' }, png: { pdf: '/pdf-merge' }, heic: { pdf: '/pdf-merge' } };
+page('document-converter.html', '문서 변환 무료 - 한글 HWP·PDF·워드·JPG 파일 변환기', '한글파일을 PDF로, HWPX를 HWP로, PDF를 워드·한글·JPG로 무료로 바꿔요. 형식을 고르고 파일을 넣으면 맞는 도구가 바로 열려요. 가입이 없고 파일을 서버에 올리지 않아요.', `<form class="calc is-wide"><div class="panel stack">${convTop('document', [['', Object.keys(WAYS)]], [['', Object.keys(WAYS.hwp)]], [['hwp', 'pdf'], ['hwpx', 'hwp'], ['pdf', 'docx'], ['pdf', 'hwp'], ['pdf', 'jpg'], ['jpg', 'pdf'], ['hwp', 'jpg']])}${dropzone('문서를', DOCS, true, 'folder')}<div id="errs"></div><p id="status" role="status"></p></div></form>
 <div class="prose">${fold(`<h2>파일이 서버에 올라가나요?</h2><p>아니요. 지금 쓰는 기기 안에서만 바꿔요.</p>
-<h2>어떤 문서를 바꿀 수 있나요?</h2><p><a href="/hwp-to-pdf">한글파일을 PDF로</a>, <a href="/hwpx-to-hwp">HWPX와 HWP를 서로</a>, <a href="/pdf-to-word">PDF를 워드로</a>, <a href="/pdf-to-jpg">PDF와 한글파일을 JPG로</a>, <a href="/pdf-merge">사진을 PDF로</a> 바꿔요.</p>
+<h2>어떤 문서를 바꿀 수 있나요?</h2><p><a href="/hwp-to-pdf">한글파일을 PDF로</a>, <a href="/hwpx-to-hwp">HWPX와 HWP를 서로</a>, <a href="/pdf-to-word">PDF를 워드로</a>, <a href="/pdf-to-hwp">PDF를 한글파일로</a>, <a href="/pdf-to-jpg">PDF와 한글파일을 JPG로</a>, <a href="/pdf-merge">사진을 PDF로</a> 바꿔요.</p>
 <h2>워드·엑셀·파워포인트를 PDF로 바꿀 수 있나요?</h2><p>아직 안 돼요. 그 프로그램에서 '다른 이름으로 저장'을 누르고 PDF를 고르면 모양이 그대로 남아요.</p>`)}</div>`, `const run=()=>{};Convert.paper(${JSON.stringify(WAYS)});`, '<script src="/papers.js"></script><script src="/media.js"></script><script src="/convert.js"></script>');
 
 page('photo-resize.html', '사진 용량 줄이기 - 증명사진 50KB·100KB·200KB 맞추기', '이미지 용량을 원하는 KB보다 작게 무료로 줄여요. 50장까지 한꺼번에 되고 원본과 나란히 견줘 봐요. 증명사진·여권 크기로 자르고, HEIC·PNG·WebP를 JPG로 바꿔요.', `<form class="calc"><div class="panel stack">${dropzone('사진을', '.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,image/*', true, 'photo')}<div id="strip" class="cut-strip" role="group" aria-label="넣은 사진" hidden></div><div id="errs"></div><div id="stage" class="photo-stage" hidden><div class="photo-pic"><canvas id="view" class="crop" tabindex="0" role="img" aria-label="사진 미리보기. 방향키로 자리를 옮겨요"></canvas><div id="tags" class="photo-tags" hidden><span id="was-say"></span><span id="now-say"></span></div></div><p class="crop-info" id="before"></p>
@@ -1386,7 +1391,7 @@ page('about.html', '도구팡 소개', '서류 정리부터 세금 계산까지,
 <h2>꼭 알아두세요</h2><p>여기서 보여드리는 결과는 일반적인 참고 정보이며, 세무·노무·법률 자문이 아니에요. 신고, 계약, 제품 표시처럼 중요한 결정을 하기 전에는 관할 기관이나 전문가에게 확인하세요.</p>
 <p>도구팡은 크몽, 공정거래위원회, 식품의약품안전처, 고용노동부를 비롯한 기관·회사와 관련이 없는 개인 운영 사이트예요. 상표와 서비스 이름은 각 소유자의 것이에요.</p>`);
 page('privacy.html', '개인정보처리방침', '도구팡이 다루는 정보와 다루지 않는 정보를 알려드려요.', `<h2>입력한 금액과 시간</h2><p>계산은 사용 중인 기기 안에서만 이뤄져요. 입력한 값을 저장하거나 전송하지 않아요.</p>
-<h2>이어서 쓰려고 남기는 내용</h2><p>글자수 세기에 쓴 글, 이력서, 자기소개서, 사직서, 위임장, 견적서, 차용증에 쓴 내용과 사진·서명·도장, 대진표와 뽑기에 넣은 이름, 달력에 넣은 생일, 하던 게임 판, 타자연습에서 고른 것, 기록, 특수문자 모음에서 최근에 쓴 글자와 이어 담은 글자, 키보드 테스트에서 고른 자판 종류는 다음에 이어서 쓰도록 이 브라우저에만 남겨요. 즐겨찾기와 최근 쓴 도구의 이름도 이 브라우저에만 남아요. 도구팡 서버로 보내지 않아요. 최근 쓴 도구는 첫 화면의 '최근 기록 지우기'로 지울 수 있어요. 서식은 '모두 지우고 새로 쓰기'를 누르면 지워져요. 견적서는 '새 견적서 쓰기'를 눌러도 공급자 정보와 도장이 남고, 한 번 더 '공급자 정보까지 지우기'를 누르면 지워져요. 차용증의 주민등록번호는 손으로 적는 빈칸이라 남기지 않아요. 나머지는 브라우저에서 이 사이트의 데이터를 지우면 없어져요. 여럿이 쓰는 컴퓨터라면 다 쓴 뒤 지워 주세요.</p>
+<h2>이어서 쓰려고 남기는 내용</h2><p>글자수 세기에 쓴 글, 이력서, 자기소개서, 사직서, 위임장, 견적서, 차용증에 쓴 내용과 사진·서명·도장, 대진표와 뽑기에 넣은 이름, 달력에 넣은 생일, 하던 게임 판, 타자연습에서 고른 것, 기록, 특수문자 모음에서 최근에 쓴 글자와 이어 담은 글자, 키보드 테스트에서 고른 자판 종류, 학점 계산기의 성적, 공학용 계산기의 지난 계산, 날짜 계산기의 디데이, 타이머·메트로놈에서 고른 것과 기록, 랜덤 숫자에서 나온 번호는 다음에 이어서 쓰도록 이 브라우저에만 남겨요. 즐겨찾기와 최근 쓴 도구의 이름도 이 브라우저에만 남아요. 도구팡 서버로 보내지 않아요. 최근 쓴 도구는 첫 화면의 '최근 기록 지우기'로 지울 수 있어요. 서식은 '모두 지우고 새로 쓰기'를 누르면 지워져요. 견적서는 '새 견적서 쓰기'를 눌러도 공급자 정보와 도장이 남고, 한 번 더 '공급자 정보까지 지우기'를 누르면 지워져요. 차용증의 주민등록번호는 손으로 적는 빈칸이라 남기지 않아요. 나머지는 브라우저에서 이 사이트의 데이터를 지우면 없어져요. 여럿이 쓰는 컴퓨터라면 다 쓴 뒤 지워 주세요.</p>
 <h2>넣은 파일</h2><p>한글 파일, PDF, 사진, 동영상도 사용 중인 기기 안에서만 처리해요. 도구팡 서버로 보내거나 저장하지 않아요. 처리에 필요한 프로그램만 jsDelivr에서 불러와요. 사진 배경 지우기는 배경을 찾는 프로그램을 Hugging Face에서 한 번 받아 이 브라우저에 남겨 둬요. 이때 IP 주소 같은 접속 정보가 Hugging Face에 전달될 수 있어요. 한글 파일을 넣거나 PDF 편집에서 명조 글꼴을 쓰면 필요한 글꼴을 Google Fonts에서 불러와요. 이때 IP 주소 같은 접속 정보가 Google에 전달될 수 있고, 파일 내용은 보내지 않아요.</p>
 <h2>접속 정보</h2><p>사이트를 제공하는 Cloudflare가 보안과 서비스 운영을 위해 IP 주소 같은 접속 정보를 처리할 수 있어요. 자세한 내용은 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 개인정보처리방침</a>에서 볼 수 있어요.</p>
 <p>글꼴은 jsDelivr에서 불러와요. 이때 IP 주소 같은 접속 정보가 jsDelivr에 전달될 수 있고, 입력한 값은 전달되지 않아요. 자세한 내용은 <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net">jsDelivr 개인정보처리방침</a>에서 볼 수 있어요.</p>
@@ -1403,12 +1408,13 @@ page('privacy.html', '개인정보처리방침', '도구팡이 다루는 정보�
 try{if(new URLSearchParams(location.search).get('count')==='off'){localStorage.setItem('nocount','1');history.replaceState(null,'','/privacy#count');$('count').scrollIntoView()}box.checked=!!localStorage.getItem('nocount')}catch(e){}
 say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('nocount','1'):localStorage.removeItem('nocount')}catch(e){box.checked=false}say()});`, '');
 page('404.html', '페이지를 찾을 수 없어요', '주소가 바뀌었거나 없는 페이지예요.', '<p><a href="/">전체 도구 보기</a></p>');
+for (const m of MORE) m.build({ page, calc, field, number, select, count, check, fold, icon, art, dropzone, safe, opts, saved, act, done, link, colorPicker, esc, TOOLS });
 const urls = ['/', ...TOOLS.map(t => t[0]), '/about', '/privacy'];
 // 쪽의 내용이 바뀐 날. 새 쪽을 만들거나 본문·제목을 크게 고치면 적는다
 const CHANGED = { '/snake': '2026-12-28', '/brick-breaker': '2026-12-28', '/freecell': '2026-12-28', '/spider-solitaire': '2026-12-28', '/connect4': '2026-12-28', '/number-baseball': '2026-12-28', '/tic-tac-toe': '2026-12-28', '/yutnori': '2026-12-28', '/nonogram': '2026-12-28', '/minesweeper': '2026-12-28', '/solitaire': '2026-12-28', '/apple-game': '2026-12-28', '/2048': '2026-12-28', '/janggi': '2026-12-28', '/othello': '2026-12-28', '/yacht-dice': '2026-12-28', '/video-trim': '2026-12-28', '/wheel': '2026-12-28', '/ladder': '2026-12-28', '/pinball': '2026-12-28', '/cover-letter': '2026-12-28', '/quotation': '2026-12-28', '/iou': '2026-12-28', '/typing': '2026-12-28', '/chess': '2026-12-28', '/sudoku': '2026-12-28', '/pdf-to-word': '2026-12-28', '/pdf-password': '2026-12-28', '/video-to-mp3': '2026-12-28', '/video-compress': '2026-12-28', '/photo-merge': '2026-12-28', '/remove-background': '2026-12-28', '/omok': '2026-12-28', '/power-of-attorney': '2026-12-28', '/resume': '2026-12-28', '/resignation': '2026-12-28', '/': '2026-12-28', '/annual-leave': '2026-12-27', '/tournament': '2026-12-28', '/double-elimination': '2026-12-28', '/league': '2026-12-28', '/group-stage': '2026-12-28', '/badminton': '2026-12-28', '/kdk': '2026-12-28', '/year-end-tax': '2026-12-28', '/calendar': '2026-12-26', '/salary': '2026-12-28', '/hwp-edit': '2026-12-26', '/hwp-to-pdf': '2026-12-28', '/pdf-merge': '2026-12-28', '/pdf-compress': '2026-12-28', '/pdf-split': '2026-12-28', '/pdf-to-jpg': '2026-12-28', '/photo-resize': '2026-12-28', '/about': '2026-12-26', '/privacy': '2026-12-28', '/kmong-fee': '2026-12-28', '/price-margin': '2026-12-28', '/other-income-tax': '2026-12-28', '/freelancer-tax': '2026-12-28', '/weekly-holiday-pay': '2026-12-28', '/character-count': '2026-12-28', '/qr-code': '2026-12-28', '/ad-disclosure': '2026-12-28', '/allergy-label': '2026-12-28', '/nutrition-label-check': '2026-12-28', '/online-sales-report': '2026-12-28', '/pdf-edit': '2026-12-28', '/special-characters': '2026-12-28', '/keyboard-test': '2026-12-28', '/audio-converter': '2026-12-28', '/video-converter': '2026-12-28', '/image-converter': '2026-12-28', '/document-converter': '2026-12-28' };
 fs.writeFileSync(path.join(__dirname, 'site', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || '2026-12-23'}</lastmod></url>`).join('\n')}
+${urls.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${CHANGED[u] || MORE.find(m => m.tool[0] === u)?.changed || '2026-12-23'}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 fs.writeFileSync(path.join(__dirname, 'site', 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${BASE}/sitemap.xml\n`);

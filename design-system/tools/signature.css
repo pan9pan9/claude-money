@@ -1,0 +1,27 @@
+/* 서명·도장 만들기 */
+.sg-pad{position:relative;height:260px;border-radius:var(--ds-radius-control);background:var(--ds-surface-sub);overflow:hidden}
+.sg-pad canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.sg-pad::before{content:"";position:absolute;inset:auto var(--ds-space-24) 64px;border-top:var(--ds-hair) dashed var(--ds-palette-gray-300);pointer-events:none}
+.sg-pad:not(.is-used)::after{content:"여기에 서명해 주세요";position:absolute;inset:0;display:grid;place-items:center;color:var(--ds-text-mute);pointer-events:none}
+.sg-acts{display:flex;justify-content:flex-end;gap:var(--ds-space-8);min-height:var(--ds-control-medium);margin-top:var(--ds-space-8)}
+.sg-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--ds-space-12)}
+.sg-cards[hidden]{display:none}
+.sg-card{display:grid;place-items:center;height:104px;padding:var(--ds-space-12);border:0;border-radius:var(--ds-radius-control);background:var(--ds-surface-sub);cursor:pointer}
+.sg-card:hover{background:var(--ds-fill)}
+.sg-card[aria-pressed=true]{background:var(--ds-surface);box-shadow:0 0 0 2px var(--ds-palette-brand-600)}
+.sg-card:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.sg-card canvas{display:block;max-width:100%;max-height:72px;object-fit:contain}
+.is-seal .sg-card{height:144px}
+.is-seal .sg-card canvas{max-height:112px}
+.sg-pick{display:grid;place-content:center;justify-items:center;gap:var(--ds-space-8);height:200px;border-radius:var(--ds-radius-control);background:var(--ds-fill);text-align:center;cursor:pointer}
+.sg-pick:hover{background:var(--ds-fill-hover)}
+.sg-pick input{position:absolute;opacity:0;width:1px;height:1px}
+.sg-pick:focus-within{box-shadow:var(--ds-focus)}
+#cut{width:100%}
+#bad{color:var(--ds-palette-red-600)}
+.sg-proof{display:grid;place-items:center;height:200px;padding:var(--ds-space-16);border-radius:var(--ds-radius-control);background:repeating-conic-gradient(var(--ds-palette-gray-100) 0 25%,var(--ds-palette-gray-0) 0 50%) 0 0/16px 16px}
+.sg-proof canvas{display:block;max-width:100%;max-height:168px;object-fit:contain}
+@media(max-width:767px){
+  .sg-pad{height:200px}
+  .sg-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

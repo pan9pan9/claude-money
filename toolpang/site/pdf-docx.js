@@ -6,24 +6,32 @@
   const FACE = { sans: ['Malgun Gothic', '맑은 고딕', '352 289 395 606 551 836 818 232 305 305 425 701 219 410 219 396 551 551 551 551 551 551 551 551 551 551 219 219 701 701 701 460 979 658 583 635 717 517 499 702 725 270 360 590 480 917 765 773 571 773 610 543 534 703 634 954 601 563 583 305 764 305 701 426 272 520 601 473 602 535 316 602 579 246 246 506 246 880 578 599 601 602 354 433 345 578 487 736 465 493 462 305 239 305 701'], serif: ['Batang', '바탕', '333 312 417 623 561 855 833 250 377 377 500 833 292 625 292 375 596 596 596 596 596 596 596 596 596 596 333 333 625 625 625 500 1000 736 708 708 734 672 645 740 766 326 426 746 639 895 775 736 654 738 672 625 750 775 750 945 688 686 625 500 1000 500 500 500 583 542 576 542 576 576 365 583 574 289 292 572 292 846 570 583 574 574 439 520 359 566 572 809 605 588 500 500 583 500 750'] };
   FACE.mono = ['Courier New', 'Courier New', '600 '.repeat(95).trim()];
   for (const f of Object.values(FACE)) f[2] = f[2].split(' ').map(n => n / 1000);
-  const adv = (t, f) => { const c = t.charCodeAt(0); return c > 31 && c < 127 ? FACE[f][2][c - 32] : c < 0x250 ? .55 : 1; };
-  const faceOf = c => c.mono && c.t < '\u1100' ? 'mono' : c.serif ? 'serif' : 'sans';
+  const advOf = F => (t, f) => { const c = t.charCodeAt(0); return c > 31 && c < 127 ? F[f][2][c - 32] : c < 0x250 ? .55 : c >= 0xac00 && c < 0xd7a4 ? F[f][3] || 1 : 1; };
+  const pick = c => c.mono && c.t < '\u1100' ? 'mono' : c.serif ? 'serif' : 'sans';
+
+  // 모양이 같은 글자끼리 묶고, 그 글꼴로 바꿨을 때 원본과 폭이 같도록 글자 사이(gap, 1/20pt)를 정한다. 워드와 한글파일이 함께 쓴다
+  function spans(parts, F = FACE) {
+    const adv = advOf(F), faceOf = F.of || pick;
+    // 글꼴과 크기가 같은 글자끼리 원본의 폭을 재서 글자 사이를 정한다
+    const thin = c => c.t < '\u1100', kind = c => faceOf(c) + (c.bold ? 'b' : '') + c.size.toFixed(1) + thin(c), sum = {}; parts.forEach((c, i) => { const n = parts[i + 1]; if (!c.t.trim() || !c.w || c.t > '~' && c.t < '\u2e80') return; const step = c.step || (n && n.t.trim() && n.w && Math.abs(n.y - c.y) < 1 && n.x > c.x && n.x - c.x - c.w < c.size * .2 ? n.x - c.x : c.w), k = sum[kind(c)] ||= { d: 0, n: 0 }; k.d += step - [...c.t].reduce((a, t) => a + adv(t, faceOf(c)), 0) * c.size; k.n += [...c.t].length; });
+    // 한글(HWP)의 빈칸은 글꼴과 상관없이 글자 크기의 절반이다. 원본의 빈칸보다 넓은 만큼도 글자 사이에서 줄인다
+    if (F.space) parts.forEach((c, i) => { const a = parts[i - 1], n = parts[i + 1]; if (c.t !== ' ' || !a?.t.trim() || !n?.t.trim() || !a.w || !(Math.abs(n.y - a.y) < 1)) return; const wide = n.x - a.x - a.w, k = sum[kind(a)]; if (k && wide > 0 && wide < a.size) { k.d += wide - F.space * a.size; k.n++; } });
+    // 글자가 셋보다 적으면 재지 않는다. 좁히는 것은 한글 .12, 영문·숫자 .04까지, 일부러 벌린 제목은 그대로 벌린다
+    const gap = c => { const k = sum[kind(c)]; if (!k || k.n < 3) return 0; const g = k.d / k.n; return Math.abs(g) < c.size * .015 || thin(c) && g > 0 && g < c.size * .1 ? 0 : Math.round(max(-c.size * (thin(c) ? F.space ? .07 : .04 : F.space ? .17 : .12), min(c.size * 1.2, g)) * 20); };
+    // 한글과 영문·숫자의 폭 차이가 크면 글자 사이를 따로 준다. 차이가 작으면 한 덩어리로 둔다
+    const apart = c => { const a = sum[kind({ ...c, t: '가' })], b = sum[kind({ ...c, t: 'a' })]; return a && b && Math.abs(a.d / a.n - b.d / b.n) > c.size * .05; };
+    parts.forEach((c, i) => { c.slim = apart(c) && thin(c) && (/[A-Za-z\d]/.test(c.t) || /[A-Za-z\d]/.test(parts[i - 1]?.t || '') && /[A-Za-z\d]/.test(parts[i + 1]?.t || '')); });
+    const key = c => [c.size.toFixed(1), c.bold, c.italic, c.serif, c.color, c.under, c.strike, c.lift, c.back, c.slim].join(), out = []; let last;
+    for (const c of parts) { const k = c.t === ' ' && last && !c.under && !last.under ? last.key : key(c); if (last && last.key === k) last.t += c.t; else out.push(last = { key: k, c, t: c.t }); }
+    return out.map(r => ({ ...r, gap: gap(r.c.slim ? r.c : thin(r.c) && sum[kind({ ...r.c, t: '가' })] ? { ...r.c, t: '가' } : r.c) }));
+  }
 
   function make(doc, title = '') {
     const media = [], used = new Set(['sans']); let shape = 0;
     const tiny = (h = 1, extra = '') => `<w:p><w:pPr>${extra}<w:spacing w:before="0" w:after="0" w:line="${max(20, tw(h))}" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>`;
-    const look = (c, gap) => { const f = faceOf(c), n = FACE[f][0], size = Math.round((c.lift ? c.full : c.size) * 2); used.add(f); return `<w:rPr><w:rFonts w:ascii="${n}" w:eastAsia="${f === 'mono' ? FACE.sans[0] : n}" w:hAnsi="${n}" w:cs="${n}"/>${c.bold ? '<w:b/>' : ''}${c.italic ? '<w:i/>' : ''}${c.strike ? '<w:strike/>' : ''}<w:color w:val="${hex(c.color)}"/>${gap ? `<w:spacing w:val="${gap}"/>` : ''}<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>${c.under ? '<w:u w:val="single"/>' : ''}${c.back ? `<w:shd w:val="clear" w:color="auto" w:fill="${hex(c.back)}"/>` : ''}${c.lift ? `<w:vertAlign w:val="${c.lift}"/>` : ''}</w:rPr>`; };
+    const look = (c, gap) => { const f = pick(c), n = FACE[f][0], size = Math.round((c.lift ? c.full : c.size) * 2); used.add(f); return `<w:rPr><w:rFonts w:ascii="${n}" w:eastAsia="${f === 'mono' ? FACE.sans[0] : n}" w:hAnsi="${n}" w:cs="${n}"/>${c.bold ? '<w:b/>' : ''}${c.italic ? '<w:i/>' : ''}${c.strike ? '<w:strike/>' : ''}<w:color w:val="${hex(c.color)}"/>${gap ? `<w:spacing w:val="${gap}"/>` : ''}<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>${c.under ? '<w:u w:val="single"/>' : ''}${c.back ? `<w:shd w:val="clear" w:color="auto" w:fill="${hex(c.back)}"/>` : ''}${c.lift ? `<w:vertAlign w:val="${c.lift}"/>` : ''}</w:rPr>`; };
     function runs(parts) {
-      // 글꼴과 크기가 같은 글자끼리 원본의 폭을 재서 글자 사이를 정한다
-      const thin = c => c.t < '\u1100', kind = c => faceOf(c) + (c.bold ? 'b' : '') + c.size.toFixed(1) + thin(c), sum = {}; parts.forEach((c, i) => { const n = parts[i + 1]; if (!c.t.trim() || !c.w || c.t > '~' && c.t < '\u2e80') return; const step = c.step || (n && n.t.trim() && n.w && Math.abs(n.y - c.y) < 1 && n.x > c.x && n.x - c.x - c.w < c.size * .2 ? n.x - c.x : c.w), k = sum[kind(c)] ||= { d: 0, n: 0 }; k.d += step - [...c.t].reduce((a, t) => a + adv(t, faceOf(c)), 0) * c.size; k.n += [...c.t].length; });
-      // 글자가 셋보다 적으면 재지 않는다. 좁히는 것은 한글 .12, 영문·숫자 .04까지, 일부러 벌린 제목은 그대로 벌린다
-      const gap = c => { const k = sum[kind(c)]; if (!k || k.n < 3) return 0; const g = k.d / k.n; return Math.abs(g) < c.size * .015 || thin(c) && g > 0 && g < c.size * .1 ? 0 : Math.round(max(-c.size * (thin(c) ? .04 : .12), min(c.size * 1.2, g)) * 20); };
-      // 한글과 영문·숫자의 폭 차이가 크면 글자 사이를 따로 준다. 차이가 작으면 한 덩어리로 둔다
-      const apart = c => { const a = sum[kind({ ...c, t: '가' })], b = sum[kind({ ...c, t: 'a' })]; return a && b && Math.abs(a.d / a.n - b.d / b.n) > c.size * .05; };
-      parts.forEach((c, i) => { c.slim = apart(c) && thin(c) && (/[A-Za-z\d]/.test(c.t) || /[A-Za-z\d]/.test(parts[i - 1]?.t || '') && /[A-Za-z\d]/.test(parts[i + 1]?.t || '')); });
-      const key = c => [c.size.toFixed(1), c.bold, c.italic, c.serif, c.color, c.under, c.strike, c.lift, c.back, c.slim].join(), out = []; let last;
-      for (const c of parts) { const k = c.t === ' ' && last && !c.under && !last.under ? last.key : key(c); if (last && last.key === k) last.t += c.t; else out.push(last = { key: k, c, t: c.t }); }
-      return out.map(r => `<w:r>${look(r.c, gap(r.c.slim ? r.c : thin(r.c) && sum[kind({ ...r.c, t: '가' })] ? { ...r.c, t: '가' } : r.c))}${r.t.split('\t').map((x, i) => `${i ? '<w:tab/>' : ''}${x ? `<w:t xml:space="preserve">${esc(x)}</w:t>` : ''}`).join('')}</w:r>`).join('');
+      return spans(parts).map(r => `<w:r>${look(r.c, r.gap)}${r.t.split('\t').map((x, i) => `${i ? '<w:tab/>' : ''}${x ? `<w:t xml:space="preserve">${esc(x)}</w:t>` : ''}`).join('')}</w:r>`).join('');
     }
     const drawing = (p, float) => {
       const n = ++shape, name = `image${media.length + 1}.${p.ext}`; media.push({ name: 'word/media/' + name, ext: p.ext, bytes: p.bytes }); const id = `rImg${media.length}`, cx = emu(p.x2 - p.x1), cy = emu(p.y2 - p.y1);
@@ -99,5 +107,5 @@
     }; const enc = new TextEncoder();
     return [...Object.entries(files).map(([name, x]) => ({ name, bytes: enc.encode(HEAD + x) })), ...media.map(({ name, bytes }) => ({ name, bytes }))];
   }
-  const api = { make }; root.PdfDocx = api; if (typeof module !== 'undefined') module.exports = api;
+  const api = { make, spans, faceOf: pick }; root.PdfDocx = api; if (typeof module !== 'undefined') module.exports = api;
 })(globalThis);

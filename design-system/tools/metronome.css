@@ -1,0 +1,68 @@
+/* 메트로놈. 막대 높이가 박의 세기, 주황이 지금 치는 박 */
+.mt{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--ds-gap-part);align-items:start}
+.mt-stage{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-24);padding:var(--ds-space-16) var(--ds-space-32) var(--ds-space-32);border-radius:var(--ds-radius-surface);background:var(--ds-surface-sub)}
+.mt-top{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-16);min-height:var(--ds-control-medium)}
+.mt-word{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--ds-space-12);line-height:var(--ds-line-title);color:var(--ds-text-sub)}
+.mt-word strong{font-size:var(--ds-type-section);font-weight:var(--ds-weight-title);letter-spacing:-.02em;color:var(--ds-text-brand)}
+.mt-top #full{flex:none;margin-right:calc(-1*var(--ds-space-12))}
+.mt-beats{--h:148px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,88px));justify-content:center;gap:var(--ds-space-8)}
+.mt-beat{display:grid;grid-template-rows:var(--h) auto;gap:var(--ds-space-4);padding:0;border:0;background:none;color:var(--ds-text-mute);font:inherit;font-size:var(--ds-type-strong);font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums;line-height:var(--ds-line-ui);cursor:pointer;touch-action:manipulation}
+.mt-beat i{display:flex;align-items:flex-end;border-radius:var(--ds-radius-control);background:var(--ds-fill-hover);overflow:hidden}
+.mt-beat i::before{content:"";width:100%;height:36%;background:var(--ds-palette-brand-300);transition:height .16s ease}
+.mt-beat[data-level="3"] i::before{height:100%;background:var(--ds-palette-brand-600)}
+.mt-beat[data-level="2"] i::before{height:66%;background:var(--ds-palette-brand-400)}
+.mt-beat[data-level="0"] i::before{height:0}
+.mt-beat:hover i{background:var(--ds-fill-press)}
+.mt-beat:focus-visible{outline:none}
+.mt-beat:focus-visible i{box-shadow:var(--ds-focus)}
+.mt-beat.is-now{color:var(--ds-palette-accent-700)}
+.mt-beat.is-now i{background:var(--ds-palette-accent-100)}
+.mt-beat.is-now i::before{background:var(--ds-palette-accent-500)}
+.mt-beat.is-now.is-silent i::before{background:var(--ds-palette-accent-300)}
+.mt-num{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--ds-space-8);container-type:inline-size}
+.mt-step{display:grid;place-items:center;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:var(--ds-surface);color:var(--ds-text-brand);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+.mt-step:hover{background:var(--ds-fill-hover)}
+.mt-step:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.mt-bpm{display:grid;justify-items:center;cursor:text}
+.mt-bpm input{--size:min(calc((100cqi - 144px)/2.1),180px);width:100%;padding:0;border:0;border-radius:var(--ds-radius-control);background:none;color:var(--ds-text-brand);font-family:inherit;font-size:var(--size);font-weight:var(--ds-weight-title);line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;text-align:center;appearance:textfield}
+.mt-bpm input::-webkit-inner-spin-button{display:none}
+.mt-bpm input:focus{outline:none;background:var(--ds-surface);box-shadow:var(--ds-focus-in)}
+.mt-bpm span{font-weight:var(--ds-weight-strong);line-height:var(--ds-line-ui);color:var(--ds-text-mute)}
+.mt-acts{display:flex;justify-content:center;gap:var(--ds-space-8)}
+.mt-acts .ds-button{flex:0 1 200px}
+.mt-stage .ds-button--secondary{background:var(--ds-surface)}
+.mt-stage .ds-button--secondary:hover:not(:disabled){background:var(--ds-fill-hover)}
+#tap{touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+.mt-say{min-height:24px;text-align:center;font-weight:var(--ds-weight-name);line-height:24px;color:var(--ds-text-sub);font-variant-numeric:tabular-nums}
+.mt-signs{--n:4}
+.mt-three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-16)}
+.mt-three>:last-child{grid-column:1/-1}
+.mt .folds{margin-top:calc(-1*var(--ds-space-16))}
+.mt-songs{padding:0;list-style:none}
+.mt-songs:empty{display:none}
+.mt-songs li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:var(--ds-space-4);padding-block:var(--ds-space-8);border-bottom:var(--ds-hair) solid var(--ds-line)}
+.mt-songs .ds-button{padding-inline:var(--ds-space-12);font-variant-numeric:tabular-nums}
+.mt #keep{justify-self:start}
+.mt-lock{overflow:hidden}
+.mt-stage.is-full{position:fixed;inset:0;z-index:var(--ds-z-overlay);grid-template-rows:auto minmax(0,1fr) auto auto auto auto;border-radius:0;overflow:auto}
+.is-full .mt-beats{--h:100%;grid-template-columns:repeat(var(--n),minmax(0,14vw))}
+.is-full .mt-beat{grid-template-rows:minmax(80px,1fr) auto;font-size:var(--ds-type-section)}
+.is-full .mt-bpm input{--size:min(calc((100cqi - 144px)/2.1),24vh)}
+.is-full .mt-num{width:100%;max-width:720px;margin-inline:auto}
+.is-full #slide{max-width:720px;margin-inline:auto}
+@media (max-width:1023px){
+  .mt{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:767px){
+  .mt{gap:var(--ds-space-32)}
+  .mt-stage{gap:var(--ds-space-16);padding:var(--ds-space-8) var(--ds-space-16) var(--ds-space-24)}
+  .mt-beats{--h:88px;grid-template-columns:repeat(var(--half),minmax(0,1fr))}
+  .is-full .mt-beats{grid-template-columns:repeat(var(--half),minmax(0,1fr))}
+  .mt-step{width:56px;height:56px}
+  .mt-acts .ds-button{flex:1 1 0;min-width:0;padding-inline:var(--ds-space-8)}
+}
+@media (max-height:500px){
+  .mt-stage.is-full{gap:var(--ds-space-4);padding-block:var(--ds-space-4)}
+  .is-full :is(#slide,.mt-say){display:none}
+  .is-full .mt-bpm span{display:none}
+}

@@ -1,0 +1,29 @@
+/* 대출이자 계산기: 방식 비교와 달마다 갚는 표 */
+.loan-pick .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.loan-way{margin-top:var(--ds-space-8)}
+.loan-less{margin-top:var(--ds-space-16);color:var(--ds-text-sub)}
+.loan-less strong{color:var(--ds-palette-accent-700)}
+.loan-title{margin-top:var(--ds-space-32);font-size:var(--ds-type-label);font-weight:var(--ds-weight-name);color:var(--ds-text-sub)}
+.loan-ways{display:grid;gap:var(--ds-space-4);margin:var(--ds-space-8) calc(-1*var(--ds-space-12)) 0}
+.loan-ways button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--ds-space-8);padding:var(--ds-space-8) var(--ds-space-12);border:0;border-radius:var(--ds-radius-control);background:none;color:var(--ds-text-sub);font:inherit;line-height:var(--ds-line-ui);text-align:left;cursor:pointer}
+.loan-ways button:hover{background:var(--ds-fill-hover)}
+.loan-ways button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.loan-ways strong{font-weight:var(--ds-weight-name);font-variant-numeric:tabular-nums}
+.loan-ways i{grid-column:1/-1;width:var(--w);height:6px;border-radius:var(--ds-radius-full);background:var(--ds-palette-brand-300)}
+.loan-ways [aria-pressed=true]{color:var(--ds-text)}
+.loan-ways [aria-pressed=true] :is(span,strong){font-weight:var(--ds-weight-title)}
+.loan-ways [aria-pressed=true] i{background:var(--ds-picked)}
+.loan-fold{margin-top:var(--ds-space-32)}
+.loan-box{max-height:520px;margin-bottom:var(--ds-space-32);overflow:auto}
+.loan-list{width:100%;border-collapse:collapse;font-size:var(--ds-type-label);line-height:1.5;font-variant-numeric:tabular-nums}
+.loan-list :is(th,td){padding:var(--ds-space-8) 0 var(--ds-space-8) var(--ds-space-8);border-bottom:var(--ds-hair) solid var(--ds-line);text-align:right;white-space:nowrap}
+.loan-list :is(th,td):first-child{padding-left:0;text-align:left}
+.loan-list thead th{position:sticky;top:0;background:var(--ds-surface);font-weight:var(--ds-weight-name);color:var(--ds-text-mute)}
+.loan-list tbody th{font-weight:var(--ds-weight-name);color:var(--ds-text-mute)}
+.loan-list td:nth-child(2){font-weight:var(--ds-weight-strong)}
+.loan-list .is-year>*{border-bottom-color:var(--ds-text-mute)}
+.loan-list .is-extra>*{color:var(--ds-palette-accent-700)}
+@media (max-width:767px){
+  .loan-list{font-size:var(--ds-type-small)}
+  .loan-list :is(th,td):nth-child(3){display:none}
+}
