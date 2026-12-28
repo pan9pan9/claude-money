@@ -20,4 +20,16 @@ assert.deepStrictEqual(M.grow({ x: .05, y: .5, w: .9, h: .5 }, .1), { x: 0, y: .
   // 사진의 일부만 본 재료는 그 자리에만 들어간다
   const p2 = was.slice(), m2 = M.full(p2, W, H, s, { x: .5, y: .5, w: .5, h: .5 }); assert.strictEqual(m2[at(300, 225)], 255); assert.strictEqual(m2[at(100, 75)], 0); assert.strictEqual(m2[at(200, 150)], 0);
 }
+// 테두리 다듬기: 반지름 40인 동그라미를 3픽셀 깎으면 37, 넓히면 43. 부드럽게 하면 자리는 그대로이고 띠만 넓어진다
+{ const n = 120, disc = () => { const p = new Uint8ClampedArray(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) p[(y * n + x) * 4 + 3] = 255 * Math.min(1, Math.max(0, 40.5 - Math.hypot(x - 59.5, y - 59.5))); return p; }, reach = p => { let s = 0; for (let x = 60; x < n; x++) s += p[(60 * n + x) * 4 + 3] / 255; return s; }, band = p => { let k = 0; for (let x = 60; x < n; x++) { const v = p[(60 * n + x) * 4 + 3]; if (v > 8 && v < 247) k++; } return k; };
+  near(reach(M.trim(disc(), n, n, 3, 0)), 37, 1, '깎기'); near(reach(M.trim(disc(), n, n, -3, 0)), 43, 1.2, '넓히기'); const s = M.trim(disc(), n, n, 0, 4); near(reach(s), 40, 1, '부드럽게'); assert.ok(band(s) >= 5, '띠 ' + band(s)); assert.ok(band(M.trim(disc(), n, n, 3, 0)) <= 3);
+  const full = new Uint8ClampedArray(n * n * 4).fill(255); M.trim(full, n, n, 4, 0); assert.ok(full.every(v => v === 255), '사진 끝에서 잘린 곳은 깎지 않는다'); }
+// 흐린 배경에 앞의 색이 번지지 않는다
+{ const w = 60, h = 40, p = new Uint8ClampedArray(w * h * 4).fill(255), a = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, on = x > 20 && x < 40 && y > 10; a[i] = on ? 1 : 0; p.set(on ? [255, 0, 0] : [20, 90, 200], i * 4); } const o = M.haze(p, a, w, h, 6); for (let i = 0; i < w * h; i++) { near(o[i * 4], 20, 3, '빨강 ' + i); near(o[i * 4 + 2], 200, 3); } }
+// 고른 모양에 앉히기
+{ const at = (b, W, H, how) => { const r = M.place(b, W, H, how), k = { square: 1, id: 3.5 / 4.5 }[how]; if (k) near(r.w / r.h, k, 1e-6, how); return r; };
+  let r = at({ x: .4, y: .4, w: .2, h: .2 }, 1000, 1000, 'square'); near(r.x + r.w / 2, 500, 1e-6); near(r.y + r.h / 2, 500, 1e-6); assert.ok(r.w > 200 && r.w < 250);
+  r = at({ x: .2, y: .2, w: .6, h: .8 }, 1000, 1000, 'id'); near(r.y + r.h, 1000, 1e-6, '몸은 바닥에'); assert.ok(r.y < 200 && r.x <= 200 && r.x + r.w >= 800);
+  r = at({ x: 0, y: .3, w: 1, h: .7 }, 900, 1600, 'id'); near(r.x, 0, 1e-6); near(r.w, 900, 1e-6, '양옆이 잘린 몸'); near(r.y + r.h, 1600, 1e-6);
+  r = at({ x: 0, y: .1, w: 1, h: .9 }, 900, 2000, 'id'); assert.ok(r.y < 200 && r.y + r.h < 2000, '키가 크면 머리를 남긴다'); assert.deepStrictEqual(M.place(null, 10, 20, 'id'), { x: 0, y: 0, w: 10, h: 20 }); }
 console.log('배경 지우기 계산 통과');
