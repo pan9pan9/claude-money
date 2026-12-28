@@ -38,10 +38,10 @@
     list.forEach((x, i) => {
       const part = el('section', 'cv-part cl-item', el('i', 'cv-rule')), q = field(x, 'q', '문항을 쓰거나 공고에서 붙여 넣으세요', `문항 ${i + 1}`, { tips: ASK.map(a => a[0]), always: usual(x.q) }), head = el('div', 'cv-part-head', el('h2', '', q || '')); part.append(head);
       if (!edit) { if (x.t.trim() && !demo) part.append(el('div', 'cv-text cl-text', field(x, 't', '', ''))); else part.classList.add('is-blank'); if (!x.q.trim()) head.remove(); e.append(part); return; }
-      const t = field(x, 't', hint(x.q), `문항 ${i + 1}의 글`, { kind: 'text' }), g = field(x, 'goal', '정하기', `문항 ${i + 1}의 목표 글자 수`, { fix: tidy, mode: 'numeric', always: true, tips: [500, 700, 1000, 1500].map(n => [comma(n) + '자', comma(n) + '자']) }), c = el('div', 'cl-count', el('span', 'cl-n'), el('span', 'cl-goal', '목표 ', g, el('span', 'cl-left')), button('cl-copy', '글 복사', () => act.copy(x), `문항 ${i + 1}의 글 복사`)); c._x = x;
-      part.append(el('div', 'cv-text cl-text', t), c, el('div', 'cv-acts', ...[['위로', -1], ['아래로', 1]].map(([n, d]) => { const b = button('', n, () => act.move(i, d)); b.disabled = !s.qs[i + d]; return b; }), button('', '지우기', () => act.drop(i)))); e.append(part);
+      const t = field(x, 't', hint(x.q), `문항 ${i + 1}의 글`, { kind: 'text' }), g = field(x, 'goal', '정하기', `문항 ${i + 1}의 목표 글자 수`, { fix: tidy, mode: 'numeric', always: true, tips: [500, 700, 1000, 1500].map(n => [comma(n) + '자', comma(n) + '자']) }), c = el('div', 'cl-count', el('span', 'cl-n'), el('span', 'cl-goal', '목표 ', g, el('span', 'cl-left')), button('cl-copy', [T.icon('copy'), '글 복사'], () => act.copy(x), `문항 ${i + 1}의 글 복사`)); c._x = x;
+      part.append(el('div', 'cv-text cl-text', t), c, T.acts(`문항 ${i + 1}`, i && (() => act.move(i, -1)), s.qs[i + 1] && (() => act.move(i, 1)), () => act.drop(i))); e.append(part);
     });
-    if (edit) { e.append(button('cl-more', '+ 문항 더하기', act.more)); tell(e, s); } return e;
+    if (edit) { e.append(button('cv-more cl-more', [T.icon('plus'), '문항 더하기'], act.more)); tell(e, s); } return e;
   }
   // 문항을 바꾸면 안내 글을 바꾸고, 문항에 적힌 글자 수를 목표로 옮긴다. 사람이 정한 목표는 건드리지 않는다
   function heard(e, x) { const f = [...e.querySelectorAll('.cv-f')], t = f.find(q => q._f.o === x && q._f.k === 't'), g = f.find(q => q._f.o === x && q._f.k === 'goal'), n = asked(x.q), v = n ? comma(n) + '자' : ''; if (t) t.dataset.ph = hint(x.q); if (v !== x.goal && (!x.goal || x.goal === x.auto)) { x.goal = v; if (g) g.textContent = v; } x.auto = v; }

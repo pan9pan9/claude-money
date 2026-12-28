@@ -65,10 +65,12 @@
 .ob-text textarea{display:block;margin:0;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:none;white-space:pre;transform-origin:0 0;pointer-events:none;letter-spacing:0;caret-color:var(--ds-palette-brand-600)}
 .ob.is-typing{cursor:text}
 .ob.is-typing textarea{pointer-events:auto}
-.ob-image canvas,.ob-ink svg{display:block;width:100%;height:100%;pointer-events:none}
+.ob-image :is(canvas,img),.ob-ink svg{display:block;width:100%;height:100%;pointer-events:none}
 .ob-ink svg,.ghost-pen{overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .ghost-pen{inset:0;width:100%;height:100%}
 .layer>:is(.ghost,.ghost-pen,.cover){pointer-events:none}
+/* 쪽 번호와 워터마크는 끌리지 않는다. 밑의 것을 누르고 화면을 미는 데 걸리지 않게 */
+.view .layer>.is-doc-mark{pointer-events:none;touch-action:auto;white-space:nowrap;color:var(--ds-palette-gray-700)}
 .grip{display:none;position:absolute;right:calc(-12px/var(--z,1));bottom:calc(-12px/var(--z,1));width:calc(16px/var(--z,1));height:calc(16px/var(--z,1));border:calc(2px/var(--z,1)) solid var(--ds-palette-gray-0);border-radius:var(--ds-radius-full);background:var(--ds-palette-brand-600);cursor:nwse-resize;touch-action:none}
 .grip::after{content:"";position:absolute;inset:calc(-4px/var(--z,1)) calc(-16px/var(--z,1)) calc(-16px/var(--z,1)) calc(-4px/var(--z,1))}
 .ob.is-on .grip{display:block}
@@ -133,9 +135,24 @@
 #sign-bad{margin-bottom:var(--ds-space-16);color:var(--ds-palette-red-600)}
 #sign-where{margin-bottom:var(--ds-space-16)}
 .signer-acts{display:flex;justify-content:flex-end;gap:var(--ds-space-8)}
+/* 내용이 길면 가운데만 밀리는 창(PDF 편집의 쪽 번호, 워터마크) */
+.signer.is-sheet{max-height:calc(100dvh - 32px);overflow:hidden}
+.signer.is-sheet[open]{display:flex;flex-direction:column}
+.tool-set:has(#b-num) .tool-btn{padding-inline:var(--ds-space-8)}
+.tool-set:has(#b-num){flex:1;min-width:0;gap:0}
+.tool-row:has(#b-num){column-gap:var(--ds-space-8)}
+.signer.is-sheet .panel-title{margin-bottom:var(--ds-space-12)}
+.sheet-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-inline:calc(-1*var(--ds-space-4));padding:var(--ds-space-4) var(--ds-space-4) var(--ds-space-24);scrollbar-width:thin}
+.sheet-body .stack{gap:var(--ds-space-24)}
+.sheet-body input[type=range]{width:100%;height:36px}
+#marker{width:min(720px,calc(100vw - 32px))}
+.wm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--ds-space-32);align-items:start}
+.wm canvas{position:sticky;top:0;max-width:100%;max-height:min(460px,60dvh);margin-inline:auto;box-shadow:var(--ds-shadow-paper)}
 /* 휴대폰은 도구를 한 줄로 놓고 옆으로 민다. 서명이 맨 앞 */
 @media (max-width:767px){
   .editor{margin-inline:calc(var(--ds-gutter)*-1)}
+  .wm{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16)}
+  .wm canvas{position:static;max-height:34dvh}
   .view{border-radius:0}
   .bar-top>*,.bar-top>.tool-row,.bar-top>.props{padding:var(--ds-space-4) var(--ds-gutter)}
   .bar-file{gap:var(--ds-space-2)}
@@ -149,6 +166,7 @@
   .tool-row{flex-wrap:nowrap;gap:var(--ds-space-16);overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(to right,#000 calc(100% - 32px),transparent)}
   .tool-row::-webkit-scrollbar{display:none}
   .tool-set{flex-wrap:nowrap}
+  .tool-set:has(#b-num){flex:none}
   .tool-set.is-type{order:1}
   .tool-set.is-align{order:2}
   .tool-set.is-more{display:contents}

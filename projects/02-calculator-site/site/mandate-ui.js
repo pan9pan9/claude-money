@@ -7,7 +7,7 @@
   function side(ui) {
     const { s } = ui, pick = L.pick(ui, side); $('kinds').replaceChildren(...M.KINDS.map(k => { const b = root.Sheet.button('', k.name, () => choose(ui, k.id)); b.setAttribute('aria-pressed', s.kind === k.id); return b; })); help(ui);
     pick('who', [['me', '개인'], ['firm', '회사']], k => s.who === k, k => { s.who = k; }); pick('faces', [['serif', '명조'], ['sans', '고딕']], k => s.face === k, k => { s.face = k; });
-    pick('parts', [['term', '위임 기간'], ['to', '내는 곳'], ['rrn', '주민등록번호 칸']], k => s.on.includes(k), k => { s.on = L.flip(s.on, k); });
+    pick('parts', [['term', '위임 기간'], ['to', '내는 곳'], ['rrn', '주민번호 칸', '주민등록번호 칸']], k => s.on.includes(k), k => { s.on = L.flip(s.on, k); });
   }
   root.SheetUI = root.Sheet.app({
     key: 'toolpang-mandate', blank: M.blank, read: M.read, any: M.any, sheet: M.sheet, blocks: M.blocks, fits: M.FITS, hwp: root.MandateHwp, side, hello: '맡길 일을 고르고, 종이 위 글자를 눌러 바로 쓰세요.',

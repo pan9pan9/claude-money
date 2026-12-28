@@ -1,7 +1,7 @@
 // 견적서의 단추와 고를 것. 쓰는 동작과 저장은 sheet.js, 종이는 quote.js, 한글파일과 워드는 quote-hwp.js, 엑셀은 quote-xlsx.js
 (root => {
   const Q = root.Quote, L = root.Letter, $ = id => document.getElementById(id), at = (ui, i, k) => ui.all().find(e => e._f.o === ui.s.items[i] && e._f.k === k);
-  const clear = ui => { $('clear').textContent = Q.any(ui.s) && Q.mine(ui.s) ? Q.again(ui.s) ? '새 견적서 쓰기' : '공급자 정보까지 지우기' : '모두 지우고 새로 쓰기'; };
+  const clear = ui => { $('clear').querySelector('[data-t]').textContent = Q.any(ui.s) && Q.mine(ui.s) ? Q.again(ui.s) ? '새 견적서 쓰기' : '공급자 정보까지 지우기' : '모두 지우고 새로 쓰기'; };
   const side = ui => { L.pick(ui, side)('vat', Q.VAT, k => ui.s.vat === k, k => { ui.s.vat = k; }); clear(ui); };
   const ui = root.SheetUI = root.Sheet.app({
     key: 'toolpang-quote', blank: Q.blank, read: Q.read, any: Q.any, sheet: Q.sheet, blocks: Q.blocks, fits: Q.FITS, hwp: root.QuoteHwp, xlsx: root.quoteXlsx, clear: Q.again, side, hello: '수량과 단가를 쓰면 합계가 저절로 나와요.',

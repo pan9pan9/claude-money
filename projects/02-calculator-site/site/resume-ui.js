@@ -1,6 +1,6 @@
 // 이력서의 단추와 고를 것. 쓰는 동작과 저장은 sheet.js, 종이는 resume.js, 한글파일은 resume-hwp.js
 (root => {
-  const R = root.Resume, I = root.Papers.inside, { button } = root.Sheet, $ = id => document.getElementById(id), empty = () => ({ from: '', to: '', a: '', b: '', c: '', does: [''] });
+  const R = root.Resume, I = root.Papers.inside, { button, toggle } = root.Sheet, $ = id => document.getElementById(id), empty = () => ({ from: '', to: '', a: '', b: '', c: '', does: [''] });
   root.SheetUI = root.Sheet.app({
     key: 'toolpang-resume', blank: R.blank, read: R.read, any: R.any, sheet: R.sheet, blocks: R.blocks, fits: R.FITS, hwp: root.ResumeHwp, hello: '종이 위 글자를 누르고 바로 쓰세요. 비워 둔 칸은 저장할 때 빠져요.',
     title: (s, none) => none ? '이력서 양식' : s.name.trim() ? s.name.trim() + ' 이력서' : '이력서',
@@ -13,7 +13,7 @@
     }),
     side: function side(ui) {
       const { s } = ui; $('tones').replaceChildren(...R.TONES.map(([name, c], i) => { const b = button('', '', () => { s.tone = i; ui.page.style.setProperty('--tone', c); side(ui); ui.store(); }, name); b.style.setProperty('--c', c); b.title = name; b.setAttribute('aria-pressed', s.tone === i); return b; }));
-      $('parts').replaceChildren(...R.PARTS.map(p => { const on = s.on.includes(p.id), b = button('', p.name, () => { s.on = R.PARTS.map(x => x.id).filter(id => id === p.id ? !on : s.on.includes(id)); ui.draw(); side(ui); ui.store(); if (!on) { const t = ui.page.querySelector(`[data-id=${p.id}]`); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.querySelector('.cv-f').focus({ preventScroll: true }); } }); b.setAttribute('aria-pressed', on); return b; }));
+      $('parts').replaceChildren(...R.PARTS.map(p => { const on = s.on.includes(p.id), b = toggle(p.name, on, () => { s.on = R.PARTS.map(x => x.id).filter(id => id === p.id ? !on : s.on.includes(id)); ui.draw(); side(ui); ui.store(); if (!on) { const t = ui.page.querySelector(`[data-id=${p.id}]`); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.querySelector('.cv-f').focus({ preventScroll: true }); } }); return b; }));
     },
   });
 })(globalThis);

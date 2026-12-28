@@ -1,0 +1,28 @@
+/* 주휴수당 계산기: 요일 단추, 요일마다 다른 시간, 결근을 누르는 달력 */
+.wage-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--ds-space-4)}
+.wage-days button{min-width:0;height:var(--ds-control-medium);padding:0;border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill);color:var(--ds-text);font:inherit;font-weight:var(--ds-weight-name);cursor:pointer}
+.wage-days button:hover{background:var(--ds-fill-hover)}
+.wage-days button[aria-pressed=true]{background:var(--ds-picked);color:var(--ds-picked-text)}
+:is(.wage-days button,.wage-cell):focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.wage-time{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-gap-near)}
+.wage-time>:last-child{grid-column:1/-1}
+input[type=time].ds-input{min-width:0;font-variant-numeric:tabular-nums}
+.wage-each{display:grid;gap:var(--ds-space-24);padding:0;list-style:none}
+.wage-each li{display:grid;grid-template-columns:24px repeat(2,minmax(0,1fr));gap:var(--ds-space-8);align-items:center}
+.wage-each li[hidden]{display:none}
+.wage-each li>.ds-select-wrap{grid-column:2/-1}
+.wage-each .ds-input{padding-inline:var(--ds-space-12)}
+.wage-nav{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-8)}
+.wage-nav strong{font-size:var(--ds-type-strong);font-weight:var(--ds-weight-strong)}
+.wage-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--ds-space-4);margin-top:var(--ds-space-8)}
+.wage-cal.is-head{font-size:var(--ds-type-small);text-align:center;color:var(--ds-text-mute)}
+.wage-cell{display:flex;flex-direction:column;align-items:center;gap:var(--ds-space-2);min-width:0;min-height:68px;padding:var(--ds-space-8) 0 var(--ds-space-4);border:0;border-radius:var(--ds-radius-inner);background:none;color:var(--ds-text-mute);font:inherit;line-height:1.2;cursor:pointer}
+.wage-cell:hover{background:var(--ds-fill)}
+.wage-cell b{font-size:var(--ds-type-label);font-weight:var(--ds-weight-name)}
+.wage-cell small{font-size:var(--ds-type-tiny);white-space:nowrap;font-variant-numeric:tabular-nums}
+.wage-cell:is([data-state=on],[data-state=add]){background:var(--ds-on);color:var(--ds-on-text)}
+.wage-cell[data-state=off]{background:var(--ds-palette-accent-50);color:var(--ds-palette-accent-800)}
+.wage-cell[data-state=shut]{background:var(--ds-fill);color:var(--ds-text-sub)}
+.wage-cell.is-out{opacity:.45}
+.wage-pay{font-weight:var(--ds-weight-strong);color:var(--ds-text-brand)}
+.wage-pay.is-lost{color:var(--ds-palette-accent-800)}

@@ -40,4 +40,6 @@ for (let g = 0; g < 6; g++) { const l = []; for (;;) { const c = l.length % 2 + 
 // 저장해 둔 것이 깨졌거나 남이 바꿨어도 모양이 맞는 것만 받는다
 const { read } = require('./site/omok-ui.js'), z = read(null); assert.deepEqual([z.vs, z.level, z.me, z.rule, z.moves], ['bot', 'normal', 1, 'renju', []]); assert.deepEqual(read({ v: 1, moves: [1, 1] }).moves, []); assert.deepEqual(read({ v: 1, moves: [1, 999] }).moves, []); assert.deepEqual(read({ v: 1, moves: [3, 1, 2] }).moves, [3, 1, 2]);
 assert.deepEqual(read({ v: 1, level: '없음', me: 7, rec: { easy: [1, 2, 0], hard: [1, -1, 0], x: [1, 1, 1] } }).rec, { easy: [1, 2, 0] }); assert.equal(read({ v: 1, level: '없음' }).level, 'normal');
+// 연승과 무르기: 이기면 늘고, 지면 0, 무르면 바로 앞으로 돌아간다. 옛 기록(rec만 있는 것)도 읽는다
+{ const { record } = require('./site/game.js'), s = read({ v: 1, level: 'easy', rec: { easy: [3, 1, 0] } }); assert.deepEqual(s.row, {}); record.add(s, 0); record.add(s, 0); assert.deepEqual([s.rec.easy, s.row.easy], [[5, 1, 0], [2, 2]]); record.add(s, 1); assert.deepEqual([s.rec.easy, s.row.easy], [[5, 2, 0], [0, 2]]); const z = read(JSON.parse(JSON.stringify(s))); record.undo(z); assert.deepEqual([z.rec.easy, z.row.easy, z.was], [[5, 1, 0], [2, 2], null]); record.undo(z); assert.deepEqual(z.rec.easy, [5, 1, 0]); record.add(z, 2); assert.deepEqual([z.rec.easy, z.row.easy], [[5, 1, 1], [2, 2]]); }
 console.log('오목 검사 통과');

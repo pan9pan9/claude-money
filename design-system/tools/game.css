@@ -1,6 +1,7 @@
 /* 판에서 두는 놀이(오목). 왼쪽에 판, 오른쪽에 고를 것. 판이 화면 높이를 넘지 않는다. 체스나 오델로를 만들면 함께 쓴다 */
-.game{display:grid;grid-template-columns:minmax(0,1fr) var(--ds-side);gap:var(--ds-gap-part);align-items:start}
-.game-main{display:grid;gap:var(--ds-space-16);width:100%;max-width:max(320px,min(640px,calc(100vh - 280px)));margin-inline:auto}
+.game{position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--ds-side);gap:var(--ds-gap-part);align-items:start}
+.game-main{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16);width:100%;max-width:max(320px,min(640px,calc(100vh - 280px)));margin-inline:auto}
+.game>.sound-btn{position:absolute;right:0;bottom:100%;width:var(--ds-control-medium);margin-bottom:var(--ds-space-24);padding:0} /* 쪽 제목 줄의 오른쪽 끝 */
 .game-now{display:flex;align-items:center;justify-content:center;gap:var(--ds-space-8);min-height:40px}
 .game-now .draw-say{font-size:var(--ds-type-strong);font-weight:var(--ds-weight-strong);color:var(--ds-text)}
 .game-now .draw-say.is-big{font-size:var(--ds-type-section);line-height:var(--ds-line-title)}
@@ -20,10 +21,14 @@
 .gm-shade{fill:var(--ds-palette-board-600);opacity:.35}
 .gm-stone.is-ghost{opacity:.45}
 .gm-stone.is-ghost .gm-shade{display:none}
-.gm-stone.is-new>circle{animation:gm-put .16s ease-out}
-@keyframes gm-put{from{transform:scale(1.25);opacity:.3}}
+.gm-stone.is-new>circle{animation:gm-put .22s cubic-bezier(.3,1.5,.5,1)}
+@keyframes gm-put{from{transform:scale(1.5);opacity:.2}}
+.gm-stone.is-win>circle{animation:gm-hop .5s .35s ease-in-out 2}
+@keyframes gm-hop{50%{transform:scale(1.12)}}
 .gm-last{fill:var(--ds-palette-accent-500)}
-.gm-win{fill:none;stroke:var(--ds-palette-accent-500);stroke-width:.16;stroke-linecap:round}
+.gm-win{fill:none;stroke:var(--ds-palette-accent-500);stroke-width:.16;stroke-linecap:round;stroke-dasharray:1;animation:gm-draw .4s ease-out}
+@keyframes gm-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.gm-warn{fill:none;stroke:var(--ds-palette-red-600);stroke-width:.08;stroke-dasharray:.16 .1}
 .gm-hint{fill:none;stroke:var(--ds-palette-accent-500);stroke-width:.1}
 .gm-cross{fill:none;stroke:var(--ds-palette-brand-600);stroke-width:.06;opacity:.5}
 .gm-ban{fill:none;stroke:var(--ds-palette-red-600);stroke-width:.07;stroke-linecap:round}
@@ -32,6 +37,11 @@
 .gm-no.is-2{fill:var(--ds-palette-gray-900)}
 .game-acts{display:flex;justify-content:center;gap:var(--ds-space-8)}
 .game-acts [hidden]{display:none}
+.game-acts.is-look{flex-wrap:wrap}
+.gm-rec dl{display:grid;margin:0}
+.gm-rec dl>div{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:var(--ds-space-8);padding-block:var(--ds-space-4);font-size:var(--ds-type-small);line-height:var(--ds-line-ui);color:var(--ds-text-mute)}
+.gm-rec dl>.is-now{color:var(--ds-text);font-weight:var(--ds-weight-strong)}
+.gm-rec dd{margin:0;font-variant-numeric:tabular-nums}
 .game-read{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .game-bot{display:grid;gap:var(--ds-gap-field)}
 .game-side{display:grid;gap:var(--ds-gap-field);padding-top:var(--ds-space-48)}
@@ -45,10 +55,14 @@
   .game-bot{display:contents}
 }
 @media (max-width:767px){
+  .game>.sound-btn{margin-bottom:var(--ds-space-16)}
   .game{gap:var(--ds-gap-field)}
   .game-main{gap:var(--ds-space-12);max-width:none}
   .game-board{margin-inline:calc(var(--ds-space-8)*-1)}
   .game-acts .ds-button{flex:1;padding-inline:var(--ds-space-8);white-space:nowrap}
+  .game-acts.is-look .ds-button{flex:1 1 30%}
+  .game-acts:has([data-up]:not([hidden])){flex-wrap:wrap}
+  .game-acts [data-up]{flex:1 0 100%}
   .game-side{grid-template-columns:minmax(0,1fr)}
 }
-@media (prefers-reduced-motion:reduce){.gm-stone.is-new>circle{animation:none}}
+@media (prefers-reduced-motion:reduce){.gm-stone:is(.is-new,.is-win)>circle,.gm-win{animation:none}}
