@@ -2,7 +2,7 @@
 // 사용법: 그날 만들 것을 다 공개하고 site-check가 "문제 없음"인 뒤 `node skills/indexnow.mjs`. 하루에 한 번만, 내용이 바뀐 쪽만 보낸다.
 // 보내는 것은 공개된 주소뿐이다. 보낸 기록은 records/indexnow.json
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), site = path.join(root, 'projects/02-calculator-site/site'), log = path.join(root, 'records/indexnow.json');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), site = path.join(root, 'toolpang/site'), log = path.join(root, 'records/indexnow.json');
 const HOST = 'tool.pangpang.me', key = fs.readdirSync(site).map(f => /^([0-9a-f]{32})\.txt$/.exec(f)?.[1]).find(Boolean);
 // 기록할 곳이 없으면(따로 둔 작업본) 보내지 않는다. 기록이 없으면 모든 쪽을 또 보내게 된다
 if (!fs.existsSync(path.dirname(log))) { console.error('records 폴더가 없어요. 본 작업 폴더에서 돌리세요.'); process.exit(1); }

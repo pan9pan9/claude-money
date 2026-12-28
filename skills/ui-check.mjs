@@ -8,7 +8,7 @@ import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const SITE = fileURLToPath(new URL('../projects/02-calculator-site/site/', import.meta.url));
+const SITE = fileURLToPath(new URL('../toolpang/site/', import.meta.url));
 const arg = name => { const i = process.argv.indexOf('--' + name); return i < 0 ? '' : process.argv[i + 1]; };
 const SHOTS = arg('shots'), ONLY = arg('only').split(',').filter(Boolean);
 const WIDTHS = (arg('widths') || '320,375,600,768,900,1024,1440').split(',').map(Number);
