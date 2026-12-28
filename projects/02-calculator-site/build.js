@@ -127,7 +127,7 @@ const ART = {
   cut: 'scan_person',
   video: 'video',
   mp3: 'headphones',
-  trim: 'fast_forward_circle',
+  trim: 'options',
   screen: 'phone_laptop',
   join: 'board',
   sound: 'data_bar_vertical_ascending',
