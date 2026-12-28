@@ -82,7 +82,7 @@
   const signed = (it, L) => !!it.lib && it.lib.context.enumerateIndirectObjects().some(([, o]) => o instanceof L.PDFDict && o.get(L.PDFName.of('ByteRange')));
 
   P.compress = () => {
-    let items = [], busy = false; const errs = [];
+    let items = [], busy = false, again = false, timer; const errs = [];
     const status = t => { $('status').textContent = t; }, clear = () => { items.forEach(i => { i.out = null; }); $('done').hidden = true; };
     const total = f => items.reduce((a, i) => a + f(i), 0);
     function paint() {
@@ -90,11 +90,11 @@
         const li = $('row').content.firstElementChild.cloneNode(true), b = li.querySelector('button');
         li.querySelector('.file-pic').append(it.thumb); li.querySelector('strong').textContent = it.name;
         li.querySelector('.file-info').textContent = it.pages + '쪽 · ' + P.size(it.bytes) + (it.out ? ' → ' + P.size(it.out.size) : '') + (it.sig ? ' · 전자서명 있음' : '');
-        b.setAttribute('aria-label', it.name + ' 빼기'); b.disabled = busy; b.addEventListener('click', () => { if (busy) return; items.splice(i, 1)[0].doc.destroy(); clear(); paint(); });
+        b.setAttribute('aria-label', it.name + ' 빼기'); b.disabled = busy; b.addEventListener('click', () => { if (busy) return; items.splice(i, 1)[0].doc.destroy(); clear(); paint(); work(); });
         return li;
       }));
       $('sum').textContent = items.length ? `파일 ${items.length}개 · ${P.size(total(i => i.bytes))}` : '파일을 넣어 주세요';
-      $('go').disabled = busy || !items.length; $('errs').replaceChildren(...errs.map(banner)); $('want').hidden = $('level').value !== 'limit';
+      $('errs').replaceChildren(...errs.map(banner)); $('want').hidden = $('level').value !== 'limit';
     }
     drop(async files => {
       if (busy || !files.length) return;
@@ -105,16 +105,19 @@
         paint();
       }
       if (items.some(i => i.sig)) errs.push('전자서명이 있는 PDF는 줄이면 서명이 깨져요. 원본을 내야 하는 곳에는 원본을 내세요.');
-      busy = false; status(''); paint();
+      busy = false; status(''); paint(); work();
     });
-    ['level', 'mb'].forEach(i => $(i).addEventListener('input', () => { if (!busy) { clear(); paint(); } }));
-    $('go').addEventListener('click', async () => {
+    const later = () => { $('want').hidden = $('level').value !== 'limit'; clearTimeout(timer); timer = setTimeout(work, 500); };
+    ['level', 'mb'].forEach(i => $(i).addEventListener('input', later)); document.querySelectorAll('[data-for=mb]').forEach(b => b.addEventListener('click', later));
+    async function work() {
+      if (busy) { again = true; return; } if (!items.length) return; again = false;
       const level = $('level').value, mb = Number($('mb').value), limit = level === 'limit' ? mb * 1e6 : 0;
-      if (level === 'limit' && !(mb > 0)) { status('용량을 숫자로 넣어 주세요.'); return; }
+      if (level === 'limit' && !(mb > 0)) { clear(); paint(); status('용량을 숫자로 넣어 주세요.'); return; }
       busy = true; clear(); paint();
       let flat = 0, over = 0, same = 0;
       try {
         for (const [i, it] of items.entries()) {
+          if (again) break;
           const tag = items.length > 1 ? `${i + 1}/${items.length}번째 파일, ` : ''; let best = new Blob([it.data], { type: 'application/pdf' });
           if (it.lib && !(limit && best.size <= limit)) for (const s of LEVEL[level]) {
             const r = await shrink(it.data, s, (a, b) => status(`${tag}사진 줄이는 중 ${a}/${b}`)); if (r.size < best.size) best = r;
@@ -124,13 +127,14 @@
           if (limit && best.size > limit) over++; if (best.size === it.data.length) same++;
           it.out = best; paint();
         }
+        if (again) { busy = false; return work(); }
         const a = total(x => x.bytes), b = total(x => x.out.size), cut = Math.round((1 - b / a) * 100);
         $('out').textContent = P.size(b); $('detail').textContent = cut > 0 ? `${P.size(a)}에서 ${cut}% 줄었어요` : limit ? '이미 정한 용량보다 작아요' : '이미 작은 파일이라 더 줄지 않았어요';
         const notes = [over && `${over}개 파일은 ${mb}MB 아래로 줄이지 못했어요. PDF 나누기로 쪽을 나눠 보세요.`, flat && `${flat}개 파일은 쪽을 그림으로 바꿔 줄였어요. 글자를 선택하거나 검색할 수 없어요.`].filter(Boolean);
         $('note').hidden = !notes.length; $('note').firstElementChild.textContent = notes.join(' '); $('get').textContent = items.length > 1 ? '모두 저장하기 (ZIP)' : '저장하기'; $('done').hidden = false; status('');
       } catch (e) { console.error(e); clear(); status('줄이지 못했어요. 파일을 하나씩 넣어 다시 해 주세요.'); }
-      busy = false; paint();
-    });
+      busy = false; paint(); if (again) work();
+    }
     $('get').addEventListener('click', async () => {
       const outs = items.map(i => i.out); if (!outs.length || outs.includes(null)) return;
       if (items.length === 1) return save(outs[0], stem(items[0].name) + '_줄임.pdf');

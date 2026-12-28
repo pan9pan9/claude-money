@@ -16,7 +16,9 @@
   const seconds = t => { t = t.trim(); if (!/^\d+(:\d{1,2}){0,2}(\.\d+)?$/.test(t)) return null; return t.split(':').reduce((a, v) => a * 60 + Number(v), 0); };
   // 자를 곳. 비우면 처음과 끝이다
   function span(from, to, sec) { const a = from.trim() ? seconds(from) : 0, b = to.trim() ? seconds(to) : sec; if (a === null || b === null) return { bad: '시간은 1:30처럼 분:초로 적어 주세요.' }; if (a >= sec) return { bad: `시작이 파일 길이(${clock(sec)})보다 뒤예요.` }; if (b <= a) return { bad: '끝이 시작보다 뒤여야 해요.' }; return { a, b: Math.min(b, sec), cut: a > 0 || b < sec - .05 }; }
-  const api = { plan, clock, seconds, span };
+  // 처음 고를 목표 용량(MB). 넣은 파일보다 충분히 작은 것 중 가장 큰 것, 없으면 절반
+  const target = bytes => [100, 50, 25, 10].find(m => m * 1.3e6 <= bytes) || Math.max(1, Math.round(bytes / 2e6));
+  const api = { target, plan, clock, seconds, span };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   const CDN = 'https://cdn.jsdelivr.net/npm/', I = root.Papers.inside, { size, safeName, unique, zip } = root.Papers, $ = id => document.getElementById(id), Say = I.Say;
@@ -59,6 +61,8 @@
         stop = null; it.on = false; info(it); it.li.querySelector('.media-bar').hidden = true;
       }
       bar.removeEventListener('click', off); wake?.release().catch(() => {}); busy = false; say(halt ? '멈췄어요.' : ''); paint();
+      // 다 되면 바로 저장한다. 하나라도 안 된 것이 있으면 무엇이 됐는지 보고 저장하게 둔다
+      if (!halt && items.length && items.every(i => i.out)) $(items.length > 1 ? 'all' : 'get').click();
     });
     $('get').addEventListener('click', () => { const o = items[0].out; I.save(o.blob, o.name); });
     $('all').addEventListener('click', async () => { const ok = items.filter(i => i.out), n = ok.reduce((a, i) => a + i.out.blob.size, 0); if (n > 1.5e9) { say('합쳐서 1.5GB가 넘어요. 하나씩 저장해 주세요.'); return; } say('묶는 중'); try { const files = []; for (const i of ok) files.push({ name: i.out.name, bytes: new Uint8Array(await i.out.blob.arrayBuffer()) }); I.save(new Blob(zip(files), { type: 'application/zip' }), '도구팡.zip'); say(''); } catch (e) { say('묶지 못했어요. 하나씩 저장해 주세요.'); } });
@@ -73,7 +77,11 @@
 
   api.shrink = () => {
     const goal = () => { const s = $('mb').value; return s === '' || !(Number(s) >= 1) || Number(s) > 1500 ? 0 : Number(s) * 1e6; };
-    const q = queue({ need: 'video', tail: () => '_줄임', look: it => `${size(it.file.size)} · ${clock(it.sec)} · ${it.w} × ${it.h}`, run: async (it, tell, stop) => {
+    // 목표를 직접 고르기 전에는 넣은 파일에 맞춰 둔다. 그대로 눌러도 줄어들게 한다
+    let mine = false, auto = false, seen = 0;
+    const suit = items => { if (mine || !items.length || items.length === seen) return; seen = items.length; const v = String(target(Math.max(...items.map(i => i.file.size)))); if ($('mb').value === v) return; auto = true; $('mb').value = v; $('mb').dispatchEvent(new Event('input', { bubbles: true })); auto = false; };
+    $('mb').addEventListener('input', () => { if (!auto) mine = true; }); document.querySelectorAll('[data-for=mb]').forEach(b => b.addEventListener('click', () => { mine = true; }));
+    const q = queue({ need: 'video', ready: (items, busy) => { if (!busy) suit(items); }, tail: () => '_줄임', look: it => `${size(it.file.size)} · ${clock(it.sec)} · ${it.w} × ${it.h}`, run: async (it, tell, stop) => {
       const M = await bunny(), bytes = goal(), s = part(it), sec = s.b - s.a; if (!bytes) throw new Say('목표 용량을 1~1500MB로 넣어 주세요.');
       if (!s.cut && it.file.size <= bytes) throw new Say(`이미 ${size(it.file.size)}라 더 줄이지 않아도 돼요.`); if (typeof VideoEncoder === 'undefined') throw new Say('이 브라우저는 동영상을 다시 만들지 못해요. 크롬이나 엣지, 최신 사파리에서 열어 주세요.');
       if (!await it.v.canDecode()) throw new Say('이 브라우저가 못 읽는 영상이에요. 크롬이나 엣지에서 다시 해 보세요.');
@@ -108,7 +116,7 @@
         buf = can ? await convert(M, { input: it.input, format, span: s, keep: it.a, video: { discard: true }, audio: { codec, numberOfChannels: Math.min(2, await it.a.getNumberOfChannels()), forceTranscode: true, ...(way === 'mp3' ? { quality: new M.Quality({ bitrate: rate }) } : {}) } }, tell, stop) : await byWeb(M, it, s, format, codec, way === 'mp3' ? rate : 0, tell);
       }
       const blob = new Blob([buf], { type }); return { blob, ext, say: `${ext.slice(1).toUpperCase()} · ${size(blob.size)} · ${clock(s.b - s.a)}` };
-    }, ready: () => { $('rate-box').hidden = $('kind').value !== 'mp3'; } });
+    }, ready: () => { const k = $('kind').value; $('rate-box').hidden = k !== 'mp3'; $('go').textContent = { mp3: 'MP3로 저장', wav: 'WAV로 저장', same: '소리만 저장' }[k]; } });
     ['kind', 'rate'].forEach(k => $(k).addEventListener('input', q.stale));
   };
   root.Media = api;

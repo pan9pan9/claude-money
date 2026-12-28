@@ -202,8 +202,9 @@
   api.merge = () => {
     let items = [], busy = false, made = null, dragged = null;
     const errors = [];
-    const stale = () => { made = null; $('done').hidden = true; };
+    const stale = () => { made = null; $('done').hidden = true; $('go').hidden = false; }, apart = () => $('one') && !$('one').checked && items.length > 1;
     const status = t => { $('status').textContent = t; };
+    const label = () => { const v = $('limit').value; $('go').textContent = !$('one') && items.length > 1 ? '합쳐서 저장' : apart() ? `PDF ${items.length}개로 저장` : 'PDF로 저장'; $('opt-say').textContent = (v === '0' ? '용량 제한' : v === 'own' ? '용량 직접 정함' : v + 'MB 아래로 맞춤') + '·파일 이름'; if ($('one')) $('opt-say').textContent = '한 파일로 합치기·' + $('opt-say').textContent; };
     async function thumb(it) {
       const c = it.photo ? await (async () => { const b = await createImageBitmap(it.master), r = draw(b, 240, it.rot); b.close(); return r; })()
         : await (async () => { const p = await it.doc.getPage(1), v = p.getViewport({ scale: 1 }); return pageCanvas(it.doc, 1, 240 / Math.max(v.width, v.height), it.rot); })();
@@ -223,7 +224,7 @@
         li.addEventListener('dragend', () => { dragged = null; });
         return li;
       }));
-      $('go').disabled = busy || !items.length;
+      $('go').disabled = busy || !items.length; label();
       const pages = items.reduce((a, b) => a + b.pages, 0);
       $('sum').textContent = items.length ? `파일 ${items.length}개 · ${pages}쪽` : '파일을 넣어 주세요';
       $('errs').replaceChildren(...errors.map(t => { const d = document.createElement('div'), p = document.createElement('p'); d.className = 'ds-banner'; p.className = 'ds-banner__message'; p.textContent = t; d.append(p); return d; }));
@@ -253,24 +254,28 @@
       }
       busy = false; status(''); paint();
     });
-    $('limit').addEventListener('input', () => { $('own').hidden = $('limit').value !== 'own'; stale(); });
+    $('limit').addEventListener('input', () => { $('own').hidden = $('limit').value !== 'own'; stale(); label(); }); $('one')?.addEventListener('input', () => { stale(); label(); });
     $('mb').addEventListener('input', stale);
     $('go').addEventListener('click', async () => {
       const v = $('limit').value, mb = v === 'own' ? Number($('mb').value) : Number(v);
       if (v === 'own' && !(mb > 0 && mb <= 500)) { status('용량 제한을 0보다 크게 넣어 주세요.'); return; }
       busy = true; stale(); paint(); let t = 0; status('PDF 만드는 중');
       try {
-        made = await build(items, mb * 1e6, () => { status('PDF 만드는 중' + '.'.repeat(++t % 4)); });
-        const before = items.reduce((a, b) => a + b.bytes, 0), over = mb && made.blob.size > mb * 1e6;
+        const tell = () => { status('PDF 만드는 중' + '.'.repeat(++t % 4)); }, before = items.reduce((a, b) => a + b.bytes, 0); let over = false;
+        if (apart()) {
+          const name = unique(), files = []; let pages = 0, flat = false;
+          for (const it of items) { const r = await build([it], mb * 1e6, tell); pages += r.pages; flat ||= r.flat; over ||= !!mb && r.blob.size > mb * 1e6; files.push({ name: name(stem(it.name), '.pdf'), bytes: new Uint8Array(await r.blob.arrayBuffer()) }); }
+          made = { blob: new Blob(zip(files), { type: 'application/zip' }), pages, flat, zip: true };
+        } else { made = await build(items, mb * 1e6, tell); over = mb && made.blob.size > mb * 1e6; }
         $('out').textContent = size(made.blob.size);
-        $('detail').textContent = `${made.pages}쪽 · 원래 ${size(before)}`;
+        $('detail').textContent = `${made.zip ? `PDF ${items.length}개를 ZIP으로 묶음 · ` : ''}${made.pages}쪽 · 원래 ${size(before)}`;
         $('note').hidden = !(over || made.flat);
         $('note').firstElementChild.textContent = over ? `${mb}MB보다 작게 줄이지 못했어요. 파일을 나눠서 만들어 주세요.` : '일부 PDF 쪽을 그림으로 바꿨어요. 그 쪽은 글자를 선택하거나 검색할 수 없으니 작은 글자가 잘 보이는지 확인하세요.';
-        $('done').hidden = false; status('');
-      } catch (e) { made = null; status('PDF를 만들지 못했어요. 파일 수를 줄여 다시 해 주세요.'); }
+        $('done').hidden = false; $('go').hidden = true; status(''); $('get').click();
+      } catch (e) { stale(); status('PDF를 만들지 못했어요. 파일 수를 줄여 다시 해 주세요.'); }
       busy = false; paint();
     });
-    $('get').addEventListener('click', () => { if (made) save(made.blob, safeName($('name').value, items.length === 1 ? safeName(items[0].name.replace(/\.[^.]+$/, ''), '제출서류') : '제출서류') + '.pdf'); });
+    $('get').addEventListener('click', () => { if (made?.zip) return save(made.blob, safeName($('name').value, 'PDF 변환') + '.zip'); if (made) save(made.blob, safeName($('name').value, items.length === 1 ? safeName(items[0].name.replace(/\.[^.]+$/, ''), '제출서류') : '제출서류') + '.pdf'); });
     paint();
   };
 
@@ -287,7 +292,7 @@
   api.images = () => {
     let items = [], busy = false, made = [];
     const status = t => { $('status').textContent = t; }, errs = [];
-    const clear = () => { made.forEach(m => URL.revokeObjectURL(m.url)); made = []; $('shots').replaceChildren(); $('done').hidden = true; };
+    const clear = () => { made.forEach(m => URL.revokeObjectURL(m.url)); made = []; $('shots').replaceChildren(); $('done').hidden = true; $('go').hidden = false; $('go').textContent = $('type').value === 'png' ? 'PNG로 저장' : 'JPG로 저장'; };
     function paint() {
       $('list').replaceChildren(...items.map((it, i) => {
         const li = $('row').content.firstElementChild.cloneNode(true), b = li.querySelector('button');
@@ -328,7 +333,7 @@
           const pic = el('span', 'page-pic'); pic.append(img); li.append(pic, el('span', 'page-no', `${n}쪽 · ${w}×${h}`), b); $('shots').append(li);
         }
         $('out').textContent = made.length + '장'; $('detail').textContent = '모두 ' + size(made.reduce((a, m) => a + m.blob.size, 0));
-        $('get').textContent = made.length > 1 ? '모두 저장하기 (ZIP)' : '저장하기'; $('done').hidden = !made.length; status(made.length ? '' : '그 번호의 쪽이 없어요.');
+        $('done').hidden = !made.length; $('go').hidden = !!made.length; status(made.length ? '' : '그 번호의 쪽이 없어요.'); if (made.length) $('get').click();
       } catch (e) { clear(); status('그림으로 바꾸지 못했어요. 쪽 번호를 나눠서 다시 해 주세요.'); }
       busy = false; paint();
     });
@@ -381,12 +386,13 @@
       return li;
     }
     const layout = () => $('grid').replaceChildren(...pages.map(p => p.li));
-    const needs = () => ['keep', 'drop'].includes($('how').value);
+    const hows = [...document.querySelectorAll('[data-how]')], moved = () => pages.some((p, i) => p.n !== i + 1 || p.rot);
     function mark() {
       pages.forEach((p, i) => { p.li.classList.toggle('is-picked', picked.has(p)); p.li.querySelector('.page-pick').setAttribute('aria-pressed', picked.has(p)); p.li.querySelector('[data-do=up]').disabled = !i; p.li.querySelector('[data-do=down]').disabled = i === pages.length - 1; });
-      $('which').hidden = !needs(); $('each').hidden = $('how').value !== 'every';
-      $('sum').textContent = !it ? '파일을 넣어 주세요' : !needs() ? `${pages.length}쪽` : picked.size ? `${pages.length}쪽 중 ${picked.size}쪽 고름` : $('how').value === 'keep' ? '남길 쪽을 눌러 고르세요' : '지울 쪽을 눌러 고르세요';
-      $('go').disabled = busy || !it || (needs() && !picked.size);
+      $('sum').textContent = !it ? '파일을 넣어 주세요' : picked.size ? `${pages.length}쪽 중 ${picked.size}쪽 고름` : '쪽을 눌러 고르세요';
+      // 지금 할 수 있는 일만 켜고, 그 가운데 하나만 남색으로 둔다
+      const turned = moved(), main = picked.size ? 'keep' : turned ? 'all' : 'each';
+      hows.forEach(b => { const h = b.dataset.how, need = h === 'keep' || h === 'drop'; b.disabled = busy || !it || need && !picked.size || h === 'drop' && picked.size === pages.length; b.hidden = h === 'all' && !turned; if (h !== 'every') { b.classList.toggle('ds-button--primary', h === main); b.classList.toggle('ds-button--secondary', h !== main); } });
     }
     drop(async files => {
       if (busy || !files.length) return;
@@ -399,9 +405,9 @@
       busy = false; status(''); mark();
     });
     $('pages').addEventListener('input', () => { const r = range($('pages').value, pages.length); stale(); status(r || !it ? '' : `쪽 번호를 1-3, 5처럼 넣어 주세요. ${pages.length}쪽까지 있어요.`); picked = new Set(r ? pages.filter(p => r.includes(p.n)) : []); mark(); });
-    ['how', 'n'].forEach(id => $(id).addEventListener('input', () => { stale(); mark(); }));
-    $('go').addEventListener('click', async () => {
-      const how = $('how').value, step = how === 'each' ? 1 : Number($('n').value), base = stem(it.name);
+    $('n').addEventListener('input', () => { stale(); mark(); });
+    hows.forEach(b => b.addEventListener('click', async () => {
+      const how = b.dataset.how, step = how === 'each' ? 1 : Number($('n').value), base = stem(it.name);
       if (how === 'every' && !(Number.isInteger(step) && step > 0)) { status('몇 쪽마다 나눌지 1보다 크게 넣어 주세요.'); return; }
       const chosen = how === 'keep' ? pages.filter(p => picked.has(p)) : how === 'drop' ? pages.filter(p => !picked.has(p)) : pages;
       if (!chosen.length) { status('남는 쪽이 없어요. 지울 쪽을 줄여 주세요.'); return; }
@@ -412,10 +418,10 @@
         made = files.length > 1 ? { blob: new Blob(zip(files), { type: 'application/zip' }), name: base + '_나눔.zip' } : { blob: new Blob([files[0].bytes], { type: 'application/pdf' }), name: files[0].name };
         $('out').textContent = files.length > 1 ? `파일 ${files.length}개` : `${chosen.length}쪽`; $('detail').textContent = size(made.blob.size) + (files.length > 1 ? ' · ZIP으로 묶음' : '');
         $('note').hidden = !!it.lib; $('note').firstElementChild.textContent = '이 PDF는 쪽을 그림으로 바꿨어요. 글자를 선택하거나 검색할 수 없어요.';
-        $('done').hidden = false; status('');
+        $('done').hidden = false; status(''); $('get').click();
       } catch (e) { made = null; status('PDF를 만들지 못했어요. 다른 파일로 다시 해 주세요.'); }
       busy = false; mark();
-    });
+    }));
     $('get').addEventListener('click', () => { if (made) save(made.blob, made.name); });
     mark();
   };

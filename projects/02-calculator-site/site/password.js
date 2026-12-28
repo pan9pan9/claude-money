@@ -60,7 +60,7 @@
   }
 
   P.password = () => {
-    let items = [], busy = false, chosen = false; const errs = [];
+    let items = [], busy = false, chosen = false, kept = false; const errs = [];
     const status = t => { $('status').textContent = t; }, how = () => $('how').value;
     const fits = it => how() === 'lock' ? it.state === 'open' : it.state !== 'open';
     const NOTE = { unlock: { open: '비밀번호 없음', locked: '비밀번호 걸림', limited: '인쇄·복사 제한 걸림' }, lock: { open: '비밀번호 없음', locked: '이미 비밀번호가 있음', limited: '이미 제한이 걸림' } };
@@ -75,21 +75,21 @@
         return li;
       }));
       $('sum').textContent = items.length ? `파일 ${items.length}개` : '파일을 넣어 주세요'; $('l-pw').textContent = on ? '새 비밀번호' : left.length && left.every(i => i.state === 'limited') ? '제한을 건 비밀번호' : '비밀번호';
-      $('go').textContent = on ? '비밀번호 걸기' : ready.length && left.length ? `남은 ${left.length}개 풀기` : '비밀번호 풀기'; $('go').hidden = !!ready.length && !left.length; $('go').disabled = busy || !left.length;
+      $('go').textContent = on ? '비밀번호 걸어서 저장' : ready.length && left.length ? `남은 ${left.length}개 풀기` : '비밀번호 풀어서 저장'; $('go').hidden = !!ready.length && !left.length; $('go').disabled = busy || !left.length;
       const limited = !on && left.some(i => i.state === 'limited'); $('limit').hidden = !limited;
       $('errs').replaceChildren(...errs.map(banner)); $('done').hidden = busy || !ready.length;
       if (ready.length) {
         $('out').textContent = `파일 ${ready.length}개`; $('detail').textContent = on ? '이 비밀번호를 넣어야 열려요. 잊으면 아무도 풀 수 없어요.' : '이제 비밀번호 없이 열려요.';
         const notes = [ready.some(i => i.keep) && '인쇄·복사 제한이 함께 걸린 파일이 있어요. 여는 비밀번호만 빼고 제한은 그대로 두었어요.', ready.some(i => i.signed) && '전자서명이 있는 PDF는 비밀번호를 걸면 서명 확인이 깨져요. 원본도 함께 보관하세요.'].filter(Boolean);
-        $('note').hidden = !notes.length; $('note').firstElementChild.textContent = notes.join(' '); $('get').textContent = ready.length > 1 ? '모두 저장하기 (ZIP)' : '저장하기';
+        $('note').hidden = !notes.length; $('note').firstElementChild.textContent = notes.join(' '); $('get').classList.toggle('ds-button--primary', !kept); $('get').classList.toggle('ds-button--secondary', kept); $('get').textContent = kept ? '다시 저장하기' : ready.length > 1 ? '모두 저장하기 (ZIP)' : '저장하기';
       }
     }
     const blob = it => new Blob([it.out], { type: 'application/pdf' }), nameOf = it => stem(it.name) + (how() === 'lock' ? '_잠금' : '_해제') + '.pdf';
     const show = () => { $('pw').type = $('see').checked ? 'text' : 'password'; };
-    const clear = () => items.forEach(i => { i.out = null; i.wrong = false; i.keep = false; });
+    const clear = () => { kept = false; items.forEach(i => { i.out = null; i.wrong = false; i.keep = false; }); };
     const turn = v => { if (how() === v) return; $('how').value = v; $('how').dispatchEvent(new Event('input', { bubbles: true })); };
     drop(async files => {
-      if (busy || !files.length) return; busy = true; errs.length = 0; paint();
+      if (busy || !files.length) return; busy = true; kept = false; errs.length = 0; paint();
       for (const f of files) { status('파일 여는 중'); try { items.push({ file: f, name: f.name, ...await look(f) }); } catch (e) { errs.push(f.name + ': ' + (e instanceof Say ? e.message : '파일을 열지 못했어요. 다른 파일로 다시 해 주세요.')); } paint(); }
       busy = false; status('');
       // 넣은 파일에 맞는 일을 먼저 골라 둔다. 직접 고른 뒤에는 바꾸지 않는다
@@ -112,6 +112,8 @@
         paint();
       }
       busy = false; status(miss ? miss === todo.length ? '비밀번호가 맞지 않아요. 대문자와 한/영을 확인해 주세요.' : `${miss}개는 비밀번호가 달라요. 다른 비밀번호를 넣고 다시 눌러 주세요.` : ''); paint(); if (miss) $('pw').select();
+      // 넣은 파일이 모두 되면 바로 저장한다
+      else if (!errs.length && items.some(i => i.out)) { $('get').click(); kept = true; paint(); }
     });
     $('get').addEventListener('click', () => {
       const ready = items.filter(i => i.out && fits(i)); if (!ready.length) return; if (ready.length === 1) return save(blob(ready[0]), nameOf(ready[0]));
