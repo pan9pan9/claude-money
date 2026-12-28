@@ -43,29 +43,31 @@
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   const { bitmap, kind, head, canvas, free } = root.Papers.inside, $ = id => document.getElementById(id), K = 3;
-  // done(그림, 'sign' | 'stamp'). 옆으로 긴 그림은 서명, 아니면 도장으로 본다. 그림은 바탕이 투명하고 둘레를 잘라 낸 canvas
-  api.mount = done => {
-    const box = $('signer'), pad = $('pad'), pen = pad.getContext('2d', { willReadFrequently: true }), proof = $('proof'); let mode = 'draw', any = false, last = null, ink = [], src = null, art = null;
-    const ready = () => { $('sign-ok').disabled = mode === 'draw' ? !any : !art; $('sign-redo').hidden = mode === 'draw' ? !any : !src; $('sign-redo').textContent = mode === 'draw' ? '다시 그리기' : '다른 사진'; $('sign-draw').classList.toggle('is-used', any); };
-    const wipe = () => { const r = pad.getBoundingClientRect(); pad.width = r.width * K; pad.height = r.height * K; any = false; ink = []; ready(); };
-    function turn(m) { mode = m; box.querySelectorAll('[data-sign]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sign === m)); $('sign-draw').hidden = m !== 'draw'; $('sign-photo').hidden = m !== 'photo'; if (m === 'draw' && !any) wipe(); ready(); }
-    function trim(c) {
-      const x = c.getContext('2d', { willReadFrequently: true }), b = bounds(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height); if (!b) return null;
-      const m = 4, o = canvas(b.w + m * 2, b.h + m * 2); o.getContext('2d').drawImage(c, m - b.x, m - b.y); return o;
-    }
-
-    // ---- 그리기. 빨리 그으면 가늘고 천천히 그으면 굵다 ----
+  function trim(c) {
+    const x = c.getContext('2d', { willReadFrequently: true }), b = bounds(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height); if (!b) return null;
+    const m = 4, o = canvas(b.w + m * 2, b.h + m * 2); o.getContext('2d').drawImage(c, m - b.x, m - b.y); return o;
+  }
+  // 그리는 판. 빨리 그으면 가늘고 천천히 그으면 굵다. 돌려주는 것: { any, wipe, undo, write(가장 가는 굵기의 기준), paint(색) }
+  api.pad = (pad, changed) => {
+    const pen = pad.getContext('2d', { willReadFrequently: true }); let last = null, ink = [], color = '#111';
     // 획은 따로 적어 둔다. 문서에 작게 넣어도 펜으로 쓴 굵기가 되게 다시 그린다
-    const line = (x, [ax, ay, bx, by, cx, cy, size], k = 1) => { x.strokeStyle = '#111'; x.lineWidth = size * k; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo(bx, by, cx, cy); x.stroke(); };
-    const stroke = s => { ink.push(s); line(pen, s); };
-    function write() {
-      const b = bounds(pen.getImageData(0, 0, pad.width, pad.height).data, pad.width, pad.height); if (!b) return null;
-      const want = Math.max(b.w / 90, b.h / 30) * 1.35, mean = ink.reduce((s, i) => s + i[6], 0) / ink.length, k = Math.max(1, want / mean), m = Math.ceil(14 * k), c = canvas(b.w + m * 2, b.h + m * 2), x = c.getContext('2d', { willReadFrequently: true });
-      x.translate(m - b.x, m - b.y); ink.forEach(s => line(x, s, k)); const o = trim(c); free(c); return o;
-    }
+    const line = (x, [ax, ay, bx, by, cx, cy, size], k = 1) => { x.strokeStyle = color; x.lineWidth = size * k; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo(bx, by, cx, cy); x.stroke(); };
+    const stroke = s => { ink.push(s); line(pen, s); }, again = () => { pen.clearRect(0, 0, pad.width, pad.height); ink.forEach(s => line(pen, s)); };
+    const o = {
+      any: false,
+      wipe() { const r = pad.getBoundingClientRect(); pad.width = r.width * K; pad.height = r.height * K; o.any = false; ink = []; changed(); },
+      // 손을 뗀 곳까지 한 획을 되돌린다
+      undo() { ink.pop(); while (ink.length && !ink.at(-1)[7]) ink.pop(); o.any = !!ink.length; again(); changed(); },
+      paint(c) { color = c; again(); },
+      write() {
+        const b = bounds(pen.getImageData(0, 0, pad.width, pad.height).data, pad.width, pad.height); if (!b) return null;
+        const want = Math.max(b.w / 90, b.h / 30) * 1.35, mean = ink.reduce((s, i) => s + i[6], 0) / ink.length, k = Math.max(1, want / mean), m = Math.ceil(14 * k), c = canvas(b.w + m * 2, b.h + m * 2), x = c.getContext('2d', { willReadFrequently: true });
+        x.translate(m - b.x, m - b.y); ink.forEach(s => line(x, s, k)); const out = trim(c); free(c); return out;
+      },
+    };
     const spot = e => { const r = pad.getBoundingClientRect(); return { x: (e.clientX - r.left) * K, y: (e.clientY - r.top) * K, t: e.timeStamp, p: e.pointerType === 'pen' ? e.pressure : 0 }; };
     pad.addEventListener('pointerdown', e => {
-      if (e.button) return; e.preventDefault(); pad.setPointerCapture(e.pointerId); last = { ...spot(e), size: 8 }; last.mx = last.x; last.my = last.y; stroke([last.x, last.y, last.x, last.y, last.x + .1, last.y, 8]); any = true; ready();
+      if (e.button) return; e.preventDefault(); pad.setPointerCapture(e.pointerId); last = { ...spot(e), size: 8 }; last.mx = last.x; last.my = last.y; stroke([last.x, last.y, last.x, last.y, last.x + .1, last.y, 8]); o.any = true; changed();
     });
     pad.addEventListener('pointermove', e => {
       if (!last) return;
@@ -75,7 +77,16 @@
         stroke([last.mx, last.my, last.x, last.y, mx, my, size]); last = { ...p, size, mx, my };
       }
     });
-    ['pointerup', 'pointercancel'].forEach(t => pad.addEventListener(t, () => { if (last) stroke([last.mx, last.my, last.x, last.y, last.x, last.y, last.size]); last = null; }));
+    ['pointerup', 'pointercancel'].forEach(t => pad.addEventListener(t, () => { if (last) { stroke([last.mx, last.my, last.x, last.y, last.x, last.y, last.size, true]); last = null; changed(true); } }));
+    return o;
+  };
+  api.trim = trim;
+
+  // done(그림, 'sign' | 'stamp'). 옆으로 긴 그림은 서명, 아니면 도장으로 본다. 그림은 바탕이 투명하고 둘레를 잘라 낸 canvas
+  api.mount = done => {
+    const box = $('signer'), proof = $('proof'); let mode = 'draw', src = null, art = null;
+    const ready = () => { $('sign-ok').disabled = mode === 'draw' ? !pad.any : !art; $('sign-redo').hidden = mode === 'draw' ? !pad.any : !src; $('sign-redo').textContent = mode === 'draw' ? '다시 그리기' : '다른 사진'; $('sign-draw').classList.toggle('is-used', pad.any); }, pad = api.pad($('pad'), ready);
+    function turn(m) { mode = m; box.querySelectorAll('[data-sign]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sign === m)); $('sign-draw').hidden = m !== 'draw'; $('sign-photo').hidden = m !== 'photo'; if (m === 'draw' && !pad.any) pad.wipe(); ready(); }
 
     // ---- 사진 ----
     function show() {
@@ -93,8 +104,8 @@
     $('sign-lift').addEventListener('change', show); $('sign-cut').addEventListener('input', () => { cancelAnimationFrame(api.wait); api.wait = requestAnimationFrame(show); });
 
     box.querySelectorAll('[data-sign]').forEach(b => b.addEventListener('click', () => turn(b.dataset.sign)));
-    $('sign-redo').addEventListener('click', () => mode === 'draw' ? wipe() : $('sign-file').click()); $('sign-no').addEventListener('click', () => box.close());
-    $('sign-ok').addEventListener('click', () => { const o = mode === 'draw' ? write() : art && trim(art); if (!o) return; box.close(); done(o, mode === 'draw' || o.width > o.height * 1.6 ? 'sign' : 'stamp'); });
+    $('sign-redo').addEventListener('click', () => mode === 'draw' ? pad.wipe() : $('sign-file').click()); $('sign-no').addEventListener('click', () => box.close());
+    $('sign-ok').addEventListener('click', () => { const o = mode === 'draw' ? pad.write() : art && trim(art); if (!o) return; box.close(); done(o, mode === 'draw' || o.width > o.height * 1.6 ? 'sign' : 'stamp'); });
     // 그린 서명은 남겨 둔다. 여러 곳에 서명할 때 다시 그리지 않아도 된다
     return { open() { box.showModal(); turn(mode); } };
   };
