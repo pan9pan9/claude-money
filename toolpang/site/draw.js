@@ -55,8 +55,11 @@
     // 같은 이름은 뒤에 (2)를 붙여 가른다
     const all = () => { const seen = new Set(); return Array.from({ length: n }, (_, i) => { const name = slot(i)[0] || own(i); let s = name; for (let k = 2; seen.has(s); k++) s = `${name}(${k})`; seen.add(s); return s + slot(i)[1]; }); };
     const twin = () => { const l = slots.slice(0, n).map(s => s?.[0]).filter(Boolean); return new Set(l).size < l.length; };
+    const cross = () => { const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', 'M18 6 6 18M6 6l12 12'); s.append(p); return s; };
     function row(i) {
-      const li = make('li'), label = make('label'), input = make('input'); Object.assign(input, { type: 'text', maxLength: 20, autocomplete: 'off', spellcheck: false, placeholder: unit === '팀' ? '팀 이름' : '이름', enterKeyHint: 'next' }); input.setAttribute('aria-label', `${i + 1}번째 ${unit === '팀' ? '팀' : '사람'} 이름`); label.append(make('span', '', i + 1), input); li.append(label);
+      const li = make('li'), label = make('label'), input = make('input'); Object.assign(input, { type: 'text', maxLength: 20, autocomplete: 'off', spellcheck: false, placeholder: unit === '팀' ? '팀 이름' : '이름', enterKeyHint: 'next' }); input.setAttribute('aria-label', `${i + 1}번째 ${unit === '팀' ? '팀' : '사람'} 이름`); const off = make('button', 'names-off'); off.type = 'button'; off.setAttribute('aria-label', `${i + 1}번째 칸 빼기`); off.append(cross()); label.append(make('span', '', i + 1), input, off); li.append(label);
+      // 한 칸을 통째로 뺀다. 뒤 이름이 한 칸씩 올라온다. 가장 적은 인원이면 이름만 지운다
+      off.addEventListener('pointerdown', e => e.preventDefault()); off.addEventListener('click', e => { e.preventDefault(); const name = slot(i)[0]; slots.splice(i, 1); if (n > min) n--; else slots.splice(n - 1, 0, ['', '']); told = name ? `${name}${unit === '팀' ? ' 팀을' : ' 님을'} 뺐어요.` : ''; if (rows[Math.min(i, n - 1)]) rows[Math.min(i, n - 1)].input.blur(); paint(); change(); });
       input.addEventListener('input', () => { slots[i] = cut(tidy(input.value), i, wide ? slot(i)[1] : ''); rows[i].more?.paint(); told = ''; talk(); change(); }); input.addEventListener('change', () => { input.value = face(i); fit(); });
       input.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (i + 1 < n) go(i + 1); else input.blur(); });
       // 여러 이름을 붙여 넣으면 이 칸부터 차례로 채운다

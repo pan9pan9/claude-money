@@ -21,4 +21,13 @@ assert.deepEqual(K.people('김민수\n김민수\nTom Lee'), ['김민수', '김�
   assert.ok(K.read({ ...o, p: 3, s: o.s.slice(0, 6) })); assert.ok(K.read({ ...o, n: P, s: [0, 0, 0] }));
   // 이름을 고치거나 두 명까지 바꾸면 점수를 남기고, 자리를 바꾸거나 인원이 바뀌면 새로 만든다
   assert.ok(K.same(n, n)); assert.ok(K.same(n, ['김민식', ...n.slice(1)])); assert.ok(!K.same(n, [n[1], n[0], ...n.slice(2)])); assert.ok(!K.same(n, n.slice(1))); assert.ok(!K.same(n, n.map(s => s + '2'))); }
+{ // 저장·인쇄하는 표: 경기와 점수가 빠짐없이 들어가고 A4 안에 들어간다
+  const F = require('../site/forms.js');
+  for (let n = K.MIN; n <= K.MAX; n++) for (const c of [1, 2, 4]) for (const blank of [false, true]) {
+    const k = K.courtsOf(n, c), g = K.plan(n, c, 4), names = Array.from({ length: n }, (_, i) => `사람${i + 1}`), s = g.map((_, i) => i % 3 ? [6, i % 6] : null), l = K.lined(names, g, s), o = F.duos(l, { title: 'KDK', blank, single: k === 1, table: blank ? null : K.rank(g, s, n) }), name = `${n}명 ${c}코트`;
+    assert.equal(l.games.length, g.length); assert.equal(o.place.length, blank ? 0 : 1, name); if (!blank) names.forEach(x => assert.ok(o.place[0].cells.some(q => q.t === x), name));
+    for (const p of [...o.order, o.mine, ...o.place]) { const w = p.cols.reduce((a, b) => a + b, 0), h = p.rows.reduce((a, b) => a + b, 0); assert.ok(p.wide ? w <= 277.1 && h <= 190 : w <= 190.1 && h <= 277, `${name} ${p.title} ${w}x${h}`); assert.equal(new Set(p.cells.map(q => q.r + ',' + q.c)).size, p.cells.length, name); }
+    assert.ok(F.xlsx([o.mine], F.duoBook(l, 'KDK')).length > 3);
+  }
+}
 console.log('KDK 대진표 검사 통과');

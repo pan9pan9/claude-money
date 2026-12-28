@@ -110,6 +110,8 @@
   }
   // 새 명단이 치던 대진과 같은 사람들인지. 이름을 고치거나 두 명까지 바꿔 넣은 것, 번호로 있던 자리에 이름을 적은 것이면 점수를 남긴다
   const same = (was, names) => was.length === names.length && (list => list.length <= 2 && list.every(s => !was.includes(s)))(names.filter((s, i) => s !== was[i] && !D.isNumber(was[i])));
+  // 엑셀·한글·인쇄로 저장할 표(forms.js의 복식 표)에 맞춘 모양
+  const lined = (names, games, scores = []) => ({ names, games: games.map(g => [g.round, ...g.a, ...g.b]), res: games.map((g, i) => { const s = scores[i]; return s ? [s[0] > s[1] ? 0 : s[0] < s[1] ? 1 : 2, ...s] : null; }) });
   // 링크로 받은 내용은 남이 보낸 것이라 모양이 맞을 때만 쓴다
   function read(o) {
     const n = o?.n?.length, ok = v => v === 0 || Array.isArray(v) && v.length === 2 && v.every(x => Number.isInteger(x) && x >= 0 && x <= 7);
@@ -117,7 +119,7 @@
     return { names: o.n, courts: o.c, game: o.g, per: o.p, scores: o.s.map(v => v || null) };
   }
   const signed = v => v > 0 ? '+' + v : v < 0 ? '−' + -v : '0', ro = n => [0, 3, 6].includes(n) ? '으로' : '로';
-  const api = { MIN, MAX, TABLE, plan, rank, next, people, same, read, courtsOf, perOf, signed };
+  const api = { MIN, MAX, TABLE, plan, rank, next, people, same, read, courtsOf, perOf, signed, lined };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   // 번호로 된 빈 대진표 그림. 위에는 경기와 점수 칸, 아래에는 번호마다 이름을 적을 줄
@@ -142,7 +144,15 @@
     const seg = (id, v) => { $(id).value = v; document.querySelectorAll(`[data-seg=${id}] button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); };
 
     const crew = D.roster({ min: MIN, max: MAX, unit: '명', people, change: () => { roster(); store(); } });
-    function roster() { const n = crew.n, per = perOf(n, num('per')); $('box-per').hidden = n % 4 > 0 || n === 4; $('sum').textContent = `한 사람 ${per}경기, 모두 ${n * per / 4}경기`; $('few').textContent = num('courts') > courtsOf(n, 4) ? `${n}명은 한 번에 ${courtsOf(n, 4)}면까지 써요.` : ''; }
+    function roster() { const n = crew.n, per = perOf(n, num('per')); $('box-per').hidden = n % 4 > 0 || n === 4; $('sum').textContent = `한 사람 ${per}경기, 모두 ${n * per / 4}경기`; $('few').textContent = num('courts') > courtsOf(n, 4) ? `${n}명은 한 번에 ${courtsOf(n, 4)}면까지 써요.` : '';
+      const had = live ? live.scores.filter(Boolean).length : 0, x = live && fresh(), back = !!x && x.keep && x.now.game === live.game && x.now.names.join('\n') === live.names.join('\n'); $('make').textContent = !live ? '대진표 만들기' : back ? '보던 대진표로' : x.keep ? '바꾼 대로 고치기' : '새 대진표 만들기'; $('back').hidden = !live || back;
+      $('keep-say').textContent = !live || back || !had ? '' : x.keep ? `넣은 점수 ${had}개는 그대로 남아요.` : `처음부터 다시 짜서 넣은 점수 ${had}개가 지워져요.`; }
+    // 지금 명단과 고른 것으로 만들 대진과, 점수를 남겨도 되는지
+    const fresh = () => { const l = crew.all, now = { names: l, courts: courtsOf(l.length, num('courts')), game: num('game'), per: perOf(l.length, num('per')) }; return { now, keep: !!live && live.courts === now.courts && live.per === now.per && same(live.names, l) }; };
+    // 이름 칸과 고르기를 지금 대진대로
+    const refill = () => { crew.set(live.names); seg('courts', live.courts); seg('game', live.game); seg('per', live.per); };
+    const log = root.MatchUI.past(() => ({ live: { ...live, scores: [...live.scores] }, me }), x => { ({ live, me } = x); if (!given) refill(); store(); view(true); });
+
 
     // 경기 목록
     const where = (g, i) => many() > 1 ? `${g.round + 1}라운드 ${g.court + 1}코트` : `${i + 1}경기`;
@@ -161,21 +171,23 @@
     }
     const tally = r => `${r.win}승 ${r.draw ? r.draw + '무 ' : ''}${r.lose}패`;
     // 내 다음 경기
+    let turn = -1; // 고른 사람의 다음 경기
     function mine(t) {
-      $('me').replaceChildren(new Option(me < 0 ? '내 이름 고르기' : '전체 보기', ''), ...live.names.map((s, i) => new Option(s, i))); $('me').value = me < 0 ? '' : me; $('mine').hidden = me < 0; if (me < 0) return;
+      $('me').replaceChildren(new Option(me < 0 ? '내 이름 고르기' : '전체 보기', ''), ...live.names.map((s, i) => new Option(s, i))); $('me').value = me < 0 ? '' : me; $('next-card').hidden = me < 0; if (me < 0) return;
       const g = next(games, live.scores, me), r = t.find(x => x.who === me); $('mine-when').textContent = !g ? '경기를 모두 마쳤어요' : g.before ? `앞에 ${g.before}경기 남았어요` : '지금 칠 차례예요';
       $('mine-where').textContent = g ? many() > 1 ? `${g.court + 1}코트` : `${g.i + 1}경기` : `${t.filter(x => x.rank === r.rank).length > 1 ? '공동 ' : ''}${r.rank}위`;
-      $('mine-team').hidden = !g; $('mine-sum').hidden = !!g; $('mine-sum').textContent = `${tally(r)}, 게임차 ${signed(r.diff)}`; if (g) { $('mine-mate').textContent = live.names[g.mate]; $('mine-foes').textContent = two(g.foes).join(', '); }
+      turn = g ? g.i : -1; $('mine-go').hidden = !g; $('mine-team').hidden = !g; $('mine-sum').hidden = !!g; $('mine-sum').textContent = `${tally(r)}, 게임차 ${signed(r.diff)}`; if (g) { $('mine-mate').textContent = live.names[g.mate]; $('mine-foes').textContent = two(g.foes).join(', '); }
     }
     function show() {
       list(); mine(table()); $('say').textContent = given ? '받은 대진표예요. 여기서 넣은 점수는 이 화면에만 남아요.' : live.scores.some(Boolean) ? '점수가 바뀌면 링크를 다시 보내 주세요.' : '주황색이 지금 칠 경기예요. 누르면 점수를 넣어요.';
-      $('edit').querySelector('[data-t]').textContent = given ? '새 대진표' : '명단 고치기';
+      $('edit').querySelector('[data-t]').textContent = given ? '새 대진표' : '명단 고치기'; $('take').hidden = !given; $('wipe').hidden = given || !live.scores.some(Boolean); $('to-rank').hidden = $('rank-box').hidden;
     }
-    function view(play) { $('play').hidden = !play; $('setup').hidden = play; if (play) { games = plan(live.names.length, live.courts, live.per); show(); } else roster(); }
+    function view(play) { root.MatchUI.quiet(); $('play').hidden = !play; $('setup').hidden = play; if (play) { games = plan(live.names.length, live.courts, live.per); show(); } else roster(); }
 
     // 점수 넣기 창
+    $('mine-go').addEventListener('click', () => { if (turn >= 0) open(turn); });
     function open(i) {
-      const g = games[at = i], s = live.scores[i]; pad = s ? [...s] : [-1, -1]; $('pad-title').textContent = where(g, i); $('pad-clear').hidden = !s; const top = live.game === 6 ? 7 : 5;
+      root.MatchUI.quiet(); const g = games[at = i], s = live.scores[i]; pad = s ? [...s] : [-1, -1]; $('pad-title').textContent = where(g, i); $('pad-clear').hidden = !s; const top = live.game === 6 ? 7 : 5;
       [g.a, g.b].forEach((t, k) => { $('pad-n' + k).textContent = two(t).join(', '); $('pad-k' + k).style.setProperty('--n', (top + 1) / 2); $('pad-k' + k).replaceChildren(...Array.from({ length: top + 1 }, (_, v) => { const b = make('button', '', v); b.type = 'button'; b.setAttribute('aria-label', `${two(t).join(', ')} ${v}게임`); b.addEventListener('click', () => { pad[k] = v; keys(); }); return b; })); });
       keys(); $('pad').showModal(); $('pad-title').focus();
     }
@@ -183,7 +195,7 @@
       const ready = pad[0] >= 0 && pad[1] >= 0, b = $('pad-save'); [0, 1].forEach(k => { $('pad-w' + k).hidden = !(ready && pad[k] > pad[1 - k]); [...$('pad-k' + k).children].forEach((e, v) => e.setAttribute('aria-pressed', v === pad[k])); });
       b.disabled = !ready; b.textContent = !ready ? '두 팀 점수를 눌러 주세요' : pad[0] === pad[1] ? `${pad[0]} 대 ${pad[1]}, 무승부로 저장` : `${pad[0]} 대 ${pad[1]}${ro(pad[1])} 저장`;
     }
-    const put = v => { live.scores[at] = v; $('pad').close(); store(); show(); $('games').querySelector(`[data-id="${at}"]`).focus({ preventScroll: true }); };
+    const put = v => { log.keep(`${where(games[at], at)} 점수를 ${v ? '넣었어요' : '지웠어요'}`); live = { ...live, scores: live.scores.map((s, i) => i === at ? v : s) }; $('pad').close(); store(); show(); $('games').querySelector(`[data-id="${at}"]`).focus({ preventScroll: true }); };
     $('pad-save').addEventListener('click', () => put([...pad])); $('pad-clear').addEventListener('click', () => put(null)); $('pad-close').addEventListener('click', () => $('pad').close()); $('pad').addEventListener('click', e => { if (e.target === $('pad')) $('pad').close(); });
 
     $('blank-image').addEventListener('click', async e => { const b = e.currentTarget; D.image(b, await api.sheet(crew.n, num('courts'), num('per')), `${crew.n}명 KDK 대진표.png`); });
@@ -192,11 +204,20 @@
     const form = $('setup');
     form.addEventListener('submit', e => e.preventDefault()); form.addEventListener('input', e => { if (['courts', 'game', 'per'].includes(e.target.id)) { roster(); store(); } });
     $('make').addEventListener('click', () => {
-      const l = crew.all, now = { names: l, courts: courtsOf(l.length, num('courts')), game: num('game'), per: perOf(l.length, num('per')) }, keep = live && live.courts === now.courts && live.per === now.per && same(live.names, l);
-      if (!keep && live?.scores.some(Boolean) && !confirm('넣은 점수가 지워져요. 대진표를 새로 만들까요?')) return;
-      if (!keep) me = -1; live = { ...now, scores: keep ? live.scores : Array(l.length * now.per / 4).fill(null) }; store(); view(true); scrollTo({ top: 0 });
+      const { now, keep } = fresh(), was = !!live, still = $('make').textContent === '보던 대진표로'; if (still) { view(true); return scrollTo({ top: 0 }); }
+      if (!keep && live?.scores.some(Boolean) && !confirm(`넣은 점수 ${live.scores.filter(Boolean).length}개가 지워져요. 대진표를 새로 만들까요?`)) return;
+      const say = keep ? '명단을 고쳤어요' : '새로 짰어요'; if (was) log.keep(say); if (!keep) me = -1; live = { ...now, scores: keep ? live.scores : Array(now.names.length * now.per / 4).fill(null) }; store(); view(true); if (was) log.say(say); scrollTo({ top: 0 });
     });
-    $('edit').addEventListener('click', () => { if (given) { given = false; D.forget(); load(); } view(false); scrollTo({ top: 0 }); });
+    $('back').addEventListener('click', () => { refill(); store(); view(true); scrollTo({ top: 0 }); }); $('to-rank').addEventListener('click', () => $('rank-box').scrollIntoView({ behavior: D.still() ? 'auto' : 'smooth', block: 'start' }));
+    $('wipe').addEventListener('click', () => { if (!confirm(`넣은 점수 ${live.scores.filter(Boolean).length}개를 모두 지울까요?`)) return; log.keep('점수를 모두 지웠어요'); live = { ...live, scores: live.scores.map(() => null) }; store(); show(); scrollTo({ top: 0 }); });
+    // 받은 대진표를 내 것으로. 다른 기기에서 이어서 쓸 때
+    $('take').addEventListener('click', () => { if (read(D.kept(KEY)?.live)?.scores.some(Boolean) && !confirm('이 기기에서 쓰던 대진표가 지워져요. 받은 대진표로 바꿀까요?')) return; given = false; D.forget(); log.clear(); refill(); store(); view(true); root.MatchUI.note('이 기기에 저장했어요. 다음에 열면 이어져요.'); });
+    // 표로 저장하고 인쇄한다
+    const F = root.Forms, title = () => `${live.names.length}명 KDK`, sheets = (l, k, name, blank, table) => { const o = F.duos(l, { title: name, blank, single: k === 1, table, rest: r => { const busy = l.games.filter(g => g[0] === r).flatMap(g => g.slice(1)); return l.names.map((_, i) => i).filter(i => !busy.includes(i)); } }); return [...o.order, o.mine, ...o.place]; }, now = () => sheets(lined(live.names, games, live.scores), many(), title(), false, rank(games, live.scores, live.names.length)), only = l => l.filter(p => /^사람마다/.test(p.name));
+    const empty = () => { const n = crew.n, names = Array.from({ length: n }, (_, i) => `${i + 1}번`); return { l: lined(names, plan(n, num('courts'), num('per'))), k: courtsOf(n, num('courts')), name: `${n}명 KDK` }; };
+    $('print').addEventListener('click', () => F.print(now())); $('hwp').addEventListener('click', e => F.saveHwp(e.currentTarget, title() + ' 대진표', now)); $('excel').addEventListener('click', e => F.saveXlsx(e.currentTarget, title() + ' 대진표', () => F.xlsx(only(now()), F.duoBook(lined(live.names, games, live.scores), title()))));
+    $('blank-print').addEventListener('click', () => { const b = empty(); F.print(sheets(b.l, b.k, b.name, true)); }); $('blank-hwp').addEventListener('click', e => F.saveHwp(e.currentTarget, `${crew.n}명 KDK 대진표 양식`, () => { const b = empty(); return sheets(b.l, b.k, b.name, true); })); $('blank-excel').addEventListener('click', e => F.saveXlsx(e.currentTarget, `${crew.n}명 KDK 대진표 양식`, () => { const b = empty(); return F.xlsx(only(sheets(b.l, b.k, b.name, true)), F.duoBook(b.l, b.name)); }));
+    $('edit').addEventListener('click', () => { if (given) { given = false; D.forget(); log.clear(); load(); } view(false); scrollTo({ top: 0 }); });
     $('me').addEventListener('change', () => { me = $('me').value === '' ? -1 : num('me'); store(); show(); });
     const text = () => ['KDK 대진표', ...games.map((g, i) => { const s = live.scores[i]; return `${many() > 1 ? `${g.round + 1}R ${g.court + 1}코트` : `${i + 1}.`} ${two(g.a).join('·')} ${s ? s.join(':') : '대'} ${two(g.b).join('·')}`; }), ...live.scores.some(Boolean) ? ['', $('rank-title').textContent, ...rank(games, live.scores, live.names.length).map(r => `${r.rank}위 ${live.names[r.who]} ${tally(r)} (${signed(r.diff)})`)] : []].join('\n');
     $('copy').addEventListener('click', e => D.copy(e.currentTarget, text())); $('link').addEventListener('click', e => D.link(e.currentTarget, 'KDK 대진표', pack())); $('image').addEventListener('click', async e => { const b = e.currentTarget; D.image(b, await picture(), 'KDK 대진표.png'); });
