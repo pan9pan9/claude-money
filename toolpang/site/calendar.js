@@ -46,7 +46,7 @@
 
   const A4 = [595.28, 841.89], size = o => o.way === 'wide' ? [A4[1], A4[0]] : A4;
   // 칸보다 긴 글은 줄이고, 그래도 길면 …로 자른다
-  const cut = (p, t, s, bold, max) => { const w = p.width(t, s, bold); if (w <= max) return [t, s]; const k = Math.max(s * .74, s * max / w); if (p.width(t, k, bold) <= max + .1) return [t, k]; let u = t; while (u.length > 1 && p.width(u + '…', k, bold) > max) u = u.slice(0, -1).trimEnd(); return [u + '…', k]; };
+  const cut = (p, t, s, bold, max) => { const w = p.width(t, s, bold); if (w <= max) return [t, s]; const k = Math.max(s * .74, s * max / w); if (p.width(t, k, bold) <= max + .1) return [t, k]; const u = [...t]; while (u.length > 1 && p.width(u.join('').trimEnd() + '…', k, bold) > max) u.pop(); return [u.join('').trimEnd() + '…', k]; };
   const say = (p, t, x, y, s, o = {}) => { if (o.max) [t, s] = cut(p, t, s, o.bold, o.max); const w = o.align ? p.width(t, s, o.bold) : 0; p.text(t, x - (o.align === 'end' ? w : o.align === 'middle' ? w / 2 : 0), y, s, o.bold, o.color || INK); return s; };
 
   // 작은 달 하나. 한 해 달력과 앞뒤 달에 쓴다
@@ -190,11 +190,23 @@
       made = null; tell(''); $('rest').hidden = true;
     }
     const tell = t => { $('status').textContent = t; };
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+    const cross = () => { const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', 'M18 6 6 18M6 6l12 12'); s.append(p); return s; };
+    // 올해 양력 며칠인지. 음력 11월·12월은 한 해에 두 번 올 수 있다
+    const dates = e => Object.keys(mark(YEAR, [e])).map(k => k.split('-').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]), read = ([m, d]) => `${m}월 ${d}일(${DOW[back(num(YEAR, m, d)).w]})`;
+    let edit = -1, gone = null;
+    // 넣은 생일 목록. 줄을 누르면 위 칸으로 올려 고치고, X는 뺀다
     const chips = () => {
-      $('mine').replaceChildren(...mine.map((e, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ds-button ds-button--small ds-button--secondary'; b.title = '지우기'; b.textContent = `${e.moon ? '음력 ' : ''}${e.m}.${e.d} ${e.name} ✕`; b.setAttribute('aria-label', `${e.name} 지우기`); b.addEventListener('click', () => { mine.splice(i, 1); chips(); show(); }); return b; }));
+      $('mine-list').replaceChildren(...mine.map((e, i) => { const li = el('li'), b = el('button', 'mine-row'), x = el('button', 'mine-off'); b.type = x.type = 'button'; b.setAttribute('aria-pressed', edit === i); b.append(el('b', '', e.name), el('span', '', `${e.moon ? `음력 ${e.m}.${e.d}, ` : ''}${dates(e).map(read).join(', ')}`)); b.addEventListener('click', () => load(edit === i ? -1 : i)); x.setAttribute('aria-label', `${e.name} 빼기`); x.append(cross()); x.addEventListener('click', () => { gone = { e, i }; mine.splice(i, 1); load(-1); tip(`'${e.name}'을 목록에서 뺐어요.`, true); show(); }); li.append(b, x); return li; }));
     };
+    const tip = (t, back) => { $('mine-say').textContent = t; $('mine-back').hidden = !back; };
+    function load(i) { edit = i; const e = mine[i]; $('name').value = e ? e.name : ''; if (e) { $('kind').value = e.moon ? 'moon' : 'sun'; $('mm').value = e.m; $('dd').value = e.d; const d = dates(e)[0]; if (d && $('span').value !== 'year') { at = d[0] - 1; show(); } } $('add').textContent = e ? '고치기' : '넣기'; tip(''); chips(); }
+    // 사진을 누르면 그 사진이 들어간 달을 보여 주고, 아래 단추로 순서를 바꾸거나 뺀다
+    let on = -1;
     const pics = () => {
-      $('pics').replaceChildren(...photos.map((f, i) => { const b = document.createElement('button'), c = I.canvas(56, 56); c.getContext('2d').drawImage(f.img, ...crop({ ...f, fx: .5, fy: .5 }, 56, 56), 0, 0, 56, 56); b.type = 'button'; b.className = 'pic'; b.title = '빼기'; b.setAttribute('aria-label', `사진 ${i + 1} 빼기`); b.append(c, '✕'); b.addEventListener('click', () => { photos.splice(i, 1); pics(); show(); }); return b; }));
+      if (on >= photos.length) on = -1;
+      $('pics').replaceChildren(...photos.map((f, i) => { const b = el('button', 'pic'), c = I.canvas(56, 56); c.getContext('2d').drawImage(f.img, ...crop({ ...f, fx: .5, fy: .5 }, 56, 56), 0, 0, 56, 56); b.type = 'button'; b.setAttribute('aria-pressed', on === i); b.setAttribute('aria-label', `사진 ${i + 1}`); b.append(c, el('span', '', String(i + 1))); b.addEventListener('click', () => { on = on === i ? -1 : i; pics(); if (on >= 0 && $('span').value !== 'year') { at = i; show(); } }); return b; }));
+      $('pic-acts').hidden = on < 0; $('pic-left').disabled = on < 1; $('pic-right').disabled = on > photos.length - 2;
       $('pic-say').hidden = $('span').value === 'year' || !photos.length; $('pic-say').textContent = photos.length === 1 ? '12달에 같은 사진이 들어가요. 여러 장을 넣으면 달마다 달라져요.' : photos.length < 12 ? `${photos.length}장이 1월부터 차례로 되풀이돼요.` : '1월부터 차례로 들어가요.';
     };
     // ---- 저장 ----
@@ -207,13 +219,16 @@
       kit ||= Promise.all([import(CDN + 'npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js'), new Promise((ok, no) => { const e = document.createElement('script'); e.src = CDN + 'npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js'; e.onload = () => ok(root.fontkit); e.onerror = no; document.head.append(e); }), ...['Regular', 'SemiBold'].map(w => fetch(TTF + w + '.ttf').then(r => { if (!r.ok) throw Error('font'); return r.arrayBuffer(); }))]).catch(e => { kit = null; throw e; });
       const [lib, fk, ...files] = await kit, doc = await lib.PDFDocument.create(), [W, H] = size(o), K = o.paper === 'a3' ? Math.SQRT2 : 1; doc.registerFontkit(padded(fk)); doc.setTitle(`${YEAR}년 달력`); doc.setCreator('도구팡');
       const f = []; for (const b of files) f.push(await doc.embedFont(b, { subset: true })); const has = f.map(x => new Set(x.getCharacterSet())), hue = c => lib.rgb(...[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255)), cache = new Map();
-      const clean = (t, b) => [...t].filter(ch => has[+!!b].has(ch.codePointAt(0))).join('');
+      // 글꼴에 없는 글자(한자, 이모지)가 든 글은 화면처럼 그 줄만 그림으로 그려 넣는다. 그냥 두면 그 글자가 빠진다
+      const odd = (t, b) => [...t].some(ch => !has[+!!b].has(ch.codePointAt(0))), gauge = I.canvas(1, 1).getContext('2d'), face = (s, b) => `${b ? 600 : 400} ${s}px ${FONT}`, wide = (t, s, b) => { gauge.font = face(100, b); return gauge.measureText(t).width * s / 100; };
+      const drawn = async (t, s, b, c) => { const n = 600 / 72 * K, w = wide(t, s, b), pad = s * .2, cv = I.canvas(Math.ceil((w + pad * 2) * n), Math.ceil(s * 1.6 * n)), x = cv.getContext('2d'); x.font = face(s * n, b); x.fillStyle = c; x.fillText(t, pad * n, s * 1.2 * n); const png = await I.encode(cv, 'image/png'), size = [cv.width / n, cv.height / n]; I.free(cv); return [await doc.embedPng(await png.arrayBuffer()), size, pad]; };
       for (let i = 0; i < pages(o); i++) {
-        const g = doc.addPage([W * K, H * K]), Y = y => (H - y) * K, later = [];
-        draw({ width: (t, s, b) => f[+!!b].widthOfTextAtSize(clean(t, b), s), rect: (x, y, w, h, c) => g.drawRectangle({ x: x * K, y: Y(y + h), width: w * K, height: h * K, color: hue(c), opacity: c.length > 7 ? parseInt(c.slice(7), 16) / 255 : 1 }), dot: (x, y, r, c) => g.drawCircle({ x: x * K, y: Y(y), size: r * K, color: hue(c) }),
-          line: (a, b, c, d, color, w) => g.drawLine({ start: { x: a * K, y: Y(b) }, end: { x: c * K, y: Y(d) }, thickness: w * K, color: hue(color) }), text: (t, x, y, s, b, c) => { t = clean(t, b); if (t) g.drawText(t, { x: x * K, y: Y(y), size: s * K, font: f[+!!b], color: hue(c) }); },
+        const g = doc.addPage([W * K, H * K]), Y = y => (H - y) * K, later = [], words = [];
+        draw({ width: (t, s, b) => odd(t, b) ? wide(t, s, b) : f[+!!b].widthOfTextAtSize(t, s), rect: (x, y, w, h, c) => g.drawRectangle({ x: x * K, y: Y(y + h), width: w * K, height: h * K, color: hue(c), opacity: c.length > 7 ? parseInt(c.slice(7), 16) / 255 : 1 }), dot: (x, y, r, c) => g.drawCircle({ x: x * K, y: Y(y), size: r * K, color: hue(c) }),
+          line: (a, b, c, d, color, w) => g.drawLine({ start: { x: a * K, y: Y(b) }, end: { x: c * K, y: Y(d) }, thickness: w * K, color: hue(color) }), text: (t, x, y, s, b, c) => { if (odd(t, b)) { const id = ['글', t, s, !!b, c].join(); if (!cache.has(id)) cache.set(id, drawn(t, s, b, c)); words.push([cache.get(id), x, y, s]); } else if (t) g.drawText(t, { x: x * K, y: Y(y), size: s * K, font: f[+!!b], color: hue(c) }); },
           photo: (pic, x, y, w, h) => { const id = [photos.indexOf(pic), pic.fx, pic.fy, w, h].join(); if (!cache.has(id)) { const [sx, sy, sw, sh] = crop(pic, w, h), n = Math.min(sw / w, 300 / 72 * K), c = I.canvas(w * n, h * n), q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(pic.img, sx, sy, sw, sh, 0, 0, c.width, c.height); cache.set(id, I.jpeg(c, .9).then(async b => { I.free(c); return doc.embedJpg(await b.arrayBuffer()); })); } later.push([cache.get(id), { x: x * K, y: Y(y + h), width: w * K, height: h * K }]); } }, o, i);
         for (const [img, where] of later) g.drawImage(await img, where);
+        for (const [job, x, y, s] of words) { const [img, [w, h], pad] = await job; g.drawImage(img, { x: (x - pad) * K, y: Y(y + h - s * 1.2), width: w * K, height: h * K }); }
       }
       return new Blob([await doc.save()], { type: 'application/pdf' });
     }
@@ -234,12 +249,14 @@
     });
     // ---- 누르기 ----
     const move = n => { at = Math.max(0, Math.min(11, at + n)); show(); }; $('prev').addEventListener('click', () => move(-1)); $('next').addEventListener('click', () => move(1));
-    const add = () => { const name = $('name').value.trim(); if (!name) { $('name').focus(); return; } const e = { name: name.slice(0, 20), m: Number($('mm').value), d: Number($('dd').value), moon: $('kind').value === 'moon' }, hit = Object.keys(mark(YEAR, [e]))[0]; if (!hit) { $('mine-say').textContent = `${YEAR}년에는 없는 날짜예요.`; return; } mine.push(e); $('name').value = ''; $('mine-say').textContent = e.moon ? `음력 ${e.m}월 ${e.d}일은 ${YEAR}년 ${hit.replace('-', '월 ')}일이에요.` : ''; at = Number(hit.split('-')[0]) - 1; chips(); show(); };
+    const add = () => { const name = $('name').value.trim(); if (!name) { $('name').focus(); return; } const was = edit, e = { name: name.slice(0, 20), m: Number($('mm').value), d: Number($('dd').value), moon: $('kind').value === 'moon' }, hit = Object.keys(mark(YEAR, [e]))[0]; if (!hit) return tip(`${YEAR}년에는 없는 날짜예요.`); if (was < 0 && mine.length > 59) return tip('60개까지 넣을 수 있어요.'); if (was < 0) mine.push(e); else mine[was] = e; load(-1); const first = dates(e)[0]; tip(was < 0 ? e.moon ? `음력 ${e.m}월 ${e.d}일은 ${YEAR}년 ${read(first)}이에요.` : '' : '고쳤어요.'); at = first[0] - 1; show(); };
+    $('mine-back').addEventListener('click', () => { if (gone) mine.splice(gone.i, 0, gone.e); gone = null; load(-1); show(); });
+    const swap = n => { [photos[on], photos[on + n]] = [photos[on + n], photos[on]]; on += n; if ($('span').value !== 'year') at = on; pics(); show(); }; $('pic-left').addEventListener('click', () => swap(-1)); $('pic-right').addEventListener('click', () => swap(1)); $('pic-off').addEventListener('click', () => { photos.splice(on, 1); on = -1; pics(); show(); });
     $('add').addEventListener('click', add); $('name').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); add(); } });
     $('photo').addEventListener('change', async () => {
-      const list = [...$('photo').files]; $('photo').value = ''; let bad = 0; tell('사진 여는 중');
-      for (const f of list.slice(0, 12 - photos.length)) try { const b = await I.bitmap(f, root.Papers.kind(await I.head(f), f.name)), k = Math.min(1, 3600 / Math.max(b.width, b.height)), c = I.canvas(b.width * k, b.height * k), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, c.width, c.height); b.close?.(); photos.push({ img: c, w: c.width, h: c.height, fx: .5, fy: .5 }); } catch (e) { bad++; }
-      pics(); show(); if (bad) tell('열지 못한 사진이 있어요. JPG나 PNG로 넣어 주세요.');
+      const list = [...$('photo').files], room = 12 - photos.length; $('photo').value = ''; let bad = 0; tell('사진 여는 중');
+      for (const f of list.slice(0, Math.max(0, room))) try { const b = await I.bitmap(f, root.Papers.kind(await I.head(f), f.name)), k = Math.min(1, 3600 / Math.max(b.width, b.height)), c = I.canvas(b.width * k, b.height * k), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, c.width, c.height); b.close?.(); photos.push({ img: c, w: c.width, h: c.height, fx: .5, fy: .5 }); } catch (e) { bad++; }
+      const over = list.length - Math.max(0, room); pics(); show(); if (bad) tell('열지 못한 사진이 있어요. JPG나 PNG로 넣어 주세요.'); else if (over > 0) tell(`사진은 12장까지라 ${over}장은 넣지 않았어요.`);
     });
     // 사진을 끌어 보일 자리를 맞춘다
     const view = $('view'); let hold = null;

@@ -8,7 +8,6 @@
 .kdk-list{grid-area:list}
 .kdk-rank{grid-area:rank}
 .kdk-acts{grid-area:acts;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.kdk-acts #edit{grid-column:1/-1}
 .kdk-rank table{width:100%;margin-top:var(--ds-space-8);border-collapse:collapse;font-variant-numeric:tabular-nums}
 .kdk-rank :is(th,td){height:44px;padding:0 var(--ds-space-4);border-bottom:var(--ds-hair) solid var(--ds-line);text-align:right;white-space:nowrap}
 .kdk-rank :is(th,td):nth-child(n+3){min-width:32px}

@@ -97,12 +97,26 @@
   const blank = s => /^\d{1,2}(번|팀)$/.test(s);
   const renamed = (was, now) => was.length === now.length && (l => l.length <= 2 && l.every(s => !was.includes(s)))(now.filter((s, i) => s !== was[i] && !blank(was[i])));
 
+  // 고친 명단에서 전에 있던 사람을 찾는다. 이름이 같으면 그 사람, 이름이 바뀌었으면 같은 칸(slot)에 있는 사람
+  // → { to: 앞 번호마다 새 번호(없으면 -1), more: 새로 온 번호 }. 이름이 셋 넘게 바뀌었으면 다른 명단으로 보고 null
+  function trace(was, now, slot) {
+    const to = was.map(s => now.indexOf(s)), used = new Set(to); let named = 0; was.forEach((s, i) => { const k = slot ? slot[i] : i; if (to[i] >= 0 || !(k >= 0 && k < now.length) || used.has(k)) return; to[i] = k; used.add(k); if (!blank(s)) named++; });
+    const gone = to.filter(k => k < 0).length; return named > 2 || gone > was.length / 2 ? null : { to, more: range(now.length).filter(k => !used.has(k)) };
+  }
+  // 앞뒤가 바뀐 자리로 결과를 옮긴다
+  const flip = r => r && (r[0] === 2 ? [2, ...r.slice(1).reverse()] : [1 - r[0], ...r.slice(1).reverse()]);
+  // 두 팀이 만난 경기의 결과를 새 경기 순서로 옮긴다. was와 now는 [[팀, 팀], ...], to는 앞 번호 → 새 번호
+  function moved(was, res, now, to) {
+    const met = new Map(), key = (a, b) => a < b ? a + ',' + b : b + ',' + a; was.forEach(([a, b], i) => { const x = to[a], y = to[b]; if (!res[i] || x < 0 || y < 0) return; const k = key(x, y); if (!met.has(k)) met.set(k, []); met.get(k).push([x, res[i]]); });
+    const take = ([a, b], same) => { const l = met.get(key(a, b)), k = l ? l.findIndex(([x]) => !same || x === a) : -1; if (k < 0) return null; const [x, r] = l.splice(k, 1)[0]; return x === a ? r : flip(r); }, out = now.map(g => take(g, true)); return out.map((r, i) => r || take(now[i], false));
+  }
+
   // ---- 링크로 받은 값 ----
   const isNames = (a, min, max) => Array.isArray(a) && a.length >= min && a.length <= max && a.every(s => typeof s === 'string' && s && s.length <= 30);
   const isResult = (v, draw) => v === 0 || Array.isArray(v) && (v.length === 1 || v.length === 3 && v.slice(1).every(x => Number.isInteger(x) && x >= 0 && x <= 999)) && (v[0] === 0 || v[0] === 1 || draw && v[0] === 2) && (v.length === 1 || v[1] === v[2] || v[0] === (v[1] > v[2] ? 0 : 1));
   const isResults = (a, n, draw) => Array.isArray(a) && a.length === n && a.every(v => isResult(v, draw));
   const signed = v => v > 0 ? '+' + v : v < 0 ? '−' + -v : '0';
-  const api = { range, people, full, spread, seats, single, double, resolve, change, lost, called, league, standings, blank, renamed, isNames, isResult, isResults, signed };
+  const api = { range, people, full, spread, seats, single, double, resolve, change, lost, called, league, standings, blank, renamed, trace, flip, moved, isNames, isResult, isResults, signed };
   if (typeof module !== 'undefined') { module.exports = api; return; }
   root.Match = api;
 })(globalThis);

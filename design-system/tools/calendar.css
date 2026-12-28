@@ -15,11 +15,32 @@
 .cal-say:has(#status:empty):has(#rest[hidden]){position:absolute}
 .cal .checks{display:flex;flex-wrap:wrap;gap:var(--ds-space-8) var(--ds-space-24)}
 .pics,#pics{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-space-8)}
-.pic{position:relative;width:56px;height:56px;padding:0;border:0;border-radius:var(--ds-radius-control);overflow:hidden;color:var(--ds-palette-gray-0);font-size:var(--ds-type-tiny);cursor:pointer}
+.pic{position:relative;width:56px;height:56px;padding:0;border:0;border-radius:var(--ds-radius-control);overflow:hidden;background:none;cursor:pointer}
 .pic canvas{display:block;width:56px;height:56px}
-.pic{line-height:0}
+.pic span{position:absolute;left:0;bottom:0;min-width:20px;padding:0 var(--ds-space-4);border-top-right-radius:var(--ds-radius-tag);background:var(--ds-dim);color:var(--ds-palette-gray-0);font-size:var(--ds-type-tiny);line-height:20px}
+.pic[aria-pressed=true]{box-shadow:var(--ds-focus)}
+.pic-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds-space-8);margin-top:var(--ds-space-12)}
+.pic-acts[hidden]{display:none}
+.pic-acts .ds-button{padding-inline:var(--ds-space-8)}
 .mine-add{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds-space-8)}
 .mine-add #name{grid-column:1/3;min-width:0}
+.mine-add #add{margin-top:0}
+/* 넣은 날: 줄을 누르면 고치고 X는 뺀다 */
+.mine-tip{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-8);margin-top:var(--ds-space-8)}
+.mine-tip .hint{margin:0}
+.mine-tip:has(#mine-say:empty){display:none}
+.mine-list{margin:var(--ds-space-8) 0 0;padding:0;list-style:none}
+.mine-list:empty{display:none}
+.mine-list li{display:flex;align-items:center}
+.mine-list li:not(:last-child){border-bottom:var(--ds-hair) solid var(--ds-line)}
+.mine-row{display:grid;flex:1;min-width:0;min-height:56px;align-content:center;padding:var(--ds-space-8) 0;border:0;background:none;color:var(--ds-text);font:inherit;text-align:left;cursor:pointer}
+.mine-row b{overflow:hidden;font-weight:var(--ds-weight-strong);text-overflow:ellipsis;white-space:nowrap}
+.mine-row span{font-size:var(--ds-type-small);color:var(--ds-text-sub)}
+.mine-row[aria-pressed=true] b{color:var(--ds-text-brand);text-decoration:underline;text-underline-offset:4px}
+.mine-off{display:grid;flex:none;place-items:center;width:44px;height:44px;margin-right:calc(-1*var(--ds-space-12));padding:0;border:0;border-radius:var(--ds-radius-control);background:none;color:var(--ds-text-mute);cursor:pointer}
+.mine-off svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mine-off:hover{color:var(--ds-text)}
+:is(.mine-row,.mine-off):focus-visible{outline:none;box-shadow:var(--ds-focus-in)}
 .mine-add .ds-select-wrap,.mine-add .ds-select{width:100%;min-width:0}
 /* 좁은 창: 달력을 크게 위에, 고를 것은 두 줄로 아래에 */
 @media (max-width:1023px){

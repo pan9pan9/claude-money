@@ -42,8 +42,9 @@
   const columns = (W, first, room, tail, rule) => { const n = rule === 'point' ? 6 : 4; return [first, ...Array(room).fill((W - first - tail * n) / room), ...Array(n).fill(tail)]; };
   // 경기 순서: 한 장에 두 단, 넘치면 다음 장. all: [제목, 오른쪽 글] | [번호, 앞 팀, 결과, 뒤 팀]. no: 번호 칸 너비
   function turns(all, title, wide, no = 10) {
-    const W = wide ? 277 : 190, lines = wide ? 21 : 32, per = lines * 2, pages = []; for (let p = 0; p * per < all.length; p++) { const part = all.slice(p * per, (p + 1) * per), rows = Math.min(lines, part.length), two = part.length > lines, half = two ? W / 2 - 3 : Math.min(W, 130), cs = []; const col = [no, (half - no - 22) / 2, 22, (half - no - 22) / 2];
-      part.forEach((x, i) => { const r = i % lines, c = i >= lines ? 5 : 0; if (x.length === 2) { cs.push({ r, c, t: '', edge: 'b' }, { r, c: c + 1, t: x[0], size: 10, bold: true, edge: 'b' }, { r, c: c + 2, t: '', edge: 'b' }, { r, c: c + 3, t: x[1], size: 9, soft: true, h: 'right', edge: 'b' }); } else x.forEach((t, k) => cs.push({ r, c: c + k, t, size: k ? 11 : 9, soft: !k, bold: k === 1 || k === 3, h: k === 1 ? 'right' : k === 3 ? 'left' : 'center', edge: 'b' })); });
+    const W = wide ? 277 : 190, lines = wide ? 21 : 32, per = lines * 2, pages = [], list = all; all = []; for (const x of list) { if (x.length === 2 && all.length % lines === lines - 1) all.push(null); all.push(x); } // 라운드 이름만 칸 끝에 남지 않게 한 줄 비운다
+    for (let p = 0; p * per < all.length; p++) { const part = all.slice(p * per, (p + 1) * per), rows = Math.min(lines, part.length), two = part.length > lines, half = two ? W / 2 - 3 : Math.min(W, 130), cs = []; const col = [no, (half - no - 22) / 2, 22, (half - no - 22) / 2];
+      part.forEach((x, i) => { if (!x) return; const r = i % lines, c = i >= lines ? 5 : 0; if (x.length === 2) { cs.push({ r, c, t: '', edge: 'b' }, { r, c: c + 1, t: x[0], size: 10, bold: true, edge: 'b' }, { r, c: c + 2, t: '', edge: 'b' }, { r, c: c + 3, t: x[1], size: 9, soft: true, h: 'right', edge: 'b' }); } else x.forEach((t, k) => cs.push({ r, c: c + k, t, size: k ? 11 : 9, soft: !k, bold: k === 1 || k === 3, h: k === 1 ? 'right' : k === 3 ? 'left' : 'center', edge: 'b' })); });
       pages.push({ name: '경기 순서', title: `${title} - 경기 순서`, wide, middle: true, cols: two ? [...col, 6, ...col] : col, rows: Array(rows).fill(Math.min(9, (wide ? 165 : 248) / lines)), cells: cs }); }
     return pages;
   }
@@ -88,6 +89,22 @@
     const seen = new Map(), list = pages.map((p, i) => { const s = sheet(p, more.length ? 0 : i); if (!more.length) return s; const k = (seen.get(s.name) || 0) + 1; seen.set(s.name, k); return { ...s, name: s.name + (k > 1 ? ` ${k}` : ''), active: undefined }; }); return (root.Book || require('./xlsx.js')).book([...more, ...list]);
   }
 
+  // 복식(배드민턴·KDK): 경기 순서, 사람마다 몇 라운드에 어느 코트인지. l: { names, games: [[라운드, 사람 넷]], res }. single이면 코트가 하나라 라운드로 나누지 않는다
+  function duos(l, { title, blank, rest: idle = () => [], single = false, table = null }) {
+    const n = l.names.length, R = l.games.length ? l.games.at(-1)[0] + 1 : 0, pairs = l.games.map(([, a, b, x, y]) => [[a, b], [x, y]].map(p => p.map(w => l.names[w]).join(' · '))), nth = i => i - l.games.findIndex(g => g[0] === l.games[i][0]) + 1, all = single ? pairs.map(([a, b], i) => [i + 1, a, said(l.res[i]), b]) : M.range(R).flatMap(r => { const ids = M.range(l.games.length).filter(i => l.games[i][0] === r), rest = idle(r).map(i => l.names[i]); return [[`${r + 1}라운드`, rest.length ? rest.length < 4 ? `쉼: ${rest.join(', ')}` : `${rest.length}명 쉼` : ''], ...ids.map(i => [`${nth(i)}코트`, pairs[i][0], said(l.res[i]), pairs[i][1]])]; });
+    const box = 'lrtb', head = { size: 10, bold: true, h: 'center', edge: box, fill: 'E8ECF4' }, first = blank ? 60 : 40, w = Math.min(14, (190 - first - 16) / R), rows = n + 1, cells = [{ r: 0, c: 0, t: '이름', ...head }, ...M.range(R).map(r => ({ r: 0, c: r + 1, t: `${r + 1}`, ...head })), { r: 0, c: R + 1, t: '경기', ...head }, ...l.names.flatMap((s, i) => { const at = M.range(R).map(r => { const k = l.games.findIndex(g => g[0] === r && g.indexOf(i, 1) > 0); return k < 0 ? '' : single ? '○' : nth(k); }); return [{ r: i + 1, c: 0, t: s, size: 11, bold: !blank, soft: blank, edge: box }, ...at.map((t, r) => ({ r: i + 1, c: r + 1, t, size: 11, h: 'center', edge: box, fill: t === '' ? 'EEF0F4' : undefined })), { r: i + 1, c: R + 1, t: at.filter(t => t !== '').length, size: 11, h: 'center', edge: box }]; })];
+    // 결과가 있으면 순위 한 장. table: 순위대로 [{ rank, who, play, win, lose, diff }]
+    const place = table?.some(x => x.win || x.lose || x.draw) ? [{ name: '순위', title: `${title} - 순위`, middle: true, cols: [16, 60, 16, 16, 20], rows: Array(table.length + 1).fill(Math.min(9, 246 / (table.length + 1))), cells: [['순위', '이름', '승', '패', '득실'], ...table.map(x => [x.rank, l.names[x.who], x.win, x.lose, M.signed(x.diff)])].flatMap((row, r) => row.map((t, c) => r ? { r, c, t, size: 11, bold: c === 1, h: c === 1 ? 'left' : 'center', edge: box } : { r, c, t, ...head })) }] : [];
+    return { title, place, order: turns(all, title, false, 15), mine: { name: single ? '사람마다 경기' : '사람마다 코트', title: `${title} - ${single ? '몇 번째 경기에 치는지' : '라운드마다 들어갈 코트'}`, middle: true, cols: [first, ...Array(R).fill(w), 16], rows: Array(rows).fill(Math.min(9, 246 / rows)), cells } };
+  }
+  // 점수를 넣으면 사람마다 승패가 세어지는 엑셀
+  function duoBook(l, title) {
+    const F1 = 5, L = F1 + l.games.length - 1, line = { size: 11, color: '171717', line: 'C6CDDA', box: 1, h: 'center' }, cell = (v, s) => ({ v, s: { ...line, ...s } }), f = (x, s) => ({ f: x, s: { ...line, ...s } }), head = v => cell(v, { bold: 1, fill: 'E8ECF4' }), note = v => ({ v, s: { size: 10, color: SOFT } }), big = v => ({ v, s: { size: 16, bold: 1, color: INK } }), G = c => `경기!$${c}$${F1}:$${c}$${L}`, put = (m, y, list) => list.forEach((x, c) => m.set(ref(y - 1, c), x)), one = new Map([['A1', big(title)], ['A2', note('노란 칸에 점수를 넣으면 순위 시트의 승패가 저절로 바뀝니다.')]]), two = new Map([['A1', big(title + ' 순위')], ['A2', note('이긴 경기, 득실차 순서입니다. 둘 다 같으면 같은 순위입니다.')]]);
+    put(one, F1 - 1, ['라운드', '코트', '이름', '이름', '점수', '점수', '이름', '이름', '이긴 쪽'].map(head)); l.games.forEach(([r, ...p], i) => { const y = F1 + i, s = l.res[i], sc = s ? s.length > 1 ? s.slice(1) : s[0] ? [0, 1] : [1, 0] : [null, null]; put(one, y, [cell(r + 1), cell(i - l.games.findIndex(g => g[0] === r) + 1), cell(l.names[p[0]], { bold: 1 }), cell(l.names[p[1]], { bold: 1 }), cell(sc[0], { fill: 'FFF7D6' }), cell(sc[1], { fill: 'FFF7D6' }), cell(l.names[p[2]], { bold: 1 }), cell(l.names[p[3]], { bold: 1 }), f(`IF(OR(E${y}="",F${y}="",E${y}=F${y}),"",IF(E${y}>F${y},1,2))`, { color: SOFT })]); });
+    put(two, F1 - 1, ['순위', '이름', '승', '패', '득점', '실점', '득실', '비교값'].map(head)); l.names.forEach((s, i) => { const y = F1 + i, end = F1 + l.names.length - 1, by = (cols, won) => cols.map(c => `COUNTIFS(${G(c)},B${y},${G('I')},${won})`).join('+'), add = (cols, c) => cols.map(k => `SUMIFS(${G(c)},${G(k)},B${y})`).join('+'); put(two, y, [f(`RANK(H${y},H$${F1}:H$${end})`, { bold: 1, color: INK }), cell(s, { bold: 1, h: 'left' }), f(by(['C', 'D'], 1) + '+' + by(['G', 'H'], 2)), f(by(['C', 'D'], 2) + '+' + by(['G', 'H'], 1)), f(add(['C', 'D'], 'E') + '+' + add(['G', 'H'], 'F')), f(add(['C', 'D'], 'F') + '+' + add(['G', 'H'], 'E')), f(`E${y}-F${y}`), f(`C${y}*10000+G${y}`, { color: SOFT })]); });
+    const tall = k => ({ 1: 30, ...Object.fromEntries(M.range(k + 1).map(i => [F1 - 1 + i, 24])) }); return [{ name: '경기', cells: one, cols: [8, 7, 16, 16, 8, 8, 16, 16, 8], tall: tall(l.games.length), freeze: F1 - 1, active: 'E' + F1, lists: [{ at: `E${F1}:F${L}`, whole: 99, say: '0부터 99까지 넣어 주세요.' }] }, { name: '순위', cells: two, cols: [7, 18, 7, 7, 8, 8, 8, 10], tall: tall(l.names.length) }];
+  }
+
   // 칸(mm)에 들어가는 글씨 크기. 한 줄로 작아지면 두 줄로 넣는다. 한글은 글씨 크기만큼, 영어와 숫자는 그 0.6배로 본다
   function fit(s, size, width, height) { const room = (width - 3.6) * 2.835, long = [...s].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e7f ? 1 : .6), .2), one = room / long, more = long < 3.5 ? 0 : Math.max(...[2, 3].map(k => Math.min(height * 2.835 / (k * 1.13), room / (long / k + 1)))); return { size: Math.max(5, Math.min(size, Math.max(one, more))), wrap: one < size && more > one }; }
   // 맞닿은 두 칸은 선이 같아야 한다. 한쪽에만 그으면 옆 칸의 '선 없음'이 덮는다
@@ -117,8 +134,19 @@
     e.endBatch(); return e;
   }
 
-  const api = { cup, league, leagueBook, pools, turns, book, said, fit, edges, sheet, xlsx, hwp, ref, letter, safe, INK, SOFT, LINE };
+  const api = { cup, league, leagueBook, pools, turns, book, duos, duoBook, said, fit, edges, sheet, xlsx, hwp, ref, letter, safe, INK, SOFT, LINE };
   if (typeof module !== 'undefined') { module.exports = api; return; }
+  // 저장하는 표를 A4에 그대로 인쇄한다. 화면은 그대로 두고 인쇄할 때만 보이는 장을 붙였다 뗀다(모양은 match.css의 .leaf)
+  const SIDE = { l: 'left', r: 'right', t: 'top', b: 'bottom' };
+  api.print = pages => {
+    const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }, box = make('div', 'print-only leaves'), css = make('style'); css.textContent = `@page{size:A4 ${pages.every(p => p.wide) ? 'landscape' : 'portrait'};margin:9mm}`;
+    for (const q of pages) {
+      const leaf = make('section', 'leaf'), t = make('table'), cols = make('colgroup'), at = new Map(q.cells.map(o => [o.r * q.cols.length + o.c, o])), line = edges(q); t.style.width = q.cols.reduce((a, b) => a + b, 0) + 'mm'; cols.append(...q.cols.map(w => { const c = make('col'); c.style.width = w + 'mm'; return c; })); t.append(cols);
+      q.rows.forEach((h, r) => { const tr = make('tr'); tr.style.height = h + 'mm'; q.cols.forEach((w, c) => { const i = r * q.cols.length + c, o = at.get(i) || {}, s = String(o.t ?? ''), f = fit(s, o.size || 6, w, h), d = make('td', (o.bold ? 'is-bold ' : '') + (o.soft ? 'is-soft' : ''), s); d.style.cssText = `font-size:${f.size}pt;text-align:${o.h || 'left'};vertical-align:${q.middle ? 'middle' : 'bottom'};white-space:${f.wrap ? 'normal' : 'nowrap'}${o.fill ? `;background:#${o.fill}` : ''}${[...line[i]].map(k => `;border-${SIDE[k]}:.3mm solid ${INK[0] === '#' ? INK : '#' + INK}`).join('')}`; tr.append(d); }); t.append(tr); });
+      leaf.append(make('h1', '', q.title), t, make('p', '', '도구팡 tool.pangpang.me')); box.append(leaf);
+    }
+    document.querySelector('.leaves')?.remove(); document.head.append(css); document.body.append(box); const end = () => { box.remove(); css.remove(); removeEventListener('afterprint', end); }; addEventListener('afterprint', end); print();
+  };
   // 단추를 누르면 만들어 저장한다. 한글은 만드는 부품(30MB쯤)을 처음 한 번 받는다
   const word = (b, s) => { const t = b.querySelector('[data-t]'); t.dataset.was ||= t.textContent; t.textContent = s || t.dataset.was; };
   async function job(b, make) { if (b.disabled) return; b.disabled = true; try { await make(s => word(b, s)); word(b, '저장했어요'); } catch (e) { console.error(e); word(b, '다시 눌러 주세요'); } b.disabled = false; setTimeout(() => word(b), 2200); }
