@@ -1023,6 +1023,66 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 }
 @media (prefers-reduced-motion:reduce){.gm-stone.is-new>circle{animation:none}}
 
+/* 학점 계산기: 학기 고르기, 과목 줄, 학기별 흐름, 목표 평점 */
+.gpa-demo{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-16)}
+.gpa-terms{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-space-8)}
+.gpa-terms .seg button b{margin-left:var(--ds-space-8);font-weight:var(--ds-weight-body);opacity:.72;font-variant-numeric:tabular-nums}
+.gpa-term{display:grid;gap:var(--ds-space-16)}
+.gpa-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:var(--ds-space-16);align-items:center}
+#gpa-name{height:52px;font-size:var(--ds-type-large);font-weight:var(--ds-weight-strong)}
+#gpa-name:not(:hover,:focus){background:none;padding-left:0}
+.gpa-rows{display:grid;gap:var(--ds-space-8);padding:0;list-style:none}
+.gpa-rows li,.gpa-cols{display:grid;grid-template-columns:minmax(0,1fr) 72px 80px 56px 68px 32px;gap:var(--ds-space-8);align-items:center}
+.gpa-cols{padding-bottom:var(--ds-space-4);font-size:var(--ds-type-small);color:var(--ds-text-mute)}
+.gpa-rows select{appearance:none;padding:0 var(--ds-space-8);text-align:center;text-align-last:center;font-weight:var(--ds-weight-strong);cursor:pointer}
+.gpa-rows button{height:var(--ds-control-medium);padding:0;border:0;border-radius:var(--ds-radius-control);background:none;color:var(--ds-text-mute);font:inherit;font-size:var(--ds-type-label);font-weight:var(--ds-weight-name);cursor:pointer}
+.gpa-rows button:hover{background:var(--ds-fill);color:var(--ds-text)}
+.gpa-rows button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.gpa-rows button[aria-pressed=true]{background:var(--ds-on);color:var(--ds-on-text);font-weight:var(--ds-weight-strong)}
+.gpa-rows .gpa-x{display:grid;place-items:center}
+.gpa-rows .is-gone :is(input,select){color:var(--ds-text-mute);text-decoration:line-through}
+.gpa-each{display:grid;gap:var(--ds-space-8)}
+.gpa-acts,.gpa-end{display:flex;flex-wrap:wrap;gap:var(--ds-space-8)}
+.gpa-acts{margin-top:var(--ds-space-12)}
+.gpa-end{justify-content:space-between;margin-inline:calc(-1*var(--ds-space-12))}
+.gpa-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-24) var(--ds-space-16)}
+.gpa-points{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--ds-space-8);margin-top:var(--ds-space-12)}
+.gpa-points label{display:flex;align-items:center;gap:var(--ds-space-8);font-weight:var(--ds-weight-name)}
+.gpa-points span{flex:none;width:28px}
+.gpa .result-value small{margin-left:var(--ds-space-8);font-size:var(--ds-type-large);font-weight:var(--ds-weight-name);letter-spacing:0;color:var(--ds-text-mute)}
+.gpa .rows dt span{margin-left:var(--ds-space-4);font-size:var(--ds-type-small);color:var(--ds-text-mute)}
+.gpa-trend{margin-top:var(--ds-space-32)}
+.gpa-trend svg{display:block;overflow:visible}
+.gpa-trend path{fill:none}
+.gpa-base{stroke:var(--ds-line)}
+.gpa-line{stroke:var(--ds-picked);stroke-width:2;stroke-linejoin:round}
+.gpa-trend circle{fill:var(--ds-surface-sub);stroke:var(--ds-picked);stroke-width:2}
+.gpa-trend .is-now circle{fill:var(--ds-picked)}
+.gpa-trend text{text-anchor:middle;font-family:inherit}
+.gpa-v{fill:var(--ds-text);font-size:var(--ds-type-small);font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums}
+.gpa-t{fill:var(--ds-text-mute);font-size:var(--ds-type-tiny)}
+.gpa-pct{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:var(--ds-space-8);margin-top:var(--ds-space-24)}
+.gpa-pct strong{font-size:var(--ds-type-large);font-variant-numeric:tabular-nums}
+.gpa-pct .ds-select-wrap{grid-column:1/-1}
+.gpa-pct select{font-size:var(--ds-type-label);padding-right:var(--ds-space-48);text-overflow:ellipsis}
+.gpa-goal{margin-top:var(--ds-gap-part)}
+.gpa-goal h2{margin-bottom:var(--ds-space-24);font-size:var(--ds-type-section);line-height:var(--ds-line-title);letter-spacing:-.02em}
+.gpa-goal .result{position:static}
+@media (max-width:1023px){
+  .gpa .calc.is-wide{grid-template-columns:minmax(0,1fr)}
+  .gpa .calc.is-wide .result{position:static}
+}
+@media (max-width:767px){
+  .gpa-cols{display:none}
+  .gpa-head{grid-template-columns:repeat(auto-fit,minmax(144px,1fr));gap:var(--ds-space-8)}
+  .gpa-rows{gap:var(--ds-space-24)}
+  .gpa-rows li{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 56px 64px;gap:var(--ds-space-4) var(--ds-space-8);position:relative}
+  .gpa-rows input{grid-column:1/-1;padding-right:var(--ds-space-48)}
+  .gpa-rows .gpa-x{position:absolute;top:0;right:0;width:44px}
+  .gpa-goal .calc{gap:var(--ds-gap-field)}
+}
+.gpa-dialog textarea{margin-top:var(--ds-space-16)}
+
 /* 차용증. 제목, 표, 서명 자리는 resign.css, 여백은 mandate.css와 함께 쓴다. 여기에는 다른 것만 적는다 */
 .is-iou{--cv-won:calc(var(--pt)*18);--cv-small:calc(var(--pt)*10)}
 .is-resign.is-mandate.is-iou{--cv-cell:calc(var(--pt)*11.5);padding-top:calc(var(--gap)*17);padding-bottom:calc(var(--gap)*14)}
