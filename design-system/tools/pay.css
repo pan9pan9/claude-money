@@ -1,0 +1,31 @@
+/* 판매가·프리랜서·기타소득·크몽 계산기: 답 안의 작은 표, 더하는 칸, 상품 줄 */
+.pay-box{max-height:480px;margin-top:var(--ds-space-24);overflow:auto}
+.pay-list{width:100%;border-collapse:collapse;font-size:var(--ds-type-label);line-height:1.5;font-variant-numeric:tabular-nums}
+.pay-list :is(th,td){padding:var(--ds-space-12) var(--ds-space-8);border-bottom:var(--ds-hair) solid var(--ds-line);text-align:right;white-space:nowrap}
+.pay-list :is(th,td):first-child{padding-left:0;text-align:left}
+.pay-list :is(th,td):last-child{padding-right:0}
+.pay-list tbody th{max-width:140px;overflow:hidden;font-weight:var(--ds-weight-name);text-overflow:ellipsis}
+.pay-list thead th{position:sticky;top:0;background:var(--ds-surface-sub);font-size:var(--ds-type-small);font-weight:var(--ds-weight-name);color:var(--ds-text-mute)}
+.pay-list tr:last-child>*{border-bottom:0}
+.pay-list strong{color:var(--ds-text-brand)}
+.pay-list .is-loss :is(td,strong){color:var(--ds-palette-accent-800)}
+.pay-title{margin-top:var(--ds-space-32);font-size:var(--ds-type-label);font-weight:var(--ds-weight-name);color:var(--ds-text-sub)}
+.pay-title+.pay-box{margin-top:var(--ds-space-4)}
+.pay-title+.rows{margin-top:var(--ds-space-12)}
+.pay-more{display:grid;gap:var(--ds-gap-near);padding:0;list-style:none}
+.pay-more:not(:empty){margin-top:var(--ds-gap-near)}
+.pay-more li{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:var(--ds-space-4)}
+.pay-more li>button{height:var(--ds-control-large);padding:0}
+.pay-add{margin-top:var(--ds-gap-label)}
+.pay-items{display:grid;gap:var(--ds-space-24);padding:0;list-style:none}
+.pay-items li{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds-space-8)}
+.pay-items .pay-name{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:var(--ds-space-4)}
+.pay-items .pay-name button{height:var(--ds-control-medium);padding:0}
+.pay-items label{display:grid;gap:var(--ds-space-4);min-width:0;font-size:var(--ds-type-small);color:var(--ds-text-mute)}
+.pay-items .ds-input{padding-inline:var(--ds-space-12);font-size:var(--ds-type-body)}
+.pay-items label .ds-input{font-weight:var(--ds-weight-strong)}
+.pay-items+.pay-hint{margin-block:var(--ds-space-12)}
+/* 태블릿처럼 답 칸이 좁을 때 천만 원 넘는 금액이 두 줄로 갈라지지 않게 */
+.result.is-fit{container-type:inline-size}
+@media(min-width:768px){@container (max-width:340px){.is-fit .result-value{font-size:var(--ds-type-title)}}}
+@container (max-width:340px){.pay-list tbody th{max-width:92px}.pay-list :is(th,td){padding-inline:var(--ds-space-4)}}

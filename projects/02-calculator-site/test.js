@@ -31,6 +31,15 @@ assert.equal(c.otherIncome(1000000).net, 912000);
 assert.equal(c.otherIncome(125000).total, 0);
 assert.equal(c.otherIncome(125001).total, 11000);
 assert.equal(c.otherIncome(100000).net, 100000);
+// 상금은 경비 80%라 25만 원까지, 경품은 경비가 없어 5만 원까지 세금이 없다(소득세법 시행령 제87조, 소득세법 제84조)
+assert.equal(c.otherIncome(1000000, 'prize').total, 44000); assert.equal(c.otherIncome(250000, 'prize').total, 0); assert.equal(c.otherIncome(250010, 'prize').total, 11000); assert.equal(c.otherIncome(1000000, 'gift').total, 220000); assert.equal(c.otherIncome(50000, 'gift').total, 0);
+// 받을 돈에서 거꾸로: 그만큼 들어오는 가장 작은 금액이다
+assert.equal(c.grossFor(1000000, 3), 1034120); assert.equal(c.grossFor(1000000, 2), 1022480); assert.equal(c.otherFor(912000), 999980); assert.equal(c.otherFor(125000), 125000); assert.equal(c.otherFor(200000, 'prize'), 200000);
+for (let w = 1; w < 3e6; w += 9973) { for (const p of [2, 3]) { const g = c.grossFor(w, p); assert.ok(c.withholding(g, p).net >= w); for (let k = 1; k < 60 && k < g; k++) assert.ok(c.withholding(g - k, p).net < w, w + ' ' + k); } const k = c.kmongFor(w); assert.ok(c.kmong(k).net >= w && c.kmong(k - 1).net < w, 'kmong ' + w); for (const t in c.OTHER) { const g = c.otherFor(w, t); assert.ok(c.otherIncome(g, t).net >= w); if (w > c.freeUpTo(t)) assert.ok(g > c.freeUpTo(t) && c.otherIncome(g - 60, t).net < w || g - 60 <= c.freeUpTo(t), t + w); } }
+// 5월 종합소득세 어림. 3,000만 원, 940909: 경비 64.1% 1,923만 → 소득 1,077만 - 본인 150만 = 927만 × 6% = 556,200 - 7만 = 486,200. 5,000만 원은 넘는 1,000만에 49.7%
+assert.deepEqual(c.may({ income: 3e7, code: 940909, family: 1, percent: 3 }), { expense: 19230000, profit: 10770000, base: 9270000, tax: 486200, local: 48620, paid: 990000, back: 455180 });
+assert.equal(c.may({ income: 5e7, code: 940909, family: 1, percent: 3 }).expense, 30610000); assert.equal(c.may({ income: 1e7, code: 940909, family: 1, percent: 2 }).back, 209000 + 11000 - c.may({ income: 1e7, code: 940909, family: 1, percent: 2 }).tax * 1.1);
+{ const { levy } = require('./site/settle.js'); for (const b of [0, 1, 14e6, 14000001, 5e7, 88e6, 1e8, 15e7, 3e8, 5e8, 11e8]) assert.equal(c.levy(b), levy(b), 'levy ' + b); for (const [k, [name, low, high]] of Object.entries(c.WORK)) assert.ok(/^940\d{3}$/.test(k) && name && low > high && low < 90, k); }
 assert.deepEqual(c.priceFor(10000, 3000, 10, 20), { price: 18580, charge: 1858, profit: 3722, margin: 20 });
 assert.equal(c.priceFor(7000, 0, 10, 20).price, 10000);
 assert.equal(c.priceFor(1000, 0, 60, 40), null);
@@ -199,7 +208,7 @@ assert.equal(pa.ranges([5, 1, 2, 3, 9, 8]), '1-3, 5, 8-9'); assert.equal(pa.crc3
 { const z = Buffer.concat(pa.zip([{ name: '한글_1.txt', bytes: by('hello') }, { name: 'b.txt', bytes: by('') }])), t = require('path').join(require('os').tmpdir(), 'toolpang-' + process.pid + '.zip');
   require('fs').writeFileSync(t, z); try { assert.match(require('child_process').execFileSync('python3', ['-c', 'import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;print(ascii(z.namelist()),z.read(z.namelist()[0]))', t]).toString(), /\\ud55c\\uae00_1\.txt.*b\.txt.*hello/); } finally { require('fs').unlinkSync(t); } }
 // 오래 걸리는 뽑기 도구 검사는 따로, 한꺼번에 돌린다. 하나라도 틀리면 이 검사도 실패한다
-for (const f of ['test-draw.js', 'test-pinball.js', 'test-kdk.js', 'test-leave.js', 'test-resume.js', 'test-resign.js', 'test-mandate.js', 'test-cover.js', 'test-quote.js', 'test-iou.js', 'test-docx.js', 'test-cut.js', 'test-collage.js', 'test-media.js', 'test-mine.js', 'test-omok.js', 'test-typing.js', 'test-sudoku.js', 'test-chess.js', 'test-password.js', 'test-word.js', 'test-match.js']) require('child_process').spawn(process.execPath, [require('path').join(__dirname, f)], { stdio: 'inherit' }).on('exit', c => { if (c) process.exitCode = 1; });
+for (const f of ['test-draw.js', 'test-pinball.js', 'test-kdk.js', 'test-leave.js', 'test-wage.js', 'test-margin.js', 'test-resume.js', 'test-resign.js', 'test-mandate.js', 'test-cover.js', 'test-quote.js', 'test-iou.js', 'test-docx.js', 'test-cut.js', 'test-collage.js', 'test-media.js', 'test-mine.js', 'test-omok.js', 'test-typing.js', 'test-sudoku.js', 'test-chess.js', 'test-password.js', 'test-word.js', 'test-match.js']) require('child_process').spawn(process.execPath, [require('path').join(__dirname, f)], { stdio: 'inherit' }).on('exit', c => { if (c) process.exitCode = 1; });
 (async () => {
 const enc = async q => ({ size: Math.round(q * 400000), q });
 let r = await pa.bestQuality(enc, 200000, .1); assert.ok(r.size <= 200000 && r.size > 190000);
