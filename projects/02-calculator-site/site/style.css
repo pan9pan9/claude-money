@@ -647,6 +647,91 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
   .ch-took svg{width:18px;height:20px}
 }
 
+/* 동영상 자르기와 화면 녹화: 영상 위 자르는 네모, 필름 줄과 손잡이, 녹화하는 동안의 화면 */
+.clip{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16)}
+.clip-stage{position:relative;justify-self:center;width:min(100%,calc(min(56vh,520px)*var(--r,1.78)));border-radius:var(--ds-radius-control);background:var(--ds-palette-gray-900);overflow:hidden}
+.clip-stage video{display:block;width:100%;height:100%;cursor:pointer}
+/* 남길 네모. 바깥은 어둡게 덮고, 모서리는 손가락으로 잡을 만큼 넓게 받는다 */
+.clip-crop{position:absolute;box-shadow:inset 0 0 0 2px var(--ds-surface),0 0 0 9999px var(--ds-dim);cursor:move;touch-action:none}
+.clip-crop i{position:absolute;display:grid;place-items:center;width:44px;height:44px;touch-action:none}
+.clip-crop i::before{content:"";width:16px;height:16px;border-radius:var(--ds-radius-full);background:var(--ds-surface);box-shadow:var(--ds-shadow-press)}
+.clip-crop [data-c^=n]{top:-14px}.clip-crop [data-c^=s]{bottom:-14px}.clip-crop [data-c$=w]{left:-14px}.clip-crop [data-c$=e]{right:-14px}
+.clip-crop :is([data-c=nw],[data-c=se]){cursor:nwse-resize}.clip-crop :is([data-c=ne],[data-c=sw]){cursor:nesw-resize}
+.clip-bar{display:flex;align-items:center;gap:var(--ds-gap-near)}
+.clip-bar #zoom{margin-left:auto}
+.clip-play .ds-system-icon:nth-child(2),.clip-play[aria-pressed=true] .ds-system-icon:first-child{display:none}
+.clip-play[aria-pressed=true] .ds-system-icon:nth-child(2){display:inline-flex}
+.clip-play svg{fill:currentColor}
+.clip-now{font-size:var(--ds-type-strong);font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums}
+/* 필름 줄. 손잡이는 고른 곳 바깥에 붙어 그림을 가리지 않는다 */
+.clip-strip{padding-inline:var(--ds-space-24);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.clip-track{position:relative;height:64px;background:var(--ds-fill-hover);clip-path:inset(-4px -24px);outline:none;cursor:pointer}
+.clip-track canvas{display:block;width:100%;height:100%}
+#gaps i{position:absolute;inset-block:0;background:var(--ds-veil);opacity:.86}
+.clip-part{position:absolute;inset-block:0;box-shadow:inset 0 3px 0 var(--ds-palette-gray-400),inset 0 -3px 0 var(--ds-palette-gray-400);pointer-events:none}
+.clip-grip{position:absolute;inset-block:0;width:44px;padding:0;border:0;background:none;cursor:ew-resize;touch-action:none;pointer-events:auto}
+/* 보이는 손잡이는 24px, 잡히는 곳은 44px */
+.clip-grip::before{content:"";position:absolute;inset:0 10px;background:var(--ds-palette-gray-400)}
+.clip-grip::after{content:"";position:absolute;top:50%;left:50%;width:3px;height:20px;border-radius:var(--ds-radius-full);background:var(--ds-surface);transform:translate(-50%,-50%)}
+.clip-grip:first-child{right:calc(100% - 10px)}.clip-grip:first-child::before{border-radius:var(--ds-radius-inner) 0 0 var(--ds-radius-inner)}
+.clip-grip:last-child{left:calc(100% - 10px)}.clip-grip:last-child::before{border-radius:0 var(--ds-radius-inner) var(--ds-radius-inner) 0}
+.clip-part.is-on{z-index:1;box-shadow:inset 0 3px 0 var(--ds-picked),inset 0 -3px 0 var(--ds-picked)}
+.clip-part.is-on .clip-grip::before{background:var(--ds-picked)}
+.clip-grip:focus-visible{outline:none}
+.clip-grip:focus-visible::before{box-shadow:inset 0 0 0 2px var(--ds-palette-accent-400)}
+.clip-head{position:absolute;z-index:2;inset-block:-4px;width:3px;border-radius:var(--ds-radius-full);background:var(--ds-palette-accent-500);transform:translateX(-50%);pointer-events:none}
+.clip-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-16)}
+.clip-set{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;border-radius:var(--ds-radius-control);background:var(--ds-fill)}
+.clip-set button{display:grid;place-items:center;height:var(--ds-control-medium);padding:0;border:0;border-radius:var(--ds-radius-control);background:none;color:inherit;cursor:pointer}
+.clip-set button:hover{background:var(--ds-fill-hover)}
+.clip-set button:focus-visible{outline:none;box-shadow:var(--ds-focus-in)}
+.clip-set .ds-input{padding-inline:0;background:none;text-align:center;font-weight:var(--ds-weight-strong);font-variant-numeric:tabular-nums}
+.clip-time>.ds-button{margin-top:var(--ds-space-4)}
+.clip-more{display:flex;flex-wrap:wrap;gap:var(--ds-space-8)}
+.clip-how{margin-top:var(--ds-space-8);color:var(--ds-text-sub);line-height:var(--ds-line-ui)}
+#fix{margin-top:var(--ds-gap-near);height:auto;min-height:var(--ds-control-small);padding-block:var(--ds-space-8);white-space:normal;text-align:left}
+.clip-wait{padding-block:var(--ds-space-64);text-align:center;color:var(--ds-text-sub)}
+.cut-save .media-bar{margin:0}
+.calc:not(.is-on)>.result:has(#len){display:none}
+
+.is-rec:not(.is-on){grid-template-columns:minmax(0,1fr)}
+.rec-start{display:grid;justify-items:center;gap:var(--ds-space-24);padding:var(--ds-space-48) var(--ds-space-16);border-radius:var(--ds-radius-surface);background:var(--ds-surface-sub);text-align:center}
+.rec-sound{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--ds-space-4) var(--ds-space-32)}
+.rec-start .hint{max-width:480px;margin-top:calc(-1*var(--ds-space-12));text-wrap:balance}
+.rec-start .rec-mic{width:min(100%,240px);margin-top:calc(-1*var(--ds-space-12))}
+.rec-start .opts{width:min(100%,320px)}
+.rec-start .opts summary{justify-content:center;min-height:var(--ds-control-medium);padding-block:0}
+.rec-start .opts summary>span:first-child{flex:none}
+.rec-start :is(.media-bar,.seg){background:var(--ds-fill-hover)}
+.rec-live{display:grid;justify-items:center;gap:var(--ds-space-24)}
+.rec-live video{width:auto;max-width:100%;max-height:min(44vh,400px);border-radius:var(--ds-radius-control);background:var(--ds-palette-gray-900)}
+.rec-time{display:flex;align-items:center;gap:var(--ds-gap-near);font-size:var(--ds-type-answer);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.rec-time i{width:16px;height:16px;border-radius:var(--ds-radius-full);background:var(--ds-palette-red-600);animation:rec-on 1.2s ease-in-out infinite alternate}
+.is-off .rec-time i{animation:none;background:var(--ds-palette-gray-400)}
+.rec-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--ds-gap-near)}
+#pause .ds-system-icon:nth-child(2),.is-off #pause .ds-system-icon:first-child{display:none}
+.is-off #pause .ds-system-icon:nth-child(2){display:inline-flex;fill:currentColor}
+.rec-meter{display:grid;grid-template-columns:96px 160px;align-items:center;gap:var(--ds-gap-near);font-size:var(--ds-type-label);line-height:var(--ds-line-ui);color:var(--ds-text-sub)}
+.rec-meter .media-bar{margin:0}
+.rec-left{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ds-gap-near)}
+.rec-left .ds-button{color:inherit}
+.rec-again{margin-left:auto}
+.rec-steps{display:grid;gap:var(--ds-gap-near);padding-left:var(--ds-space-24)}
+.rec-steps li::marker{font-weight:var(--ds-weight-strong)}
+#phone h2{margin-top:0}
+#phone.is-top h2{font-size:var(--ds-type-section);line-height:var(--ds-line-title)}
+#phone.is-top>p{margin-top:var(--ds-gap-label)}
+#phone.is-top .faq p{margin-top:var(--ds-space-16)}
+#phone.is-top .faq{border-bottom:var(--ds-hair) solid var(--ds-line)}
+#phone.is-top .faq>summary{justify-content:space-between;min-height:64px;font-size:var(--ds-type-strong);color:var(--ds-text)}
+#phone.is-top .faq>:last-child:not(summary){margin-bottom:var(--ds-space-32)}
+#phone .rec-next{margin-top:var(--ds-space-24)}
+.rec-way:empty,.rec-way:empty+.prose{margin-top:0}
+.rec-way:empty{display:none}
+@keyframes rec-on{from{opacity:1}to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.rec-time i{animation:none}}
+@media (max-width:767px){.rec-start{padding-block:var(--ds-space-32)}.clip-times{gap:var(--ds-space-8)}.clip-stage{width:min(100%,calc(44vh*var(--r,1.78)))}}
+
 /* 사진 합치기: 순서 번호, 끌어서 옮기기, 칸 배치 고르기 */
 .join-plans{display:flex;gap:var(--ds-space-8);overflow-x:auto;padding:var(--ds-space-4)}
 .join-plan{flex:none;display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill-hover);cursor:pointer}
@@ -1649,6 +1734,11 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
 .media-bar{display:block;height:8px;margin-top:var(--ds-space-8);border-radius:var(--ds-radius-full);background:var(--ds-fill-hover);overflow:hidden}
 .media-bar i{display:block;width:0;height:100%;border-radius:var(--ds-radius-full);background:var(--ds-picked);transition:width .2s linear}
 .media-bar[hidden]{display:none}
+
+/* 소리만 있는 파일은 검은 화면 없이 재생 줄만 */
+.media-play.is-sound{height:54px;background:none}
+.media-here{margin-top:var(--ds-space-8)}
+@media (max-width:767px){.file.is-media .file-acts{grid-column:auto}}
 
 /* 종이에 바로 쓰는 서식(이력서, 사직서)이 함께 쓴다. 종이가 곧 화면이다. 길이는 모두 종이의 1mm(--u)와 1pt(--pt)로 적어서, 종이가 작아져도 모양이 그대로다. 화면·미리보기·PDF가 같은 모양을 쓴다.
    PDF는 글자와 .cv-rule(선), .cv-dot(점), .cv-img(그림)만 그린다. 종이에 새 모양을 더하면 이 셋으로 만든다 */
