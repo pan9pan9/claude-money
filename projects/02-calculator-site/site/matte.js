@@ -76,6 +76,33 @@
     }
     return out;
   }
-  const api = { level, blur, dust, edge, tones, small, bounds, grow, full };
+  // 테두리를 d만큼 안으로 깎고(음수면 넓히고) s만큼 부드럽게 푼다. px는 RGBA이고 투명한 정도(넷째 값)만 고친다. d와 s는 픽셀
+  function trim(px, w, h, d, s) {
+    const r = Math.max(1, Math.ceil(Math.max(2 * Math.abs(d), 2 * s))), n = w * h, mid = new Uint8ClampedArray(n), out = new Uint8ClampedArray(n), size = 2 * r + 1, cut = (.5 + d / size) * 255, k = size / Math.max(1.5, 2 * s);
+    // 사진 끝에서 잘린 곳은 깎지 않게 끝의 값을 바깥으로 이어서 센다
+    for (let y = 0; y < h; y++) { const o = y * w, at = x => px[(o + (x < 0 ? 0 : x >= w ? w - 1 : x)) * 4 + 3]; let sum = 0; for (let x = -r; x <= r; x++) sum += at(x); for (let x = 0; x < w; x++) { mid[o + x] = sum / size; sum += at(x + r + 1) - at(x - r); } }
+    for (let x = 0; x < w; x++) { const at = y => mid[(y < 0 ? 0 : y >= h ? h - 1 : y) * w + x]; let sum = 0; for (let y = -r; y <= r; y++) sum += at(y); for (let y = 0; y < h; y++) { out[y * w + x] = (sum / size - cut) * k + 127.5; sum += at(y + r + 1) - at(y - r); } }
+    // 부드럽게만 할 때도 원래 선명하던 머리카락은 흐려진 만큼만 풀린다
+    for (let i = 0; i < n; i++) px[i * 4 + 3] = d > 0 && s < 1 ? Math.min(out[i], px[i * 4 + 3]) : out[i];
+    return px;
+  }
+  // 배경을 크게 흐린 그림. 앞에 선 것의 색이 번지지 않게 빈 곳의 색만 모은다. rgba는 작은 사진, alpha는 0~1
+  function haze(rgba, alpha, w, h, r) {
+    const n = w * h, out = new Uint8ClampedArray(n * 4), k = Float32Array.from(alpha, a => a > .5 ? 0 : (1 - a) ** 2), soft = a => blur(blur(a, w, h, r), w, h, r), all = [0, 0, 0]; let sum = 0; for (let i = 0; i < n; i++) { sum += k[i]; for (let c = 0; c < 3; c++) all[c] += rgba[i * 4 + c] * k[i]; }
+    const base = all.map(v => sum > 0 ? v / sum : 235), under = soft(k); for (let c = 0; c < 3; c++) { const t = new Float32Array(n); for (let i = 0; i < n; i++) t[i] = rgba[i * 4 + c] * k[i]; const v = soft(t); for (let i = 0; i < n; i++) out[i * 4 + c] = (v[i] + base[c] * .02) / (under[i] + .02); }
+    for (let i = 3; i < n * 4; i += 4) out[i] = 255; return out;
+  }
+  // 남긴 것(b, 0~1)을 고른 모양에 앉힌다. 사진 밖까지 넓어질 수 있다. 사진 아래에서 잘린 몸은 바닥에 붙인다
+  const FORM = { square: { r: 1, side: .08, top: .08 }, id: { r: 3.5 / 4.5, side: .04, top: .12 } };
+  function place(b, W, H, how) {
+    if (how === 'all' || !b) return { x: 0, y: 0, w: W, h: H }; if (how === 'trim') { const g = grow(b, .02); return { x: g.x * W, y: g.y * H, w: g.w * W, h: g.h * H }; }
+    const { r, side, top } = FORM[how], l = b.x * W, t = b.y * H, w = b.w * W, h = b.h * H, L = b.x < .012, R = b.x + b.w > .988, T = b.y < .012, D = b.y + b.h > .988, up = T ? 0 : h * top;
+    let fw = w * (1 + 2 * side), fh = h + up + (D ? 0 : h * top); if (fw / fh > r) fh = fw / r; else fw = fh * r;
+    // 양옆이 다 잘린 사진은 그 폭을 넘기지 않는다
+    if (L && R && fw > w) { fw = w; fh = w / r; }
+    let x = l + w / 2 - fw / 2, y = D ? Math.min(t + h - fh, T ? t : t - h * .03) : fh < h ? t - up : T ? t : t + h / 2 - fh / 2; if (L && !R) x = Math.max(x, l); if (R && !L) x = Math.min(x, l + w - fw);
+    return { x, y, w: fw, h: fh };
+  }
+  const api = { level, blur, dust, edge, tones, small, bounds, grow, full, trim, haze, place };
   if (typeof module !== 'undefined') module.exports = api; else root.Matte = api;
 })(globalThis);
