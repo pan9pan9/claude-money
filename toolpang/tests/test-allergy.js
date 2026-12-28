@@ -5,4 +5,9 @@ assert.deepEqual(A.scan('달걀, 마요네즈, 달걀').why, { 알류: ['달걀'
 const a = A.scan('밀가루, 굴소스, 아몬드'), p = o => A.phrase(a, o);
 assert.deepEqual(p(), { list: ['밀', '조개류(굴)'], main: '밀, 조개류(굴) 함유', maybe: '' }); assert.equal(p({ soon: true }).main, '밀, 조개류(굴), 아몬드 함유'); assert.equal(p({ on: { 밀: false, 우유: true } }).main, '우유, 조개류(굴) 함유');
 assert.equal(p({ mixed: ['땅콩', '밀', '우유'] }).maybe, '우유, 땅콩 혼입 가능성 있음'); assert.equal(A.phrase(A.scan('소금')).main, '');
+// 흔한 재료를 말없이 놓치지 않는지: 찾거나, 묻거나, '못 알아본 재료'로 보여 준다
+{ const r = A.scan('밀가루, 흰자, 유단백, 설탕, 노른자'); assert.deepEqual([r.names, r.left], [['알류', '우유', '밀'], []]); }
+for (const [t, want] of [['노른자', '알류'], ['유단백분말', '우유'], ['웨이', '우유'], ['WPC, wpi', '우유'], ['탈지유', '우유'], ['유지방', '우유'], ['고르곤졸라', '우유'], ['브리', '우유'], ['파르메산', '우유'], ['요플레', '우유'], ['미소', '대두'], ['비지', '대두'], ['대하', '새우'], ['제육', '돼지고기'], ['양지', '쇠고기'], ['소불고기', '쇠고기'], ['LA갈비', '쇠고기'], ['돼지LA갈비', '돼지고기'], ['관자', '조개류'], ['돼지목살', '돼지고기'], ['닭목살', '닭고기'], ['대두유단백', '대두'], ['웨이퍼, 브리또, 채소불고기, 식물성유지방', '']]) assert.equal(now(t), want, t);
+const asks = t => A.scan(t).ask.join(); assert.match(asks('두반장'), /대두와 밀/); assert.match(asks('마아가린'), /기름류/); assert.match(asks('크래미'), /어묵/); for (const t of ['목살', '앞다리살', '불고기']) assert.match(asks(t), /고기: 돼지/); for (const t of ['돼지목살', '닭목살', '소불고기']) assert.equal(asks(t), '', t);
+const left = t => A.scan(t).left.join(); assert.equal(left('밀가루, 구연산, 소금, 정제수 30%, 탈지분유[우유(국산)], 돼지고기(미국산), 목살, 참깨, 비타민C, 구연산'), '구연산,비타민C'); assert.equal(left(''), '');
 assert.ok(!/\?<[!=]/.test(require('fs').readFileSync(__dirname + '/../site/allergy.js', 'utf8')), '옛 사파리가 못 읽는 정규식');

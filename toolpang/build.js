@@ -1330,7 +1330,8 @@ page('allergy-label.html', '알레르기 표시 대상 22종 확인, 표시 문�
 <div class="al-acts" id="acts"><button type="button" class="ds-button ds-button--large ds-button--primary" id="cp">${icon('copy')}<span>문구 복사</span></button><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="keep">라벨 저장</button><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="pic"><span>그림 복사</span></button><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="print">A4에 인쇄</button></div><p id="status" role="status"></p>
 <dl class="rows al-why" id="why"></dl>
 <div class="al-part" id="later" hidden><p class="result-label">2028년 1월 1일부터 추가</p><p></p></div><div class="checks al-soon" id="soon-box" hidden>${check('soon', '추가되는 것도 지금 넣기')}</div>
-<div class="al-part" id="ask" hidden><p class="result-label">납품처에 확인할 것</p><ul class="where"></ul></div></section></form>
+<div class="al-part" id="ask" hidden><p class="result-label">납품처에 확인할 것</p><ul class="where"></ul></div>
+<div class="al-part" id="left" hidden><p class="result-label">이름으로 못 알아본 재료</p><p id="left-say"></p><p class="hint">표시 대상이 들었는지 직접 확인하고, 들었으면 '표시 대상 더하거나 빼기'에서 고르세요.</p></div></section></form>
 <div class="prose">${fold(`<h2>표시 대상은 무엇인가요?</h2><p>알류(가금류), 우유, 메밀, 땅콩, 대두, 밀, 고등어, 게, 새우, 돼지고기, 복숭아, 토마토, 아황산류, 호두, 닭고기, 쇠고기, 오징어, 조개류(굴, 전복, 홍합 포함), 잣이에요. 아황산류는 최종 제품에 이산화황이 1kg당 10mg 이상일 때만 표시해요.</p>
 <h2>2028년에 무엇이 추가되나요?</h2><p>참깨, 들깨, 아몬드, 캐슈너트가 2028년 1월 1일부터 추가돼요. 원하면 지금부터 표시해도 돼요.</p>
 <h2>조금만 넣어도 표시하나요?</h2><p>네. 양과 관계없이 표시해요. 그 재료에서 뽑은 성분이나, 그 재료가 들어간 소스를 써도 표시해요.</p>
