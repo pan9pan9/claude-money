@@ -1,0 +1,68 @@
+/* 특수문자 모음. 왼쪽에 찾기와 글자판, 오른쪽에 방금 누른 글자. 휴대폰에서는 오른쪽 것이 화면 아래에 붙는다 */
+.sc{--sc-font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI Symbol","Noto Sans KR","Noto Sans CJK KR",sans-serif;display:grid;grid-template-columns:minmax(0,1fr) var(--ds-side);gap:var(--ds-gap-part);align-items:start}
+.sc-main{display:grid;gap:var(--ds-space-24);min-width:0;min-height:560px;align-content:start}
+.sc [hidden]{display:none}
+.sc-find{position:relative;display:block}
+.sc-find .ds-system-icon{position:absolute;left:var(--ds-space-16);top:16px;color:var(--ds-text-mute);pointer-events:none}
+.sc-find .ds-input{padding-left:var(--ds-space-48)}
+.sc-tabs{display:flex;flex-wrap:wrap;gap:var(--ds-space-4) var(--ds-space-4);margin-inline:calc(-1*var(--ds-space-12))}
+.sc-tabs button{height:var(--ds-control-small);padding:0 var(--ds-space-12);border:0;border-radius:var(--ds-radius-inner);background:none;color:var(--ds-text-sub);font:inherit;font-size:var(--ds-type-label);font-weight:var(--ds-weight-name);white-space:nowrap;cursor:pointer}
+.sc-tabs button:hover{background:var(--ds-fill);color:var(--ds-text)}
+.sc-tabs button[aria-pressed=true]{background:var(--ds-on);color:var(--ds-on-text);font-weight:var(--ds-weight-strong)}
+.sc-tabs button:focus-visible{outline:none;box-shadow:var(--ds-focus-in)}
+.sc-main h2{margin-bottom:var(--ds-space-12);font-size:var(--ds-type-strong);font-weight:var(--ds-weight-strong);line-height:var(--ds-line-title)}
+.sc-head{display:flex;align-items:center;justify-content:space-between}
+.sc-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:var(--ds-space-4)}
+.sc-wide{display:flex;flex-wrap:wrap;gap:var(--ds-space-8)}
+.sc-keys:empty,.sc-wide:empty{display:none}
+.sc-keys+.sc-wide:not(:empty){margin-top:var(--ds-space-16)}
+.sc-key{height:52px;padding:0 var(--ds-space-2);border:0;border-radius:var(--ds-radius-inner);background:var(--ds-surface-sub);color:var(--ds-text);font-family:var(--sc-font);font-size:var(--ds-type-section);line-height:1;white-space:pre;cursor:pointer;touch-action:manipulation}
+.sc-wide .sc-key{height:var(--ds-control-medium);max-width:100%;padding:0 var(--ds-space-16);font-size:var(--ds-type-body);overflow:hidden;text-overflow:ellipsis}
+.sc-keys .is-pair{grid-column:span 2}
+.sc-key.is-blank{color:var(--ds-text-mute);font-size:var(--ds-type-small)}
+.sc-key:hover{background:var(--ds-fill-hover)}
+.sc-key:focus-visible,.sc-line:focus-visible{outline:none;box-shadow:var(--ds-focus-in)}
+.sc-key.is-now{background:var(--ds-picked);color:var(--ds-picked-text)}
+.sc-lines{margin-top:var(--ds-space-16)}
+.sc-line{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-16);width:100%;min-height:var(--ds-control-large);padding:var(--ds-space-12);border:0;border-bottom:var(--ds-hair) solid var(--ds-line);background:none;color:var(--ds-text);font-family:inherit;text-align:left;cursor:pointer}
+.sc-line span{min-width:0;font-family:var(--sc-font);font-size:var(--ds-type-large);line-height:var(--ds-line-ui);white-space:pre-wrap;overflow-wrap:anywhere}
+.sc-line small{flex:none;font-size:var(--ds-type-small);color:var(--ds-text-mute)}
+.sc-line:hover{background:var(--ds-surface-sub)}
+.sc-line.is-now{background:var(--ds-on)}
+
+.sc-side{position:sticky;top:var(--ds-space-32);display:grid;gap:var(--ds-space-16);min-width:0}
+.sc-one{display:grid;place-items:center;min-height:200px;padding:var(--ds-space-16);border-radius:var(--ds-radius-surface);background:var(--ds-surface-sub);font-family:var(--sc-font);font-size:var(--ds-type-answer);line-height:1.2;text-align:center;overflow:hidden;overflow-wrap:anywhere}
+.sc-one.is-long{font-size:var(--ds-type-large)}
+.sc-info{display:grid;gap:var(--ds-space-4);min-height:120px;align-content:start}
+.sc-name{font-size:var(--ds-type-label);color:var(--ds-text-sub)}
+.sc-name:empty,.sc-tip:empty{display:none}
+.sc-say{font-size:var(--ds-type-body);font-weight:var(--ds-weight-strong);line-height:var(--ds-line-ui);word-break:keep-all}
+.sc-say.is-new{animation:sc-new .5s ease-out}
+.sc-say.is-bad{color:var(--ds-palette-red-600)}
+@keyframes sc-new{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+.sc-tip{display:grid;gap:var(--ds-space-2);font-size:var(--ds-type-small);line-height:var(--ds-line-ui);color:var(--ds-text-mute);word-break:keep-all}
+#many[aria-pressed=true]{background:var(--ds-on);color:var(--ds-on-text)}
+.sc-basket{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:var(--ds-space-8)}
+.sc-basket textarea{grid-column:1/-1;font-family:var(--sc-font);font-size:var(--ds-type-strong)}
+.sc-basket .ds-button{padding-inline:var(--ds-space-12)}
+.sc-off{position:fixed;top:0;opacity:0}
+@media (max-width:1023px){
+  .sc{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-24)}
+  .sc-side{top:auto;bottom:0;z-index:var(--ds-z-sticky);grid-template-columns:auto minmax(0,1fr) auto;gap:var(--ds-space-12);align-items:center;margin-inline:calc(-1*var(--ds-gutter));padding:var(--ds-space-8) var(--ds-gutter) calc(var(--ds-space-8) + env(safe-area-inset-bottom));background:var(--ds-surface);box-shadow:var(--ds-shadow-float)}
+  .sc-one{min-width:48px;max-width:88px;min-height:48px;max-height:48px;padding:0 var(--ds-space-8);border-radius:var(--ds-radius-control);font-size:var(--ds-type-section)}
+  .sc-one.is-long{font-size:var(--ds-type-tiny)}
+  .sc-info{min-height:0;gap:0}
+  .sc-say{font-size:var(--ds-type-label)}
+  .sc-name{overflow:hidden;font-size:var(--ds-type-small);text-overflow:ellipsis;white-space:nowrap}
+  .sc-tip{display:none}
+  .sc-basket{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto auto auto}
+  .sc-basket textarea{grid-column:auto;height:var(--ds-control-medium);padding-block:var(--ds-space-8);line-height:28px;white-space:pre;overflow:auto hidden;scrollbar-width:none;resize:none}
+}
+@media (max-width:767px){
+  .sc-tabs{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content;justify-content:start;margin-inline:calc(-1*var(--ds-gutter));padding-inline:var(--ds-space-8);overflow-x:auto;scrollbar-width:none}
+  .sc-tabs::-webkit-scrollbar{display:none}
+  .sc-tabs button{justify-self:start;height:40px}
+  .sc-keys{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
+  .sc-basket #wipe{padding-inline:var(--ds-space-8)}
+}
+@media (prefers-reduced-motion:reduce){.sc-say.is-new{animation:none}}
