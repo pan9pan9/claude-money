@@ -51,6 +51,10 @@
 | /remove-background | 배경 제거(65), 사진 배경 지우기, 누끼 따기, 배경 투명하게 | 매우 많음(remove.bg, 어도비, 캔바). 우리 차이: 원본 크기 그대로 저장(remove.bg 무료는 0.25메가픽셀), 가입·횟수 제한 없음, 여러 장, 서버에 안 올림 |
 | /photo-merge | 사진 합치기(5), 이미지 합치기, 캡처 이어 붙이기 | 여러 곳. 우리 차이: 이어진 캡처의 겹친 곳을 찾아 뺌, 40장까지 |
 | /video-compress | 동영상 용량 줄이기(6), 동영상 압축 | 서버에 올리는 곳이 많음. 우리 차이: 목표 MB에 맞춤, 안 올림, 워터마크 없음 |
+| /audio-converter | wav mp3 변환, m4a mp3 변환, 음악 파일 변환(숫자 안 봄, 구글·네이버 자동완성에 나옴 2026-12-28) | kapwing, movavi, freeconvert, laxis, mubert. 우리 차이: 안 올림, 여러 개, wma·amr까지, 사진 넣어 mp4로 |
+| /video-converter | mov mp4 변환, avi mp4 변환, mp4 gif 변환(숫자 안 봄, 자동완성에 나옴 2026-12-28) | 첫 화면 안 봄. 우리 차이: 안 올림, H.264는 화질 그대로 옮김 |
+| /image-converter | heic jpg 변환, webp jpg 변환, png jpg 변환(숫자 안 봄, 자동완성에 나옴 2026-12-28) | 첫 화면 안 봄. 우리 차이: 안 올림, 100장까지, psd·tiff·ico |
+| /document-converter | 문서 변환, 파일 변환기(숫자 안 봄, 자동완성에 나옴 2026-12-28) | 첫 화면 안 봄. 우리 차이: 맞는 도구로 파일을 들고 감 |
 | /video-to-mp3 | mp4 mp3 변환(5), 동영상 음원 추출, m4a mp3 변환 | 여러 곳. 우리 차이: 안 올림, 여러 개, 원본 그대로 꺼내기 |
 | /photo-resize | 사진 용량 줄이기, 증명사진 용량 줄이기, 이미지 용량 줄이기 | 여러 곳 |
 | /allergy-label | 알레르기 표시 대상, 알레르기 표시 문구 | 미확인 |
@@ -116,6 +120,14 @@
 - 사진 합치기: `collage.js`. `overlap`이 이어진 캡처의 겹친 줄과 위아래 고정된 줄(시계, 입력 칸)을 찾는다.
 - 동영상·MP3: `media.js`. mediabunny(MPL-2.0)와 `@mediabunny/mp3-encoder`(LAME)를 판 번호로 못 박아 jsDelivr에서 받는다. `plan`이 목표 용량에 맞는 화면 크기를 고르고, 만든 것이 넘치면 세 번까지 더 낮춰 다시 만든다.
 - 맥 사파리 엔진(WebKit, macOS 26.5)에서 HEIC 사진, MP3, 동영상 줄이기, 배경 지우기(20초쯤)가 되는 것을 확인했다. 확인 못 한 것: 진짜 휴대폰, 예전 사파리, 1GB가 넘는 영상.
+
+## 파일 변환기 (2026-12-28 사용자 요청 "~에서 ~로 골라서", "음원, 동영상, 사진 각각", "거의 모든 형식")
+- 쪽 넷(`/audio-converter`, `/video-converter`, `/image-converter`, `/document-converter`)을 `build.js`의 `converter`, `convTop`이 만든다. 움직임은 `convert.js`, 모양은 `design-system/tools/convert.css`. `#mov-mp4`처럼 주소 뒤에 짝을 붙이면 고른 채로 열린다.
+- 소리와 동영상은 길이 둘이다. 흔한 형식은 `media.js`의 mediabunny로 빠르게, 나머지와 실패한 것은 `convert-worker.js`의 ffmpeg로. ffmpeg는 `@ffmpeg/core@0.13.0`(GPL-2.0 이상, 받는 크기 11MB)을 jsDelivr에서 처음 쓸 때만 받는다. 25MB가 넘어 우리 사이트에는 못 올린다. ffmpeg에 줄 말은 `recipe` 한 곳에 있다.
+- H.264 영상은 자르지 않으면 다시 만들지 않고 옮긴다. HEVC는 어디서나 열리게 H.264로 다시 만든다. ffmpeg로 다시 만드는 속도는 이 맥에서 1080p 초당 24장쯤(30장짜리 영상이면 길이보다 조금 더 걸림).
+- 사진은 캔버스로 다시 그린다. TIFF는 utif2, GIF는 gifenc(둘 다 MIT), 브라우저가 못 읽는 psd·tga·jp2는 ffmpeg가 읽는다. 여러 쪽 TIFF는 ZIP이나 PDF 한 파일로 나온다.
+- 문서는 바꾸지 않고, 고른 파일을 맞는 도구로 넘긴다(`papers.js`의 `give`, `#given=열쇠`). 받는 쪽이 꺼내면서 보관함을 비운다.
+- 확인(2026-12-28): ffmpeg 순서표 63가지, 크롬에서 실제로 넣고 저장 50가지. 저장한 파일을 ffprobe로 다시 읽음. 시험 파일은 직접 만든 짧은 것이다. 확인 못 한 것: 진짜 휴대폰, 사파리, 아이폰이 찍은 HDR 영상, 1GB가 넘는 파일.
 
 ## 내 도구 (2026-12-28)
 - `mine.js`: 즐겨찾기와 최근 쓴 도구. 도구 주소만 `localStorage`의 `mine`에 둔다. 첫 화면의 `#mine`은 남은 것이 있을 때만 보인다.
