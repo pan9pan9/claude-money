@@ -1,0 +1,34 @@
+/* 체스. 자리 잡기와 돌아가는 단추는 game.css와 함께 쓴다 */
+.is-chess .game-main{max-width:max(320px,min(640px,calc(100vh - 316px)))}
+.ch-board{position:relative}
+.is-chess .game-board{overflow:hidden}
+.ch-light{fill:var(--ds-palette-board-100)}
+.ch-dark{fill:var(--ds-palette-board-300)}
+.ch-on-light,.ch-on-dark{font-family:var(--ds-font-family);font-weight:600}
+.ch-on-light{fill:var(--ds-palette-board-600)}
+.ch-on-dark{fill:var(--ds-palette-board-100)}
+.ch-man path{fill:var(--ds-palette-gray-0);stroke:var(--ds-palette-gray-800);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.ch-man .l{fill:none;stroke-width:1.3}
+.ch-man .e{fill:var(--ds-palette-gray-800)}
+.ch-man.is-b path{fill:var(--ds-palette-gray-800);stroke:var(--ds-palette-brand-800)}
+.ch-man.is-b .l{fill:none;stroke:var(--ds-palette-gray-300)}
+.ch-man.is-b .e{fill:var(--ds-palette-gray-0)}
+.ch-last{fill:var(--ds-palette-accent-400);opacity:.38}
+.ch-hold{fill:var(--ds-palette-accent-500);opacity:.45}
+.ch-check{fill:var(--ds-palette-red-600);opacity:.6}
+.ch-hint{fill:none;stroke:var(--ds-palette-accent-500);stroke-width:.09}
+.ch-go{fill:var(--ds-palette-gray-900);opacity:.28}
+.ch-take{fill:none;stroke:var(--ds-palette-gray-900);stroke-width:.08;opacity:.4}
+.ch-took{display:flex;justify-content:space-between;gap:var(--ds-space-16);min-height:24px}
+.ch-took>span{display:flex;align-items:center;min-width:0}
+.ch-took svg{width:20px;height:22px;margin-right:calc(var(--ds-space-4)*-1)}
+.ch-took b{margin-left:var(--ds-space-8);font-size:var(--ds-type-small);font-weight:var(--ds-weight-strong);color:var(--ds-text-sub)}
+.ch-up{position:absolute;z-index:2;left:50%;top:50%;display:flex;gap:var(--ds-space-8);padding:var(--ds-space-12);border-radius:var(--ds-radius-control);background:var(--ds-surface);box-shadow:var(--ds-shadow-float);transform:translate(-50%,-50%)}
+.ch-up[hidden]{display:none}
+.ch-up button{width:64px;height:64px;padding:var(--ds-space-8);border:0;border-radius:var(--ds-radius-inner);background:var(--ds-palette-board-100);cursor:pointer}
+.ch-up button:hover{background:var(--ds-palette-board-300)}
+.ch-up button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.ch-up svg{display:block;width:100%;height:100%}
+@media (max-width:767px){
+  .ch-took svg{width:18px;height:20px}
+}

@@ -158,5 +158,5 @@
     let w = 0; new ResizeObserver(() => { if (host.clientWidth !== w) { w = host.clientWidth; if (page && !page.contains(document.activeElement)) fold(); } }).observe(host); small.addEventListener('change', draw); document.fonts?.ready.then(() => fold());
     draw(); o.side?.(ui); if (came) note('이력서에 쓴 내용을 가져왔어요', () => { s = o.blank(); draw(); o.side?.(ui); store(); }); return ui;
   };
-  Object.assign(api, { el, button, calendar, field, leaves, pdf }); root.Sheet = api;
+  Object.assign(api, { el, button, calendar, field, leaves, pdf, kit: { tools, bytes, padded } }); root.Sheet = api;
 })(globalThis);
