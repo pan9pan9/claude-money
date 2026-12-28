@@ -1803,3 +1803,90 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
   .sd-pad button{height:52px;border-radius:var(--ds-radius-inner)}
   .is-sudoku .game-acts .ds-button{gap:var(--ds-space-4);padding-inline:var(--ds-space-4);font-size:var(--ds-type-label)}
 }
+
+/* 타자연습. 왼쪽에 치는 곳, 오른쪽에 고를 것. 틀은 game.css의 .game을 쓴다 */
+.tp .game-main{max-width:none}
+.tp .game-side{padding-top:0}
+.tp-stage{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--ds-space-16);min-height:480px;padding:var(--ds-space-32);border-radius:var(--ds-radius-surface);background:var(--ds-surface-sub);cursor:text;scroll-margin-top:var(--ds-space-8)}
+.tp-stage.is-done{cursor:auto}
+.tp-stage.is-focus{box-shadow:var(--ds-focus-in)}
+.tp-stage.is-hit{animation:tp-hit .3s ease-out}
+@keyframes tp-hit{0%{background:var(--ds-palette-accent-100)}100%{background:var(--ds-surface-sub)}}
+/* 글자를 받는 칸. 보이지 않게 치는 곳 전체를 덮어서, 어디를 눌러도 자판이 나온다 */
+.tp-type{position:absolute;inset:0;z-index:1;width:100%;height:100%;padding:0;border:0;background:none;color:transparent;caret-color:transparent;font-size:var(--ds-type-body);opacity:0;resize:none;outline:none;cursor:text}
+.tp-type[hidden]{display:none}
+.tp-stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:0;text-align:center}
+.tp-stats[hidden]{display:none}
+.tp-stats dt{font-size:var(--ds-type-small);line-height:var(--ds-line-ui);color:var(--ds-text-mute)}
+.tp-stats dd{margin:0;font-size:var(--ds-type-large);font-weight:var(--ds-weight-strong);line-height:var(--ds-line-title);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tp-view{min-width:0}
+.tp-view[hidden],.tp-done[hidden]{display:none}
+.tp-say{min-height:24px;text-align:center;font-size:var(--ds-type-label);line-height:24px;color:var(--ds-text-sub)}
+.is-done .tp-say{display:none}
+
+.tp-letters{word-break:keep-all;overflow-wrap:anywhere;color:var(--ds-palette-gray-400)}
+.tp-letters span{border-radius:var(--ds-space-2);white-space:pre-wrap}
+.tp-letters .is-ok{color:var(--ds-text)}
+.tp-letters .is-half{color:var(--ds-text)}
+.tp-letters .is-no{color:var(--ds-palette-red-600);background:var(--ds-palette-accent-100)}
+.is-focus .tp-letters .is-now{box-shadow:inset 0 -3px 0 var(--ds-palette-accent-500)}
+
+.tp-speed{display:grid;align-content:center;gap:var(--ds-space-32);text-align:center}
+.tp-speed[hidden]{display:none}
+.tp-speed .tp-letters{min-height:calc(2em*1.6);font-size:var(--ds-type-section);font-weight:var(--ds-weight-strong);line-height:1.6;letter-spacing:-.01em;text-wrap:balance}
+.tp-next{font-size:var(--ds-type-strong);color:var(--ds-text-mute);word-break:keep-all}
+
+.tp-metro{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:var(--ds-space-16)}
+.tp-metro[hidden]{display:none}
+.tp-map{display:block;width:100%;height:100%;min-height:260px;overflow:visible}
+.tp-road,.tp-gone{fill:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.tp-road{stroke:var(--ds-palette-gray-300)}
+.tp-gone{stroke:var(--line)}
+.tp-dot{fill:var(--ds-surface);stroke:var(--ds-palette-gray-400);stroke-width:2}
+.tp-dot.is-past{stroke:var(--line)}
+.tp-car{fill:var(--line);stroke:var(--ds-surface);stroke-width:3}
+.tp-face{fill:var(--ds-surface)}
+.tp-glass{fill:var(--line)}
+.tp-leg{fill:none;stroke:var(--ds-surface);stroke-width:2;stroke-linecap:round}
+.tp-end{font-family:var(--ds-font-family);font-size:var(--ds-type-small);font-weight:var(--ds-weight-name);text-anchor:middle;fill:var(--ds-text-sub)}
+.tp-end.is-right{text-anchor:start}
+.tp-end.is-left{text-anchor:end}
+.tp-sign{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--ds-space-16);align-items:center;color:var(--ds-text-mute);line-height:var(--ds-line-title);word-break:keep-all}
+.tp-sign>:last-child{text-align:right}
+.tp-stop{display:grid;justify-items:center;gap:var(--ds-space-8)}
+.tp-stop .tp-letters{font-size:var(--ds-type-title);font-weight:var(--ds-weight-title);line-height:var(--ds-line-title);letter-spacing:-.02em;text-align:center}
+.tp-mark{min-width:28px;padding:0 var(--ds-space-8);border-radius:var(--ds-radius-full);background:var(--line);color:var(--ds-picked-text);font-size:var(--ds-type-small);font-weight:var(--ds-weight-strong);line-height:28px;text-align:center}
+.is-done .tp-sign{display:none}
+.is-done .tp-map{min-height:160px}
+
+.tp-rain{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:var(--ds-space-12)}
+.tp-rain[hidden]{display:none}
+.tp-sky{position:relative;min-height:260px;overflow:hidden}
+.tp-drop{position:absolute;left:0;top:0;font-size:var(--ds-type-large);font-weight:var(--ds-weight-strong);line-height:32px;white-space:nowrap;will-change:transform}
+.tp-drop.is-low{color:var(--ds-palette-accent-700)}
+.tp-now{justify-self:center;min-width:200px;height:var(--ds-control-large);padding:0 var(--ds-space-24);border-radius:var(--ds-radius-control);background:var(--ds-surface);font-size:var(--ds-type-large);font-weight:var(--ds-weight-strong);line-height:var(--ds-control-large);text-align:center;white-space:pre}
+.tp-now.is-empty{color:var(--ds-text-mute);font-size:var(--ds-type-body);font-weight:var(--ds-weight-body)}
+
+.tp-done{display:grid;align-content:center;gap:var(--ds-space-8);text-align:center}
+.tp-done .tp-big{font-size:var(--ds-type-answer);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);letter-spacing:-.03em;color:var(--ds-text-brand)}
+.tp-done .tp-beat{font-weight:var(--ds-weight-name);color:var(--ds-palette-accent-700)}
+.tp-done .tp-beat:empty{display:none}
+.tp-done .tp-stats{margin-top:var(--ds-space-16)}
+.tp-row{display:flex;gap:var(--ds-space-8)}
+.tp-row .ds-button{flex:1;padding-inline:var(--ds-space-8)}
+.tp .game-acts[hidden]{display:none}
+.tp-opts{display:grid;gap:var(--ds-gap-field)}
+.tp-opts[hidden],.tp-opts [hidden]{display:none}
+@media (max-width:1023px){
+  .tp .game-side{grid-template-columns:minmax(0,1fr);max-width:none}
+  .tp-opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:767px){
+  .tp-stage{gap:var(--ds-space-12);min-height:360px;padding:var(--ds-space-16)}
+  .tp-map{min-height:150px}
+  .tp-sky{min-height:200px}
+  .tp-stats dd{font-size:var(--ds-type-strong)}
+  .tp-opts{grid-template-columns:minmax(0,1fr)}
+  .tp-sign{gap:var(--ds-space-8);font-size:var(--ds-type-small)}
+}
+@media (prefers-reduced-motion:reduce){.tp-stage.is-hit{animation:none}}
