@@ -70,23 +70,22 @@
   // 글 v를 줄마다 내릴 수 있는 덩이들로. 첫 두 줄은 앞의 제목(head)과 함께 다니고, 마지막 한 줄만 다음 쪽으로 넘기지 않는다
   function cut(head, v) { const l = lines(v), n = l.length, out = [[head, l[Math.min(1, n - 1)]]]; for (let i = 2; i < n; i++) if (i === n - 2) { out.push([l[i], l[n - 1]]); break; } else out.push([l[i]]); return out; }
   const wipe = e => { e.querySelectorAll('.cv-leaf,[data-copy]').forEach(x => x.remove()); e.querySelectorAll('[data-push]').forEach(x => { x.style.marginTop = ''; delete x.dataset.push; }); };
-  // 쪽 나누기. 한 덩이가 쪽 끝에 걸리면 다음 쪽 첫 줄로 내린다. 덩이는 [내릴 것, 끝, 늘 새 쪽에서 시작하나, 새 쪽 맨 위에 되풀이할 머리줄]. gap은 화면에서 종이 사이의 틈. 위아래 여백은 종이의 padding을 쓴다
+  // 쪽 나누기. 한 덩이가 쪽 끝에 걸리면 다음 쪽 첫 줄로 내린다. 덩이는 [내릴 것, 끝, 늘 새 쪽에서 시작하나, 새 쪽 맨 위에 되풀이할 머리줄, 쪽 끝에 걸리면 통째로 내리지 않고 나눌 긴 글인가]. gap은 화면에서 종이 사이의 틈. 위아래 여백은 종이의 padding을 쓴다
   // 한 덩이가 한 쪽보다 길면 그 안의 글을 줄마다 나눈다. 쓰는 화면에서는 나눌 수 없어 0을 돌려준다
   // 종이에 data-airs(여백의 배율들)가 있으면, 빈 곳만 줄여 한 쪽에 들어가는 첫 배율을 쓴다. 그래도 넘치면 본래 여백으로 나눈다
   function leaves(e, gap = 0, blocks = []) {
     const airs = e.dataset.airs?.split(' ') || []; for (const air of airs) { e.style.setProperty('--air', air); if (lay(e, gap, blocks) === 1) return 1; } if (airs.length) e.style.setProperty('--air', airs[0]); return lay(e, gap, blocks);
   }
   function lay(e, gap, blocks) {
-    const box = e.parentNode, H = e.clientWidth / 210 * 297, css = getComputedStyle(e), top = parseFloat(css.paddingTop), low = parseFloat(css.paddingBottom), room = H - top - low, y = () => e.getBoundingClientRect().top, list = [...blocks], edit = !!e.querySelector('.cv-f'); let last = 0;
+    const box = e.parentNode, H = e.clientWidth / 210 * 297, css = getComputedStyle(e), top = parseFloat(css.paddingTop), low = parseFloat(css.paddingBottom), room = H - top - low, y = () => e.getBoundingClientRect().top, list = [...blocks], edit = !!e.querySelector('.cv-f'), done = new Set(); let last = 0; // done: 이번에 줄로 나눈 글. 여백을 바꿔 다시 잴 때는 앞에 나눈 줄을 또 쓴다
     // 앞에 정한 높이가 남아 있으면 맨 아래에 붙는 글의 자리를 잘못 잰다. 재는 동안 화면이 튀지 않게 바깥 높이를 잡아 둔다
     box.style.minHeight = box.offsetHeight + 'px'; wipe(e); e.style.minHeight = H + 'px';
     for (let i = 0; i < list.length; i++) {
-      const [push, end = push, fresh, head] = list[i], y0 = y(), a = push.getBoundingClientRect().top - y0, b = end.getBoundingClientRect().bottom - y0;
-      if (b - a >= room) {
-        if (edit) { box.style.minHeight = ''; return 0; } const tall = x => x.getBoundingClientRect().height, v = [push, end].flatMap(x => [x, ...x.querySelectorAll('.cv-v')]).filter(x => x.matches('.cv-v') && !x.dataset.cut && x.firstChild && ![...x.parentNode.childNodes].some(k => k.nodeType === 3)).sort((p, q) => tall(q) - tall(p))[0];
-        if (v) { const parts = cut(push, v); parts[0].push(fresh, head); list.splice(i--, 1, ...parts); continue; }
+      const [push, end = push, fresh, head, flow] = list[i], y0 = y(), a = push.getBoundingClientRect().top - y0, b = end.getBoundingClientRect().bottom - y0, n = Math.floor(a / (H + gap)), limit = n * (H + gap) + H - low;
+      if (b - a >= room || flow && b > limit + .5 && b - a > room / 4) {
+        if (edit) { box.style.minHeight = ''; return 0; } const tall = x => x.getBoundingClientRect().height, v = [push, end].flatMap(x => [x, ...x.querySelectorAll('.cv-v')]).filter(x => x.matches('.cv-v') && !done.has(x) && x.firstChild && ![...x.parentNode.childNodes].some(k => k.nodeType === 3)).sort((p, q) => tall(q) - tall(p))[0];
+        if (v) { done.add(v); const parts = cut(push, v); parts.at(-1)[1] = end; parts[0].push(fresh, head); list.splice(i--, 1, ...parts); continue; }
       }
-      const n = Math.floor(a / (H + gap)), limit = n * (H + gap) + H - low;
       if (fresh || b > limit + .5 && b - a < room) { let at = push; if (head) { at = head.cloneNode(true); for (const k in { ...at.dataset }) delete at.dataset[k]; at.dataset.copy = ''; at.setAttribute('aria-hidden', 'true'); push.before(at); } const was = parseFloat(getComputedStyle(at).marginTop); at.style.marginTop = was + (n + 1) * (H + gap) + top - (at.getBoundingClientRect().top - y0) + 'px'; at.dataset.push = ''; }
       last = Math.floor((end.getBoundingClientRect().bottom - y() - .5) / (H + gap));
     }

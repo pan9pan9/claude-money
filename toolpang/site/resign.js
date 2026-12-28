@@ -21,7 +21,7 @@
   function read(o) { const s = blank(); if (!o || o.v !== 1) return s; for (const k of [...KEYS, 'date']) if (typeof o[k] === 'string') s[k] = o[k].slice(0, k === 'more' ? T.LONG : 1000); if (/^data:image\/png;base64,/.test(o.sign)) s.sign = o.sign; if (o.face === 'sans') s.face = 'sans'; if (FITS[o.fit]) s.fit = o.fit; if (Array.isArray(o.on)) s.on = ['box', 'birth'].filter(k => o.on.includes(k)); if (Array.isArray(o.boxes)) s.boxes = s.boxes.map((b, i) => typeof o.boxes[i] === 'string' ? o.boxes[i].slice(0, 100) : b); return s; }
   const MORE = ['남은 기간 동안 맡은 일을 빠짐없이 인계하겠습니다.', '그동안 함께해 주셔서 감사합니다.'];
   // 쪽 끝에 걸리면 다음 쪽으로 내릴 덩이. 날짜부터 제출인, 받는 회사까지는 함께 내려간다. 덩이가 비면 한 쪽 밖의 글이 PDF에서 사라진다
-  const blocks = e => [...['.rs-title', '.rs-table', '.rs-say', '.rs-more'].map(q => e.querySelector(q)).filter(Boolean).map(x => [x]), [e.querySelector('.rs-date'), e.querySelector('.rs-to')]];
+  const blocks = e => [...['.rs-title', '.rs-table', '.rs-say', '.rs-more'].map(q => e.querySelector(q)).filter(Boolean).map((x, i) => i === 3 ? [x, x, false, null, true] : [x]), [e.querySelector('.rs-date'), e.querySelector('.rs-to')]];
   const api = { WHY, FITS, kind, days, left, help, blank, any, read, blocks, MORE, text };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
