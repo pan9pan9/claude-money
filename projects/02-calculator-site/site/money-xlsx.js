@@ -39,6 +39,6 @@
       say.textContent = ok ? '복사했어요' : '복사 못 했어요'; b.classList.add('is-done'); clearTimeout(b.wait); b.wait = setTimeout(() => { say.textContent = ''; b.classList.remove('is-done'); }, 1500); });
   }
   // 큰 숫자가 두 줄로 갈라지지 않게 길이에 맞춰 글씨를 줄인다(money.css의 is-fit-…)
-  const fit = v => { const l = (typeof v === 'number' ? v.toLocaleString('ko-KR') : v).length; return l > 14 ? ' is-fit-3' : l > 11 ? ' is-fit-2' : l > 8 ? ' is-fit-1' : ''; };
+  const fit = v => { const l = (typeof v === 'number' ? v.toLocaleString('ko-KR') : v).length; return l > 13 ? ' is-fit-3' : l > 10 ? ' is-fit-2' : l > 8 ? ' is-fit-1' : ''; };
   const api = { S, AZ, make, files, button, copies, fit }; if (node) module.exports = api; else root.MoneyBook = api;
 })(globalThis);

@@ -1425,6 +1425,10 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
 @media (max-width:767px){
   .result :is(.result-value,.copy-v).is-fit-1{font-size:var(--ds-type-display)}
 }
+/* 마지막에 남는 금액. 위의 줄들을 빼거나 더한 결과 */
+.money-net{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ds-space-16);margin-top:var(--ds-space-16);padding-top:var(--ds-space-16);line-height:var(--ds-line-ui)}
+.money-net span{font-weight:var(--ds-weight-strong)}
+.money-net strong{font-size:var(--ds-type-large);font-weight:var(--ds-weight-title);color:var(--ds-text-brand);font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* 종이에 바로 쓰는 서식(이력서, 사직서)이 함께 쓴다. 종이가 곧 화면이다. 길이는 모두 종이의 1mm(--u)와 1pt(--pt)로 적어서, 종이가 작아져도 모양이 그대로다. 화면·미리보기·PDF가 같은 모양을 쓴다.
    PDF는 글자와 .cv-rule(선), .cv-dot(점), .cv-img(그림)만 그린다. 종이에 새 모양을 더하면 이 셋으로 만든다 */
@@ -1790,6 +1794,17 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
   .cv-main .cv-dot{left:2px;top:11px;width:4px;height:4px}
   .cv-main .cv-item:focus-within>.cv-acts{display:flex}
 }
+
+/* 퇴직금 계산기: 달마다 받은 돈 */
+:is(.sev-head,.sev-month){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:var(--ds-space-8);align-items:center}
+.sev-head{padding-bottom:var(--ds-space-8);font-size:var(--ds-type-small);font-weight:var(--ds-weight-name);color:var(--ds-text-mute)}
+.sev-month{padding-block:var(--ds-space-4)}
+.sev-month>span{font-size:var(--ds-type-label);line-height:var(--ds-line-ui);color:var(--ds-text-sub)}
+.sev-month .ds-input{padding-inline:var(--ds-space-12);font-weight:var(--ds-weight-strong)}
+.sev-irp{margin-top:var(--ds-space-16)}
+.sev-irp:empty{display:none}
+.result .sev-how{gap:var(--ds-space-16);padding-top:var(--ds-space-8)}
+.result .sev-how .rows{margin-top:0}
 
 /* 스도쿠. 자리 잡기는 game.css와 함께 쓴다 */
 .is-sudoku .game-main{max-width:max(320px,min(600px,calc(100vh - 400px)))}

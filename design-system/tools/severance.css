@@ -1,0 +1,10 @@
+/* 퇴직금 계산기: 달마다 받은 돈 */
+:is(.sev-head,.sev-month){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:var(--ds-space-8);align-items:center}
+.sev-head{padding-bottom:var(--ds-space-8);font-size:var(--ds-type-small);font-weight:var(--ds-weight-name);color:var(--ds-text-mute)}
+.sev-month{padding-block:var(--ds-space-4)}
+.sev-month>span{font-size:var(--ds-type-label);line-height:var(--ds-line-ui);color:var(--ds-text-sub)}
+.sev-month .ds-input{padding-inline:var(--ds-space-12);font-weight:var(--ds-weight-strong)}
+.sev-irp{margin-top:var(--ds-space-16)}
+.sev-irp:empty{display:none}
+.result .sev-how{gap:var(--ds-space-16);padding-top:var(--ds-space-8)}
+.result .sev-how .rows{margin-top:0}
