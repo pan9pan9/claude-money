@@ -194,6 +194,8 @@
     root.launchQueue?.setConsumer(async p => { const files = await Promise.all((p.files || []).map(h => h.getFile())); if (files.length) onFiles(files); });
     document.addEventListener('drop', e => { over(false); if (e.dataTransfer.files.length) onFiles([...e.dataTransfer.files]); });
   }
+  // 편집기의 글자 크기 단추. 10.5에서 늘리면 11, 줄이면 10이 된다. 직접 친 것과 같게 알린다
+  function sizer() { document.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => { const e = $('size'), v = Number(e.value) || 10; e.value = Math.max(+e.min, Math.min(+e.max, b.dataset.size > 0 ? Math.floor(v) + 1 : Math.ceil(v) - 1)); e.dispatchEvent(new Event('change', { bubbles: true })); })); }
   // 편집기의 저장 알림
   function toast() { $('done-x').addEventListener('click', () => { $('done').hidden = true; }); }
 
@@ -471,6 +473,6 @@
     ['pointerup', 'pointercancel'].forEach(t => v.addEventListener(t, () => { from = null; }));
     $('get').addEventListener('click', () => { if (result) save(result, safeName(name, '사진') + '_' + Math.round(result.size / 1000) + 'KB.jpg'); });
   };
-  api.inside = { toast, Say, hangul, build, open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free };
+  api.inside = { toast, sizer, Say, hangul, build, open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free };
   root.Papers = api;
 })(globalThis);

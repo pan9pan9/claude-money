@@ -25,7 +25,7 @@
   const api = { lines, colors, inverse };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
-  const { open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free, toast } = P.inside;
+  const { open, shot, pageCanvas, pdfLib, pdfJs, drop, save, stem, banner, why, encode, jpeg, el, bitmap, kind, head, canvas, free, toast, sizer } = P.inside;
   const $ = id => document.getElementById(id);
   const FONT = { sans: '"Pretendard Variable",Pretendard,sans-serif', serif: '"Nanum Myeongjo",serif' };
   const pen = canvas(1, 1).getContext('2d');
@@ -277,7 +277,7 @@
       return { bytes: await out.save(), flat: flat.length };
     }
     let made = null;
-    toast(); status('PDF나 한글 파일을 열면 여기에서 바로 고칠 수 있어요');
+    toast(); sizer(); status('');
     $('save').addEventListener('click', async () => {
       if (!it) return nudge(); if (busy) return; document.activeElement?.blur?.(); sel = 0; choose('move'); busy = true; tools(); status('PDF 만드는 중');
       try {
