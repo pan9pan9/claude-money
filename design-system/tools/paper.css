@@ -90,8 +90,6 @@
 .cv-look-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--ds-space-8);padding:var(--ds-space-12) var(--ds-gutter);background:var(--ds-surface)}
 .cv-look-bar strong{margin-right:auto}
 .cv-look .cv{max-width:794px;margin:var(--ds-space-32) auto;padding-inline:var(--ds-space-16)}
-/* 종이는 프로그램을 다 받은 뒤에 그린다. 그 전에도 화면 한 장만큼 자리를 잡아 단추가 아래로 밀리지 않게 한다 */
-.cv-main:empty{min-height:100vh}
 .cv-hide{position:absolute;left:-9999px;top:0;width:794px;visibility:hidden}
 .cv-hide .cv-leaf,.cv-look .cv-tip{box-shadow:none}
 
