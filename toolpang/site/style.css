@@ -613,6 +613,39 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
   .addr-rows small{grid-column:1;grid-row:auto}
 }
 
+/* 나이 계산기: 해·달·날 칸 셋, 답 둘을 나란히, 나이 차이, 나이표 */
+.age-label{margin-bottom:var(--ds-gap-label)}
+.age-born{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:var(--ds-space-8)}
+.age-born .unit{gap:var(--ds-space-4);padding-right:var(--ds-space-12)}
+.age-born .ds-input{padding-left:var(--ds-space-12)}
+#moon-box{margin-top:var(--ds-space-8)}
+.age-two{display:flex;flex-wrap:wrap;gap:var(--ds-space-16)}
+.age-two>div{flex:1;min-width:max-content}
+.age-two .result-value{font-size:var(--ds-type-title);white-space:nowrap}
+.age-two p:last-child{margin-top:var(--ds-space-4);font-size:var(--ds-type-label);line-height:var(--ds-line-ui);color:var(--ds-text-sub)}
+.age-tool .rows small{font-size:var(--ds-type-small);font-weight:var(--ds-weight-body);color:var(--ds-text-mute);white-space:nowrap}
+.age-tool .rows dd small{display:block}
+.age-sub+.rows dd{white-space:nowrap}
+.age-sub{margin-top:var(--ds-space-32)}
+.age-sub+.rows{gap:var(--ds-space-8);margin-top:var(--ds-space-12)}
+.age-tool .result .faq{margin-top:var(--ds-space-12)}
+.age-copy{margin-top:var(--ds-space-16)}
+.age-gap{display:grid;gap:var(--ds-space-4)}
+.age-gap strong{font-size:var(--ds-type-section);font-weight:var(--ds-weight-title);line-height:var(--ds-line-title);color:var(--ds-text-brand)}
+.age-gap span{color:var(--ds-text-sub)}
+.age-tens{margin-top:var(--ds-space-16)}
+.age-prose #age-table :is(th,td):nth-child(n+5){text-align:left}
+.age-prose #age-table :is(th,td):nth-child(5){padding-left:var(--ds-space-16)}
+.age-prose #age-table button{min-width:44px;min-height:32px;margin-block:calc(-1*var(--ds-space-4));padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-decoration-color:var(--ds-palette-gray-300);text-underline-offset:4px;cursor:pointer}
+.age-prose #age-table button:focus-visible{outline:none;border-radius:var(--ds-radius-tag);box-shadow:var(--ds-focus)}
+.age-prose tr.is-on td{font-weight:var(--ds-weight-strong);color:var(--ds-text-brand)}
+@media (max-width:767px){
+  .age-tens button{min-width:0;padding-inline:var(--ds-space-12)}
+  .age-prose #age-table :is(th,td){padding-right:var(--ds-space-4)}
+  .age-prose #age-table :is(th,td):last-child{padding-right:0}
+  .age-prose #age-table :is(th,td):nth-child(5){padding-left:var(--ds-space-8)}
+}
+
 /* 사과게임. 컴퓨터는 가로 17칸, 휴대폰은 세로 17칸 */
 .is-apple .game-main{max-width:max(320px,min(820px,calc((100vh - 300px)*1.7)))}
 .ap-head{display:grid;grid-template-columns:88px minmax(0,1fr) 88px;align-items:center;gap:var(--ds-space-8);min-height:48px}
@@ -672,6 +705,52 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 #fast{touch-action:none;user-select:none;-webkit-user-select:none}
 @media (max-width:767px){
   .is-bricks .game-main{max-width:min(100%,calc((100svh - 300px)*.75));min-width:min(100%,260px);margin-inline:auto}
+}
+
+/* 바코드: 왼쪽 위에 번호와 종이, 오른쪽에 바코드, 왼쪽 아래에 고를 것. 휴대폰에서는 번호, 바코드, 고를 것 차례 */
+.bar-app{grid-template-rows:auto 1fr;row-gap:var(--ds-gap-field)}
+.bar-app>.bar-out{grid-column:2;grid-row:1/3}
+.bar-look{min-width:0}
+#codes{font-variant-numeric:tabular-nums}
+#bar{display:block;box-sizing:content-box;max-width:calc(100% - var(--ds-space-32));height:auto;margin-inline:auto;padding:var(--ds-space-16);border-radius:var(--ds-radius-control);background:var(--ds-palette-gray-0)}
+.bar-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--ds-space-4) var(--ds-space-12);margin-top:var(--ds-space-16);font-size:var(--ds-type-label);line-height:var(--ds-line-ui);color:var(--ds-text-sub)}
+.bar-meta:empty{display:none}
+.bar-meta span{white-space:nowrap}
+.bar-read{display:flex;align-items:flex-start;justify-content:center;gap:var(--ds-space-8);margin-top:var(--ds-space-8);font-size:var(--ds-type-label);line-height:var(--ds-line-ui)}
+.bar-read[hidden]{display:none}
+.bar-read span:last-child{min-width:0;overflow-wrap:anywhere}
+.bar-out #status{margin-top:var(--ds-space-12);text-align:center;text-wrap:balance;color:var(--ds-text-sub);font-size:var(--ds-type-label);line-height:1.6}
+.bar-out #status.is-warn{color:var(--ds-palette-accent-700)}
+.bar-out #status:empty{display:none}
+.bar-wrong{display:grid;gap:var(--ds-space-12);margin-block:var(--ds-space-16)}
+.bar-wrong[hidden]{display:none}
+.bar-wrong p{line-height:1.6;overflow-wrap:anywhere}
+.bar-wrong>div{display:flex;flex-wrap:wrap;gap:var(--ds-space-8)}
+.bar-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds-space-8);margin-top:var(--ds-space-24)}
+.bar-acts[hidden]{display:none}
+.bar-acts.is-many{grid-template-columns:minmax(0,1fr)}
+.bar-acts>:first-child{grid-column:1/-1}
+.bar-acts .ds-button--medium{padding-inline:var(--ds-space-4)}
+.bar-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:var(--ds-space-16) var(--ds-space-12);align-items:start}
+.bar-thumbs[hidden]{display:none}
+.bar-thumbs canvas{display:block;box-sizing:content-box;max-width:calc(100% - var(--ds-space-16));height:auto;margin-inline:auto;padding:var(--ds-space-8);border-radius:var(--ds-radius-inner);background:var(--ds-palette-gray-0)}
+.bar-sheet{margin-top:var(--ds-space-24)}
+.bar-mini{display:block;width:min(100%,260px);height:auto;margin:var(--ds-space-8) auto 0;border-radius:var(--ds-radius-inner);background:var(--ds-palette-gray-0)}
+.bar-sheet p{text-align:center;font-size:var(--ds-type-label);color:var(--ds-text-sub)}
+.bar-note{margin-top:var(--ds-space-24);text-align:center;text-wrap:balance}
+.bar-four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-gap-field) var(--ds-space-12)}
+.bar-four[hidden]{display:none}
+.bar-kinds small{display:block;font-size:var(--ds-type-small);color:var(--ds-text-mute);white-space:normal}
+.bar-kinds td:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar-peek[hidden]{display:none}
+.bar-page{display:block;width:210mm;height:296.9mm;break-after:page}
+.bar-page:last-child{break-after:auto}
+@media (max-width:767px){
+  .bar-app{grid-template-rows:none;row-gap:var(--ds-gap-part)}
+  .bar-app>.bar-out{grid-column:auto;grid-row:auto}
+  .bar-peek canvas{display:block;width:auto;max-width:112px;height:40px}
+  .bar-peek:not([hidden]){gap:var(--ds-space-12)}
+  .bar-peek span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:var(--ds-weight-strong)}
 }
 
 /* 숫자야구. 부를 수, 숫자판, 부른 수와 답 */

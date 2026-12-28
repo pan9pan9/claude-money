@@ -195,6 +195,12 @@
 - 붙여 쓴 말(연봉계산기), 조사(사진을), 영문 자판으로 친 한글(dlfurtj), 한 글자 오타(이려서)까지 찾는다. 도구 줄에 없는 다른 말(캘린더, 알바비)은 `find.js`의 `SAME`에 더한다.
 - 검사는 `tests/test-find.js`. 모든 도구가 제 이름으로 찾으면 맨 앞에 와야 한다.
 
+## 나이 계산기와 바코드 (2026-12-29)
+- `/age-calculator`: 셈은 `site/age.js`(날짜·음력·띠는 `date.js`를 그대로 씀), 화면은 `site/age-ui.js`. 해만 넣으면 답 둘(생일 전과 후), 생년월일을 넣으면 하나. 띠는 설날 기준. 해가 바뀌면 `pages/age-calculator.js`의 `YEAR`만 올린다. 법이 바뀌면 `age.js`의 `school`, `pension`, `events`를 고친다.
+- `/barcode`: 번호·검사 숫자·자리(mm)는 `site/barcode.js`, 화면·저장·인쇄는 `site/barcode-ui.js`. `site/barcode-read.js`는 만든 그림을 다시 읽어 확인하는 해독기다. 만드는 쪽과 다른 표로 읽어야 확인이 되니 둘을 합치지 않는다.
+- 라벨지는 `barcode.js`의 `SHEETS`에 [칸 수, 가로 칸, 세로 칸, 칸 가로, 칸 세로]로 더한다. 여백은 제조사가 적어 두지 않아 남는 폭을 고르게 나눈 값이다. 도구 그림은 Fluent `scan_type`(MIT)을 고친 것.
+- 확인(2026-12-29): 바코드 일곱 가지 320개를 맥의 Vision으로 읽어 모두 맞음. 진짜 프린터와 스캐너로는 안 해 봤다. 검사는 `tests/test-age.js`, `tests/test-barcode.js`.
+
 ## 내 도구 (2026-12-28)
 - `mine.js`: 즐겨찾기와 최근 쓴 도구. 도구 주소만 `localStorage`의 `mine`에 둔다. 첫 화면의 `#mine`은 남은 것이 있을 때만 보인다.
 
