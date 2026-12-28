@@ -197,4 +197,5 @@ const list = [...lines.values()].sort((a, b) => a.p.localeCompare(b.p) || a.kind
 console.log(`쪽 ${pages.length} × 폭 ${WIDTHS.join('·')}`);
 for (const l of list) console.log(`- /${l.p === 'index' ? '' : l.p} [${[...l.w].join(',')}] ${l.kind}: ${l.where} ${l.much}${l.n.size > 1 ? ` 외 ${l.n.size - 1}곳` : ''}${l.say ? ` (${l.say})` : ''}`);
 console.log(list.length ? `문제 ${list.length}개` : '문제 없음');
-process.exitCode = list.length ? 1 : 0;
+// 크롬이 늦게 닫혀도 기다리지 않고 끝낸다
+process.exit(list.length ? 1 : 0);
