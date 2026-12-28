@@ -8,6 +8,7 @@ const ADSENSE = 'ca-pub-6716045273843042';
 const COUNT = `<script>try{if(location.hostname==='${new URL(BASE).hostname}'&&!localStorage.getItem('nocount')){const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"5076fffdf3044a98a0cee004a66419a9"}';document.body.append(s)}}catch(e){}</script>`;
 if (ADSENSE && !/^ca-pub-\d{16}$/.test(ADSENSE)) throw new Error('애드센스 게시자 ID 형식을 확인하세요');
 const TOOLS = [
+  ['/resume', '이력서 만들기', '종이에 바로 쓰고 PDF·한글파일로', 'PDF·한글파일', 'resume', '이력서 양식 다운로드 무료 한글 hwp pdf word 워드 알바 이력서 경력 신입 자기소개서 사이트 작성 템플릿 입사지원서 cv resume'],
   ['/hwp-edit', '한글파일 편집·서명', '열어서 고치고 서명이나 도장 넣기', 'PDF·한글파일', 'write', '한글 뷰어 편집기 사인 싸인 도장 날인 신청서 동의서 계약서 hwp hwpx 수정 한글문서 한컴 작성 뷰어 열기 보기 새 문서 만들기 표 찾아 바꾸기 온라인 에디터 아래아한글'],
   ['/hwp-to-pdf', '한글파일 PDF 변환', 'hwp와 hwpx를 PDF로', 'PDF·한글파일', 'hwp', 'hwp hwpx pdf 한글문서 한컴 변환 뷰어 열기 보기 아래아한글'],
   ['/hwpx-to-hwp', 'HWPX HWP 변환', 'hwpx와 hwp를 서로 바꾸기', 'PDF·한글파일', 'swap', 'hwpx to hwp 한글 파일 확장자 변경 바꾸기 변환기 호환 안 열림 구버전 한컴 아래아한글'],
@@ -76,6 +77,7 @@ const ART = {
   hwp: 'document_text',
   swap: 'arrow_sync',
   write: 'document_edit',
+  resume: 'contact_card',
   files: 'document_add',
   zip: 'arrow_square_down',
   split: 'content_view',
@@ -161,7 +163,7 @@ const page = (file, title, desc, body, script = '', lib = '<script src="/calc.js
   const far = t => Math.abs(GROUPS.indexOf(t[3]) - GROUPS.indexOf(tool[3])); // 같은 묶음 먼저, 그다음 옆 묶음
   const side = () => `<aside class="side"><h2>다른 도구</h2><ul class="tools">${TOOLS.filter(t => t !== tool).sort((a, b) => far(a) - far(b)).slice(0, 5).map(t => link(t)).join('')}</ul></aside>`;
   const head = `<h1>${tool ? tool[1] : title}</h1>`;
-  const main = home ? body : tool ? `<div class="wrap"><div class="page-head${/-edit$/.test(url) || SHARED.includes(url) ? ' is-app' : ''}">${head}</div>${body.slice(0, at)}<div class="below"><div>${body.slice(at)}</div>${side()}</div></div>`
+  const main = home ? body : tool ? `<div class="wrap"><div class="page-head${/-edit$|^\/resume$/.test(url) || SHARED.includes(url) ? ' is-app' : ''}">${head}</div>${body.slice(0, at)}<div class="below"><div>${body.slice(at)}</div>${side()}</div></div>`
     : `<div class="wrap"><div class="page-head is-read-head">${head}</div><div class="prose is-read">${body}</div></div>`;
   fs.writeFileSync(path.join(__dirname, 'site', file), `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">${MOVED}${SHARED.includes(url) ? GIVEN : ''}<meta name="viewport" content="width=device-width,initial-scale=1">${home ? '\n<meta name="google-site-verification" content="a7QVqE_ehbyUNJhFDichtT2tL5zk9As3MV9b3iSi0ps">\n<meta name="google-site-verification" content="_gDxZUg4k4iXl9OYR-gLVED8PVmUqQBIxtKONZ79Osc">\n<meta name="naver-site-verification" content="e8317d4afae44a7d8b4a10418da02138140e1a2c" />' : ''}
@@ -535,6 +537,15 @@ ${signer()}
 <h2>여기서 넣은 서명도 효력이 있나요?</h2><p>서명 그림을 넣는 기능이에요. 누가 언제 서명했는지 증명하는 전자계약 서비스와는 달라요. 받는 곳에서 어떤 서명을 인정하는지 먼저 확인하세요.</p>`)}</div>`, `const run=()=>{};Papers.edit();`, '<script src="/hand.js"></script><script src="/papers.js"></script><script src="/color.js"></script><script src="/sign.js"></script><script src="/edit.js"></script>');
 const press = (k, label, i, on = true) => `<button type="button" class="ds-button ds-button--ghost tool-btn" data-do="${k}"${on ? ' aria-pressed="false"' : ''}>${icon(i, 'medium')}<span>${label}</span></button>`;
 const mini = (attrs, label) => `<button type="button" class="ds-button ds-button--small ds-button--secondary" ${attrs}>${label}</button>`;
+// 이력서: 종이 위 글자를 눌러 바로 쓴다. 종이는 resume.js, 동작과 저장은 resume-ui.js, 한글파일은 resume-hwp.js
+page('resume.html', '이력서 양식 무료 - 바로 써서 한글(hwp)·PDF로 저장', '이력서를 종이 위에 바로 쓰고 PDF나 한글파일로 저장하세요. 가입 없이 무료예요. 날짜와 전화번호는 저절로 정리되고, 경력 기간도 계산해 줘요. 쓴 내용은 내 기기에만 남아요.', `<div class="cv-desk"><div class="cv cv-main" id="sheet"></div>
+<div class="cv-side"><div class="cv-save"><button type="button" class="ds-button ds-button--large ds-button--primary is-main" id="pdf"><span data-t>PDF로 저장</span></button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="hwp"><span data-t>한글파일로 저장</span></button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="see">미리보기</button></div>
+<div class="cv-state"><p class="cv-say" id="say" role="status"></p><button type="button" class="ds-button ds-button--medium ds-button--secondary" id="fit" hidden></button></div>
+<div><p class="cv-label">색</p><div class="cv-tones" id="tones" role="group" aria-label="색"></div></div><div><p class="cv-label">넣을 항목</p><div class="cv-parts" id="parts" role="group" aria-label="넣을 항목"></div></div><button type="button" class="cv-clear" id="clear">모두 지우고 새로 쓰기</button></div></div>
+<div class="cv cv-hide" id="real" aria-hidden="true"></div><div class="cv-note" id="note" role="status" hidden></div>
+<dialog class="cv-look" id="look" aria-label="미리보기"><div class="cv-look-bar"><strong>미리보기</strong><button type="button" class="ds-button ds-button--medium ds-button--ghost" id="look-x">닫기</button><button type="button" class="ds-button ds-button--medium ds-button--primary" id="look-pdf"><span data-t>PDF로 저장</span></button></div><div class="cv" id="look-page" tabindex="-1"></div></dialog>
+<div class="prose">${fold(`<h2>쓴 내용은 어디에 저장되나요?</h2><p>지금 쓰는 기기의 브라우저에만 저장돼요. 서버로 보내지 않아요. 다음에 같은 브라우저로 열면 이어서 쓸 수 있어요. 여럿이 쓰는 컴퓨터라면 다 쓴 뒤 '모두 지우고 새로 쓰기'를 누르세요.</p><h2>한글파일로 저장하면 고칠 수 있나요?</h2><p>네. 글자와 표가 그대로 들어 있어 한글에서 이어서 고칠 수 있어요. 글꼴은 한글에 기본으로 들어 있는 함초롬돋움이에요.</p><h2>빈 이력서 양식만 받을 수 있나요?</h2><p>네. 아무것도 쓰지 않고 저장을 누르면 예시가 든 양식이 저장돼요. 한글에서 예시를 지우고 쓰세요.</p><h2>사진은 꼭 넣어야 하나요?</h2><p>아니요. 넣지 않으면 사진 자리도 빠져요. 회사가 사진을 요구하지 않으면 비워 두세요.</p><h2>두 쪽이 넘으면 어떻게 하나요?</h2><p>'한 장에 맞추기'가 나와요. 누르면 여백과 글씨를 조금 줄여요. 너무 작아질 만큼 많으면 두 쪽으로 두는 편이 읽기 좋아요.</p>`)}<p class="note">한글, HWP는 한글과컴퓨터의 등록 상표이고, 도구팡은 한글과컴퓨터와 관계가 없어요.</p></div>` + '<script src="/hand.js"></script><script src="/papers.js"></script><script src="/resume.js"></script><script src="/resume-hwp.js"></script><script src="/resume-ui.js"></script>');
+
 page('hwp-edit.html', '한글파일 열기·편집·서명 넣기 무료 - 한글 뷰어 (hwp, hwpx)', '한글파일을 열어 글을 고치고, 서명이나 도장을 서명란에 넣어 PDF나 한글파일로 저장하세요. 한글 프로그램 설치와 가입 없이 맥북과 휴대폰에서도 무료이고, 파일을 서버에 올리지 않아요.', `<div class="editor"><div id="desk"><div class="bar-top" id="bar">${fileBar('.hwp,.hwpx', `<button type="button" class="ds-button ds-button--medium ds-button--ghost" id="blank">${icon('page')}<span>새 문서</span></button>`, '제목 없는 문서', `<button type="button" class="ds-button ds-button--medium ds-button--primary" id="save" aria-haspopup="true" aria-expanded="false">저장하기${icon('down', 'small')}</button>`)}
 <div class="tool-row" role="toolbar" aria-label="편집 도구"><select class="ds-input is-font" id="font" aria-label="글꼴"></select><input class="ds-input is-size" id="size" type="number" min="1" max="400" step="0.5" value="10" aria-label="글자 크기"><i class="gap"></i>${press('bold', '굵게', 'bold')}${press('italic', '기울임', 'italic')}${press('underline', '밑줄', 'underline')}<button type="button" class="ds-button ds-button--ghost tool-btn" data-do="ink" aria-haspopup="true" aria-expanded="false"><span class="ink" id="ink">가</span><span>글자색</span></button><i class="gap"></i>${press('left', '왼쪽', 'aleft')}${press('center', '가운데', 'acenter')}${press('right', '오른쪽', 'aright')}<i class="gap"></i>${press('table', '표', 'table', false)}${press('photo', '사진', 'picture', false)}${press('sign', '서명', 'sign', false)}${press('find', '찾기', 'find', false)}${zoomer}</div>
 <div class="props" id="props"><p id="hint" role="status">종이를 눌러 바로 쓰거나, 한글 파일을 열어 보세요</p><div id="p-table" hidden>${mini('data-do="row+"', '줄 추가')}${mini('data-do="row-"', '줄 지우기')}${mini('data-do="col+"', '칸 추가')}${mini('data-do="col-"', '칸 지우기')}</div><div id="p-sign" hidden>${mini('id="sign-next"', '다음 서명란에도 넣기')}${mini('data-out="pdf"', 'PDF로 저장')}${mini('id="sign-del"', '지우기')}</div></div>
