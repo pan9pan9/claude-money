@@ -17,7 +17,9 @@
   const soon = (s, now = new Date()) => { const m = /^\s*(\d{1,2})\s*(?:월|[./-])\s*(\d{1,2})\s*일?\s*$/.exec(s); if (!m || !real(now.getFullYear(), +m[1], +m[2])) return day(s); const y = now.getFullYear(); return `${new Date(y, m[1] - 1, +m[2]) < now - 60 * 864e5 ? y + 1 : y}년 ${+m[1]}월 ${+m[2]}일`; };
   // 받침을 보고 '로'와 '으로'를 고른다
   const ro = s => { const c = String(s).trim().replace(/[)\]'"]+$/, '').slice(-1).charCodeAt(0), n = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : 0; return n && n !== 8 ? '으로' : '로'; };
-  const api = { parts, date, day, soon, phone, ro };
+  // PNG(data:)의 머리에서 가로와 세로를 읽어 w×h(mm) 안에 맞춘다
+  function png(url, w, h) { const b = atob(url.split(',')[1].slice(0, 44)), n = i => [0, 1, 2, 3].reduce((s, k) => s * 256 + b.charCodeAt(i + k), 0), px = [n(16), n(20)], k = Math.min(w / px[0], h / px[1]); return { px, mm: px.map(x => x * k) }; }
+  const api = { parts, date, day, soon, phone, ro, png };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   // ---- 종이에 놓는 것 ----

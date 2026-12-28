@@ -1,4 +1,4 @@
-// 사직서. 문장 속 사유와 날짜를 눌러 바꾼다. 쓰는 동작과 저장은 sheet.js
+// 사직서. 문장 속 사유와 날짜를 눌러 바꾼다. 쓰는 동작과 저장은 sheet.js, 서명과 줄은 letter.js
 (root => {
   const T = typeof module !== 'undefined' ? require('./sheet.js') : root.Sheet, { day, soon, parts, ro } = T, DAY = 864e5;
   const flat = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), text = d => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
@@ -23,7 +23,7 @@
 
   // 저장할 때 아무것도 안 썼으면(demo) 손으로 적을 빈 양식이 된다
   function sheet(s, mode, act = {}) {
-    const { el, button } = T, edit = mode === 'edit', demo = mode === 'demo', make = T.field(mode), rule = (cls = '') => el('i', 'cv-rule ' + cls), line = w => { const b = el('span', 'rs-line', rule()); b.style.setProperty('--w', w); return b; };
+    const { el } = T, { rule, line, mark } = root.Letter, edit = mode === 'edit', demo = mode === 'demo', make = T.field(mode);
     const f = (o, k, ph, name, more = {}) => demo ? more.gap ? line(more.gap) : el('span', 'cv-v') : make(o, k, ph, name, more) || (more.gap ? line(more.gap) : el('span', 'cv-v'));
     const e = el('div', `cv-sheet is-resign is-${s.face}`), known = k => () => { const v = act.known?.()[k]; return v ? [k === 'birth' ? day(v) : v] : []; };
     if (s.on.includes('box')) { const b = el('div', 'rs-box', rule('t'), rule('m'), rule('b')); s.boxes.forEach((_, i) => { b.append(el('div', '', rule('l'), edit ? make(s.boxes, i, '담당', `결재 칸 ${i + 1}`) : el('span', 'cv-v', s.boxes[i]))); }); b.append(rule('r')); e.append(b); }
@@ -33,8 +33,7 @@
     const josa = el('span', 'rs-ro', ro(s.why || '사유')), body = el('p', 'rs-say', '본인은 ', f(s, 'why', '일신상의 사유', '사직 사유', { gap: 44, always: true, tips: WHY.map(w => w[0]) }), josa, ' ', el('span', 'rs-keep', f(s, 'leave', '2027년 1월 31일', '퇴직일', { gap: 52, always: true, fix: soon, tips: [...days(), T.calendar] }), '자로'), ' 사직하고자 이 사직서를 제출합니다.'); body.dataset.row = ''; e.append(body);
     if (!demo) { const m = make(s, 'more', MORE[0], '덧붙이는 말', { kind: 'text', tips: MORE }); if (m) e.append(el('p', 'rs-more', m)); }
     e.append(el('p', 'rs-date', demo ? el('span', 'cv-v', `${new Date().getFullYear()}년      월      일`) : f(s, 'date', text(new Date()), '작성일', { fix: soon, gap: 50 })));
-    const mark = el('span', 'rs-mark'); if (s.sign) { const i = el('img', 'cv-img'); i.src = s.sign; i.alt = '서명'; mark.classList.add('is-on'); mark.append(i); if (edit) mark.append(button('rs-sign has-sign', '서명 바꾸기', act.sign), button('rs-sign-x', '×', act.unsign, '서명 지우기')); } else mark.append(edit ? button('rs-sign', '서명하기', act.sign) : el('span', 'rs-in', '(인)'));
-    const by = el('div', 'rs-by', el('span', 'rs-k', '제출인'), f(s, 'name', '김하늘', '제출인', { cls: 'rs-name', gap: 32 }), mark); by.dataset.row = ''; e.append(by);
+    const by = el('div', 'rs-by', el('span', 'rs-k', '제출인'), f(s, 'name', '김하늘', '제출인', { cls: 'rs-name', gap: 32 }), mark(s, edit, act)); by.dataset.row = ''; e.append(by);
     const to = el('p', 'rs-to', f(s, 'co', '주식회사 오후상점', '회사 이름', { gap: 60, tips: known('co') }), ' ', demo ? el('span', 'cv-v', '대표이사 귀하') : make(s, 'to', '대표이사 귀하', '받는 사람', { tips: ['대표이사 귀하', '대표님 귀하', '인사팀 귀중'] }) || el('span', 'cv-v', '대표이사 귀하')); to.dataset.row = ''; e.append(to); return e;
   }
   api.sheet = sheet; root.Resign = api;

@@ -1,0 +1,41 @@
+/* 위임장. 제목, 표, 서명 자리는 resign.css와 함께 쓴다. 여기에는 다른 것만 적는다 */
+.is-resign.is-mandate{--cv-say:calc(var(--pt)*13);--cv-to:calc(var(--pt)*16);--cv-head:calc(var(--pt)*11.5);padding:calc(var(--gap)*22) calc(var(--u)*28) calc(var(--gap)*20)}
+.is-mandate .rs-title{margin-top:0}
+.is-mandate .md-head{display:flex;align-items:baseline;margin-top:calc(var(--gap)*10);font-size:var(--cv-head);font-weight:700;line-height:1.4}
+.md-sub{margin-left:calc(var(--u)*2);font-size:var(--cv-label);font-weight:400;color:var(--mute)}
+.is-mandate .md-head .cv-add{margin-block:calc(var(--ds-space-4)*-1);margin-right:0;padding-inline:0;color:var(--ds-text-sub)!important}
+.is-mandate .rs-table{margin-top:calc(var(--gap)*2.4)}
+.is-mandate .rs-row.is-full{grid-template-columns:minmax(0,1fr)}
+.is-mandate .rs-row>div{grid-template-columns:calc(var(--u)*24) minmax(0,1fr);min-height:calc(var(--gap)*9.8);padding-block:calc(var(--gap)*2)}
+.is-mandate .rs-row>div:has(.is-blank){align-items:start}
+.is-mandate .rs-say{margin-top:calc(var(--gap)*9);line-height:1.8}
+.is-mandate .rs-date{margin-top:calc(var(--gap)*12)}
+.is-mandate .rs-by{margin-top:calc(var(--gap)*8)}
+.is-mandate .rs-to{margin-top:0;padding-top:calc(var(--gap)*10)}
+.md-hand{font-size:var(--cv-label);color:var(--ds-palette-gray-400)}
+.md-does{display:grid;gap:calc(var(--u)*.6)}
+.md-does.is-blank{min-height:calc(var(--u)*26)}
+.md-do{display:flex;align-items:baseline}
+.md-no{flex:none;width:calc(var(--u)*5)}
+.md-do>.cv-f{flex:1}
+
+/* 맡길 일을 고르는 곳. 좁은 화면에서는 종이 위로 올라온다 */
+.md-ask .cv-parts button{background:var(--ds-surface);color:var(--ds-text-sub)}
+.md-ask .cv-parts button:hover{color:var(--ds-text)}
+.md-ask .cv-parts button[aria-pressed=true]{background:var(--ds-palette-gray-900);color:var(--ds-surface)}
+.md-ask .cv-help{margin-top:var(--ds-space-16)}
+.md-links{display:grid;gap:var(--ds-gap-near)}
+.md-links a{color:var(--ds-text);font-weight:var(--ds-weight-name);text-decoration:underline;text-underline-offset:4px}
+@media (max-width:1023px){.md-ask{order:-1}}
+@media (max-width:767px){
+  .md-ask{padding-top:var(--ds-space-24)}
+  .md-ask .cv-parts button{min-height:40px}
+  .md-links a{padding-block:var(--ds-space-4)}
+  .cv-main .is-resign.is-mandate{--cv-say:17px;--cv-to:20px;--cv-head:18px;padding:var(--ds-space-32) var(--ds-gutter) var(--ds-space-48)}
+  .cv-main .is-mandate .md-head{margin-top:var(--ds-space-32)}
+  .cv-main .is-mandate .rs-table{margin-top:var(--ds-space-8)}
+  .cv-main .is-mandate .rs-row>div{grid-template-columns:96px minmax(0,1fr);padding-block:var(--ds-space-12)}
+  .cv-main .md-do{padding-block:var(--ds-space-4)}
+  .cv-main .md-no{width:24px}
+  .cv-main .is-mandate .rs-to{padding-top:var(--ds-space-96)}
+}

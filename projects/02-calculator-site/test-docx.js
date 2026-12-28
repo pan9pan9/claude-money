@@ -1,6 +1,6 @@
 // 워드 파일의 뼈대 검사: node test-docx.js (node test.js가 함께 돌린다). 2026-12-28에는 공식 규격(wml.xsd)으로도 검사해 통과했다
 const assert = require('assert/strict'), fs = require('fs'), D = require('./site/sheet-docx.js'), R = require('./site/resume.js'), resume = require('./site/resume-hwp.js');
-globalThis.Sheet = require('./site/sheet.js'); globalThis.SheetHwp = require('./site/sheet-hwp.js'); (0, eval)(fs.readFileSync(__dirname + '/site/resign-hwp.js', 'utf8'));
+globalThis.Sheet = require('./site/sheet.js'); globalThis.SheetHwp = require('./site/sheet-hwp.js'); globalThis.Mandate = require('./site/mandate.js'); for (const f of ['resign', 'mandate']) (0, eval)(fs.readFileSync(`${__dirname}/site/${f}-hwp.js`, 'utf8'));
 const read = (files, name) => new TextDecoder().decode(files.find(f => f.name === name).bytes), TAG = /<(\/?)([\w:]+)((?:\s+[\w:]+="[^"<]*")*)\s*(\/?)>/g;
 
 // 여닫는 짝이 맞고, 쓴 글의 꺾쇠가 그대로 들어가지 않는다
@@ -35,4 +35,11 @@ const b = { v: 1, dept: '', pos: '', name: '', join: '', birth: '', why: '', lea
 assert.ok(check(ResignHwp({ title: '' }, b, true, D), '빈 사직서').includes('Batang'));
 const r = check(ResignHwp({ title: '' }, { ...b, name: '박서윤', why: '이직', leave: '2027년 1월 31일', more: '가\n나', sign: png, face: 'sans', on: ['box', 'birth'] }, false, D), '사직서');
 assert.ok(r.includes('본인은 이직으로 2027년 1월 31일자로')); assert.ok(r.includes('Malgun Gothic')); assert.ok(r.includes('팀장'));
+// 위임장: 개인과 회사, 빈 양식, 한 장에 맞추기
+const m = o => Mandate.read({ v: 1, ...o }), all = { kind: 'car', what: '12가 <3456>', does: ['이전등록 신청', '서류 수령'], from: '2026년 12월 28일', until: '2027년 1월 31일', a: { name: '박서윤', rel: '배우자' }, b: { name: '김하늘', co: '오후상점', ceo: '이대표' }, to: '구청 귀중', sign: png };
+assert.ok(check(MandateHwp({ title: '' }, m({}), true, D), '빈 위임장').includes('위임받는 사람'));
+for (const fit of [0, 1, 2]) for (const who of ['me', 'firm']) for (const on of [[], ['term', 'to', 'rrn']]) {
+  const d = check(MandateHwp({ title: '' }, m({ ...all, fit, who, on }), false, D), `위임장 ${fit} ${who} ${on}`);
+  assert.ok(d.includes('12가 &#60;3456&#62;') && d.includes('1. 이전등록 신청')); assert.equal(d.includes('이대표'), who === 'firm'); assert.equal(d.includes('구청 귀중'), on.length > 0); assert.equal(d.includes('주민등록번호'), on.length > 0); assert.equal(d.includes('2027년 1월 31일까지'), on.length > 0);
+}
 console.log('워드 파일 검사 통과');
