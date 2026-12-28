@@ -18,7 +18,7 @@
   api.start = () => {
     const I = root.Papers.inside, S = root.Sign, { bitmap, kind, head, canvas, free, save, encode, toast } = I, $ = id => document.getElementById(id);
     let mode = 'draw', pick = { name: 0, seal: 0 }, src = null, art = null, now = null, turnNo = 0; const said = { draw: '#111111', name: '#111111', seal: '#c8161d' };
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://fonts.googleapis.com/css2?' + [...HAND, ...LATIN, 'Song Myung'].map(f => 'family=' + f.replace(/ /g, '+')).join('&') + '&family=Nanum+Myeongjo:wght@800&display=swap'; let sheet;
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Nanum+Brush+Script&family=East+Sea+Dokdo&family=Hi+Melody&family=Gaegu&family=Dokdo&family=Poor+Story&family=Gamja+Flower&family=Great+Vibes&family=Dancing+Script&family=Sacramento&family=Allura&family=Alex+Brush&family=Caveat&family=Mrs+Saint+Delafield&family=Reenie+Beanie&family=Song+Myung&family=Nanum+Myeongjo:wght@800&display=swap'; let sheet;
     const fonts = text => { sheet ||= new Promise(ok => { css.onload = css.onerror = ok; document.head.append(css); }); return Promise.race([sheet.then(() => Promise.allSettled([...HAND, ...LATIN, 'Song Myung'].map(f => document.fonts.load(`40px "${f}"`, text)).concat(document.fonts.load('800 40px "Nanum Myeongjo"', text)))), new Promise(ok => setTimeout(ok, 8000))]); };
     const color = () => $('color').value, wide = () => +$('wide').value, name = () => $(mode === 'seal' ? 'seal-name' : 'name').value.trim(), list = () => /[가-힣]/.test(name()) ? HAND : LATIN;
 

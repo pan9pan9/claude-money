@@ -6,4 +6,6 @@ const four = S.cells('김하늘인', 'round'); assert.deepEqual(four.map(c => c.
 const three = S.cells('김솔인', 'square'); assert.deepEqual(three.map(c => [c[0], c[1], c[4]]), [['김', .5, .5], ['솔', .5, .5], ['인', 0, 1]]);
 assert.ok(S.cells('김하늘인', 'oval').every(c => c[3] === 1)); assert.deepEqual(S.cells('', 'round'), []);
 for (let n = 1; n < 10; n++) for (const shape of ['round', 'square', 'oval']) { const c = S.cells('가나다라마바사아자'.slice(0, n), shape); assert.equal(c.length, n); assert.ok(Math.abs(c.reduce((a, [, , , w, h]) => a + w * h, 0) - 1) < 1e-9, n + shape); }
+// 글씨체 이름과 글꼴 주소가 어긋나지 않는지. 주소를 한 줄로 적어야 site-check가 진짜로 열어 본다
+{ const code = require('fs').readFileSync(__dirname + '/../site/signature.js', 'utf8'), url = code.match(/https:\/\/fonts\.googleapis\.com\/css2\?[^']+/)[0], names = [...code.match(/HAND = \[.*?\], LATIN = \[.*?\]/)[0].matchAll(/'([^']+)'/g)].map(m => m[1]); assert.equal(names.length, 16); for (const n of names) assert.ok(url.includes('family=' + n.replace(/ /g, '+')), n); }
 console.log('서명·도장 만들기 검사 통과');
