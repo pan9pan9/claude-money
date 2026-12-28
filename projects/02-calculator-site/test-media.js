@@ -1,5 +1,7 @@
 // 동영상 용량 줄이기의 셈 검사: node test-media.js
-const assert = require('assert'), { plan, clock, seconds, span } = require('./site/media.js');
+const assert = require('assert'), { plan, clock, seconds, span, target } = require('./site/media.js');
+// 처음 목표는 늘 넣은 파일보다 작다(2MB부터)
+assert.deepStrictEqual([6.8e6, 20e6, 40e6, 200e6, 2e9].map(target), [3, 10, 25, 100, 100]); for (let b = 2e6; b < 3e8; b += 7e5) assert.ok(target(b) * 1e6 < b, String(b));
 const FHD = { sec: 60, w: 1920, h: 1080, fps: 30, sound: 128000 };
 for (const sec of [5, 60, 600, 3600]) for (const mb of [5, 10, 25, 100, 500]) for (const [w, h] of [[1920, 1080], [1080, 1920], [3840, 2160], [640, 360], [854, 480]]) for (const fps of [24, 30, 60]) {
   const o = { sec, w, h, fps, sound: 96000, bytes: mb * 1e6 }, p = plan(o), say = [sec, mb, w, h, fps].join();

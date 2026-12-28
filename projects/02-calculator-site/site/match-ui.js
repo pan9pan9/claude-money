@@ -220,7 +220,7 @@
     const whose = v => Number.isInteger(v) && v >= 0 && live && v < live.names.length ? v : -1;
     function load() {
       const s = D.kept(o.key), names = Array.isArray(s?.names) && s.names.every(v => typeof v === 'string') ? s.names : []; crew.set(names, Number.isInteger(s?.n) ? s.n : names.length || crew.n);
-      o.opts.forEach(k => { const v = s?.picks?.[k]; if ([...$(k).options].some(e => e.value === v)) seg(k, v); }); crew.paint(); live = s?.live ? o.read(s.live) : null; made = live && s.made || null; spot = live && Array.isArray(s.spot) && s.spot.every(i => Number.isInteger(i) && i >= 0 && i < live.names.length) ? s.spot : null; me = whose(s?.me);
+      o.opts.forEach(k => { const v = s?.picks?.[k]; if ([...$(k).options].some(e => e.value === v)) seg(k, v); }); crew.paint(); const more = form.querySelector('.opts'); more.open = o.opts.some(k => more.contains($(k)) && !($(k).selectedOptions[0]?.defaultSelected || !$(k).selectedIndex)); live = s?.live ? o.read(s.live) : null; made = live && s.made || null; spot = live && Array.isArray(s.spot) && s.spot.every(i => Number.isInteger(i) && i >= 0 && i < live.names.length) ? s.spot : null; me = whose(s?.me);
     }
     addEventListener('hashchange', () => { if (location.hash.startsWith('#s=')) location.reload(); });
     if (!(matchMedia('(pointer: coarse)').matches && navigator.share)) $('link').querySelector('[data-t]').textContent = '링크 복사';
