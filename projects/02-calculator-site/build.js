@@ -59,6 +59,7 @@ const TOOLS = [
   ['/allergy-label', '알레르기 표시 문구 만들기', '원재료에서 알레르기 표시 대상 찾기', '가게·부업', 'alert', '알러지 알레르겐 식품 표시사항 원재료 함유'],
 ];
 const ICONS = {
+  sound: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.500 8.500a5 5 0 0 1 0 7"/><path d="M18.500 5.500a9 9 0 0 1 0 13"/>', mute: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/>',
   next: '<path d="m12 5 7 7-7 7"/><path d="M5 12h14"/>',
   star: '<path d="m12 3 2.800 5.700 6.200.900-4.500 4.400 1.100 6.200L12 17.300l-5.600 2.900 1.100-6.200L3 9.600l6.200-.900z"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', page: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M12.500 12v6M9.500 15h6"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -166,6 +167,8 @@ const fold = h => {
   return `${out.slice(0, from)}<h2 class="qna">자주 묻는 질문</h2>${list.slice(0, 5).join('')}${list.length > 6 ? `<details class="faq-more"><summary>질문 ${list.length - 5}개 더 보기</summary>${list.slice(5).join('')}</details>` : list.slice(5).join('')}${out.slice(to)}`;
 };
 const calc = (fields, text, cls = '') => `<div class="calc${cls}"><form class="panel stack">${fields}</form><section class="panel result" id="r" aria-live="polite" aria-label="결과"></section></div><div class="prose">${fold(text)}</div>`;
+// 소리 켜고 끄기(party.js의 Party.button). 쪽에는 party.js도 넣는다
+const soundBtn = `<button type="button" class="ds-button ds-button--medium ds-button--ghost sound-btn" id="sound" aria-pressed="true" aria-label="소리 끄기">${icon('sound', 'small')}${icon('mute', 'small')}</button>`;
 const LOGO = '<svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#1c2742"/><path d="M8 11h12M8 17h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="19.5" cy="17" r="2" fill="#ff7a2e"/></svg>';
 // 구글 검색은 SVG 아이콘을 받지 않아서 파일로 둔다. 다시 만드는 방법은 README
 const ICON_LINKS = '<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#ffffff">';

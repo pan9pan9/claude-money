@@ -1536,6 +1536,12 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
   .crop{max-height:300px}
 }
 
+/* 소리 단추와 꽃가루(site/party.js). 뽑기와 놀이가 함께 쓴다 */
+.party{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none}
+.sound-btn .ds-system-icon:last-child,.sound-btn[aria-pressed=false] .ds-system-icon:first-child{display:none}
+.sound-btn[aria-pressed=false] .ds-system-icon:last-child{display:inline-grid}
+.sound-btn[aria-pressed=false]{color:var(--ds-text-mute)}
+
 /* 견적서. 종이에 바로 쓰는 모양은 paper.css, 도장 자리는 resign.css. 칸을 두르지 않고 줄 사이 선으로만 나눈다 */
 .is-quote{--cv-title:calc(var(--pt)*30);--cv-label:calc(var(--pt)*9.5);--cv-who:calc(var(--pt)*16);--cv-sum:calc(var(--pt)*19);--cv-spell:calc(var(--pt)*12);--num:calc(var(--u)*30)}
 .qt-top{display:flex;align-items:flex-end;justify-content:space-between;gap:calc(var(--u)*8)}
