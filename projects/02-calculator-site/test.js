@@ -48,6 +48,11 @@ assert.equal(now('설탕, 정제소금, 고춧가루, 마늘'), '');
 assert.equal(now('참게장, 간장게장'), '대두,게');
 assert.equal(now('멸치, 무게, 버터넛스쿼시, 밀크시슬'), '');
 for (const [name] of al.NOW) assert.ok(al.scan(name).now.length, name);
+// 세미콜론이나 중괄호가 빠져 규칙 둘이 한 줄에 붙은 곳. 2026-12-28에 편집기 종이(.sheet)가 이렇게 사라져 커서가 글자와 어긋났다
+{ const x = require('fs'), root = require('path').join(__dirname, '../../design-system'), bad = [];
+  for (const f of x.readdirSync(root, { recursive: true }).filter(f => String(f).endsWith('.css'))) for (const [, body] of x.readFileSync(root + '/' + f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\{([^{}]*)\}/g))
+    for (const d of body.split(';')) { let t = d.trim().replace(/"[^"]*"/g, 'x'); for (let was = ''; was !== t;) { was = t; t = t.replace(/\([^()]*\)/g, 'x'); } if (t && !/^[-\w]+\s*:[^:]+$/.test(t)) bad.push(`${f}: ${d.trim().slice(0, 120)}`); }
+  assert.deepEqual(bad, [], '붙어 버린 규칙'); }
 // 디자인 시스템 규칙(design-system/DESIGN_SYSTEM.md). 어기면 어느 파일 몇째 줄인지 알려 준다. 화면이 실제로 깨졌는지는 skills/ui-check.mjs가 본다
 const css = require('fs').readFileSync(__dirname + '/site/style.css', 'utf8');
 { const fs = require('fs'), DS = __dirname + '/../../design-system/', files = ['components.css', 'layout.css', 'parts.css', ...fs.readdirSync(DS + 'tools').filter(f => f.endsWith('.css')).map(f => 'tools/' + f)], bad = [];
@@ -194,7 +199,7 @@ assert.equal(pa.ranges([5, 1, 2, 3, 9, 8]), '1-3, 5, 8-9'); assert.equal(pa.crc3
 { const z = Buffer.concat(pa.zip([{ name: '한글_1.txt', bytes: by('hello') }, { name: 'b.txt', bytes: by('') }])), t = require('path').join(require('os').tmpdir(), 'toolpang-' + process.pid + '.zip');
   require('fs').writeFileSync(t, z); try { assert.match(require('child_process').execFileSync('python3', ['-c', 'import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;print(ascii(z.namelist()),z.read(z.namelist()[0]))', t]).toString(), /\\ud55c\\uae00_1\.txt.*b\.txt.*hello/); } finally { require('fs').unlinkSync(t); } }
 // 오래 걸리는 뽑기 도구 검사는 따로, 한꺼번에 돌린다. 하나라도 틀리면 이 검사도 실패한다
-for (const f of ['test-draw.js', 'test-pinball.js', 'test-kdk.js', 'test-leave.js', 'test-resume.js', 'test-resign.js', 'test-mandate.js', 'test-docx.js', 'test-match.js']) require('child_process').spawn(process.execPath, [require('path').join(__dirname, f)], { stdio: 'inherit' }).on('exit', c => { if (c) process.exitCode = 1; });
+for (const f of ['test-draw.js', 'test-pinball.js', 'test-kdk.js', 'test-leave.js', 'test-resume.js', 'test-resign.js', 'test-mandate.js', 'test-docx.js', 'test-omok.js', 'test-match.js']) require('child_process').spawn(process.execPath, [require('path').join(__dirname, f)], { stdio: 'inherit' }).on('exit', c => { if (c) process.exitCode = 1; });
 (async () => {
 const enc = async q => ({ size: Math.round(q * 400000), q });
 let r = await pa.bestQuality(enc, 200000, .1); assert.ok(r.size <= 200000 && r.size > 190000);
