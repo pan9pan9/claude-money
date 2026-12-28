@@ -23,4 +23,12 @@ for (const vat of ['out', 'in', 'none']) for (const items of [[], [it('로고', 
   x.cells.set('D14', { v: 1000 }); x.cells.set('C14', { v: 2 }); if (!items.length) { const again = Book.calc([x]); assert.equal(again('견적서', x.supply), vat === 'in' ? 1818 : 2000); }
   const xml = new TextDecoder().decode(X.make(s).find(f => /sheet1/.test(f.name)).bytes); assert.ok(xml.includes('&#60;오후&#62; &#38; &#34;상점&#34; 귀하')); assert.ok(!/undefined|NaN/.test(xml));
 }
+// 긴 이름, 건명, 비고는 줄 높이가 늘어난다. 한 줄이면 그대로다. 엑셀 한 줄은 409까지라 긴 비고는 나눠 담고 글은 다 남는다
+const memo = Array.from({ length: 90 }, (_, i) => `【${i}】 비고`).join('\n') + '\n' + '운반비와 폐기물 처리비가 들어 있습니다. '.repeat(120), [big] = X.sheets(S({ to: '오후상점', title: '2027년 상반기 전국 매장 간판과 홈페이지, 배달 앱 메뉴판 새 단장 작업', memo, items: [it('로고', '1', '300,000'), it('지하 1층부터 옥상까지 전체 매장 바깥 간판 철거와 폐기물 처리, 새 간판 제작과 설치', '1', '1'), it('간판', '1', '1', '스테인리스, 채널 LED, 야간 작업, 두 줄')] }));
+assert.deepEqual([big.tall[14], big.tall[15] >= 58, big.tall[16] >= 41, big.tall[5] >= 41, big.tall[6] || 18], [24, true, true, true, 18]); assert.ok(Object.values(big.tall).every(h => h <= 409));
+const notes = [...big.cells].filter(([k, c]) => /^A/.test(k) && +k.slice(1) > 24 && c.v && c.v !== '비고' && !/부가세/.test(c.v)); assert.ok(notes.length > 1 && notes.every(([k, c]) => big.tall[k.slice(1)] >= Math.min(409, c.v.split('\n').length * 16))); assert.equal(notes.map(([, c]) => c.v).join('').replace(/\s/g, ''), memo.replace(/\s/g, ''));
+// 비운 칸은 이름도 빠지고, 빈 양식에는 다 있다
+const label = (s, none) => [...X.sheets(s, none)[0].cells.values()].map(c => c.v).filter(v => /^(건명|유효기간|견적번호|비고|상호|이메일|대표자)/.test(v || '')).map(v => v.trim()); assert.deepEqual(label(S({ to: '오후상점', title: '로고', from })), ['건명   로고', '상호', '대표자']); assert.deepEqual(label(Q.blank(), true), ['건명', '유효기간', '견적번호', '상호', '대표자', '이메일', '비고']);
+// 엑셀에서 많이 붙여도 새로 고친 뒤에 남는다
+assert.equal(S({ items: Array.from({ length: 400 }, () => it('가', '1', '1')), memo: '가'.repeat(9000) }).items.length, 400); assert.equal(S({ memo: '가'.repeat(9000) }).memo.length, 9000);
 console.log('견적서 검사 통과');

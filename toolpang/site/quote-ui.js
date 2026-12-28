@@ -18,5 +18,5 @@
     }),
   });
   // 엑셀에서 여러 칸을 복사해 붙이면 품목 줄로 나눈다
-  $('sheet').addEventListener('paste', e => { const f = e.target.closest?.('.cv-f')?._f, i = f ? ui.s.items.indexOf(f.o) : -1, rows = i < 0 ? null : Q.pasted(e.clipboardData.getData('text/plain')); if (!rows?.length) return; e.preventDefault(); e.stopPropagation(); const was = JSON.stringify(ui.s), l = ui.s.items, tail = l.slice(i + 1).filter(Q.full); ui.s.items = [...l.slice(0, i), ...Q.full(l[i]) ? [l[i]] : [], ...rows, ...tail].slice(0, 200); ui.draw(); ui.store(); ui.back(`${rows.length}줄을 붙여 넣었어요`, was); }, true);
+  $('sheet').addEventListener('paste', e => { const f = e.target.closest?.('.cv-f')?._f, i = f ? ui.s.items.indexOf(f.o) : -1, rows = i < 0 ? null : Q.pasted(e.clipboardData.getData('text/plain')); if (!rows?.length) return; e.preventDefault(); e.stopPropagation(); const was = JSON.stringify(ui.s), l = ui.s.items, tail = l.slice(i + 1).filter(Q.full); ui.s.items = [...l.slice(0, i), ...Q.full(l[i]) ? [l[i]] : [], ...rows, ...tail]; const over = ui.s.items.length - Q.MOST; ui.s.items.length = Math.min(ui.s.items.length, Q.MOST); ui.draw(); ui.store(); ui.back(over > 0 ? `품목은 ${Q.MOST}줄까지예요. 끝의 ${over}줄은 넣지 못했어요` : `${rows.length}줄을 붙여 넣었어요`, was); }, true);
 })(globalThis);
