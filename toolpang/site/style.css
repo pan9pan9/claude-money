@@ -1761,10 +1761,9 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 .iu-ask .cv-help{margin-top:0}
 
 /* 내 아이피 확인 */
-.ip-main{margin-top:var(--ds-space-4);font-size:var(--ds-type-title);font-weight:var(--ds-weight-title);line-height:var(--ds-line-ui);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ds-text-brand);overflow-wrap:break-word;user-select:all}
+.ip-main{align-content:center;min-height:calc(var(--ds-type-section) * var(--ds-line-ui) * 2);margin-top:var(--ds-space-4);font-size:var(--ds-type-title);font-weight:var(--ds-weight-title);line-height:var(--ds-line-ui);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ds-text-brand);overflow-wrap:break-word;user-select:all}
 .ip-main.is-long{font-size:var(--ds-type-section)}
 .ip-copy{width:100%;margin-top:var(--ds-space-24)}
-.ip-tool #say:empty{display:none}
 .ip-tool #net-out{margin-top:var(--ds-space-16)}
 
 /* 장기. 말은 여덟모, 초는 초록, 한은 빨강 */
