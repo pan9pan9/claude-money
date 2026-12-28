@@ -1823,6 +1823,71 @@ button.cup-game:hover .cup-no{text-decoration:underline;text-underline-offset:4p
   .cv-main .cv-item:focus-within>.cv-acts{display:flex}
 }
 
+/* 공학용 계산기: 식과 답이 있는 창, 글쇠판, 지난 계산, 함수 그래프 */
+.sci-calc{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-12)}
+.sci-calc[hidden],.sci-tool .stack[hidden]{display:none}
+.sci-screen{padding:var(--ds-space-16);border-radius:var(--ds-radius-control);background:var(--ds-fill)}
+.sci-screen:focus-within{box-shadow:var(--ds-focus-in)}
+.sci-screen textarea{display:block;width:100%;min-height:36px;padding:0;border:0;background:none;color:var(--ds-text);font:inherit;font-size:var(--ds-type-large);line-height:var(--ds-line-ui);overflow-wrap:anywhere;resize:none;overflow:hidden}
+.sci-screen textarea:focus{outline:none}
+.sci-answer{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-height:72px;text-align:right}
+.sci-value{max-width:100%;font-size:var(--ds-type-title);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--ds-text-mute)}
+.is-done .sci-value{color:var(--ds-text)}
+.sci-value.is-mid{font-size:var(--ds-type-section)}
+.sci-value.is-long{font-size:var(--ds-type-large)}
+.sci-value sup{font-size:var(--ds-type-strong);line-height:0}
+.sci-also{font-size:var(--ds-type-label);color:var(--ds-text-sub)}
+.sci-error{font-size:var(--ds-type-body);color:var(--ds-text-sub)}
+.sci-frac{display:inline-grid;vertical-align:middle;text-align:center;font-size:var(--ds-type-section)}
+.sci-frac i{height:0;overflow:hidden;border-bottom:2px solid currentColor}
+.sci-digits{width:100%;font-size:var(--ds-type-label);color:var(--ds-text-sub)}
+.sci-digits summary{display:inline-flex;align-items:center;min-height:36px;cursor:pointer}
+.sci-digits p{overflow-wrap:anywhere;text-align:left;font-variant-numeric:tabular-nums}
+.sci-tools{display:flex;align-items:center;justify-content:flex-end;gap:var(--ds-space-4);min-height:var(--ds-control-small);margin-right:calc(-1*var(--ds-space-8))}
+.sci-mem{flex:1;min-width:0;font-size:var(--ds-type-small);color:var(--ds-text-sub);overflow-wrap:anywhere}
+.sci-pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--ds-space-8);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.sci-key{display:grid;place-items:center;min-width:0;height:48px;padding:0;border:0;border-radius:var(--ds-radius-control);background:none;color:var(--ds-text-sub);font:inherit;font-size:var(--ds-type-body);font-weight:var(--ds-weight-name);white-space:nowrap;cursor:pointer}
+.sci-key:hover{background:var(--ds-fill)}
+.sci-key:active{background:var(--ds-fill-press)}
+.sci-key:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.sci-key[aria-pressed=true]{background:var(--ds-fill);color:var(--ds-text-brand);font-weight:var(--ds-weight-strong)}
+.sci-key.is-num{background:var(--ds-fill);color:var(--ds-text);font-size:var(--ds-type-large)}
+.sci-key.is-op{background:var(--ds-fill-hover);color:var(--ds-text);font-size:var(--ds-type-large)}
+.sci-key:is(.is-num[data-k=E],.is-num[data-k=Ans],[data-do=clear]){font-size:var(--ds-type-body)}
+.sci-key:is(.is-num,.is-op):hover{background:var(--ds-fill-press)}
+.sci-key.is-equal{background:var(--ds-picked);color:var(--ds-picked-text);font-size:var(--ds-type-large)}
+.sci-key.is-equal:hover{background:var(--ds-palette-brand-700)}
+.sci-top{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-8);margin-right:calc(-1*var(--ds-space-12))}
+#sci-past{margin-bottom:var(--ds-space-32)}
+.sci-list,.sci-try{padding:0;list-style:none}
+.sci-list{max-height:380px;overflow-y:auto;overscroll-behavior:contain}
+.sci-list li{display:grid;justify-items:end;padding-block:var(--ds-space-4);border-bottom:var(--ds-hair) solid var(--ds-line)}
+.sci-list button,.sci-try button{max-width:100%;padding:var(--ds-space-4) var(--ds-space-8);border:0;border-radius:var(--ds-radius-inner);background:none;color:var(--ds-text);font:inherit;overflow-wrap:anywhere;cursor:pointer}
+.sci-list button{min-height:36px;text-align:right}
+.sci-expr{color:var(--ds-text-sub)!important;font-size:var(--ds-type-label)!important}
+.sci-got{font-weight:var(--ds-weight-strong)!important;font-variant-numeric:tabular-nums}
+.sci-got sup{line-height:0}
+.sci-try{margin:var(--ds-space-8) calc(-1*var(--ds-space-8)) 0}
+.sci-try button{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--ds-space-16);width:100%;min-height:48px;text-align:left}
+.sci-try strong{font-weight:var(--ds-weight-strong)}
+.sci-try span{font-size:var(--ds-type-small);color:var(--ds-text-sub)}
+:is(.sci-list,.sci-try) button:hover{background:var(--ds-fill-hover)}
+:is(.sci-list,.sci-try) button:focus-visible{outline:none;box-shadow:var(--ds-focus-in)}
+.sci-fx{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--ds-space-12);font-size:var(--ds-type-large);font-weight:var(--ds-weight-strong)}
+.sci-tool [data-put]{min-width:44px}
+.sci-points dd span{white-space:nowrap}
+.sci-label{margin-bottom:var(--ds-gap-label)}
+.sci-canvas{display:block;width:100%;aspect-ratio:1;border-radius:var(--ds-radius-control);background:var(--ds-surface);touch-action:none;cursor:crosshair}
+.sci-canvas:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.sci-read{min-height:48px;margin-top:var(--ds-space-12);font-size:var(--ds-type-label);line-height:var(--ds-line-ui);color:var(--ds-text-sub);font-variant-numeric:tabular-nums}
+.sci-points{display:grid;margin-top:var(--ds-space-24);gap:var(--ds-space-4)}
+.sci-points dt{font-size:var(--ds-type-label);color:var(--ds-text-sub)}
+.sci-points dd{margin:0 0 var(--ds-space-8);font-weight:var(--ds-weight-strong);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+@media (max-width:767px){
+  .sci-pad{gap:var(--ds-space-4)}
+  .sci-key{height:46px}
+}
+
 /* 스도쿠. 자리 잡기는 game.css와 함께 쓴다 */
 .is-sudoku .game-main{max-width:max(320px,min(600px,calc(100vh - 400px)))}
 .is-sudoku .game-now{min-height:56px}
