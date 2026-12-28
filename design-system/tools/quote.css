@@ -17,9 +17,10 @@
 .qt-ceo .rs-mark{min-width:calc(var(--u)*12)}
 .qt-ceo .rs-mark.is-on{width:calc(var(--u)*24)}
 .qt-ceo .rs-mark .cv-img{width:calc(var(--u)*24);height:calc(var(--u)*16)}
-.qt-ceo .rs-sign:not(.has-sign){background:var(--ds-fill);color:var(--ds-text)}
-.qt-ceo .rs-sign:not(.has-sign):hover{background:var(--ds-fill-hover)}
-.qt-ceo .rs-mark:not(.is-on):has(.rs-sign){min-width:84px}
+/* 바꾸기와 지우기는 도장 오른쪽에 놓는다. 아래에는 주소가 있다 */
+.qt-ceo .rs-acts.rs-acts{left:100%;top:50%;transform:translateY(-50%)}
+/* 도장 넣기는 대표자 이름 옆에 자리를 차지하고 놓인다. 띄우면 아랫줄을 가린다 */
+.qt-ceo .rs-sign{height:26px;margin-block:calc(var(--ds-space-4)*-1)}
 .qt-total{position:relative;display:grid;grid-template-columns:calc(var(--u)*24) minmax(0,1fr) auto;align-items:baseline;column-gap:calc(var(--u)*2);margin-top:calc(var(--gap)*11);padding-block:calc(var(--gap)*4.5)}
 .is-quote .cv-rule{left:0;width:100%}
 .is-quote .cv-rule.t{top:0;height:max(1px,calc(var(--u)*.45));background:var(--ink)}
@@ -38,12 +39,9 @@
 .qt-row:is(:hover,:focus-within)>.cv-acts{opacity:1;pointer-events:auto}
 /* 줄을 옮기고 지우는 단추는 종이의 오른쪽 여백에 놓는다. 줄이 촘촘해서 위에 띄우면 윗줄을 가린다 */
 .qt-row>.cv-acts{top:50%;right:auto;left:calc(100% + var(--ds-space-2));padding:0;background:none;box-shadow:none;transform:translateY(-50%)}
-.qt-row>.cv-acts button{width:22px;height:32px;padding:0}
-.qt-more{display:block;min-height:40px;margin:var(--ds-space-4) 0 0 calc(var(--ds-space-12)*-1);padding-inline:var(--ds-space-12);border:0;border-radius:var(--ds-radius-control);background:none;color:var(--ds-text);font:600 var(--ds-type-small)/var(--ds-line-ui) var(--ds-font-family);letter-spacing:0;cursor:pointer}
-.qt-more:hover{background:var(--ds-fill)}
-.qt-more:focus-visible{outline:none;box-shadow:var(--ds-focus-in)}
+.qt-row>.cv-acts button{min-width:0;width:22px;height:32px;padding:0}
 .qt-sums{display:grid;justify-content:end;gap:calc(var(--gap)*1.2);margin-top:calc(var(--gap)*5)}
-.qt-more~.qt-sums{margin-top:calc(var(--gap)*2)}
+.qt-more~.qt-sums{margin-top:calc(var(--gap)*4)}
 .qt-sums>div{display:grid;grid-template-columns:calc(var(--u)*28) calc(var(--u)*36);line-height:1.5}
 .qt-sums>[hidden]{display:none}
 .qt-sums>div>span:first-child{color:var(--sub)}
@@ -51,10 +49,6 @@
 .qt-memo{margin-top:calc(var(--gap)*9)}
 .qt-memo .cv-text{margin-top:calc(var(--u)*1.4)}
 
-/* 엑셀이 있으면 저장 단추가 넷이다 */
-.cv-save.has-xlsx{grid-template-columns:repeat(3,minmax(0,1fr))}
-.cv-save.has-xlsx .ds-button--secondary{padding-inline:0}
-@media (max-width:1023px){.cv-save.has-xlsx{grid-template-columns:2fr 1fr 1fr 1fr 1fr}}
 @media (max-width:767px){
   .cv-main .is-quote{--cv-title:32px;--cv-label:14px;--cv-who:22px;--cv-sum:26px;--cv-spell:16px;--num:auto}
   .cv-main .qt-top{display:grid;gap:var(--ds-space-16)}
@@ -62,7 +56,6 @@
   .cv-main .qt-meta{gap:var(--ds-space-12)}
   .cv-main .qt-two{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-32);margin-top:var(--ds-space-32)}
   .cv-main .qt-two>div{gap:var(--ds-space-12)}
-  .cv-main .qt-ceo .rs-mark{min-width:96px}
   .cv-main .qt-total{grid-template-columns:minmax(0,1fr) auto;gap:var(--ds-space-4) var(--ds-space-12);margin-top:var(--ds-space-32);padding-block:var(--ds-space-16)}
   .cv-main .qt-spell{grid-row:2;grid-column:1/-1}
   .cv-main .qt-tax{grid-column:1/-1;text-align:left}
@@ -75,15 +68,14 @@
   .cv-main .qt-row .qt-n::before{content:attr(data-k);display:block;font-size:var(--ds-type-small);color:var(--mute)}
   .cv-main .qt-row .qt-amount{text-align:right}
   .cv-main .qt-row .cv-acts{grid-column:1/-1;transform:none}
+  .cv-main .qt-row .cv-acts{padding:var(--ds-space-2);background:var(--ds-surface);box-shadow:var(--ds-shadow-pill)}
   .cv-main .qt-row .cv-acts button{width:44px;height:40px}
-  .cv-main .qt-ceo:has(.is-on){padding-bottom:var(--ds-space-48)}
+  .cv-main .qt-row .qt-n .cv-f:empty{margin-top:var(--ds-space-4);padding:var(--ds-space-4) var(--ds-space-8);border-radius:var(--ds-radius-inner);background:var(--ds-fill)}
+  .cv-main .qt-ceo .rs-sign{height:40px;margin-block:calc(var(--ds-space-8)*-1)}
+  .cv-main .qt-ceo .rs-acts.rs-acts{left:50%;top:calc(50% + var(--ds-space-32));transform:translateX(-50%)}
+  .cv-main .qt-ceo:has(.is-on){padding-bottom:var(--ds-space-64)}
   .cv-main .qt-row:focus-within>.cv-acts{display:flex}
   .cv-main .qt-sums{justify-content:stretch;gap:var(--ds-space-8);margin-top:var(--ds-space-16)}
   .cv-main .qt-sums>div{grid-template-columns:minmax(0,1fr) auto}
   .cv-main .qt-memo{margin-top:var(--ds-space-32)}
-  .cv-save.has-xlsx{grid-template-columns:repeat(3,auto) minmax(0,1fr)}
-  .cv-save.has-xlsx .ds-button{padding-inline:var(--ds-space-12)}
-  .cv-save.has-xlsx .is-main{order:3;padding-inline:var(--ds-space-8)}
-  .cv-save #xlsx{order:2;background:var(--ds-fill)}
-  .cv-save.has-xlsx #see{position:absolute;right:var(--ds-gutter);bottom:calc(100% + var(--ds-space-8));height:40px;border-radius:var(--ds-radius-full);background:var(--ds-surface);box-shadow:var(--ds-shadow-float)}
 }

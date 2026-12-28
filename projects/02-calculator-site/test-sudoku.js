@@ -5,7 +5,7 @@ assert.equal(S.text(S.solve(known)[0]), '534678912672195348198342567859761423426
 // 단계마다 답이 하나뿐이고, 찍지 않고 풀리고, 난이도에 맞는다
 const RANGE = { easy: [37, 42, 1, 2], normal: [29, 34, 2, 3], hard: [23, 30, 4, 6], best: [22, 29, 7, 8] };
 for (const level of S.LEVELS) for (let i = 0; i < (level === 'best' ? 3 : 12); i++) {
-  const q = S.make(level, any), n = q.puzzle.filter(Boolean).length, [least, most, low, high] = RANGE[level]; assert.ok(n >= least && n <= most, `${level} 숫자 ${n}개`); assert.ok(q.level >= low && q.level <= high, `${level} 단계 ${q.level}`); assert.equal(S.solve(q.puzzle, 2).length, 1); assert.deepEqual(S.solve(q.puzzle)[0], q.answer); q.puzzle.forEach((d, i) => assert.equal(!d, !q.puzzle[80 - i], '마주 보는 칸'));
+  const q = S.make(level, any, 60000), n = q.puzzle.filter(Boolean).length, [least, most, low, high] = RANGE[level]; assert.ok(n >= least && n <= most, `${level} 숫자 ${n}개`); assert.ok(q.level >= low && q.level <= high, `${level} 단계 ${q.level}`); assert.equal(S.solve(q.puzzle, 2).length, 1); assert.deepEqual(S.solve(q.puzzle)[0], q.answer); q.puzzle.forEach((d, i) => assert.equal(!d, !q.puzzle[80 - i], '마주 보는 칸'));
   // 풀이의 모든 단계가 답과 맞는다. 넣는 숫자는 답이고, 지우는 후보에 답이 들어 있지 않다. 말에는 조사가 맞게 붙는다
   const w = S.walk(q.puzzle, true); assert.ok(w.done); assert.deepEqual(w.grid, q.answer); for (const s of w.steps) { if (s.put) assert.equal(q.answer[s.put[0]], s.put[1]); else for (const [i, m] of s.cut) assert.equal(m & S.bit(q.answer[i]), 0, s.text); assert.doesNotMatch(s.text, /[2459](이|은|과) |[13678](가|는|와) /, s.text); assert.ok(s.cells.length && s.text.endsWith('요.')); }
 }

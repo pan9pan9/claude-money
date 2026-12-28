@@ -36,8 +36,16 @@
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   // ---- 종이에 놓는 것 ----
+  // 단추 안의 선 그림. 종이에 바로 쓰는 서식의 단추는 모두 여기 것을 쓴다
+  const ICON = { plus: 'M12 5v14M5 12h14', up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', close: 'M18 6 6 18M6 6l12 12', check: 'M20 6 9 17l-5-5', copy: 'M8 8h13v13H8zM16 8V3H3v13h5', pen: 'M17 3a2.8 2.8 0 1 1 4 4L7.5 20.500 2 22l1.500-5.500zM15 5l4 4', photo: 'M4 7h4l2-3h4l2 3h4v13H4zM12 9.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 1 0 0-7' };
+  const icon = name => { const N = 'http://www.w3.org/2000/svg', g = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); g.setAttribute('viewBox', '0 0 24 24'); g.setAttribute('class', 'cv-ico'); g.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[name]); g.append(p); return g; };
   const el = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k !== null && k !== undefined && k !== '')); return e; };
-  const button = (cls, text, fn, label = text) => { const b = el('button', cls, text); b.type = 'button'; b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b; };
+  // text는 글자나 [그림, 글자]. 그림만 있는 단추는 label을 꼭 준다
+  const button = (cls, text, fn, label = [text].flat().filter(x => typeof x === 'string').join(' ')) => { const b = el('button', cls, ...[text].flat()); b.type = 'button'; b.setAttribute('aria-label', label); if (![text].flat().some(x => typeof x === 'string' && x)) b.title = label; b.addEventListener('click', fn); return b; };
+  // 켜고 끄는 단추: 넣었으면 체크, 뺐으면 더하기 그림
+  const toggle = (name, on, fn, label = name) => { const b = button('', [icon(on ? 'check' : 'plus'), name], fn, label); b.setAttribute('aria-pressed', on); return b; };
+  // 줄을 옮기고 지우는 단추 묶음. up과 down이 없으면 눌리지 않는다
+  const acts = (name, up, down, drop) => el('div', 'cv-acts', ...[['up', '위로', up], ['down', '아래로', down], ['trash', '지우기', drop]].map(([i, say, fn]) => { const b = button('', icon(i), fn || (() => {}), `${name} ${say}`.trim()); b.disabled = !fn; return b; }));
   // 추천 말에 넣는 '달력에서 고르기'. 브라우저의 날짜 고르기를 띄운다
   const calendar = done => { const i = el('input'); i.type = 'date'; i.tabIndex = -1; if (!i.showPicker) return ''; i.addEventListener('change', () => i.value && done(day(i.value))); const b = button('cv-cal', '달력에서 고르기', () => i.showPicker()); b.tabIndex = -1; b.addEventListener('pointerdown', e => e.preventDefault()); b.append(i); return b; };
   const RAW = (() => { const e = document.createElement('i'); try { e.contentEditable = 'plaintext-only'; } catch (x) { /* 옛 브라우저 */ } return e.contentEditable === 'plaintext-only' ? 'plaintext-only' : 'true'; })();
@@ -158,5 +166,5 @@
     let w = 0; new ResizeObserver(() => { if (host.clientWidth !== w) { w = host.clientWidth; if (page && !page.contains(document.activeElement)) fold(); } }).observe(host); small.addEventListener('change', draw); document.fonts?.ready.then(() => fold());
     draw(); o.side?.(ui); if (came) note('이력서에 쓴 내용을 가져왔어요', () => { s = o.blank(); draw(); o.side?.(ui); store(); }); return ui;
   };
-  Object.assign(api, { el, button, calendar, field, leaves, pdf, kit: { tools, bytes, padded } }); root.Sheet = api;
+  Object.assign(api, { el, button, icon, toggle, acts, calendar, field, leaves, pdf, kit: { tools, bytes, padded } }); root.Sheet = api;
 })(globalThis);

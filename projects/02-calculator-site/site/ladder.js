@@ -44,7 +44,7 @@
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   api.start = () => {
-    const $ = id => document.getElementById(id), SAMPLE = ['지민', '서준', '하은', '도윤'], KEY = 'ladder', NS = 'http://www.w3.org/2000/svg';
+    const $ = id => document.getElementById(id), P = root.Party, SAMPLE = ['지민', '서준', '하은', '도윤'], KEY = 'ladder', NS = 'http://www.w3.org/2000/svg';
     let names = [...SAMPLE], results = [], levels = null, to = [], open = new Set(), running = 0, given = false, turn = 0;
     const mode = () => $('mode').value, called = () => names.map((s, i) => s || `이름${i + 1}`), told = () => results.map(s => s || '빈칸');
     const svg = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
@@ -87,22 +87,24 @@
     function go(list) {
       list = list.filter(i => !open.has(i)); if (!list.length || running) return;
       const [, h, one] = size(), mine = ++turn, box = $('ladder'), time = D.still() ? 0 : list.length > 1 ? 2600 : 2200;
-      const runs = list.map(i => { open.add(i); const p = svg('path', { d: path(route(levels, i), one, h), class: 'trail', stroke: tint(i) }), dot = svg('circle', { r: 8, class: 'dot-go', fill: tint(i) }); $('lines').append(p, dot); const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len; return { i, p, dot, len }; });
+      const runs = list.map(i => { open.add(i); const p = svg('path', { d: path(route(levels, i), one, h), class: 'trail', stroke: tint(i) }), dot = svg('g', { class: 'dot-go' }), big = one > 40, r = big ? 15 : 8; dot.append(svg('circle', { r, fill: tint(i) })); if (big) { const t = svg('text', { 'text-anchor': 'middle', dy: '.36em' }); t.textContent = [...called()[i]][0]; dot.append(t); } $('lines').append(p, dot); const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len; let far = 0; const pts = route(levels, i), turns = pts.slice(1, -1).map(([x, y], k) => { far += Math.hypot((x - pts[k][0]) * one, (y - pts[k][1]) * h); return far; }); return { i, p, dot, len, turns, k: 0 }; });
       running = list.length; after(); let from = 0;
       const step = now => {
         if (mine !== turn) return; from ||= now; const t = time ? Math.min(1, (now - from) / time) : 1;
-        for (const r of runs) { const at = r.p.getPointAtLength(r.len * t); r.p.style.strokeDashoffset = r.len * (1 - t); r.dot.setAttribute('cx', at.x); r.dot.setAttribute('cy', at.y); if (runs.length === 1 && box.scrollWidth > box.clientWidth) box.scrollLeft = at.x - box.clientWidth / 2; }
+        for (const r of runs) { const at = r.p.getPointAtLength(r.len * t); while (r.k < r.turns.length && r.turns[r.k] <= r.len * t) { if (r === runs[0] && time) P.sound.step(r.k); r.k++; } r.p.style.strokeDashoffset = r.len * (1 - t); r.dot.setAttribute('transform', `translate(${at.x} ${at.y})`); if (runs.length === 1 && box.scrollWidth > box.clientWidth) box.scrollLeft = at.x - box.clientWidth / 2; }
         if (t < 1) return requestAnimationFrame(step);
-        running = 0; runs.forEach(r => { r.dot.remove(); r.p.removeAttribute('style'); done(r.i); }); after(runs.length === 1 ? runs[0].i : -1);
+        running = 0; runs.forEach(r => { r.dot.remove(); r.p.removeAttribute('style'); done(r.i); }); after(runs.length === 1 ? runs[0].i : -1); cheer(runs.map(r => told()[to[r.i]]));
       };
       requestAnimationFrame(step);
     }
+    // 당첨이 나왔거나 모두 나왔으면 크게, 꽝이면 짧게
+    const cheer = got => { const hit = mode() === 'win' || given ? got.includes('당첨') : false, all = open.size === names.length; if (hit || all && got.length > 1) { P.sound.win(); P.confetti($('board')); } else if (got.includes('꽝')) P.sound.bad(); else P.sound.good(); };
     // 아래쪽 안내와 단추
     function after(just = -1) {
       const all = levels && open.size === names.length && !running, one = just >= 0 && !all; $('acts').hidden = !levels; $('all').hidden = all; $('all').disabled = !!running; $('image').hidden = $('copy').hidden = !all; $('list').hidden = !all;
       $('say').textContent = !levels ? '' : all ? '' : one ? `${called()[just]} → ${told()[to[just]]}` : running ? '내려가는 중' : given ? '받은 사다리예요. 이름을 누르면 결과가 나와요.' : '이름을 누르면 한 명씩 내려가요.'; $('say').classList.toggle('is-big', one);
       $('edit').querySelector('[data-t]').textContent = given ? '새 사다리' : '고치기'; $('again').hidden = given; $('settings').hidden = given; $('board').parentNode.classList.toggle('is-given', given);
-      if (all) $('list').replaceChildren(...groups(called(), told(), to).map(([k, who]) => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = who.join(', '); d.append(a, b); return d; }));
+      if (all) $('list').replaceChildren(...groups(called(), told(), to).map(([k, who]) => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = who.join(', '); if (k === '당첨') d.className = 'is-win'; d.append(a, b); return d; }));
     }
     function show() { cells(); lines(); after(); }
     function play(bits) { turn++; running = 0; levels = bits; to = follow(levels, names.length); open = new Set(); show(); }
@@ -145,7 +147,7 @@
     $('link').addEventListener('click', e => D.link(e.currentTarget, '사다리타기', { n: called(), e: told(), l: levels }));
     $('image').addEventListener('click', async e => { const b = e.currentTarget; D.image(b, await picture(), '사다리타기 결과.png'); });
     new ResizeObserver(() => { if (!running) lines(); }).observe($('lines'));
-    D.setup(); load(); const got = read(D.given());
+    D.setup(); P.button(); load(); const got = read(D.given());
     if (got) { given = true; names = got.names; results = got.ends; play(got.levels); } else { settle(); show(); }
   };
   root.Ladder = api;

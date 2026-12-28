@@ -1,6 +1,6 @@
 // 이력서. 종이 위 글자를 눌러 바로 고친다. 화면, 미리보기, PDF가 모두 sheet() 하나로 그린다. 쓴 것은 이 기기에만 둔다
 (root => {
-  const T = typeof module !== 'undefined' ? require('./sheet.js') : root.Sheet, { date, phone } = T;
+  const T = typeof module !== 'undefined' ? require('./sheet.js') : root.Sheet, { date, phone, button } = T;
   // ---- 화면 없이 검사할 수 있는 셈 ----
   // 달 수. 시작 달과 끝 달을 모두 센다(2023.03~2023.05는 3개월)
   const month = s => { const m = /^(\d{4})\.(\d{2})/.exec(s || ''); return m ? m[1] * 12 + +m[2] - 1 : null; }, open = s => /^(현재|재직|재직 ?중|근무 ?중)$/.test((s || '').trim());
@@ -53,24 +53,23 @@
     const lead = wrap('p', 'cv-lead', f(s, 'lead', '작은 브랜드의 이야기를 글로 전해 온 4년 차 마케터입니다. 독자가 끝까지 읽는 글을 쓰고, 숫자로 확인하며 고칩니다.', '한 줄 소개', { kind: 'text' })); if (lead) { lead.dataset.b = ''; root.append(lead); }
     function pic() {
       const b = el('div', 'cv-pic' + (s.pic ? ' has-pic' : '')); if (s.pic) { const i = el('img'); i.className = 'cv-img'; i.src = s.pic; i.alt = '사진'; b.append(i); } if (!edit) { if (!s.pic) b.append(el('span', 'cv-pic-ph is-ph', '사진')); return b; }
-      const i = el('input'); i.type = 'file'; i.accept = 'image/*,.heic'; i.addEventListener('change', () => i.files[0] && act.pic(i.files[0])); b.append(el('label', '', i, s.pic ? '바꾸기' : el('span', '', '사진 넣기')));
-      if (s.pic) { const x = el('button', 'cv-pic-x', '×'); x.type = 'button'; x.title = '사진 빼기'; x.setAttribute('aria-label', '사진 빼기'); x.addEventListener('click', () => act.pic(null)); b.append(x); } return b;
+      const i = el('input'); i.type = 'file'; i.accept = 'image/*,.heic'; i.addEventListener('change', () => i.files[0] && act.pic(i.files[0])); b.append(el('label', '', i, s.pic ? null : T.icon('photo'), el('span', '', s.pic ? '바꾸기' : '사진 넣기')));
+      if (s.pic) { const x = el('button', 'cv-pic-x', T.icon('trash')); x.type = 'button'; x.title = '사진 빼기'; x.setAttribute('aria-label', '사진 빼기'); x.addEventListener('click', () => act.pic(null)); b.append(x); } return b;
     }
     function wrap(tag, cls, kid) { return kid && el(tag, cls, kid); }
-    const button = (cls, text, fn, label = text) => { const b = el('button', cls, text); b.type = 'button'; b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b; };
     // 항목들
     for (const p of PARTS) {
       if (!s.on.includes(p.id)) continue; const part = el('section', `cv-part is-${p.kind}`, el('i', 'cv-rule')), head = el('div', 'cv-part-head', el('h2', '', p.name)); part.dataset.id = p.id;
       if (p.kind === 'text') { const t = wrap('p', 'cv-text', f(s, p.id, p.ph, p.name, { kind: 'text' })); if (!t) continue; part.append(head, t); root.append(part); continue; }
       const list = edit ? s[p.id] : demo ? s[p.id] : s[p.id].filter(full); if (!list.length) continue;
-      if (p.id === 'career') { const sum = el('span', 'cv-sum'); sum.dataset.sum = ''; head.append(sum); } if (edit) head.append(button('cv-add', '+ 더하기', () => act.add(p), p.name + ' 더하기')); part.append(head);
+      if (p.id === 'career') { const sum = el('span', 'cv-sum'); sum.dataset.sum = ''; head.append(sum); } if (edit) head.append(button('cv-add', [T.icon('plus'), '더하기'], () => act.add(p), p.name + ' 더하기')); part.append(head);
       list.forEach((x, i) => {
         const ph = p.ph[Math.min(i, p.ph.length - 1)], row = el('div', 'cv-item'), when = el('div', 'cv-when'), from = f(x, 'from', ph[0], `${p.name} ${i + 1} ${p.kind === 'short' ? '날짜' : '시작'}`, { fix: date, mode: 'decimal' }), to = p.kind === 'short' ? null : f(x, 'to', ph[1], `${p.name} ${i + 1} 끝`, { fix: date, tips: p.to });
         when.append(...[from, from && to ? el('span', 'cv-dash', '–') : null, to].filter(Boolean)); if (p.id === 'career') { const l = el('span', 'cv-long'); l._x = x; when.append(l); }
         const what = el('div', 'cv-what'), one = [f(x, 'a', ph[2], `${p.name} ${i + 1} ${{ career: '회사', edu: '학교', activity: '이름' }[p.id] || '이름'}`, { cls: 'cv-a' }), f(x, 'b', ph[3], `${p.name} ${i + 1} ${{ career: '부서와 직책', edu: '전공' }[p.id] || '내용'}`, { cls: 'cv-b', tips: p.b }), p.c ? f(x, 'c', ph[5], `${p.name} ${i + 1} 졸업 여부`, { cls: 'cv-c', tips: p.c }) : null].filter(Boolean); if (one.length) what.append(el('div', 'cv-line1', ...one));
         if (p.kind === 'long') { const does = el('ul', 'cv-does'), many = demo && !x.does.some(t => t.trim()) ? ph[4].map(t => ({ o: { 0: '' }, n: 0, ph: t })) : x.does.map((_, n) => ({ o: x.does, n, ph: ph[4][n] || '맡은 일이나 결과를 적어 보세요' })); if (edit && x.does.length === 1 && !x.does[0] && ph[4].length > 1 && i === 0) { x.does.push(''); many.push({ o: x.does, n: 1, ph: ph[4][1] }); }
           for (const d of many) { const v = f(d.o, d.n, d.ph, `${p.name} ${i + 1} 한 일`, { kind: 'line', x, n: d.n }); if (v) does.append(el('li', '', el('i', 'cv-dot'), v)); } if (does.children.length) what.append(does); }
-        row.append(when, what); if (edit) row.append(el('div', 'cv-acts', ...[['위로', -1], ['아래로', 1]].map(([t, d]) => { const b = button('', t, () => act.move(p, i, d)); b.disabled = !s[p.id][i + d]; return b; }), button('', '지우기', () => act.drop(p, i)))); part.append(row);
+        row.append(when, what); if (edit) row.append(T.acts(`${p.name} ${i + 1}`, i && (() => act.move(p, i, -1)), s[p.id][i + 1] && (() => act.move(p, i, 1)), () => act.drop(p, i))); part.append(row);
       }); root.append(part);
     }
     sums(root, s); return root;
