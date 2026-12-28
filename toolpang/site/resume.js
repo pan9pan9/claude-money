@@ -27,10 +27,10 @@
   const blank = () => ({ v: 1, name: '', role: '', birth: '', phone: '', mail: '', addr: '', lead: '', pic: '', tone: 0, fit: 0, on: ['career', 'edu', 'cert'], skill: '', pr: '', ...Object.fromEntries(PARTS.filter(p => p.kind !== 'text').map(p => [p.id, p.ph.map(item)])) });
   // 저장해 둔 것은 모양이 맞는 것만 받는다
   function read(o) {
-    const s = blank(); if (!o || o.v !== 1) return s; const str = (v, n = 2000) => typeof v === 'string' ? v.slice(0, n) : '';
-    for (const k of ['name', 'role', 'birth', 'phone', 'mail', 'addr', 'lead', 'skill', 'pr']) s[k] = str(o[k]); if (/^data:image\/jpeg;base64,/.test(o.pic)) s.pic = o.pic; if (TONES[o.tone]) s.tone = o.tone; if (FITS[o.fit]) s.fit = o.fit;
+    const s = blank(); if (!o || o.v !== 1) return s; const str = (v, n = 1000) => typeof v === 'string' ? v.slice(0, n) : '';
+    for (const k of ['name', 'role', 'birth', 'phone', 'mail', 'addr', 'lead', 'skill', 'pr']) s[k] = str(o[k], T.LONG); if (/^data:image\/jpeg;base64,/.test(o.pic)) s.pic = o.pic; if (TONES[o.tone]) s.tone = o.tone; if (FITS[o.fit]) s.fit = o.fit;
     if (Array.isArray(o.on)) s.on = PARTS.map(p => p.id).filter(id => o.on.includes(id));
-    for (const p of PARTS) if (p.kind !== 'text' && Array.isArray(o[p.id]) && o[p.id].length) s[p.id] = o[p.id].slice(0, 40).map(x => ({ from: str(x?.from, 20), to: str(x?.to, 20), a: str(x?.a, 200), b: str(x?.b, 200), c: str(x?.c, 40), does: Array.isArray(x?.does) && x.does.length ? x.does.slice(0, 40).map(t => str(t, 600)) : [''] })); return s;
+    for (const p of PARTS) if (p.kind !== 'text' && Array.isArray(o[p.id]) && o[p.id].length) s[p.id] = o[p.id].slice(0, 500).map(x => ({ from: str(x?.from), to: str(x?.to), a: str(x?.a), b: str(x?.b), c: str(x?.c), does: Array.isArray(x?.does) && x.does.length ? x.does.slice(0, 500).map(t => str(t, T.LONG)) : [''] })); return s;
   }
   // 여백과 글씨를 조금씩 줄이는 단계. 한 장에 맞출 때 앞에서부터 맞는 것을 쓴다
   const FITS = [[1, 1], [.86, 1], [.72, .97], [.6, .94], [.5, .9]];

@@ -8,6 +8,9 @@ for (const dot of ['square', 'round', 'dot']) for (const eye of ['square', 'roun
 assert.ok(q.shape(25, () => true, { hole: true }).dots.length > 10);
 assert.deepEqual(q.lines('1번 테이블, a.kr/1\n\n2번\thttps://a.kr/?q=1,2\na.kr/x,y\nhttps://a.kr/?q=1,2\n그냥 글').map(x => [x.name, x.value]), [['1번 테이블', 'https://a.kr/1'], ['2번', 'https://a.kr/?q=1,2'], ['QR 3', 'https://a.kr/x,y'], ['QR 4', 'https://a.kr/?q=1,2'], ['QR 5', '그냥 글']]);
 assert.equal(q.lines('a\n'.repeat(500)).length, 200);
+// 만들지 못한 줄은 몇 줄인지 알린다. 엑셀에서 주소 칸이 빈 줄은 이름을 QR로 만들지 않는다
+assert.match(q.missed('a\n'.repeat(230)), /200개까지.*뒤의 30줄은 빠졌/); assert.equal(q.missed('a\n\n'.repeat(200)), ''); assert.match(q.missed('1번,\n2번, a.kr/2\n3번\t\n'), /주소가 없는 2줄/); assert.equal(q.missed('1번, a.kr/1\n2번, '), '', '쓰고 있는 줄은 세지 않는다'); assert.equal(q.missed(''), '');
+assert.deepEqual(q.lines('1번\t\n2번\t a.kr/2 \n\ta.kr/3\n  4번, a.kr/4').map(x => [x.name, x.value]), [['2번', 'https://a.kr/2'], ['QR 3', 'https://a.kr/3'], ['4번', 'https://a.kr/4']]);
 assert.match(q.payload('wifi', { ssid: 'x', pass: 'y', hide: true }), /H:true;;$/); assert.match(q.payload('card', { name: '김', home: 'a.kr' }), /URL:https:\/\/a\.kr\r\nEND/);
 // 라벨: 실제 크기 적기, A4에 놓기
 { const png = new Uint8Array(33 + 12); png.set([0, 0, 0, 0, 73, 68, 65, 84], 33); const o = L.stamp(png, 11811); assert.equal(o.length, png.length + 21); assert.equal(String.fromCharCode(...o.slice(37, 41)), 'pHYs'); assert.equal(o[41] * 2 ** 24 + o[42] * 65536 + o[43] * 256 + o[44], 11811); assert.equal(L.stamp(o, 100).length, o.length); assert.equal(L.crc32([73, 69, 78, 68]), 0xae426082); }

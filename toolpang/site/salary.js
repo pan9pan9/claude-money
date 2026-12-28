@@ -37,8 +37,15 @@
     const due = cut(tax(base, o.family, o.kids) * (o.share || 100) / 100), income = due < 1000 ? 0 : due, local = cut(income / 10), total = pension + health + care + job + income + local;
     return { month: o.month, free, base, pension, health, care, job, income, local, total, net: o.month - total };
   }
+  /** 실수령액이 net원이 되는 세전 월급. 월급이 1원 오를 때 실수령액은 많아야 1원 오르므로, 처음 넘어서는 곳에서 꼭 net원이 된다 */
+  function grossFor(net, o = {}) {
+    const at = month => pay({ ...o, month }).net; if (at(net) >= net) return net;
+    let low = net, high = net * 2; while (at(high) < net) high *= 2;
+    while (high - low > 1) { const mid = Math.floor((low + high) / 2); if (at(mid) >= net) high = mid; else low = mid; }
+    return high;
+  }
   const monthly = (year, severance) => Math.floor(year / (severance ? 13 : 12));
   const LIMITS = { pension: [PENSION_MIN, PENSION_MAX], health: [HEALTH_MIN, HEALTH_MAX] };
-  const api = { RATES, LIMITS, TOP, OVER, KIDS, KID, rows, tax, pay, monthly };
+  const api = { RATES, LIMITS, TOP, OVER, KIDS, KID, rows, tax, pay, grossFor, monthly };
   if (typeof module === 'object') module.exports = api; else root.Salary = api;
 })(globalThis);

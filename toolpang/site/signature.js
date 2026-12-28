@@ -16,7 +16,8 @@
   const HAND = ['Nanum Pen Script', 'Nanum Brush Script', 'East Sea Dokdo', 'Hi Melody', 'Gaegu', 'Dokdo', 'Poor Story', 'Gamja Flower'], LATIN = ['Great Vibes', 'Dancing Script', 'Sacramento', 'Allura', 'Alex Brush', 'Caveat', 'Mrs Saint Delafield', 'Reenie Beanie'];
   const SEAL = [['round', 'Nanum Myeongjo'], ['round', 'Song Myung'], ['square', 'Nanum Myeongjo'], ['square', 'Song Myung'], ['oval', 'Nanum Myeongjo'], ['oval', 'Song Myung']], SHAPE = { round: '둥근 도장', square: '네모 도장', oval: '타원 도장' };
   api.start = () => {
-    const I = root.Papers.inside, S = root.Sign, { bitmap, kind, head, canvas, free, save, encode, toast } = I, $ = id => document.getElementById(id);
+    const I = root.Papers.inside, S = root.Sign, { bitmap, kind, head, canvas, free, save, encode } = I, $ = id => document.getElementById(id);
+    const can = !!(navigator.clipboard?.write && root.ClipboardItem), tell = t => { $('copy-say').textContent = t; }, other = "'저장하기'로 저장한 뒤 문서에 그림으로 넣으세요.";
     let mode = 'draw', pick = { name: 0, seal: 0 }, src = null, art = null, now = null, turnNo = 0; const said = { draw: '#111111', name: '#111111', seal: '#c8161d' };
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Nanum+Brush+Script&family=East+Sea+Dokdo&family=Hi+Melody&family=Gaegu&family=Dokdo&family=Poor+Story&family=Gamja+Flower&family=Great+Vibes&family=Dancing+Script&family=Sacramento&family=Allura&family=Alex+Brush&family=Caveat&family=Mrs+Saint+Delafield&family=Reenie+Beanie&family=Song+Myung&family=Nanum+Myeongjo:wght@800&display=swap'; let sheet;
     const fonts = text => { sheet ||= new Promise(ok => { css.onload = css.onerror = ok; document.head.append(css); }); return Promise.race([sheet.then(() => Promise.allSettled([...HAND, ...LATIN, 'Song Myung'].map(f => document.fonts.load(`40px "${f}"`, text)).concat(document.fonts.load('800 40px "Nanum Myeongjo"', text)))), new Promise(ok => setTimeout(ok, 8000))]); };
@@ -45,7 +46,7 @@
 
     // ---- 화면 ----
     function show() {
-      now && free(now); now = draw(720) || null; $('empty').hidden = !!now; $('made').hidden = !now; $('undo').hidden = $('wipe').hidden = !pad.any; $('pad-area').classList.toggle('is-used', pad.any);
+      if (can) tell(''); now && free(now); now = draw(720) || null; $('empty').hidden = !!now; $('made').hidden = !now; $('undo').hidden = $('wipe').hidden = !pad.any; $('pad-area').classList.toggle('is-used', pad.any);
       $('empty').textContent = { draw: '왼쪽 칸에 손가락이나 마우스로 서명하세요', name: '이름을 쓰면 여러 글씨체로 보여 줘요', seal: '이름을 쓰면 도장으로 만들어 줘요', photo: '종이에 쓴 서명이나 도장을 찍어 넣으세요' }[mode];
       if (now) { const p = $('proof'); p.width = now.width; p.height = now.height; p.getContext('2d').drawImage(now, 0, 0); }
     }
@@ -68,7 +69,9 @@
     addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer?.files[0]; if (f) { document.querySelector('[data-seg=mode] [data-v=photo]').click(); take(f); } });
     const png = async () => { const c = draw(wide()), b = await encode(c, 'image/png'); free(c); return b; };
     $('get').addEventListener('click', async () => { if (now) save(await png(), (mode === 'seal' ? '도장' : '서명') + '.png'); });
-    $('copy').hidden = !(navigator.clipboard?.write && root.ClipboardItem); $('copy').addEventListener('click', async () => { if (!now) return; try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': png() })]); toast('복사했어요. 문서에 붙여 넣으세요'); } catch (e) { console.error(e); toast('복사하지 못했어요. 저장하기를 눌러 주세요'); } });
+    // 복사가 안 되는 브라우저에서는 단추 대신 까닭과 다른 길을 적는다
+    $('copy').hidden = !can; if (!can) tell('이 브라우저는 그림을 복사하지 못해요. ' + other);
+    $('copy').addEventListener('click', async () => { if (!now) return; const ok = await root.Label.copy(png); if (ok) root.Label.say($('copy'), '복사했어요'); tell(ok ? '문서에 붙여 넣으세요.' : '브라우저가 복사를 막았어요. ' + other); });
     show();
   };
   root.Signature = api;

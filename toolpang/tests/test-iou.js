@@ -20,4 +20,5 @@ const help = o => M.help(S(o)).map(x => x[1]).join(' '); assert.equal(help({}), 
 assert.doesNotMatch(help({ free: 'yes', amount: '2억' }), /증여/); assert.match(help({ free: 'yes', amount: '3억' }), /증여세.*13,800,000원/); assert.doesNotMatch(help({ rate: '4.6', amount: '30억' }), /증여/); assert.match(help({ due: '2026년 12월 1일' }), /빨라요/); assert.match(help({ on: ['rrn'] }), /손으로/); assert.match(help({ amount: '많이' }), /읽지 못했어요/); assert.match(help({ way: 'split', times: '500' }), /360번/);
 // 주민등록번호는 받는 칸이 없다. 저장해 둔 것이 깨졌어도 모양이 맞는 것만 받는다
 assert.equal(M.people(S({ on: ['rrn'] }), {}, M.PH.a).flat().find(x => x[0] === '주민등록번호')[1], null); assert.deepEqual(M.read(null), M.blank()); assert.equal(M.any(M.blank()), false); const b = M.read({ v: 1, a: { name: 3, rrn: '900101-1234567' }, way: 'x', on: ['x', 'rrn'], sign: 'javascript:1', rate: 5 }); assert.deepEqual([b.a.name, b.a.rrn, b.way, b.sign, b.rate], ['', undefined, 'once', '', '']); assert.deepEqual(b.on, ['rrn']);
+assert.equal(M.read({ v: 1, more: '가'.repeat(9000) }).more.length, 9000);
 console.log('차용증 검사 통과');

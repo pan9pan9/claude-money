@@ -2,6 +2,8 @@
    PDF는 글자와 .cv-rule(선), .cv-dot(점), .cv-img(그림)만 그린다. 종이에 새 모양을 더하면 이 셋으로 만든다 */
 .cv-desk{display:grid;grid-template-columns:minmax(0,1fr) var(--ds-side);gap:var(--ds-space-32);align-items:start;padding-block:var(--ds-space-32) var(--ds-space-64);background:var(--ds-palette-gray-100);box-shadow:0 0 0 100vmax var(--ds-palette-gray-100);clip-path:inset(0 -100vmax)}
 .cv{container-type:inline-size;min-width:0}
+/* 종이는 스크립트가 그린다. 그리기 전에도 A4 자리를 잡아 둬야 아래 단추가 밀리지 않는다 */
+.cv-main:empty{min-height:max(100vh,1123px)}
 .cv-sheet{--u:calc(100cqw/210);--pt:calc(var(--u)*.3528*var(--fit,1));--gap:calc(var(--u)*var(--air,1));--cv-body:calc(var(--pt)*10.5);
   --ink:var(--ds-palette-gray-900);--sub:var(--ds-palette-gray-600);--mute:var(--ds-palette-gray-500);--rule:var(--ds-palette-gray-300);--tone:var(--ink);
   position:relative;padding:calc(var(--u)*20) calc(var(--u)*20) calc(var(--u)*18);font-size:var(--cv-body);line-height:1.6;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.01em}
@@ -18,6 +20,8 @@
 .cv-f:hover{background:var(--ds-palette-brand-50);box-shadow:0 0 0 calc(var(--u)*.7) var(--ds-palette-brand-50)}
 .cv-f:focus{background:var(--ds-palette-brand-100);box-shadow:0 0 0 calc(var(--u)*.7) var(--ds-palette-brand-100)}
 .is-ph{color:var(--ds-palette-gray-400)}
+/* 쪽 끝에서 갈라지게 줄마다 나눈 긴 글(sheet.js의 cut) */
+.cv-v[data-cut],.cv-ln{display:block}
 
 /* 종이 위의 단추. 저장한 종이에는 안 찍힌다. 그림은 sheet.js의 icon
    .cv-add 제목 옆 더하기, .cv-more 목록 끝에 한 줄로 더하기, .cv-acts 줄을 옮기고 지우기 */

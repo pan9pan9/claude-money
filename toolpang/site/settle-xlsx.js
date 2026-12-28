@@ -42,7 +42,7 @@
     pick('spouse', '배우자', o.spouse ? '있음' : '없음', '"없음,있음"');
     heads('older', '자녀 (2006~2016년생)', '세금에서 1명이면 25만 원, 2명이면 55만 원, 3명부터는 1명마다 40만 원을 더 빼요.', '{kidsCredit}', '세금'); heads('younger', '자녀 (2017년 이후생)');
     heads('sixty', '부모님 (1957~1966년생)'); heads('seventy', '부모님 (1956년 이전생)', '1명마다 100만 원을 더 빼요.'); heads('disabled', '장애인 (나 포함)', '1명마다 200만 원을 더 빼요.');
-    pick('lone', '한부모·부녀자 공제', { parent: '한부모', woman: '부녀자' }[o.lone] || '해당 없음', '"해당 없음,한부모,부녀자"', '한부모 100만 원, 부녀자 50만 원(소득금액 3,000만 원 이하).');
+    pick('lone', '한부모·부녀자 공제', { parent: '한부모', woman: '부녀자' }[o.lone] || '해당 없음', '"해당 없음,한부모,부녀자"', '한부모는 배우자 없이 자녀가 있으면 100만 원. 부녀자는 소득금액 3,000만 원까지 50만 원이고, 남편이 있거나 부양가족이 있는 세대주여야 해요.');
     pick('born', '2026년에 태어났거나 입양한 자녀', (BORN.find(b => b[1] * M === Number(o.born)) || BORN[0])[0], '{bornNames}', '첫째 30만 원, 둘째 50만 원, 셋째부터 70만 원. 위의 자녀 수에도 넣으세요.', '{bornCredit}', '세금');
     pick('wed', '2026년에 혼인신고를 했나요?', o.wed ? '예' : '아니요', '"아니요,예"', '혼인신고한 해에 50만 원', '{wedCredit}', '세금');
     part('연금저축·IRP', '{pensionCredit}', '세금', '넣은 돈의 15%, 총급여가 5,500만 원을 넘으면 12%.');
@@ -64,7 +64,8 @@
     part('표준세액공제', '{basic}', '세금', '보험료, 의료비, 교육비, 기부금, 월세 공제보다 이 13만 원이 유리하면 저절로 바뀌어요.');
     part('중소기업 취업자 감면', '{cutJob}', '세금', '1년 200만 원까지');
     pick('small', '감면받고 있나요?', { 90: '청년 90%', 70: '그 밖 70%' }[o.small] || '아니요', '"아니요,청년 90%,그 밖 70%"');
-    part('이미 낸 세금과 4대보험', '', '', '비워 두면 총급여로 어림해요. 급여명세서의 1년 합계를 넣으면 더 정확해요.');
+    part('이미 낸 세금과 4대보험', '', '', '비워 두면 총급여와 달 수로 어림해요. 급여명세서의 1년 합계를 넣으면 더 정확해요.');
+    Object.assign(row('months', '2026년에 월급 받은 달 수', o.months || 12, { ...S.heads, fmt: '0"달"' }, '중간에 입사했으면 고치세요. 비워 두면 12달이에요.'), { whole: 12, say: '1에서 12 사이 숫자로 넣어 주세요.' });
     won('tax', '1년 동안 뗀 소득세', '지방소득세는 빼고 넣으세요.', '{paid}', '이미 냄', o.paid); won('pension', '국민연금', '', '{pensionUsed}', '소득', o.pension); won('health', '건강·장기요양·고용보험', '', '{healthUsed}', '소득', o.health);
     put(main, 'A' + ++r, '=HYPERLINK("https://tool.pangpang.me/year-end-tax","도구팡 연말정산 계산기에서 만들었어요. tool.pangpang.me/year-end-tax")', S.foot);
     put(main, 'A' + ++r, '2026년 12월 26일에 확인한 소득세법과 조세특례제한법 기준이에요. 벤처투자, 노란우산, 정치자금, 외국인 특례는 계산하지 않아요. 실제 결과는 회사 연말정산과 다를 수 있어요.', S.foot);
@@ -114,7 +115,7 @@
     one('back', '돌려받을 돈', '{backTax}+{backLocal}', '0보다 작으면 더 낼 돈이에요', S.total);
     block('사람 수와 감면율');
     one('kids', '자녀 수', '{older}+{younger}'); one('heads', '공제받는 사람 수', '1+IF({spouse}="있음",1,0)+{kids}+{sixty}+{seventy}', '나, 배우자, 자녀, 부모님');
-    one('lone1', '한부모·부녀자 공제', 'IF(AND({lone}="한부모",{kids}>0),{p.single},IF(AND({lone}="부녀자",{income.full}<={p.womanMax}),{p.woman},0))', '한부모는 자녀가 있어야 받아요');
+    one('lone1', '한부모·부녀자 공제', 'IF(AND({lone}="한부모",{kids}>0,{spouse}<>"있음"),{p.single},IF(AND({lone}="부녀자",{income.full}<={p.womanMax}),{p.woman},0))', '한부모는 배우자 없이 자녀가 있어야 받아요');
     one('smallRate', '중소기업 감면율', 'IF({small}="청년 90%",{p.small90},IF({small}="그 밖 70%",{p.small70},0))', '', { ...S.sum, fmt: '0%' });
     one('ecMax', '근로소득 세액공제 한도', 'MAX(LOOKUP({wage},{ec.from},{ec.least}),LOOKUP({wage},{ec.from},{ec.base})-({wage}-LOOKUP({wage},{ec.from}))*LOOKUP({wage},{ec.from},{ec.rate}))', "'공제기준'의 한도 표");
     block('카드 공제', '덜 돌려주는 신용카드부터 25% 기준을 채운 것으로 봐요');
@@ -128,12 +129,12 @@
     block('의료비와 기부금');
     one('careLeast', '총급여의 3%', '{wage}*{p.careLine}'); one('careFamily', '그 밖의 가족 의료비', 'MIN(MAX({family}-{careLeast},0),{p.careMax})', '3%를 넘은 금액, 700만 원까지'); one('careOwn', '나·6세 이하·65세 이상·장애인 의료비', 'MAX({own}-MAX({careLeast}-{family},0),0)', '3%를 아직 못 채웠으면 여기에서 빼요'); one('careBaby', '난임 시술 의료비', 'MAX({baby}-MAX(MAX({careLeast}-{family},0)-{own},0),0)');
     one('giftBase', '기부금 한도를 재는 소득', 'MAX({income.full}-MIN(N({hometown}),{p.homeMax}),0)', '근로소득금액 − 고향사랑 기부금'); one('giftUsed', '한도 안의 기부금', 'MIN({church}+{other},IF({church}>0,{giftBase}*{p.giftA}+MIN({giftBase}*{p.giftB},N({other})),{giftBase}*{p.giftC}))', '종교단체 기부금이 있으면 10% + 20%, 없으면 30%');
-    block('월급에서 뗀 돈 어림', '총급여를 12로 나눈 월급으로 어림해요. 상여금이 있으면 실제와 달라요');
-    one('month', '한 달 월급', 'INT({wage}/12)'); one('monthTax', '한 달 소득세', 'MAX(0,IF({month}<{bookFirst}*1000,0,INDEX({book},MATCH({month}/1000,{bookFrom},1),MIN({heads},11)))+IF({month}>{bookLast}*1000,LOOKUP({month},{top.from},{top.base})+ROUNDDOWN(ROUND(({month}-LOOKUP({month},{top.from}))*LOOKUP({month},{top.from},{top.rate}),4),-1),0)-IF({older}=0,0,IF({older}=1,{p.bookKid1},{p.bookKid2}+({older}-2)*{p.bookKid3})))', "'간이세액표'에서 찾아요");
-    one('taxGuess', '1년 소득세', '12*{monthTax}-MIN({p.smallMax},INT(ROUND(12*{monthTax}*{smallRate},4)))', '중소기업 감면을 받으면 그만큼 덜 뗀 것으로 봐요');
-    const half = (a, b) => `6*ROUNDDOWN(ROUND(INT(MIN({p.${b}},MAX({p.${a}},{month}))/1000)*1000*{p.penRate},4),-1)`;
-    one('pensionGuess', '1년 국민연금', `IF({month}=0,0,${half('penMin1', 'penMax1')}+${half('penMin2', 'penMax2')})`, '상한과 하한이 7월에 바뀌어서 반년씩 계산해요');
-    one('monthHealth', '한 달 건강보험', 'IF({month}=0,0,MIN({p.healthMax},MAX({p.healthMin},ROUNDDOWN(ROUND({month}*{p.healthRate},4),-1))))'); one('healthGuess', '1년 건강·장기요양·고용보험', '12*({monthHealth}+ROUNDDOWN(ROUND({monthHealth}*{p.careIn}/{p.healthAll},4),-1)+ROUNDDOWN(ROUND({month}*{p.jobRate},4),-1))');
+    block('월급에서 뗀 돈 어림', '총급여를 달 수로 나눈 월급으로 어림해요. 상여금이 있으면 실제와 달라요');
+    one('span', '월급 받은 달 수', 'IF(N({months})<1,12,MIN(12,INT(N({months}))))', '12보다 적으면 12월까지 다닌 것으로 봐요', { ...S.sum, fmt: '0"달"' }); one('month', '한 달 월급', 'INT(ROUND({wage}/{span},4))'); one('monthTax', '한 달 소득세', 'MAX(0,IF({month}<{bookFirst}*1000,0,INDEX({book},MATCH({month}/1000,{bookFrom},1),MIN({heads},11)))+IF({month}>{bookLast}*1000,LOOKUP({month},{top.from},{top.base})+ROUNDDOWN(ROUND(({month}-LOOKUP({month},{top.from}))*LOOKUP({month},{top.from},{top.rate}),4),-1),0)-IF({older}=0,0,IF({older}=1,{p.bookKid1},{p.bookKid2}+({older}-2)*{p.bookKid3})))', "'간이세액표'에서 찾아요");
+    one('taxGuess', '1년 소득세', '{span}*{monthTax}-MIN({p.smallMax},INT(ROUND({span}*{monthTax}*{smallRate},4)))', '중소기업 감면을 받으면 그만큼 덜 뗀 것으로 봐요');
+    const half = (n, a, b) => `${n}*ROUNDDOWN(ROUND(INT(MIN({p.${b}},MAX({p.${a}},{month}))/1000)*1000*{p.penRate},4),-1)`;
+    one('pensionGuess', '1년 국민연금', `IF({month}=0,0,${half('MAX({span}-6,0)', 'penMin1', 'penMax1')}+${half('MIN({span},6)', 'penMin2', 'penMax2')})`, '상한과 하한이 7월에 바뀌어서 반년씩 계산해요');
+    one('monthHealth', '한 달 건강보험', 'IF({month}=0,0,MIN({p.healthMax},MAX({p.healthMin},ROUNDDOWN(ROUND({month}*{p.healthRate},4),-1))))'); one('healthGuess', '1년 건강·장기요양·고용보험', '{span}*({monthHealth}+ROUNDDOWN(ROUND({monthHealth}*{p.careIn}/{p.healthAll},4),-1)+ROUNDDOWN(ROUND({month}*{p.jobRate},4),-1))');
 
     // ---- 3. 공제 기준 ----
     band(rule, '2026년 귀속 공제 기준', '소득세법(2026년 4월 21일 시행)과 조세특례제한법(2026년 9월 18일 시행). 여기 숫자를 고치면 계산도 바뀌어요.');

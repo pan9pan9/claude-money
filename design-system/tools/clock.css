@@ -1,0 +1,71 @@
+/* 현재 시간 시계. 글자 크기는 숫자 줄의 너비(--len, em)로 정해 칸을 가득 채운다. 색 이름은 타이머 화면과 같다 */
+.ck{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-24)}
+.ck-stage{--bg:var(--ds-surface-sub);--ink:var(--ds-text-brand);--sub:var(--ds-text-sub);--plate:var(--ds-palette-gray-200);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(min-content,1fr) auto;gap:var(--ds-space-16);min-height:480px;padding:var(--ds-space-32);border-radius:var(--ds-radius-surface);background:var(--bg);color:var(--ink);text-align:center;transition:background-color .2s ease}
+.ck-stage.is-dark{--bg:var(--ds-palette-brand-800);--ink:var(--ds-palette-gray-0);--sub:var(--ds-palette-brand-300);--plate:var(--ds-palette-brand-600)}
+.ck-note{grid-row:1;font-size:var(--ds-type-title);font-weight:var(--ds-weight-title);line-height:var(--ds-line-title);letter-spacing:-.02em;overflow-wrap:anywhere}
+.ck-main{grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-items:center;gap:var(--ds-space-48)}
+.ck-side{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16);width:100%}
+.ck-read{width:100%;container-type:inline-size}
+.ck-digits{--size:min(calc(100cqi/var(--len,4.5)),280px);display:flex;justify-content:center;align-items:baseline;font-size:var(--size);font-weight:var(--ds-weight-title);line-height:var(--ds-line-tight);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ck-dot{position:relative;top:-.07em}
+.ck-half{--tiny:.3em;margin-right:var(--ds-space-16);font-size:var(--tiny);letter-spacing:0}
+.ck-tenth{--tiny:.5em;font-size:var(--tiny);opacity:.7}
+.ck-date{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--ds-space-4) var(--ds-space-16);font-size:var(--ds-type-section);font-weight:var(--ds-weight-name);line-height:var(--ds-line-title);font-variant-numeric:tabular-nums}
+.ck-date #moon{color:var(--sub)}
+.ck-dial{display:block;width:min(100%,400px);height:auto;aspect-ratio:1}
+.ck-dial .plate{fill:var(--plate)}
+.ck-dial .tick{stroke:var(--sub);stroke-width:1;opacity:.6}
+.ck-dial .tick.is-big{stroke-width:2;opacity:1}
+.ck-dial text{fill:var(--ink);font-family:inherit;font-weight:var(--ds-weight-strong)}
+.ck-dial .hand{stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.ck-dial .is-hour{stroke-width:7}
+.ck-dial .is-sec{stroke:var(--ds-palette-accent-500);stroke-width:2}
+.ck-dial .pin{fill:var(--ds-palette-accent-500)}
+.ck-stage[data-view=digits] .ck-dial,.ck-stage[data-view=dial] .ck-read{display:none}
+.ck-stage[data-view=both] .ck-main{grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+.ck-foot{grid-row:3;display:grid;justify-items:center;gap:var(--ds-space-16)}
+.ck-fit{min-height:24px;font-size:var(--ds-type-body);line-height:24px;color:var(--sub)}
+.ck-stage.is-dark #full{background:var(--ds-palette-gray-0);color:var(--ds-palette-brand-600)}
+.ck-set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds-space-24)}
+.ck-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-32);align-items:start}
+/* 크게 보기 */
+.ck-lock{overflow:hidden}
+.ck-stage.is-full{position:fixed;inset:0;z-index:var(--ds-z-overlay);min-height:0;border-radius:0;padding:var(--ds-space-32) var(--ds-space-48);overflow:auto}
+.is-full .ck-note{--big:max(28px,6vh);font-size:var(--big)}
+.is-full .ck-digits{--size:min(calc(100cqi/var(--len,4.5)),calc(70vh - 176px))}
+.is-full .ck-date{--big:max(24px,4.5vh);font-size:var(--big)}
+.is-full .ck-dial{width:min(100%,calc(80vh - 252px))}
+.is-full[data-view=both] .ck-dial{width:min(100%,calc(80vh - 180px))}
+.ck-stage.is-full[data-view=both] .ck-main{grid-template-columns:minmax(0,min(40vw,calc(80vh - 180px))) minmax(0,1fr);gap:4vw}
+.is-full .ck-foot{transition:opacity .3s ease}
+.is-full.is-calm{cursor:none}
+.is-full.is-calm .ck-foot{opacity:0}
+.is-tall .ck-digits{--size:min(calc(100cqi/1.3),calc(54vh/var(--rows,3)));display:grid;justify-items:center;justify-content:center;line-height:1}
+.is-tall .ck-dot{display:none}
+.is-tall .ck-half{margin:0}
+.is-low .ck-fit{display:none}
+.is-low .ck-digits{--size:min(calc(100cqi/var(--len,4.5)),calc(80vh - 148px))}
+.ck-stage.is-low .ck-main{gap:var(--ds-space-16)}
+.ck-stage.is-low .ck-dial{width:min(100%,calc(80vh - 140px))}
+.ck-stage.is-low[data-view=both] .ck-dial{width:min(100%,calc(80vh - 90px))}
+.ck-stage.is-low{padding-block:var(--ds-space-12);gap:var(--ds-space-4)}
+@media (min-width:768px) and (max-width:1023px){
+  .ck-stage[data-view=both] .ck-main{grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:var(--ds-space-32)}
+  .ck-set{gap:var(--ds-space-16)}
+}
+@media (max-width:767px){
+  .ck{gap:var(--ds-space-16)}
+  .ck-stage{min-height:400px;padding:var(--ds-space-24) var(--ds-space-16)}
+  .ck-stage[data-view=both] .ck-main{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-24)}
+  .ck-dial{width:min(100%,280px)}
+  .ck-date{display:grid;font-size:var(--ds-type-large)}
+  .ck-note{font-size:var(--ds-type-section)}
+  .ck-foot #full{width:100%}
+  .ck-set,.ck-more{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16)}
+  .ck-stage.is-full{padding:var(--ds-space-24) var(--ds-space-16)}
+  .ck-stage.is-full[data-view=both]:not(.is-low) .ck-main{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-24);align-content:center}
+  .is-full:not(.is-low) .ck-dial{width:min(100%,46vh)}
+  .is-full:not(.is-low)[data-view=both] .ck-dial{width:min(100%,38vh)}
+  .is-full:not(.is-low)[data-view=both] .ck-digits{--size:min(calc(100cqi/var(--len,4.5)),11.5vh)}
+  .is-full :is(.ck-note,.ck-date){--big:24px}
+}

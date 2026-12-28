@@ -24,8 +24,10 @@ const $=id=>document.getElementById(id),won=n=>n.toLocaleString('ko-KR')+'원';
 const row=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>',rows=h=>'<dl class="rows">'+h+'</dl>';
 const main=(k,v)=>'<p class="result-label">'+k+'</p><p class="result-value">'+v+'</p>';
 const warn=t=>'<div class="ds-banner"><p class="ds-banner__message">'+t+'</p></div>';
-const num=id=>{const e=$(id);if(e.dataset.money===undefined)return e.value!==''&&e.checkValidity()?Number(e.value):null;const s=e.value.replace(/[,\s]/g,''),n=Number(s);return /^\d+$/.test(s)&&n>=e.dataset.min&&n<=e.dataset.max?n:null};
-const tidy=()=>{document.querySelectorAll('[data-money]').forEach(e=>{const d=e.value.replace(/\D/g,'').replace(/^0+(?=\d)/,''),v=d?Number(d).toLocaleString('ko-KR'):'';if(v===e.value)return;const left=e.value.slice(0,e.selectionStart).replace(/\D/g,'').length;e.value=v;if(e===document.activeElement){let i=0,n=0;while(i<v.length&&n<left)if(v[i++]!==',')n++;e.setSelectionRange(i,i)}});
+const DOT=/^([^.]*\d)(\.\d*)(?=\D*$)/,noDot=s=>s.replace(DOT,'$1'); // 금액의 소수점 아래는 버린다. 치는 동안에는 칸에 보이고, 칸을 나가면 지운다
+const tooMuch=id=>Number(noDot($(id).value).replace(/\D/g,''))>Number($(id).dataset.max); // 금액이 칸의 한도를 넘었는지
+const num=id=>{const e=$(id);if(e.dataset.money===undefined)return e.value!==''&&e.checkValidity()?Number(e.value):null;const s=noDot(e.value).replace(/[,\s]/g,''),n=Number(s);return /^\d+$/.test(s)&&n>=e.dataset.min&&n<=e.dataset.max?n:null};
+const tidy=()=>{document.querySelectorAll('[data-money]').forEach(e=>{const tail=e===document.activeElement?DOT.exec(e.value)?.[2]||'':'',d=noDot(e.value).replace(/\D/g,'').replace(/^0+(?=\d)/,''),v=d?Number(d).toLocaleString('ko-KR')+tail:'';if(v===e.value)return;const left=e.value.slice(0,e.selectionStart).replace(tail?/[^\d.]/g:/\D/g,'').length;e.value=v;if(e===document.activeElement){let i=0,n=0;while(i<v.length&&n<left)if(v[i++]!==',')n++;e.setSelectionRange(i,i)}});
 document.querySelectorAll('[data-for]').forEach(b=>b.setAttribute('aria-pressed',$(b.dataset.for).value.replace(/,/g,'')===b.dataset.value));
 document.querySelectorAll('[data-seg]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===$(g.dataset.seg).value)))};
 document.querySelectorAll('[data-seg] button').forEach(b=>b.addEventListener('click',()=>{const e=$(b.parentNode.dataset.seg);e.value=b.dataset.v;['input','change'].forEach(t=>e.dispatchEvent(new Event(t,{bubbles:true})))}));
@@ -38,6 +40,6 @@ const bad=t=>{$('r').innerHTML='<p>'+t+'</p>'};
 const run=()=>{},box=$('nocount'),say=()=>{$('counted').textContent=box.checked?'빼고 있어요. 이 브라우저로 들어온 방문은 세지 않아요.':''};
 try{if(new URLSearchParams(location.search).get('count')==='off'){localStorage.setItem('nocount','1');history.replaceState(null,'','/privacy#count');$('count').scrollIntoView()}box.checked=!!localStorage.getItem('nocount')}catch(e){}
 say();box.addEventListener('change',()=>{try{box.checked?localStorage.setItem('nocount','1'):localStorage.removeItem('nocount')}catch(e){box.checked=false}say()});
-document.querySelector('form')?.addEventListener('input',()=>{tidy();run()});addEventListener('pageshow',tidy);document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
+document.querySelector('form')?.addEventListener('input',()=>{tidy();run()});addEventListener('pageshow',tidy);addEventListener('focusout',e=>{if(e.target.dataset?.money!==undefined)setTimeout(tidy)});document.querySelector('form')?.addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-for]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.for).value=b.dataset.value;tidy();run()}));tidy();run();
 </script><script>try{if(location.hostname==='tool.pangpang.me'&&!localStorage.getItem('nocount')){const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon='{"token":"5076fffdf3044a98a0cee004a66419a9"}';document.body.append(s)}}catch(e){}</script></body></html>

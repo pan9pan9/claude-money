@@ -16,7 +16,7 @@
 .md-does{display:grid;gap:calc(var(--u)*.6)}
 .md-does.is-blank{min-height:calc(var(--u)*26)}
 .md-do{display:flex;align-items:baseline}
-.md-no{flex:none;width:calc(var(--u)*5)}
+.md-no{flex:none;min-width:calc(var(--u)*5);padding-right:calc(var(--u)*1);white-space:nowrap}
 .md-do>.cv-f{flex:1}
 
 /* 맡길 일을 고르는 곳. 좁은 화면에서는 종이 위로 올라온다 */
@@ -33,6 +33,6 @@
   .cv-main .is-mandate .rs-table{margin-top:var(--ds-space-8)}
   .cv-main .is-mandate .rs-row>div{grid-template-columns:96px minmax(0,1fr);padding-block:var(--ds-space-12)}
   .cv-main .md-do{padding-block:var(--ds-space-4)}
-  .cv-main .md-no{width:24px}
+  .cv-main .md-no{min-width:24px}
   .cv-main .is-mandate .rs-to{padding-top:var(--ds-space-96)}
 }

@@ -14,7 +14,7 @@
     star.addEventListener('click', () => { write(starred(read(), url)); show(); }); addEventListener('storage', show); addEventListener('pageshow', show);
   }
   if (box) {
-    const all = new Map([...document.querySelectorAll('.group:not(#mine) li')].map(li => [li.firstElementChild.getAttribute('href'), li]));
+    const all = new Map([...document.querySelectorAll('.group:not(#mine):not(#found) li')].map(li => [li.firstElementChild.getAttribute('href'), li]));
     const show = () => {
       const saved = read(), list = pick(saved, [...all.keys()]); box.dataset.none = list.length ? '' : '1'; box.hidden = !list.length;
       box.querySelector('ul').replaceChildren(...list.map(u => { const li = all.get(u).cloneNode(true); li.hidden = false; if (saved.stars.includes(u)) li.append($('mine-star').content.cloneNode(true)); return li; }));

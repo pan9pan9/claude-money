@@ -3,7 +3,7 @@ const W = require('../site/world.js');
 module.exports = {
   tool: ['/world-clock', '세계 시간·시차 계산기', '도시마다 지금 몇 시인지 보고 한국 시간으로 바꾸기', '시계·소리', 'world', '세계 시간 세계시간 세계시계 세계 시계 시차 계산기 시차 계산 시간대 변환기 세계 시간 변환 표시 차이 전세계 시간 뉴욕 시간 미국 시간 la 시간 현재 영국 런던 파리 독일 베트남 호주 시드니 캐나다 밴쿠버 토론토 태국 괌 하와이 일본 시차 est pst pdt edt et pt cst utc gmt cet jst kst 한국시간 변환 서머타임 회의 시간 world clock time zone converter'],
   art: 'world', changed: '2026-12-29', before: '달력·글·QR', order: 3, app: true,
-  near: ['/date-calculator', '/timer', '/calendar', '/unit-converter', '/english-address'],
+  near: ['/clock', '/date-calculator', '/timer', '/calendar', '/english-address'],
   check: [
     ['PST를 한국 시간으로', "T.type('wc-q','3pm PST');await T.until(()=>/한국|서울/.test(document.getElementById('wc-ans').textContent)&&document.getElementById('wc-ans').textContent.includes('오전 8:00'))"],
     ['알림이 여럿', "T.type('wc-q','미국 7월 15일 3시');await T.until(()=>document.querySelectorAll('#wc-notes .ds-banner').length===2);T.type('wc-q','7월 15일 3pm EST');await T.until(()=>document.getElementById('wc-notes').textContent.includes('EDT'))"],

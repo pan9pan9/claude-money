@@ -3,11 +3,12 @@
   const node = typeof module !== 'undefined', T = node ? require('./sheet.js') : root.Sheet, { won, comma, hangul, phone, bizno, soon } = T;
   const text = d => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`, FITS = [[1, 1], [.82, .95], [.64, .9]], VAT = [['out', '별도'], ['in', '포함'], ['none', '없음']];
   const FROM = ['co', 'no', 'ceo', 'addr', 'phone', 'mail'], ONE = ['to', 'title', 'no', 'date', 'until', 'memo'], CELL = ['name', 'spec', 'qty', 'price'], make = l => Object.fromEntries(l.map(k => [k, '']));
+  const MOST = 500; // 품목 줄의 한도
   const item = () => make(CELL), blank = () => ({ v: 1, ...make(ONE), date: text(new Date()), from: make(FROM), items: [item(), item(), item()], vat: 'out', sign: '', fit: 0 });
   const full = x => CELL.some(k => x[k].trim()), mine = s => FROM.some(k => s.from[k].trim()) || !!s.sign, any = s => mine(s) || s.items.some(full) || ONE.some(k => k !== 'date' && s[k].trim());
   function read(o) {
-    const s = blank(), str = (x, n = 300) => typeof x === 'string' ? x.slice(0, n) : ''; if (!o || o.v !== 1) return s; for (const k of ONE) if (k !== 'date' || typeof o.date === 'string') s[k] = str(o[k], k === 'memo' ? 3000 : 300); for (const k of FROM) s.from[k] = str(o.from?.[k]);
-    if (Array.isArray(o.items) && o.items.length) s.items = o.items.slice(0, 200).map(x => Object.fromEntries(CELL.map(k => [k, str(x?.[k])]))); if (VAT.some(v => v[0] === o.vat)) s.vat = o.vat; if (/^data:image\/png;base64,/.test(o.sign)) s.sign = o.sign; if (FITS[o.fit]) s.fit = o.fit; return s;
+    const s = blank(), str = (x, n = 1000) => typeof x === 'string' ? x.slice(0, n) : ''; if (!o || o.v !== 1) return s; for (const k of ONE) if (k !== 'date' || typeof o.date === 'string') s[k] = str(o[k], k === 'memo' ? T.LONG : 1000); for (const k of FROM) s.from[k] = str(o.from?.[k]);
+    if (Array.isArray(o.items) && o.items.length) s.items = o.items.slice(0, MOST).map(x => Object.fromEntries(CELL.map(k => [k, str(x?.[k])]))); if (VAT.some(v => v[0] === o.vat)) s.vat = o.vat; if (/^data:image\/png;base64,/.test(o.sign)) s.sign = o.sign; if (FITS[o.fit]) s.fit = o.fit; return s;
   }
   // 새 견적서: 공급자와 도장은 남긴다. 남길 것밖에 없으면 null(그때는 다 지운다)
   const again = s => { const b = blank(), only = !ONE.some(k => k !== 'date' && s[k].trim()) && !s.items.some(full); return mine(s) && !only ? { ...b, from: { ...s.from }, sign: s.sign, vat: s.vat } : null; };
@@ -23,9 +24,9 @@
   const spell = n => n > 0 ? `일금 ${hangul(n)} 원정` : '';
   const HAND = `일금${'\u00a0'.repeat(34)}원정`; // 손으로 적을 자리
   // 엑셀에서 복사한 줄. 칸이 넷이면 품목·규격·수량·단가, 셋이면 품목·수량·단가, 둘이면 품목·단가. 머리 줄은 뺀다
-  function pasted(t) { if (!t.includes('\t')) return null; const rows = t.replace(/\r/g, '').split('\n').filter(l => l.trim()).map(l => l.split('\t').map(c => c.trim())).filter(r => !/^(품목|품명|항목|내용|내역|no\.?|번호)$/i.test(r[0])); return rows.map(r => { const n = Math.min(4, r.length), k = { 1: ['name'], 2: ['name', 'price'], 3: ['name', 'qty', 'price'], 4: CELL }[n]; return { ...item(), ...Object.fromEntries(k.map((c, i) => [c, c === 'price' ? tidy(r[i]) : r[i].slice(0, 300)])) }; }); }
+  function pasted(t) { if (!t.includes('\t')) return null; const rows = t.replace(/\r/g, '').split('\n').filter(l => l.trim()).map(l => l.split('\t').map(c => c.trim())).filter(r => !/^(품목|품명|항목|내용|내역|no\.?|번호)$/i.test(r[0])); return rows.map(r => { const n = Math.min(4, r.length), k = { 1: ['name'], 2: ['name', 'price'], 3: ['name', 'qty', 'price'], 4: CELL }[n]; return { ...item(), ...Object.fromEntries(k.map((c, i) => [c, c === 'price' ? tidy(r[i]) : r[i].slice(0, 1000)])) }; }); }
   const HEAD = [['상호', 'co', '하늘디자인'], ['등록번호', 'no', '123-45-67890', { fix: bizno, mode: 'numeric' }], ['대표자', 'ceo', '김하늘'], ['주소', 'addr', '서울시 마포구 하늘로 12, 302호'], ['연락처', 'phone', '010-1234-5678', { fix: phone, mode: 'tel' }], ['이메일', 'mail', 'hello@haneul.kr', { mode: 'email' }]];
-  const api = { VAT, FITS, HEAD, CELL, item, blank, full, mine, any, read, again, count, tidy, amount, sums, spell, pasted, text, EMPTY: 8, HAND };
+  const api = { VAT, FITS, HEAD, CELL, item, blank, full, mine, any, read, again, count, tidy, amount, sums, spell, pasted, text, EMPTY: 8, HAND, MOST };
   if (node) { module.exports = api; return; }
 
   // 저장할 때 아무것도 안 썼으면(demo) 손으로 적을 빈 양식이 된다. 품목이 없으면 빈 줄을 둔다
@@ -55,6 +56,7 @@
     const edit = !!e.querySelector('.qt-more'); put('.qt-spell', n.has ? spell(n.total) : edit ? '' : HAND); put('.qt-sum', n.has ? `₩${comma(n.total)}` : edit ? '₩0' : '₩' + '\u00a0'.repeat(18)); e.querySelector('.qt-sum').classList.toggle('is-ph', edit && !n.has); put('.qt-tax', n.has ? s.vat === 'none' ? '부가세 없음' : `부가세 ${comma(n.vat)}원 포함` : '');
     for (const k of ['supply', 'vat', 'total']) put(`[data-k=${k}]`, n.has ? comma(n[k]) : ''); const v = e.querySelector('[data-k=vat]').parentNode; v.hidden = v.previousSibling.hidden = s.vat === 'none' && n.has;
   }
-  const blocks = e => [...e.querySelectorAll('[data-block]')].map(x => [x]);
+  // 쪽 끝에 걸리면 다음 쪽으로 내릴 덩이. 품목의 머리줄은 첫 줄과 함께 다니고, 쪽을 넘으면 새 쪽 맨 위에 되풀이한다
+  const blocks = e => { const l = [...e.querySelectorAll('[data-block]')], h = l.findIndex(x => x.matches('.is-head')), head = l[h]; return l.flatMap((x, i) => i === h ? [[x, l[h + 1]]] : i === h + 1 ? [] : x.matches('.qt-row') ? [[x, x, false, head]] : [[x]]); };
   Object.assign(api, { sheet, blocks, tell }); root.Quote = api;
 })(globalThis);
