@@ -18,6 +18,8 @@
 .cv-f:hover{background:var(--ds-palette-brand-50);box-shadow:0 0 0 calc(var(--u)*.7) var(--ds-palette-brand-50)}
 .cv-f:focus{background:var(--ds-palette-brand-100);box-shadow:0 0 0 calc(var(--u)*.7) var(--ds-palette-brand-100)}
 .is-ph{color:var(--ds-palette-gray-400)}
+/* 쪽 끝에서 갈라지게 줄마다 나눈 긴 글(sheet.js의 cut) */
+.cv-v[data-cut],.cv-ln{display:block}
 
 /* 종이 위의 단추. 저장한 종이에는 안 찍힌다. 그림은 sheet.js의 icon
    .cv-add 제목 옆 더하기, .cv-more 목록 끝에 한 줄로 더하기, .cv-acts 줄을 옮기고 지우기 */

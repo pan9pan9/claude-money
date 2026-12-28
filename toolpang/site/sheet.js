@@ -32,7 +32,8 @@
   const bizno = s => { const t = String(s).trim(), d = t.replace(/\D/g, ''); return d.length === 10 && !/[^\d\s-]/.test(t) ? `${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}` : t; };
   // 연도를 넘겨 달을 더한다. 그달에 같은 날이 없으면 말일
   const after = (y, m, d, n) => { const last = new Date(y, m + n, 0).getDate(), t = new Date(y, m - 1 + n, Math.min(d, last)); return [t.getFullYear(), t.getMonth() + 1, t.getDate()]; };
-  const api = { parts, date, day, soon, phone, ro, png, hangul, comma, after, won, bizno };
+  const LONG = 2e5; // 저장해 둔 긴 글을 다시 읽을 때의 한도. 짧게 두면 새로 고칠 때 뒤가 잘려 사라진다
+  const api = { parts, date, day, soon, phone, ro, png, hangul, comma, after, won, bizno, LONG };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
   // ---- 종이에 놓는 것 ----
@@ -57,12 +58,36 @@
     const v = o[k] || ''; if (mode !== 'edit') return !v.trim() && (mode !== 'demo' || ph === null) ? null : el('span', 'cv-v' + (more.cls ? ' ' + more.cls : '') + (v.trim() ? '' : ' is-ph'), glue(v.trim() || ph));
     const e = el('span', 'cv-f' + (more.cls ? ' ' + more.cls : '')); e.contentEditable = RAW; e.tabIndex = 0; e.dataset.ph = ph ?? ''; e.setAttribute('role', 'textbox'); e.setAttribute('aria-label', name); e.spellcheck = false; e.enterKeyHint = more.kind === 'text' ? 'enter' : 'next'; if (more.mode) e.inputMode = more.mode; e.textContent = v; e._f = { o, k, ...more }; return e;
   };
-  // 쪽 나누기. 한 덩이가 쪽 끝에 걸리면 다음 쪽 첫 줄로 내린다. 덩이는 [내릴 것, 끝, 늘 새 쪽에서 시작하나]. gap은 화면에서 종이 사이의 틈. 위아래 여백은 종이의 padding을 쓴다
+  // 긴 글을 놓인 줄마다 한 덩이로 나눈다. 저장할 종이에서만 한다. 쓰는 칸은 나누면 글을 고칠 수 없다
+  function lines(v) {
+    const p = v.firstChild, out = []; if (!p || v.dataset.cut) return [...v.children]; v.dataset.cut = 1; const r = document.createRange(); let at = 0;
+    for (const row of p.data.split('\n')) { let top = null, line = ''; for (const m of row.matchAll(/\s*\S+/g)) { const a = at + m.index + m[0].search(/\S/); r.setStart(p, a); r.setEnd(p, at + m.index + m[0].length); const y = r.getClientRects()[0]?.top ?? 0; if (top !== null && y - top > 4) { out.push(line); line = m[0].trimStart(); } else line += m[0]; top = r.getClientRects().length > 1 ? [...r.getClientRects()].at(-1).top : y; } out.push(line); at += row.length + 1; }
+    v.replaceChildren(...out.map(t => el('span', 'cv-ln', t || '\u00a0'))); return [...v.children];
+  }
+  // 글 v를 줄마다 내릴 수 있는 덩이들로. 첫 두 줄은 앞의 제목(head)과 함께 다니고, 마지막 한 줄만 다음 쪽으로 넘기지 않는다
+  function cut(head, v) { const l = lines(v), n = l.length, out = [[head, l[Math.min(1, n - 1)]]]; for (let i = 2; i < n; i++) if (i === n - 2) { out.push([l[i], l[n - 1]]); break; } else out.push([l[i]]); return out; }
+  const wipe = e => { e.querySelectorAll('.cv-leaf,[data-copy]').forEach(x => x.remove()); e.querySelectorAll('[data-push]').forEach(x => { x.style.marginTop = ''; delete x.dataset.push; }); };
+  // 쪽 나누기. 한 덩이가 쪽 끝에 걸리면 다음 쪽 첫 줄로 내린다. 덩이는 [내릴 것, 끝, 늘 새 쪽에서 시작하나, 새 쪽 맨 위에 되풀이할 머리줄]. gap은 화면에서 종이 사이의 틈. 위아래 여백은 종이의 padding을 쓴다
+  // 한 덩이가 한 쪽보다 길면 그 안의 글을 줄마다 나눈다. 쓰는 화면에서는 나눌 수 없어 0을 돌려준다
+  // 종이에 data-airs(여백의 배율들)가 있으면, 빈 곳만 줄여 한 쪽에 들어가는 첫 배율을 쓴다. 그래도 넘치면 본래 여백으로 나눈다
   function leaves(e, gap = 0, blocks = []) {
-    e.querySelectorAll('.cv-leaf').forEach(x => x.remove()); e.querySelectorAll('[data-push]').forEach(x => { x.style.marginTop = ''; delete x.dataset.push; });
-    const H = e.clientWidth / 210 * 297, css = getComputedStyle(e), top = parseFloat(css.paddingTop), low = parseFloat(css.paddingBottom), y = () => e.getBoundingClientRect().top; let last = 0;
-    for (const [push, end = push, fresh] of blocks) { const y0 = y(), a = push.getBoundingClientRect().top - y0, b = end.getBoundingClientRect().bottom - y0, n = Math.floor(a / (H + gap)), limit = n * (H + gap) + H - low; if (fresh || b > limit + .5 && b - a < H - top - low) { const was = parseFloat(getComputedStyle(push).marginTop); push.style.marginTop = was + (n + 1) * (H + gap) + top - a + 'px'; push.dataset.push = ''; } last = Math.floor((end.getBoundingClientRect().bottom - y() - .5) / (H + gap)); }
-    const n = last + 1; for (let i = n - 1; i >= 0; i--) { const l = el('div', 'cv-leaf'); l.style.top = i * (H + gap) + 'px'; l.style.height = H + 'px'; e.prepend(l); } e.style.minHeight = n * (H + gap) - gap + 'px'; return n;
+    const airs = e.dataset.airs?.split(' ') || []; for (const air of airs) { e.style.setProperty('--air', air); if (lay(e, gap, blocks) === 1) return 1; } if (airs.length) e.style.setProperty('--air', airs[0]); return lay(e, gap, blocks);
+  }
+  function lay(e, gap, blocks) {
+    const box = e.parentNode, H = e.clientWidth / 210 * 297, css = getComputedStyle(e), top = parseFloat(css.paddingTop), low = parseFloat(css.paddingBottom), room = H - top - low, y = () => e.getBoundingClientRect().top, list = [...blocks], edit = !!e.querySelector('.cv-f'); let last = 0;
+    // 앞에 정한 높이가 남아 있으면 맨 아래에 붙는 글의 자리를 잘못 잰다. 재는 동안 화면이 튀지 않게 바깥 높이를 잡아 둔다
+    box.style.minHeight = box.offsetHeight + 'px'; wipe(e); e.style.minHeight = H + 'px';
+    for (let i = 0; i < list.length; i++) {
+      const [push, end = push, fresh, head] = list[i], y0 = y(), a = push.getBoundingClientRect().top - y0, b = end.getBoundingClientRect().bottom - y0;
+      if (b - a >= room) {
+        if (edit) { box.style.minHeight = ''; return 0; } const tall = x => x.getBoundingClientRect().height, v = [push, end].flatMap(x => [x, ...x.querySelectorAll('.cv-v')]).filter(x => x.matches('.cv-v') && !x.dataset.cut && x.firstChild && ![...x.parentNode.childNodes].some(k => k.nodeType === 3)).sort((p, q) => tall(q) - tall(p))[0];
+        if (v) { const parts = cut(push, v); parts[0].push(fresh, head); list.splice(i--, 1, ...parts); continue; }
+      }
+      const n = Math.floor(a / (H + gap)), limit = n * (H + gap) + H - low;
+      if (fresh || b > limit + .5 && b - a < room) { let at = push; if (head) { at = head.cloneNode(true); for (const k in { ...at.dataset }) delete at.dataset[k]; at.dataset.copy = ''; at.setAttribute('aria-hidden', 'true'); push.before(at); } const was = parseFloat(getComputedStyle(at).marginTop); at.style.marginTop = was + (n + 1) * (H + gap) + top - (at.getBoundingClientRect().top - y0) + 'px'; at.dataset.push = ''; }
+      last = Math.floor((end.getBoundingClientRect().bottom - y() - .5) / (H + gap));
+    }
+    const n = last + 1; for (let i = n - 1; i >= 0; i--) { const l = el('div', 'cv-leaf'); l.style.top = i * (H + gap) + 'px'; l.style.height = H + 'px'; e.prepend(l); } e.classList.toggle('is-over', n > 1); e.style.minHeight = n * (H + gap) - gap + 'px'; box.style.minHeight = ''; return n;
   }
 
   // ---- PDF ----
@@ -110,12 +135,13 @@
 
     // 그리기
     function draw() { drawing = true; tip(); page = o.sheet(s, 'edit', act); host.replaceChildren(page); drawing = false; fold(); state(); o.on?.(ui); }
-    function fold() { if (!small.matches && !o.long) return leaves(page, 24, o.blocks(page)); page.querySelectorAll('.cv-leaf').forEach(x => x.remove()); page.querySelectorAll('[data-push]').forEach(x => { x.style.marginTop = ''; }); page.style.minHeight = small.matches ? '' : page.clientWidth / 210 * 297 + 'px'; const l = el('div', 'cv-leaf'); l.style.top = 0; l.style.height = '100%'; page.prepend(l); }
+    // 넓은 화면에서는 저장될 쪽대로 나눠 보인다. 휴대폰이거나, 한 쪽보다 긴 글이 있으면 한 장으로 잇는다
+    function fold() { if (!small.matches && !o.long && leaves(page, 24, o.blocks(page))) return; wipe(page); page.style.minHeight = small.matches ? '' : page.clientWidth / 210 * 297 + 'px'; const l = el('div', 'cv-leaf'); l.style.top = 0; l.style.height = '100%'; page.prepend(l); }
     // 저장될 종이. 안 보이는 곳에 진짜 크기(A4, 794px)로 그려서 쪽수와 PDF에 쓴다
     const paper = (box, gap, v = s) => { const e = o.sheet(v, o.any(s) ? 'out' : 'demo', act); box.replaceChildren(e); return { e, n: leaves(e, gap, o.blocks(e)) }; }, ready = (fit = s.fit) => paper($('real'), 0, { ...s, fit });
     let pages = 1, idle; function state() { clearTimeout(idle); idle = setTimeout(() => { pages = ready().n; say(true); if (!o.fits) return; const better = pages > 1 && o.any(s) ? o.fits.findIndex((_, i) => i > s.fit && ready(i).n < pages) : -1, b = $('fit'); b.hidden = better < 0 && !s.fit; b.dataset.to = better < 0 ? 0 : better; b.textContent = better < 0 ? '원래 크기로' : pages === 2 ? '한 장에 맞추기' : `${pages - 1}장으로 줄이기`; }, 200); }
     function say(ok) { $('say').textContent = !o.any(s) ? o.hello : `${pages}쪽 · ${ok ? '이 기기에 저장됐어요' : '저장 공간이 없어 이 기기에 못 남겼어요'}${page.querySelectorAll('.cv-leaf').length > pages ? '. 옅은 글씨는 저장할 때 빠져요' : ''}`; }
-    let hush; function note(t, fn) { const b = $('note'); clearTimeout(hush); b.replaceChildren(el('span', '', t)); if (fn) b.append(button('', '되돌리기', () => { fn(); b.hidden = true; })); b.hidden = false; hush = setTimeout(() => { b.hidden = true; }, fn ? 7000 : 3500); }
+    let hush; function note(t, fn) { const b = $('note'); clearTimeout(hush); b.replaceChildren(el('span', '', t)); if (fn) b.append(button('', '되돌리기', () => { fn(); b.hidden = true; })); b.hidden = false; hush = setTimeout(() => { b.hidden = true; }, fn || t.length > 40 ? 7000 : 3500); }
     function back(t, was) { note(t, () => { ui.set(JSON.parse(was)); store(); }); }
 
     // 칸 사이를 옮겨 다니기
@@ -128,7 +154,7 @@
     const line = (x, n) => all().find(e => e._f.x === x && e._f.n === n), next = e => { const l = all(); l[l.indexOf(e) + 1]?.focus(); };
     const write = (e, v) => { e.textContent = v; e._f.o[e._f.k] = v; mirror(e); }, mirror = e => { const v = e._f.o[e._f.k]; page.querySelectorAll('.cv-f').forEach(q => { if (q !== e && q._f.o === e._f.o && q._f.k === e._f.k) q.textContent = v; }); };
 
-    host.addEventListener('input', e => { const f = e.target._f; if (!f) return; if (!e.target.textContent.trim() && !e.isComposing) e.target.textContent = ''; f.o[f.k] = e.target.innerText.replace(/\u00a0/g, ' ').replace(/\n$/, ''); mirror(e.target); tip(); o.on?.(ui, f); if (!small.matches && !o.long) leaves(page, 24, o.blocks(page)); store(); });
+    host.addEventListener('input', e => { const f = e.target._f; if (!f) return; if (!e.target.textContent.trim() && !e.isComposing) e.target.textContent = ''; f.o[f.k] = e.target.innerText.replace(/\u00a0/g, ' ').replace(/\n$/, ''); mirror(e.target); tip(); o.on?.(ui, f); if (!small.matches && !o.long) fold(); store(); });
     host.addEventListener('focusin', e => { if (e.target._f) tip(e.target); });
     host.addEventListener('focusout', e => { const f = e.target._f; if (drawing) return; tip(); if (!f) return; const v = f.o[f.k].trim(), n = f.fix ? f.fix(v) : v; if (n !== f.o[f.k]) write(e.target, n); o.on?.(ui, f); store(); });
     host.addEventListener('keydown', e => {
@@ -166,5 +192,5 @@
     let w = 0; new ResizeObserver(() => { if (host.clientWidth !== w) { w = host.clientWidth; if (page && !page.contains(document.activeElement)) fold(); } }).observe(host); small.addEventListener('change', draw); document.fonts?.ready.then(() => fold());
     draw(); o.side?.(ui); if (came) note('이력서에 쓴 내용을 가져왔어요', () => { s = o.blank(); draw(); o.side?.(ui); store(); }); return ui;
   };
-  Object.assign(api, { el, button, icon, toggle, acts, calendar, field, leaves, pdf, kit: { tools, bytes, padded } }); root.Sheet = api;
+  Object.assign(api, { el, button, icon, toggle, acts, calendar, field, cut, leaves, pdf, kit: { tools, bytes, padded } }); root.Sheet = api;
 })(globalThis);

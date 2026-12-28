@@ -7,7 +7,7 @@
   const blank = () => ({ v: 1, ...make(ONE), date: text(today()), lend: text(today()), free: 'no', way: 'once', pay: 'month', even: 'main', on: ['plan', 'late', 'bank'], a: make(WHO), b: make(WHO), sign: '', face: 'serif', fit: 0 });
   const any = s => ONE.some(k => k !== 'date' && k !== 'lend' && s[k].trim()) || [...Object.values(s.a), ...Object.values(s.b)].some(x => x.trim()) || !!s.sign;
   function read(o) {
-    const s = blank(), str = (x, n = 300) => typeof x === 'string' ? x.slice(0, n) : ''; if (!o || o.v !== 1) return s; for (const k of ONE) if (typeof o[k] === 'string') s[k] = str(o[k], k === 'more' ? 3000 : 300); for (const k of WHO) { s.a[k] = str(o.a?.[k]); s.b[k] = str(o.b?.[k]); }
+    const s = blank(), str = (x, n = 1000) => typeof x === 'string' ? x.slice(0, n) : ''; if (!o || o.v !== 1) return s; for (const k of ONE) if (typeof o[k] === 'string') s[k] = str(o[k], k === 'more' ? T.LONG : 1000); for (const k of WHO) { s.a[k] = str(o.a?.[k]); s.b[k] = str(o.b?.[k]); }
     for (const [k, l] of Object.entries(PICK)) if (l.some(x => x[0] === o[k])) s[k] = o[k]; if (Array.isArray(o.on)) s.on = ON.filter(k => o.on.includes(k)); if (/^data:image\/png;base64,/.test(o.sign)) s.sign = o.sign; if (o.face === 'sans') s.face = 'sans'; if (FITS[o.fit]) s.fit = o.fit; return s;
   }
 
@@ -82,7 +82,7 @@
     const tr = (cls, ...c) => { const r = el('div', 'iu-tr' + cls, ...c.map(t => el('span', '', t)), rule('m')); r.dataset.plan = ''; return r; };
     box.append(el('p', 'iu-head', '갚는 표'), el('p', 'iu-sub', `빌린 금액 ${comma(p.principal)}원${s.free === 'yes' ? ', 이자 없음' : `, 연 ${rateOf(s)}%`}`), tr(' is-head', '번째', '갚는 날', '원금', '이자', '낼 돈', '남은 원금'), ...p.rows.map((x, i) => tr('', String(i + 1), x.d.join('. '), comma(x.p), comma(x.i), comma(x.p + x.i), comma(x.left))), tr(' is-end', '', '합계', comma(p.principal), comma(p.interest), comma(p.total), ''), el('p', 'iu-note', s.free === 'yes' ? '원 아래는 버리고, 남은 돈은 마지막에 더했다.' : NOTE));
   }
-  // 날짜와 서명은 함께 내려간다. 갚는 표는 늘 새 쪽에서 시작한다
-  const blocks = e => { const l = [...e.querySelectorAll('[data-block]')], i = l.findIndex(x => x.matches('.rs-date')), rows = [...e.querySelectorAll('[data-plan]')], out = [...l.slice(0, i).map(x => [x]), [l[i], l.at(-1)]]; if (rows.length) out.push([e.querySelector('.iu-head'), rows[1], true], ...rows.slice(2, -1).map(r => [r]), [rows.at(-1), e.querySelector('.iu-note')]); return out; };
+  // 날짜와 서명은 함께 내려간다. 갚는 표는 늘 새 쪽에서 시작하고, 쪽을 넘으면 머리줄을 되풀이한다
+  const blocks = e => { const l = [...e.querySelectorAll('[data-block]')], i = l.findIndex(x => x.matches('.rs-date')), rows = [...e.querySelectorAll('[data-plan]')], out = [...l.slice(0, i).map(x => [x]), [l[i], l.at(-1)]]; if (rows.length) out.push([e.querySelector('.iu-head'), rows[1], true], ...rows.slice(2, -1).map(r => [r, r, false, rows[0]]), [rows.at(-1), e.querySelector('.iu-note'), false, rows[0]]); return out; };
   Object.assign(api, { sheet, blocks, tell }); root.Iou = api;
 })(globalThis);

@@ -10,5 +10,5 @@ const b = C.blank(); assert.equal(C.any(b), false); assert.equal(C.kept(b).lengt
 assert.deepEqual(C.kept(S({ qs: [x('글', '', '지원 동기'), x('', '', '성장 과정'), x('', '', '직접 쓴 문항'), x('')] })).map(q => q.q), ['지원 동기', '직접 쓴 문항']);
 for (const [q, hint] of C.ASK) assert.ok(hint.endsWith('적어 보세요.') && C.hint(q) === hint && C.usual(q), q);
 // 저장해 둔 것이 깨졌어도 모양이 맞는 것만 받는다
-assert.deepEqual(C.read(null), b); assert.deepEqual(C.read({ v: 1, qs: [], tone: 99, fit: 'x', by: '?', co: 3 }), b); const s = S({ qs: [3, { q: 1, t: '가', goal: '500' }], by: 'bare' }); assert.deepEqual(s.qs, [x(''), x('가', '500자')]); assert.equal(s.by, 'bare'); assert.equal(S({ qs: Array(99).fill(x('가')) }).qs.length, 30);
+assert.deepEqual(C.read(null), b); assert.deepEqual(C.read({ v: 1, qs: [], tone: 99, fit: 'x', by: '?', co: 3 }), b); const s = S({ qs: [3, { q: 1, t: '가', goal: '500' }], by: 'bare' }); assert.deepEqual(s.qs, [x(''), x('가', '500자')]); assert.equal(s.by, 'bare'); assert.equal(S({ qs: Array(99).fill(x('가')) }).qs.length, 99); assert.equal(S({ qs: [x('가'.repeat(40000))] }).qs[0].t.length, 40000);
 console.log('자기소개서 검사 통과');

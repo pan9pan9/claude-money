@@ -7,7 +7,7 @@
 .is-cover .cv-part{margin-top:calc(var(--gap)*9)}
 .is-cover .cv-part-head h2{flex:1;line-height:1.5}
 .is-cover .cl-text{line-height:1.75}
-.cl-text .cv-v,.cl-line{display:block}
+.cl-text .cv-v{display:block}
 .cl-item.is-blank{min-height:calc(var(--u)*46)}
 .cl-item .cl-text .cv-f:empty{min-height:calc(var(--u)*14)}
 
