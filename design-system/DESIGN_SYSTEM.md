@@ -120,6 +120,9 @@
 | 대진표 쪽 | `teams`(명단 칸), `make`, `vsPad`(이긴 쪽 고르는 창), `cupPlay`, `leaguePlay`, `poolPlay` | 셈 `match.js`, 화면 `MatchUI.app`·`bracket`·`pad`·`picture`, 리그와 복식은 `games`·`table`·`cross`·`paper` (`match-ui.js`), 모양 `tools/match.css` | 토너먼트, 더블 엘리미네이션, 리그전, 조별리그, 배드민턴 |
 | 표를 엑셀·한글로 저장 | 화면 없음 | `Forms.saveXlsx`, `Forms.saveHwp` (`forms.js`). 칸마다 `{r, c, t, size, edge: 'lrtb'}` | 대진표 쪽 |
 | 엑셀 파일 만들기 | 화면 없음 | `Book.book`(수식 있는 시트), `Book.pack`(`xlsx.js`) | 연말정산, 달력 |
+| 여러 장 고르는 줄, 지운 곳이 보이는 사진 | `.cut-strip`, `.cut-pic`, `.cut-view`(바둑판) | `cutout.js`, `collage.js` | 배경 지우기, 사진 합치기 |
+| 오래 걸리는 파일 줄 | `media`. `.media-bar`(진행 막대), `.media-play` | `media.js`의 `queue` | 동영상 용량 줄이기, MP3 변환 |
+| 즐겨찾기 별, 내 도구 | `#star`, `#mine` | `mine.js` | 모든 도구, 첫 화면 |
 | 누르면 값이 들어가는 추천 | `.tips` | 쪽에서 직접 | 연말정산 |
 | 미리보기와 저장 단추 | `.cal`, `.cal-view`, `.saves`, `.print-only` | `calendar.js` | 달력 |
 | 입력칸·고르기·체크 | `number`, `select`, `check`, `field` | 공통 스크립트 `num`, `tidy`(쉼표, 펼친 단추 상태) | 모든 도구 |

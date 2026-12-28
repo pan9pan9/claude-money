@@ -640,6 +640,7 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 .join-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ds-space-8)}
 .cut-stage.is-busy .cut-view{animation:cut-wait 1.2s ease-in-out infinite alternate}
 .cut-ring{position:absolute;border-radius:var(--ds-radius-full);box-shadow:0 0 0 2px var(--ds-surface),0 0 0 3px var(--ds-text);transform:translate(-50%,-50%);pointer-events:none}
+.cut-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-8)}
 .cut-tools{display:grid;gap:var(--ds-space-24)}
 .cut-save{display:grid;gap:var(--ds-gap-near)}
 .cut-save .hint{margin:0}

@@ -41,6 +41,10 @@
 | /pdf-edit | pdf 편집, pdf 편집 무료, pdf 서명 넣기, pdf 글자 수정 | 유료 서비스가 강함. 우리 차이: 횟수 제한·가입 없음, 한글 파일도 열림, 가리기가 글자까지 지움 |
 | /pdf-to-jpg | pdf jpg 변환, pdf 이미지 변환 고화질 | 큰 사이트 많음. 우리 차이: 한글 파일도 바로 그림으로, 횟수 제한 없음 |
 | /character-count | 글자수 세기, 나이스 바이트, 생기부 글자수 | 사람인·네이버가 강함. 우리 차이: 엔터를 공식 기준(1바이트)으로 셈 |
+| /remove-background | 배경 제거(65), 사진 배경 지우기, 누끼 따기, 배경 투명하게 | 매우 많음(remove.bg, 어도비, 캔바). 우리 차이: 원본 크기 그대로 저장(remove.bg 무료는 0.25메가픽셀), 가입·횟수 제한 없음, 여러 장, 서버에 안 올림 |
+| /photo-merge | 사진 합치기(5), 이미지 합치기, 캡처 이어 붙이기 | 여러 곳. 우리 차이: 이어진 캡처의 겹친 곳을 찾아 뺌, 40장까지 |
+| /video-compress | 동영상 용량 줄이기(6), 동영상 압축 | 서버에 올리는 곳이 많음. 우리 차이: 목표 MB에 맞춤, 안 올림, 워터마크 없음 |
+| /video-to-mp3 | mp4 mp3 변환(5), 동영상 음원 추출, m4a mp3 변환 | 여러 곳. 우리 차이: 안 올림, 여러 개, 원본 그대로 꺼내기 |
 | /photo-resize | 사진 용량 줄이기, 증명사진 용량 줄이기, 이미지 용량 줄이기 | 여러 곳 |
 | /allergy-label | 알레르기 표시 대상, 알레르기 표시 문구 | 미확인 |
 | /price-margin | 마진율 계산기, 판매가 계산기 | 여러 곳 |
@@ -92,6 +96,15 @@
 - 공유 미리보기 그림(`og.js`): `node build.js` 뒤에 `node og.js`. 도구를 더하거나 이름을 바꾸면 다시 만든다. 없으면 `test.js`가 막는다.
 - 네이버·빙에 알리기: 공개한 뒤 `node skills/indexnow.mjs`. 바뀐 쪽만 보낸다. `site/`의 32글자 txt는 이때 쓰는 확인 파일이라 지우지 않는다.
 - 앱 설치(2026-12-23): `app.webmanifest`는 `build.js`가 만든다. 컴퓨터의 크롬·엣지에서 설치하면 hwp·hwpx는 `/hwp-edit`, pdf는 `/pdf-edit`가 연다(`papers.js`의 `launchQueue`). 실제 설치 뒤 두 번 눌러 여는 것은 확인 못 했다.
+
+## 사진과 동영상 (2026-12-28)
+- 배경 지우기: `matte.js`(순수 계산), `cutout-worker.js`(모델 받기와 실행), `cutout.js`(화면). 모델은 `onnx-community/ormbg-ONNX`(Apache-2.0)를 커밋 번호로 못 박아 Hugging Face에서 받고 브라우저의 `toolpang-cutout-1`에 둔다. 컴퓨터의 WebGPU면 88MB로 한 장 0.1초쯤, 아니면 44MB로 6.5초쯤(맥에서 잰 값). 사물과 얼굴이 뚫려서 modnet은 뺐다.
+- 사진 합치기: `collage.js`. `overlap`이 이어진 캡처의 겹친 줄과 위아래 고정된 줄(시계, 입력 칸)을 찾는다.
+- 동영상·MP3: `media.js`. mediabunny(MPL-2.0)와 `@mediabunny/mp3-encoder`(LAME)를 판 번호로 못 박아 jsDelivr에서 받는다. `plan`이 목표 용량에 맞는 화면 크기를 고르고, 만든 것이 넘치면 세 번까지 더 낮춰 다시 만든다.
+- 확인 못 한 것: 진짜 휴대폰, 사파리, 아이폰 HEIC, 1GB가 넘는 영상.
+
+## 내 도구 (2026-12-28)
+- `mine.js`: 즐겨찾기와 최근 쓴 도구. 도구 주소만 `localStorage`의 `mine`에 둔다. 첫 화면의 `#mine`은 남은 것이 있을 때만 보인다.
 
 ## 종이에 바로 쓰는 서식 (2026-12-28)
 - 함께 쓰는 것: `sheet.js`(글자 칸, 자동 저장, 칸 옮겨 다니기, 추천 말, 쪽 나누기, 미리보기, PDF), `sheet-hwp.js`(한글파일), `sheet-docx.js`(워드), `design-system/tools/paper.css`, 쪽 틀은 `build.js`의 `desk`. 서식마다 종이(`sheet`)와 한글파일(`hwp`)만 따로 만든다.
