@@ -30,9 +30,11 @@
   }
   // 이름이 다르게 불리는 식품. 식품공전의 유형 이름으로 이어 준다
   const ALIAS = { 쿠키: '과자', 비스킷: '과자', 크래커: '과자', 스낵: '과자', 케이크: '빵류', 식빵: '빵류', 도넛: '빵류', 카스텔라: '빵류', 젤리: '캔디류', 사탕: '캔디류', 껌: '추잉껌', 꿀: '벌꿀', 라면: '면류', 국수: '면류', 파스타: '면류', 요거트: '발효유', 요구르트: '발효유', 도시락: '즉석섭취', 김밥: '즉석섭취', 샌드위치: '즉석섭취', 소주: '주류', 맥주: '주류', 와인: '주류', 막걸리: '주류', 육포: '건조저장육류', 원두: '볶은커피', 참치: '기타수산물', 계란: '달걀', 청: '당류가공품', 김: '조미김', 밀키트: '밀키트', 식초: '발효식초', 소금: '소금', 드레싱: '소스' };
+  // 끝말로 잇는 이름. 식품공전 '과자류, 빵류 또는 떡류'의 정의에 이름이 나오거나 유형이 분명한 것만 넣는다(만두, 청, 마카롱, 떡볶이처럼 만드는 방법에 따라 갈리는 것은 넣지 않는다)
+  const ENDS = [[/잼$/, '잼류'], [/(한과|약과|유과|웨이퍼)$/, '과자'], [/(양갱|캐러멜|카라멜)$/, '캔디류'], [/(피자|파이|핫도그|티라미[수스]|무스케이크|빵)$/, '빵류', /(초코파이|건빵)$/], [/(떡|인절미|송편|백설기)$/, '떡류', /(호|빈대)떡$/]];
   /** 식품 이름으로 품목 찾기. 여덟 개까지 */
   function find(q) {
-    const s = q.replace(/\s/g, ''); if (!s) return []; const more = ALIAS[s] || Object.entries(ALIAS).find(([k]) => k.length > 1 && s.includes(k))?.[1], hit = w => w && flat.map(f => f[0]).filter(n => n.replace(/\s/g, '').includes(w));
+    const s = q.replace(/\s/g, ''); if (!s) return []; const more = ALIAS[s] || ENDS.find(([re, , not]) => re.test(s) && !not?.test(s))?.[1] || Object.entries(ALIAS).find(([k]) => k.length > 1 && s.includes(k))?.[1], hit = w => w && flat.map(f => f[0]).filter(n => n.replace(/\s/g, '').includes(w));
     return [...new Set([...(more ? hit(more) : []), ...hit(s)])].slice(0, 8);
   }
   const stage = item => flat.find(i => i[0] === item)?.[1];
@@ -61,11 +63,13 @@
   api.start = ICON => {
     const $ = id => document.getElementById(id), L = root.Label, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, FACE = '"Pretendard Variable", Pretendard, sans-serif', PT = 25.4 / 72, D = 23.622; // D: 600dpi에서 1mm의 점 수
     $('i').append(...ITEMS.map(([name, list]) => { const g = document.createElement('optgroup'); g.label = name; g.append(...list.map(x => new Option(x[0]))); return g; }));
+    { const none = new Option('골라 주세요', ''); none.hidden = none.disabled = true; $('i').prepend(none); $('i').value = ITEMS[0][1][0][0]; }
     const wide = () => Number($('w').value), unit = () => $('unit').value; let said = '', turn = 0;
     function answer() {
       const list = find($('q').value); $('hits').replaceChildren(...list.map(n => { const b = el('button', 'ds-button ds-button--small ds-button--secondary', n); b.type = 'button'; b.setAttribute('aria-pressed', $('i').value === n); b.addEventListener('click', () => { $('i').value = n; run(); }); return b; }));
-      $('no-hit').hidden = !$('q').value.trim() || !!list.length;
-      const item = $('i').value, out = $('sm').checked || $('mt').checked || $('m').value !== 'maker'; $('s-box').hidden = stage(item) !== 3 || out;
+      const q = $('q').value.trim(), lost = !!q && !list.length, item = $('i').value; $('no-hit').hidden = !lost; $('cp').hidden = lost || !item;
+      if (lost || !item) { $('s-box').hidden = $('since').hidden = $('go').hidden = true; $('v').className = 'verdict is-ask'; $('v').innerHTML = ICON.ask; $('v').append('식품 종류를 골라 주세요'); $('for').textContent = q; $('y').textContent = lost ? '이름으로는 찾지 못했어요. \'식품 종류\'에서 포장이나 품목제조보고서에 적힌 식품유형과 같은 것을 고르면 결과가 나와요.' : ''; $('peek').textContent = said = ''; return; }
+      const out = $('sm').checked || $('mt').checked || $('m').value !== 'maker'; $('s-box').hidden = stage(item) !== 3 || out;
       const x = check({ item, maker: $('m').value, sales: $('s').value, small: $('sm').checked, material: $('mt').checked }), t = { yes: '영양표시 의무 대상이에요', later: '2028년부터 의무 대상이에요', no: '영양표시 대상이 아니에요', ask: '시작일을 확인해야 해요' }[x.need];
       $('v').className = 'verdict is-' + x.need; $('v').innerHTML = ICON[x.need]; $('v').append(t); $('for').textContent = item; $('y').textContent = x.why; $('since').hidden = !x.since; $('since').querySelector('dd').textContent = x.since || ''; $('go').hidden = x.need === 'no'; $('peek').textContent = t; said = `${item}: ${t}${x.since ? ` (시작일 ${x.since})` : ''}\n${x.why}`;
     }
@@ -91,7 +95,7 @@
       $('nf-warn').hidden = !ready || !o.warn.length; $('nf-warn').replaceChildren(...(ready ? o.warn : []).map(t => el('li', '', u === 'mL' ? t.replace(/100g/g, '100mL') : t)));
     }
     function run() { const make = $('mode').value === 'label'; document.querySelectorAll('[data-mode]').forEach(e => { e.hidden = e.dataset.mode !== $('mode').value; }); document.querySelectorAll('.nf-g').forEach(e => { e.textContent = unit(); }); document.querySelectorAll('[data-seg=from] [data-v="100"],[data-seg=to] [data-v="100"]').forEach(e => { e.textContent = `100${unit()}당`; }); $('peek').textContent = ''; if (make) label(); else answer(); }
-    $('q').addEventListener('input', () => { const n = find($('q').value)[0]; if (n) $('i').value = n; });
+    $('q').addEventListener('input', () => { const n = find($('q').value)[0]; if (n) $('i').value = n; else if ($('q').value.trim()) $('i').value = ''; });
     $('i').addEventListener('change', () => { $('q').value = ''; });
     document.querySelector('form').addEventListener('input', run);
     $('go').addEventListener('click', () => { document.querySelector('[data-seg=mode] [data-v=label]').click(); $('total').focus(); });

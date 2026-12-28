@@ -6,6 +6,9 @@ const f = N.facts({ v: { ...base, carb: 62.4, prot: 8.1, fat: 15.2, sugar: 70 },
 assert.deepEqual([f.rows[1].text, f.rows[7].text, f.rows[3].text, f.kcal], ['19g', '2g', '4.6g', 125]); assert.ok(f.warn.some(t => t.startsWith('당류가')));
 assert.equal(N.facts({ v: base, total: 9.96 }).total, 10); assert.equal(N.facts({ v: base, total: 80, to: '100' }).warn.length, 1);
 assert.deepEqual([N.facts({ v: { ...base, chol: null }, total: 100 }).rows[6].text], ['-']); assert.equal(N.facts({ v: base, total: 200, kcal: 101 }).kcal, 200);
-for (const [q, want] of [['쿠키', '과자'], ['딸기 잼', undefined], ['잼', '잼류'], ['꿀', '벌꿀·로열젤리·화분가공식품'], ['참기름', '콩기름·참기름 등 식물성 식용유'], ['초코 케이크', '빵류'], ['밀키트', '신선편의식품·간편조리세트(밀키트)'], ['소주', '주류']]) assert.equal(N.find(q)[0], want, q);
+for (const [q, want] of [['쿠키', '과자'], ['딸기 잼', '잼류'], ['잼', '잼류'], ['꿀', '벌꿀·로열젤리·화분가공식품'], ['참기름', '콩기름·참기름 등 식물성 식용유'], ['초코 케이크', '빵류'], ['밀키트', '신선편의식품·간편조리세트(밀키트)'], ['소주', '주류']]) assert.equal(N.find(q)[0], want, q);
 for (const q of ['껌', '젤리', '사탕', '라면', '요거트', '도시락', '육포', '원두', '계란', '청', '김', '식초', '소금', '드레싱', '참치']) assert.ok(N.find(q).length, q);
+for (const [q, want] of [['딸기잼', '잼류'], ['딸기 잼', '잼류'], ['약과', '과자'], ['한과', '과자'], ['양갱', '캔디류'], ['수제 캐러멜', '캔디류'], ['피자', '빵류'], ['애플파이', '빵류'], ['핫도그', '빵류'], ['소금빵', '빵류'], ['떡', '떡류'], ['찹쌀떡', '떡류'], ['송편', '떡류']]) assert.equal(N.find(q)[0], want, q);
+// 만드는 방법에 따라 유형이 갈리는 것은 짐작하지 않는다
+for (const q of ['만두', '레몬청', '식혜', '마카롱', '떡볶이', '호떡', '빈대떡', '초코파이', '건빵', '피자치즈토핑', '닭강정', '순대']) assert.deepEqual(N.find(q), [], q);
 assert.equal(N.stage('버터류'), 3);
