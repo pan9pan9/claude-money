@@ -77,6 +77,8 @@
 }
 @media (max-width:767px){
   .wc-list li{padding-block:var(--ds-space-12)}
+  .wc-day p{font-size:var(--ds-type-label)}
+  .wc-day .ds-button--ghost{width:var(--ds-control-small)}
   .wc-pair{grid-template-columns:minmax(0,1fr)}
   /* 써서 물어본 동안에는 접은 칸을 감춰 답을 위로 올린다. 자판에 가리지 않는다 */
   .wc.is-typed .opts{display:none}
