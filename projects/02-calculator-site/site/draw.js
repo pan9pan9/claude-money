@@ -45,17 +45,51 @@
   api.forget = () => history.replaceState(null, '');
   api.keep = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} };
   api.kept = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
-  // 인원 고르기(build.js의 many). min~max의 모든 수를 누르거나, 쓰거나, 하나씩 바꾼다. floor는 이름을 적은 사람 수라서 그 아래로는 못 내린다
-  api.crowd = ({ min, max, change }) => {
-    const at = id => document.getElementById(id), box = at('n'), less = at('n-less'), more = at('n-more'), all = [...at('n-all').children]; let n = Number(box.value), floor = min;
-    const paint = (keep = false) => { if (!keep) box.value = n; less.disabled = n <= floor; more.disabled = n >= max; all.forEach(b => { const v = Number(b.textContent); b.setAttribute('aria-pressed', v === n); b.disabled = v < floor; }); };
-    const set = (v, quiet = false, keep = false) => { n = Math.min(max, Math.max(floor, v)); paint(keep); if (!quiet) change(); };
-    less.addEventListener('click', () => set(n - 1)); more.addEventListener('click', () => set(n + 1)); all.forEach(b => b.addEventListener('click', () => set(Number(b.textContent))));
-    box.addEventListener('input', () => { const v = Number(box.value.replace(/\D/g, '')); if (v >= floor && v <= max) set(v, false, true); }); box.addEventListener('blur', () => paint()); box.addEventListener('focus', () => box.select()); paint();
-    return { get n() { return n; }, set, least(v) { floor = Math.min(max, Math.max(min, v)); if (n < floor) n = floor; paint(); } };
+  // 인원과 이름 칸(build.js의 many, nameBox). 인원만큼 칸이 나오고, 안 적은 칸은 1번, 2번(팀은 1팀)으로 부른다
+  // people(글) → 줄 목록, change() 바뀔 때마다. 줄에 성별처럼 이름 말고도 있으면 part(줄, 앞의 꼬리) → [이름, 꼬리], extra(지금 줄 읽기, 고친 줄 넣기) → 칸 옆에 둘 것(없으면 null)
+  api.roster = ({ min, max, unit, people, change, part = s => [s, ''], extra = () => null }) => {
+    const at = id => document.getElementById(id), make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }, tidy = s => s.replace(/\s+/g, ' ').trim(), mark = unit === '팀' ? '팀' : '번', own = i => `${i + 1}${mark}`, FIRST = 12;
+    // slots: [이름, 꼬리]. 인원을 줄여도 뒤에 적은 이름은 남겨 두었다가 늘리면 다시 보인다
+    const box = at('n'), list = at('names-list'), rows = []; let n = Number(box.value), slots = [], open = false, wide = false, told = '';
+    const slot = i => slots[i] || (slots[i] = ['', '']), full = i => (slot(i)[0] || own(i)) + slot(i)[1], cut = (s, i, tail) => { const [name, rest] = part(s, tail); return [name === own(i) ? '' : name, rest]; }, face = i => slot(i)[0] ? slot(i)[0] + (wide ? '' : slot(i)[1]) : '', named = () => slots.slice(0, n).filter(s => s?.[0]).length;
+    // 같은 이름은 뒤에 (2)를 붙여 가른다
+    const all = () => { const seen = new Set(); return Array.from({ length: n }, (_, i) => { const name = slot(i)[0] || own(i); let s = name; for (let k = 2; seen.has(s); k++) s = `${name}(${k})`; seen.add(s); return s + slot(i)[1]; }); };
+    const twin = () => { const l = slots.slice(0, n).map(s => s?.[0]).filter(Boolean); return new Set(l).size < l.length; };
+    function row(i) {
+      const li = make('li'), label = make('label'), input = make('input'); Object.assign(input, { type: 'text', maxLength: 20, autocomplete: 'off', spellcheck: false, placeholder: unit === '팀' ? '팀 이름' : '이름', enterKeyHint: 'next' }); input.setAttribute('aria-label', `${i + 1}번째 ${unit === '팀' ? '팀' : '사람'} 이름`); label.append(make('span', '', i + 1), input); li.append(label);
+      input.addEventListener('input', () => { slots[i] = cut(tidy(input.value), i, wide ? slot(i)[1] : ''); rows[i].more?.paint(); told = ''; talk(); change(); }); input.addEventListener('change', () => { input.value = face(i); fit(); });
+      input.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (i + 1 < n) go(i + 1); else input.blur(); });
+      // 여러 이름을 붙여 넣으면 이 칸부터 차례로 채운다
+      input.addEventListener('paste', e => { const text = e.clipboardData?.getData('text') || '', l = people(text); if (l.length < 2 || unit === '팀' && !/[\n\t,;，、]/.test(text.trim())) return; e.preventDefault(); if (i + l.length > max) return paste(text); l.forEach((s, k) => { slots[i + k] = cut(s, i + k); }); n = Math.max(n, i + l.length); told = `${l.length}${unit}을 넣었어요.`; paint(); change(); go(Math.min(n, i + l.length) - 1); });
+      return { li, input, more: null };
+    }
+    const go = i => { if (rows[i]?.li.hidden !== false) { open = true; paint(); } rows[i].input.focus(); };
+    const talk = () => { $say.textContent = told || (twin() ? '이름이 같으면 뒤에 (2)를 붙여요.' : named() < n ? `안 적은 칸은 1${mark}, 2${mark}으로 나와요.` : ''); if (at('mix')) at('mix').hidden = named() < 2; }, $say = at('names-say');
+    // 반 칸에 안 들어가는 긴 이름이 있으면 한 줄에 한 칸씩 놓는다
+    const ruler = document.createElement('canvas').getContext('2d'), fit = () => { const w = list.clientWidth; if (!w || wide || !rows.length) return; const e = rows[0].input, c = getComputedStyle(e), no = rows[0].li.firstChild, pad = getComputedStyle(no); ruler.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; const room = (w - parseFloat(getComputedStyle(list).columnGap)) / 2 - no.firstChild.offsetWidth - parseFloat(pad.paddingLeft) * 2; list.classList.toggle('is-long', slots.slice(0, n).some(s => s?.[0] && ruler.measureText(s.join('')).width > room - 2)); };
+    new ResizeObserver(fit).observe(list); document.fonts?.ready.then(fit);
+    // 칸이 많으면 적은 데까지만 보이고 나머지는 펼친다
+    function paint(keep = false) {
+      if (!keep) box.value = n; at('n-less').disabled = n <= min; at('n-more').disabled = n >= max; while (rows.length < n) { rows.push(row(rows.length)); list.append(rows.at(-1).li); }
+      const probe = extra(() => full(0), () => {}); wide = !!probe; list.classList.toggle('is-wide', wide); let last = 0; for (let i = 0; i < n; i++) if (slot(i)[0]) last = i + 1; let cap = open || wide ? n : Math.max(FIRST, last); if (n - cap < 5) cap = n;
+      rows.forEach((r, i) => { r.li.hidden = i >= cap; if (i >= n) return; if (r.input.value !== face(i) && !(keep && r.input === document.activeElement)) r.input.value = face(i); r.more?.remove(); r.more = wide ? extra(() => full(i), s => { slots[i] = cut(s, i); r.more.paint(); talk(); change(); }) : null; if (r.more) { r.li.append(r.more); r.more.paint(); } });
+      at('names-rest').hidden = cap >= n; at('names-rest').textContent = `나머지 ${n - cap}칸 펼치기`; talk(); fit();
+    }
+    // 줄일 때는 빈칸부터 뺀다. 모두 적었으면 맨 뒤를 뺀다
+    const step = d => { const to = Math.min(max, Math.max(min, n + d)); if (to === n) return; told = ''; if (d < 0) { let k = n - 1; while (k >= 0 && slot(k)[0]) k--; if (k >= 0) slots.splice(k, 1); else told = `${slot(n - 1)[0]}${unit === '팀' ? ' 팀' : ''} 이름은 뺐어요. 다시 늘리면 돌아와요.`; } n = to; paint(); change(); };
+    // 길게 누르고 있으면 빠르게 바뀐다
+    for (const [id, d] of [['n-less', -1], ['n-more', 1]]) { let t = 0, held = false; const b = at(id), stop = () => clearTimeout(t); b.addEventListener('pointerdown', e => { held = false; if (e.button) return; t = setTimeout(function more() { held = true; step(d); if (!b.disabled) t = setTimeout(more, 90); }, 450); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => b.addEventListener(k, stop)); b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', () => { if (!held) step(d); held = false; }); }
+    box.addEventListener('input', () => { const v = Number(box.value.replace(/\D/g, '')); if (v >= min && v <= max && v !== n) { n = v; told = ''; paint(true); change(); } }); box.addEventListener('blur', () => { box.value = n; }); box.addEventListener('focus', () => box.select()); box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); box.blur(); } });
+    at('names-rest').addEventListener('click', () => { const i = rows.findIndex(r => r.li.hidden); open = true; paint(); rows[i].input.focus(); });
+    // 한꺼번에 넣는 창. 지금 적은 이름을 담아 열고, 넣으면 그 수가 인원이 된다
+    const text = at('names'), told2 = at('paste-say'), put = at('paste-go'); const read = () => { const l = people(text.value), much = l.length > max; put.disabled = much || !l.length && !named(); put.textContent = l.length ? `${l.length}${unit} 넣기` : named() ? '이름 모두 지우기' : '넣기'; told2.textContent = much ? `${l.length}${unit}이에요. ${max}${unit}까지 할 수 있어요.` : l.length ? `찾은 이름: ${l.join(', ')}` : ''; return l; };
+    const paste = s => { text.value = s ?? slots.slice(0, n).filter(x => x?.[0]).map(x => x.join('')).join('\n'); read(); at('paste').showModal(); text.focus(); text.select(); }, shut = () => at('paste').close();
+    at('paste-open').addEventListener('click', () => paste()); text.addEventListener('input', read); at('paste-close').addEventListener('click', shut); at('paste').addEventListener('click', e => { if (e.target === at('paste')) shut(); });
+    put.addEventListener('click', () => { const l = read(); if (put.disabled) return; shut(); set(l, l.length || n); told = l.length ? `${l.length}${unit}을 넣었어요.${l.length < min ? ` ${min}${unit}부터 할 수 있어요.` : ''}` : ''; talk(); change(); });
+    at('mix')?.addEventListener('click', () => { const on = Array.from({ length: n }, (_, i) => i).filter(i => slot(i)[0]), l = shuffle(on.map(i => slots[i])); on.forEach((i, k) => { slots[i] = l[k]; }); told = '번호를 섞었어요.'; paint(); change(); });
+    const set = (l, count = l.length) => { slots = l.map((s, i) => cut(s, i)); n = Math.min(max, Math.max(min, count)); open = false; told = ''; paint(); };
+    list.replaceChildren(); paint(); return { get n() { return n; }, get all() { return all(); }, get names() { return slots.slice(0, n).map(s => s?.[0] || s?.[1] ? s[0] + s[1] : ''); }, set, paint: () => paint(true) };
   };
-  // 이름을 적지 않은 자리는 번호로 부른다
-  api.numbered = (names, n, unit) => [...names, ...Array.from({ length: Math.max(0, n - names.length) }, (_, i) => `${names.length + i + 1}${unit === '팀' ? '팀' : '번'}`)];
   // 뽑기 도구 화면에 똑같이 있는 단추
   api.setup = () => {
     const $ = id => document.getElementById(id), full = $('full'), board = $('board');
