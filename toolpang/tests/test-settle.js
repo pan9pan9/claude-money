@@ -23,4 +23,21 @@ assert.equal(inBook({ wage: 24e6 }, { months: 6 })('back'), 1064780); assert.equ
   assert.equal(T.settle({ wage: 41470588, lone: 'woman' }).people, 2e6); assert.equal(T.settle({ wage: 41470600, lone: 'woman' }).people, 15e5); assert.equal(why({ wage: 4e7 }), ''); }
 { const read = f => require('fs').readFileSync(__dirname + '/../site/' + f, 'utf8'), pay = read('salary.html'), tax = read('year-end-tax.html'); // 가족의 소득 기준: 연봉은 2027년, 연말정산은 2026년 귀속
   assert.ok(pay.includes('연 소득 300만 원 이하') && pay.includes('총급여 750만 원까지')); assert.ok(tax.includes('한 해 소득이 100만 원 이하인 가족만') && tax.includes('2027년 소득부터는 300만 원')); assert.ok(tax.includes('id="say-lone"')); }
+// 정치후원금: 조세특례제한법 제76조
+assert.deepEqual([0, 5e4, 1e5, 3e5, 301e5, 401e5].map(T.vote), [0, 45454, 90909, 120909, 4590909, 7090909]);
+// 맞벌이: 가족을 나누는 모든 방법을 여기서 따로 세어, 도구가 고른 것보다 세금이 적은 방법이 없는지 본다
+{ const tax = o => { const r = T.settle(o); return r.due + r.local; }, WHO = ['older', 'younger', 'sixty', 'seventy'];
+  for (let i = 0; i < 400; i++) {
+    const o = { wage: 2e7 + any(1e8), older: any(3), younger: any(3), sixty: any(2), seventy: any(3), credit: any(2) ? any(3e7) : 0, family: any(2) ? any(8e6) : 0, own: any(3) ? 0 : any(5e6), rent: any(2) ? 6e6 : 0, disabled: any(5) ? 0 : 1, school: Array.from({ length: any(4) }, () => ({ kind: any(2) ? 'school' : 'college', amount: any(9e6) })) };
+    o.born = o.younger ? [0, 3e5][any(2)] : 0; const mate = { wage: 1e7 + any(1e8), credit: any(2e7), debit: any(1e7), small: [0, 0, 90][any(3)] }, p = T.pair(o, mate), n = o.school.length, all = WHO.reduce((t, k) => t + o[k], 0), kids = o.older + o.younger;
+    let low = Infinity; const split = (take, mask, family, born) => tax({ ...o, ...Object.fromEntries(WHO.map((k, j) => [k, o[k] - take[j]])), school: o.school.filter((_, j) => !(mask & 1 << j)), family: family ? 0 : o.family, born: born ? 0 : o.born }) + tax({ ...mate, ...Object.fromEntries(WHO.map((k, j) => [k, take[j]])), school: o.school.filter((_, j) => mask & 1 << j), family: family ? o.family : 0, born: born ? o.born : 0 });
+    for (let c = 0; c < 3 ** 4; c++) { const take = [c % 3, (c / 3 | 0) % 3, (c / 9 | 0) % 3, (c / 27 | 0) % 3]; if (WHO.some((k, j) => take[j] > o[k])) continue; const sent = take[0] + take[1], gave = sent + take[2] + take[3];
+      for (let mask = 0; mask < 2 ** n; mask++) for (const family of [0, 1]) for (const born of [0, 1]) {
+        if (kids && ((mask && !sent) || (mask !== 2 ** n - 1 && sent === kids)) || all && o.family && ((family && !gave) || (!family && gave === all)) || o.born && (born ? !take[1] : take[1] === o.younger)) continue;
+        low = Math.min(low, split(take, mask, family, born)); } }
+    assert.ok(p.best.tax >= low && p.best.tax < low + 100, `${p.best.tax} ${low} ${JSON.stringify([o, mate])}`); assert.equal(p.mine, tax(o) + tax(mate)); assert.equal(p.hers, split(WHO.map(k => o[k]), 2 ** n - 1, o.family && all || !all ? 1 : 0, 1)); assert.ok(p.best.tax <= p.mine + 100 && p.best.tax <= p.hers + 100);
+    const b = p.best; assert.equal(split(WHO.map(k => b[k]), b.mask === undefined ? 0 : o.school.reduce((m, s, j) => m | (b.school.includes(s) ? 1 << j : 0), 0), b.family, b.born), b.tax); }
+  const t = Date.now(); T.pair({ wage: 6e7, older: 4, younger: 3, sixty: 4, seventy: 4, born: 5e5, family: 2e6, school: Array.from({ length: 4 }, () => ({ kind: 'school', amount: 3e6 })) }, { wage: 9e7 }); assert.ok(Date.now() - t < 3000, '맞벌이 비교가 느리다');
+  assert.equal(T.pair({ wage: 5e7 }, { wage: 4e7 }).some, false); assert.equal(T.pair({ wage: 5e7, older: 1 }, { wage: 5e7 }).whole, 'mine'); // 똑같으면 옮기지 않는다
+  assert.equal(T.pair({ wage: 4e7, older: 2 }, { wage: 9e7 }).whole, 'hers'); }
 console.log('연말정산 조건 검사 통과');

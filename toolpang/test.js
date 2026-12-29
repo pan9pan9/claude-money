@@ -146,9 +146,9 @@ const ed = require('./site/edit.js');
   let last = 0; for (let y = 12e6; y < 3e8; y += 1e6) { const n = S.pay({ month: S.monthly(y), free: 200000 }).net; assert.ok(n > last, y + ' 연봉이 오르면 실수령액도 올라야 한다'); last = n; }
   const h = require('fs').readFileSync(__dirname + '/site/salary.html', 'utf8'); assert.equal((h.match(/data-pay="/g) || []).length, 67); assert.ok(h.includes('<strong>' + S.pay({ month: S.monthly(5e7), free: 200000 }).net.toLocaleString('ko-KR') + '</strong>')); }
 const pa = require('./site/papers.js'), by = s => Uint8Array.from(s, ch => ch.charCodeAt(0));
-{ // 연말정산. 아래 여덟 줄은 2026-12-26에 홈택스 '2026년 귀속 연말정산 자동계산'에 같은 숫자를 넣어 나온 결정세액, 소득세 차액, 지방소득세 차액
+{ // 연말정산. 아래 줄들은 2026-12-26(앞의 여덟)과 12-29(뒤의 넷)에 홈택스 '2026년 귀속 연말정산 자동계산'에 같은 숫자를 넣어 나온 결정세액, 소득세 차액, 지방소득세 차액
   const T = require('./site/settle.js'), some = { credit: 13e6, debit: 8e6, culture: 8e5, market: 7e5, transit: 9e5, own: 12e5, family: 8e5, baby: 1e6, rent: 6e6, annuity: 2e6, insurance: 15e5, pension: 2374560, health: 2483520 };
-  const bare = { wage: 36e6, pension: 0, health: 0, paid: 1e5 }, gifts = { hometown: 3e5, church: 4e6, other: 5e5 };
+  const bare = { wage: 36e6, pension: 0, health: 0, paid: 1e5 }, gifts = { hometown: 3e5, church: 4e6, other: 5e5 }, more = { politics: 3e5, hometown: 2e5, church: 6e6, pension: 0, health: 0 }, home = { lease: 5e6, mortgage: 9e6, saving: 3e6 };
   for (const [o, ...want] of [
     [{ wage: 5e7, pension: 0, health: 0, paid: 2607840 }, 3387500, -779660, -77960],
     [{ ...some, wage: 5e7, paid: 2607840 }, 470538, 2137300, 213730],
@@ -157,7 +157,12 @@ const pa = require('./site/papers.js'), by = s => Uint8Array.from(s, ch => ch.ch
     [bare, 1471500, -1371500, -137150],
     [{ ...bare, ...gifts }, 1004841, -904840, -90480],
     [{ ...bare, ...gifts, small: 70 }, 0, 100000, 10000],
-    [{ ...bare, hometown: 3e5 }, 1325591, -1225590, -122550]
+    [{ ...bare, hometown: 3e5 }, 1325591, -1225590, -122550],
+    // 아래 넷은 2026-12-29에 견준 것. 정치자금, 자녀와 한부모, 혼인, 출산, 교육비, 전세대출, 주택담보대출, 청약
+    [{ ...bare, paid: 1e6, politics: 3e5 }, 1350591, -350590, -35050],
+    [{ ...more, wage: 6e7, paid: 6e6 }, 3989432, 2010560, 201050],
+    [{ ...more, ...home, wage: 6e7, paid: 6e6, older: 2, lone: 'parent', wed: 1 }, 509432, 5490560, 549050],
+    [{ ...more, ...home, wage: 9e7, paid: 1e7, older: 1, younger: 1, lone: 'parent', wed: 1, born: 5e5, me: 2e6, school: [{ kind: 'school', amount: 4e6 }, { kind: 'college', amount: 5e6 }] }, 4058182, 5941810, 594180]
   ]) { const r = T.settle(o); assert.deepEqual([r.due, r.backTax, r.backLocal], want); assert.equal(r.back, r.backTax + r.backLocal); }
   { const r = T.settle({ ...bare, small: 70 }); assert.equal(r.cutJob, 1622250); assert.equal(r.credits.earned, 214800); assert.equal(T.settle({ ...some, wage: 5e7 }).credits.medical, 375000); }
   // 법에 적힌 금액
@@ -176,16 +181,16 @@ const pa = require('./site/papers.js'), by = s => Uint8Array.from(s, ch => ch.ch
     assert.ok(T.saved(o, ['credit', 'debit', 'culture', 'market', 'transit']) >= 0); }
   const h = require('fs').readFileSync(__dirname + '/site/year-end-tax.html', 'utf8'), js = h.slice(h.indexOf('const v=id'));
   for (const [, id] of js.matchAll(/\$\('([a-z0-9-]+)'\)/g)) assert.ok(h.includes(`id="${id}"`), '없는 칸 ' + id);
-  for (const id of ['credit', 'debit', 'culture', 'market', 'transit', 'rent', 'saving', 'lease', 'mortgage', 'annuity', 'irp', 'insurance', 'own', 'family', 'baby', 'me', 'church', 'other', 'hometown', 'older', 'younger', 'sixty', 'seventy', 'disabled', 'born', 'limit']) assert.ok(h.includes(`id="${id}"`), id);
+  for (const id of ['credit', 'debit', 'culture', 'market', 'transit', 'rent', 'saving', 'lease', 'mortgage', 'annuity', 'irp', 'insurance', 'own', 'family', 'baby', 'me', 'church', 'other', 'politics', 'hometown', 'mate', 'matecredit', 'matedebit', 'matecut', 'pair', 'older', 'younger', 'sixty', 'seventy', 'disabled', 'born', 'limit']) assert.ok(h.includes(`id="${id}"`), id);
   assert.ok(h.indexOf('/salary.js') < h.indexOf('/settle.js'));
   assert.equal(T.settle({ wage: 4146226, older: 2, transit: 11343404 }).card, 4122739); // 소수 오차로 1원 모자라던 경우
   // 엑셀 파일: 수식이 셈한 값이 계산기와 같은지 임의의 경우로 견준다. 진짜 엑셀에서도 40가지를 견줬다(2026-12-26)
-  const X = require('./site/settle-xlsx.js'), B = require('./site/xlsx.js'), P = require('./site/papers.js'), money = ['credit', 'debit', 'culture', 'market', 'transit', 'rent', 'saving', 'lease', 'mortgage', 'annuity', 'irp', 'insurance', 'own', 'family', 'baby', 'me', 'other', 'hometown', 'church'];
+  const X = require('./site/settle-xlsx.js'), B = require('./site/xlsx.js'), P = require('./site/papers.js'), money = ['credit', 'debit', 'culture', 'market', 'transit', 'rent', 'saving', 'lease', 'mortgage', 'annuity', 'irp', 'insurance', 'own', 'family', 'baby', 'me', 'other', 'politics', 'hometown', 'church'];
   const inBook = (o, more = {}) => { const { all, at } = X.sheets(o); for (const [k, v] of Object.entries(more)) all[0].cells.get(at[k][1]).v = v; const read = B.calc(all); return k => read(...at[k]); };
   for (let i = 0; i < 1500; i++) {
     const o = { wage: 1e6 + any(any(4) ? 12e7 : 14e8), older: any(4), younger: any(3), spouse: any(2), sixty: any(3), seventy: any(3), disabled: any(2), small: [0, 0, 70, 90][any(4)], born: [0, 3e5, 5e5, 7e5][any(4)], wed: any(2), lone: ['', 'parent', 'woman'][any(3)], limit: [2e7, 18e6, 8e6, 6e6][any(4)], school: Array.from({ length: any(6) }, () => ({ kind: any(2) ? 'school' : 'college', amount: any(12e6) })) };
     for (const k of money) if (any(5) < 2) o[k] = any(k === 'credit' ? 4e7 : 15e6); for (const k of ['paid', 'pension', 'health']) if (!any(3)) o[k] = any(5e6);
-    const a = T.settle(o), c = a.credits, get = inBook(o), want = { back: a.back, due: a.due, local: a.local, paid: a.paid, base: a.base, tax1: a.tax, cutJob: a.cutJob, income: a.income, people: a.people, pensionUsed: a.pension, house: a.house, card: a.card, over: a.over, earnedCredit: c.earned, kidsCredit: c.kids, pensionCredit: c.pension, hometownCredit: c.hometown, insured: c.insurance || 0, medical: c.medical || 0, teach: c.teach || 0, gift: c.gift || 0, rentCredit: c.rent || 0, basic: c.basic || 0 };
+    const a = T.settle(o), c = a.credits, get = inBook(o), want = { back: a.back, due: a.due, local: a.local, paid: a.paid, base: a.base, tax1: a.tax, cutJob: a.cutJob, income: a.income, people: a.people, pensionUsed: a.pension, house: a.house, card: a.card, over: a.over, earnedCredit: c.earned, kidsCredit: c.kids, pensionCredit: c.pension, politicsCredit: c.politics, hometownCredit: c.hometown, insured: c.insurance || 0, medical: c.medical || 0, teach: c.teach || 0, gift: c.gift || 0, rentCredit: c.rent || 0, basic: c.basic || 0 };
     for (const k in want) assert.ok(get(k) === want[k] || (!get(k) && !want[k]), `${k} 엑셀 ${get(k)} 계산기 ${want[k]} ${JSON.stringify(o)}`);
   }
   // 받은 파일에서 칸을 고쳐도 맞고, 총급여를 지워도 오류가 나지 않는다
