@@ -48,7 +48,7 @@
     part('연금저축·IRP', '{pensionCredit}', '세금', '넣은 돈의 15%, 총급여가 5,500만 원을 넘으면 12%.');
     won('annuity', '연금저축', '1년 600만 원까지'); won('irp', 'IRP (퇴직연금에 내가 더 넣은 돈)', '연금저축과 합쳐 900만 원까지');
     part('월세·청약·주택대출', '{house}', '소득', '월세, 청약, 전세대출 공제는 집이 없는 세대만 받아요.');
-    won('rent', '1년 월세', '1,000만 원까지 17%, 총급여 5,500만 원을 넘으면 15%. 총급여 8,000만 원까지만 받아요.', '{rentCredit}', '세금'); won('saving', '주택청약 넣은 돈', '300만 원까지 40%. 총급여 7,000만 원까지만 받아요.'); won('lease', '전세대출 원금과 이자', '40%. 청약과 합쳐 400만 원까지'); won('mortgage', '주택담보대출 이자', '아래에서 고른 종류의 한도까지');
+    won('rent', '1년 동안 낸 월세', '1,000만 원까지 17%, 총급여 5,500만 원을 넘으면 15%. 총급여 8,000만 원까지만 받아요.', '{rentCredit}', '세금'); won('saving', '주택청약 넣은 돈', '300만 원까지 40%. 총급여 7,000만 원까지만 받아요.'); won('lease', '전세대출 원금과 이자', '40%. 청약과 합쳐 400만 원까지'); won('mortgage', '주택담보대출 이자', '아래에서 고른 종류의 한도까지');
     pick('loan', '주택담보대출 종류', (LOANS.find(l => l[1] * M === Number(o.limit)) || LOANS[0])[0], '{loanNames}', '갚는 기간이 이만큼 이상이에요. 고정은 고정금리, 분할은 나눠 갚기. 한도는 차례로 2,000만, 1,800만, 800만, 600만 원');
     main.cells.get('B' + (r - 1)).s = { ...S.choice, size: 10 };
     part('의료비', '{medical}', '세금', '="총급여의 3%인 "&TEXT({careLeast},"#,##0")&"원을 넘은 금액의 15%. 실손보험으로 받은 돈은 빼고 넣으세요."');
@@ -57,10 +57,10 @@
     won('me', '내 교육비', '한도 없음');
     for (const [kind, name, note] of [['school', '유치원·초중고 자녀', '300만 원까지'], ['college', '대학생 자녀', '900만 원까지']]) { const list = o.school.filter(k => k.kind === kind && k.amount), n = Math.max(3, list.length); for (let i = 0; i < n; i++) won(kind + i, `${name} ${i + 1}`, note, '', '', list[i]?.amount ?? null); }
     const many = kind => { const n = Math.max(3, o.school.filter(k => k.kind === kind && k.amount).length); return Array.from({ length: n }, (_, i) => `MIN(N({${kind}${i}}),{p.${kind}})`).join('+'); };
-    part('보험료·고향사랑 기부금');
-    won('insurance', '보장성 보험료 (실손·암·자동차)', '100만 원까지 12%', '{insured}', '세금'); won('hometown', '고향사랑 기부금', '10만 원까지는 거의 그대로, 20만 원까지 40%, 그 위는 15%', '{hometownCredit}', '세금');
+    part('보험료·정치후원금·고향사랑 기부금');
+    won('insurance', '보장성 보험료 (실손·암·자동차)', '100만 원까지 12%', '{insured}', '세금'); won('politics', '정치후원금 (정치자금 기부금)', '10만 원까지는 거의 그대로, 그 위는 15%. 내 이름으로 낸 것만 넣으세요.', '{politicsCredit}', '세금'); won('hometown', '고향사랑 기부금', '10만 원까지는 거의 그대로, 20만 원까지 40%, 그 위는 15%', '{hometownCredit}', '세금');
     part('기부금', '{gift}', '세금', '넣은 돈의 15%. 1,000만 원을 넘는 금액은 30%예요.');
-    won('church', '종교단체 기부금', '소득금액의 10%까지'); won('other', '그 밖의 기부금', '소득금액의 30%까지. 정치자금 기부금은 빼고 넣으세요.');
+    won('church', '종교단체 기부금', '소득금액의 10%까지'); won('other', '그 밖의 기부금', '소득금액의 30%까지');
     part('표준세액공제', '{basic}', '세금', '보험료, 의료비, 교육비, 기부금, 월세 공제보다 이 13만 원이 유리하면 저절로 바뀌어요.');
     part('중소기업 취업자 감면', '{cutJob}', '세금', '1년 200만 원까지');
     pick('small', '감면받고 있나요?', { 90: '청년 90%', 70: '그 밖 70%' }[o.small] || '아니요', '"아니요,청년 90%,그 밖 70%"');
@@ -68,7 +68,7 @@
     Object.assign(row('months', '2026년에 월급 받은 달 수', o.months || 12, { ...S.heads, fmt: '0"달"' }, '중간에 입사했으면 고치세요. 비워 두면 12달이에요.'), { whole: 12, say: '1에서 12 사이 숫자로 넣어 주세요.' });
     won('tax', '1년 동안 뗀 소득세', '지방소득세는 빼고 넣으세요.', '{paid}', '이미 냄', o.paid); won('pension', '국민연금', '', '{pensionUsed}', '소득', o.pension); won('health', '건강·장기요양·고용보험', '', '{healthUsed}', '소득', o.health);
     put(main, 'A' + ++r, '=HYPERLINK("https://tool.pangpang.me/year-end-tax","도구팡 연말정산 계산기에서 만들었어요. tool.pangpang.me/year-end-tax")', S.foot);
-    put(main, 'A' + ++r, '2026년 12월 26일에 확인한 소득세법과 조세특례제한법 기준이에요. 벤처투자, 노란우산, 정치자금, 외국인 특례는 계산하지 않아요. 실제 결과는 회사 연말정산과 다를 수 있어요.', S.foot);
+    put(main, 'A' + ++r, '2026년 12월 26일에 확인한 소득세법과 조세특례제한법 기준이에요. 벤처투자, 노란우산, 외국인 특례는 계산하지 않아요. 실제 결과는 회사 연말정산과 다를 수 있어요.', S.foot);
 
     // ---- 2. 계산 과정. B는 항목별로 공제받을 때, C는 표준세액공제를 받을 때, D는 둘 중 세금이 적은 쪽 ----
     band(flow, '계산 과정', '항목별 공제와 표준세액공제를 둘 다 계산해서 세금이 적은 쪽을 써요.');
@@ -94,7 +94,8 @@
     step('bornCredit', '출산·입양', 'INDEX({bornWon},MATCH({born},{bornNames},0))');
     step('wedCredit', '혼인', 'IF({wed}="예",{p.wed},0)');
     step('pensionCredit', '연금저축·IRP', 'INT(ROUND(MIN(MIN(N({annuity}),{p.annuity})+{irp},{p.annuityAll})*IF({wage}<={p.low},{p.penLow},{p.penHigh}),4))');
-    step('hometownCredit', '고향사랑 기부금', 'INT(ROUND(MIN(N({hometown}),{p.homeA})*100/110+MIN(MAX({hometown}-{p.homeA},0),{p.homeB}-{p.homeA})*{p.homeRate}+MAX(MIN(N({hometown}),{p.homeMax})-{p.homeB},0)*{p.giveRate},4))', undefined, '10만 원까지는 110분의 100. 나머지 10만 원은 지방소득세 쪽이에요');
+    step('politicsCredit', '정치후원금', 'INT(ROUND(MIN(N({politics}),{p.homeA})*100/110+MAX({politics}-{p.homeA},0)*{p.giveRate}+MAX({politics}-{p.homeA}-{p.voteBig},0)*{p.voteMore},4))', undefined, '10만 원까지는 110분의 100. 나머지는 지방소득세에서 줄어요');
+    step('hometownCredit', '고향사랑 기부금', 'INT(ROUND(MIN(N({hometown}),{p.homeA})*100/110+MIN(MAX({hometown}-{p.homeA},0),{p.homeB}-{p.homeA})*{p.homeRate}+MAX(MIN(N({hometown}),{p.homeMax})-{p.homeB},0)*{p.giveRate},4))', undefined, '10만 원까지는 110분의 100. 나머지는 지방소득세에서 줄어요');
     step('insured', '보장성 보험료', 'INT(ROUND(MIN(N({insurance}),{p.insMax})*{p.insRate},4))', 0);
     step('medical', '의료비', 'INT(ROUND(({careFamily}+{careOwn})*{p.careRate}+{careBaby}*{p.babyRate},4))', 0);
     step('teach', '교육비', `INT(ROUND(({me}+${many('school')}+${many('college')})*{p.teachRate},4))`, 0);
@@ -128,7 +129,7 @@
     one('savingUsed', '주택청약', 'IF({wage}<={p.rich},MIN(N({saving}),{p.savingMax})*{p.houseRate},0)'); one('leaseUsed', '전세대출', 'MAX(MIN({lease}*{p.houseRate},{p.leaseMax}-{savingUsed}),0)'); one('debtUsed', '주택담보대출 이자', 'MIN(N({mortgage}),MAX(INDEX({loanWon},MATCH({loan},{loanNames},0))-{leaseUsed}-{savingUsed},0))');
     block('의료비와 기부금');
     one('careLeast', '총급여의 3%', '{wage}*{p.careLine}'); one('careFamily', '그 밖의 가족 의료비', 'MIN(MAX({family}-{careLeast},0),{p.careMax})', '3%를 넘은 금액, 700만 원까지'); one('careOwn', '나·6세 이하·65세 이상·장애인 의료비', 'MAX({own}-MAX({careLeast}-{family},0),0)', '3%를 아직 못 채웠으면 여기에서 빼요'); one('careBaby', '난임 시술 의료비', 'MAX({baby}-MAX(MAX({careLeast}-{family},0)-{own},0),0)');
-    one('giftBase', '기부금 한도를 재는 소득', 'MAX({income.full}-MIN(N({hometown}),{p.homeMax}),0)', '근로소득금액 − 고향사랑 기부금'); one('giftUsed', '한도 안의 기부금', 'MIN({church}+{other},IF({church}>0,{giftBase}*{p.giftA}+MIN({giftBase}*{p.giftB},N({other})),{giftBase}*{p.giftC}))', '종교단체 기부금이 있으면 10% + 20%, 없으면 30%');
+    one('giftBase', '기부금 한도를 재는 소득', 'MAX({income.full}-N({politics})-MIN(N({hometown}),{p.homeMax}),0)', '근로소득금액 − 정치후원금 − 고향사랑 기부금'); one('giftUsed', '한도 안의 기부금', 'MIN({church}+{other},IF({church}>0,{giftBase}*{p.giftA}+MIN({giftBase}*{p.giftB},N({other})),{giftBase}*{p.giftC}))', '종교단체 기부금이 있으면 10% + 20%, 없으면 30%');
     block('월급에서 뗀 돈 어림', '총급여를 달 수로 나눈 월급으로 어림해요. 상여금이 있으면 실제와 달라요');
     one('span', '월급 받은 달 수', 'IF(N({months})<1,12,MIN(12,INT(N({months}))))', '12보다 적으면 12월까지 다닌 것으로 봐요', { ...S.sum, fmt: '0"달"' }); one('month', '한 달 월급', 'INT(ROUND({wage}/{span},4))'); one('monthTax', '한 달 소득세', 'MAX(0,IF({month}<{bookFirst}*1000,0,INDEX({book},MATCH({month}/1000,{bookFrom},1),MIN({heads},11)))+IF({month}>{bookLast}*1000,LOOKUP({month},{top.from},{top.base})+ROUNDDOWN(ROUND(({month}-LOOKUP({month},{top.from}))*LOOKUP({month},{top.from},{top.rate}),4),-1),0)-IF({older}=0,0,IF({older}=1,{p.bookKid1},{p.bookKid2}+({older}-2)*{p.bookKid3})))', "'간이세액표'에서 찾아요");
     one('taxGuess', '1년 소득세', '{span}*{monthTax}-MIN({p.smallMax},INT(ROUND({span}*{monthTax}*{smallRate},4)))', '중소기업 감면을 받으면 그만큼 덜 뗀 것으로 봐요');
@@ -153,7 +154,7 @@
     title('주택담보대출 이자 한도', '금액'); { const from = grid('loans', ['a', 'b'], LOANS.map(([n, v]) => [n, v * M])); at.loanNames = [RULE, `A${from}:A${r - 1}`]; at.loanWon = [RULE, `B${from}:B${r - 1}`]; }
     title('청약·전세대출', '기준'); rows([['houseRate', '공제하는 비율', .4, 1], ['savingMax', '청약 넣은 돈 한도', 300 * M], ['leaseMax', '청약과 전세대출을 합친 공제 한도', 400 * M]]);
     title('보험료·의료비·교육비', '기준'); rows([['insMax', '보장성 보험료 한도', 100 * M], ['insRate', '보장성 보험료', .12, 1], ['careLine', '총급여의 이만큼을 넘은 의료비', .03, 1], ['careRate', '의료비', .15, 1], ['babyRate', '난임 시술', .3, 1], ['careMax', '그 밖의 가족 의료비 한도', 700 * M], ['teachRate', '교육비', .15, 1], ['school', '유치원·초중고 1명 한도', 300 * M], ['college', '대학생 1명 한도', 900 * M]]);
-    title('기부금', '기준'); rows([['giveRate', '기부금', .15, 1], ['giveBig', '이 금액을 넘으면', 1000 * M], ['giveMore', '넘은 금액은 더', .15, 1], ['giftA', '종교단체 기부금 한도 (소득금액의)', .1, 1], ['giftB', '종교단체 기부금이 있을 때 그 밖의 한도', .2, 1], ['giftC', '종교단체 기부금이 없을 때 한도', .3, 1], ['homeA', '고향사랑 기부금: 110분의 100을 빼는 금액', 10 * M], ['homeB', '고향사랑 기부금: 40%를 빼는 금액', 20 * M], ['homeRate', '10만 원을 넘어 20만 원까지', .4, 1], ['homeMax', '고향사랑 기부금 한도', 2000 * M]]);
+    title('기부금', '기준'); rows([['giveRate', '기부금', .15, 1], ['giveBig', '이 금액을 넘으면', 1000 * M], ['giveMore', '넘은 금액은 더', .15, 1], ['giftA', '종교단체 기부금 한도 (소득금액의)', .1, 1], ['giftB', '종교단체 기부금이 있을 때 그 밖의 한도', .2, 1], ['giftC', '종교단체 기부금이 없을 때 한도', .3, 1], ['homeA', '고향사랑 기부금: 110분의 100을 빼는 금액', 10 * M], ['homeB', '고향사랑 기부금: 40%를 빼는 금액', 20 * M], ['homeRate', '10만 원을 넘어 20만 원까지', .4, 1], ['homeMax', '고향사랑 기부금 한도', 2000 * M], ['voteBig', '정치후원금: 10만 원을 뺀 금액이 이보다 크면', 3000 * M], ['voteMore', '넘은 금액은 더', .1, 1]]);
     title('표준세액공제·감면', '기준'); rows([['basic', '표준세액공제', 13 * M], ['small90', '중소기업 청년', .9, 1], ['small70', '중소기업 그 밖', .7, 1], ['smallMax', '중소기업 감면 한도', 200 * M]]);
     const R = Pay.RATES[2026];
     title('2026년 4대보험 (내가 내는 몫)', '기준'); rows([['penRate', '국민연금', R.pension / 1e4, 1], ['penMin1', '국민연금 기준 월급 하한 (1~6월)', 40 * M], ['penMax1', '상한 (1~6월)', 637 * M], ['penMin2', '하한 (7~12월)', Pay.LIMITS.pension[0]], ['penMax2', '상한 (7~12월)', Pay.LIMITS.pension[1]], ['healthRate', '건강보험', R.health / 1e5, 1], ['healthMin', '건강보험료 하한 (한 달)', Pay.LIMITS.health[0]], ['healthMax', '건강보험료 상한 (한 달)', Pay.LIMITS.health[1]], ['careIn', '장기요양보험', R.care / 1e6, 1], ['healthAll', '건강보험 전체 (회사 몫 포함)', .0719, 1], ['jobRate', '고용보험', R.job / 1e3, 1]]);
