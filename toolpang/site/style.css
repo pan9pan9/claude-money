@@ -506,6 +506,9 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 .verdict:is(.is-later,.is-ask){color:var(--ds-palette-accent-700)}
 .verdict.is-no{color:var(--ds-text-sub)}
 .result .why{margin-top:var(--ds-space-24);color:var(--ds-text-sub)}
+/* 답 안의 두 번째 답: 작은 제목과 줄 */
+.result .result-label.why{margin-top:var(--ds-space-32);font-weight:var(--ds-weight-strong);color:var(--ds-text)}
+.result .why+.rows{margin-top:var(--ds-space-12)}
 .result .keep{width:100%;margin-top:var(--ds-space-32)}
 .result .faq{margin-top:var(--ds-space-24)}
 .result .faq .rows{margin-top:var(--ds-space-8)}
@@ -577,6 +580,8 @@ a:focus-visible,summary:focus-visible{outline:none;border-radius:var(--ds-radius
 .shots span{display:block;margin-bottom:var(--ds-gap-label);font-weight:var(--ds-weight-strong)}
 .shots img{display:block;width:100%;height:auto;max-height:280px;object-fit:cover;object-position:left top;mix-blend-mode:multiply}
 .shots a:hover span{text-decoration:underline;text-underline-offset:4px}
+/* 달마다 한 장처럼 수가 정해진 그림은 한눈에 */
+.shots.is-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:var(--ds-space-12);padding-bottom:0;overflow:visible}
 
 /* 영문주소 변환 */
 .addr-tool textarea.ds-input{font-size:var(--ds-type-strong)}
