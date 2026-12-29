@@ -22,6 +22,13 @@
     { id: 'skill', name: '기술', kind: 'text', ph: '엑셀(피벗 테이블, 함수), 피그마, 구글 애널리틱스' },
     { id: 'pr', name: '자기소개', kind: 'text', ph: '지원한 까닭과 잘하는 일을 짧게 적어 보세요.' },
   ];
+  // 아무것도 안 쓰고 저장하면 나오는 빈 양식. 예시 인물은 넣지 않는다(모르고 그대로 낼 수 있다). 항목마다 [칸 이름, 폭 mm]들과 빈 줄 수. 폭을 더하면 170
+  const HEAD = ['이름', '지원 분야', '생년월일', '연락처', '이메일', '주소'];
+  const FORM = {
+    career: [[['기간', 40], ['회사', 40], ['부서와 직책', 36], ['한 일', 54]], 3], edu: [[['기간', 40], ['학교', 40], ['전공', 54], ['졸업 여부', 36]], 3], cert: [[['날짜', 40], ['자격증', 76], ['발급한 곳', 54]], 3], lang: [[['날짜', 40], ['시험', 76], ['점수', 54]], 2],
+    award: [[['날짜', 40], ['상 이름', 76], ['준 곳', 54]], 2], activity: [[['기간', 40], ['이름', 40], ['한 일', 90]], 2], army: [[['기간', 40], ['군별과 계급', 76], ['전역 구분', 54]], 1], skill: [[], 1], pr: [[], 2],
+  };
+  const ROW = 11; // 빈 줄 하나의 높이(mm). 손으로 쓸 수 있게 글씨 크기와 따로 정한다
   const TONES = [['먹색', '#151a23'], ['남색', '#1f3f8f'], ['초록', '#17614a'], ['자주', '#8a2346'], ['갈색', '#7a4a1c']];
   const item = () => ({ from: '', to: '', a: '', b: '', c: '', does: [''] });
   const blank = () => ({ v: 1, name: '', role: '', birth: '', phone: '', mail: '', addr: '', lead: '', pic: '', tone: 0, fit: 0, on: ['career', 'edu', 'cert'], skill: '', pr: '', ...Object.fromEntries(PARTS.filter(p => p.kind !== 'text').map(p => [p.id, p.ph.map(item)])) });
@@ -37,22 +44,21 @@
   const full = x => [x.from, x.to, x.a, x.b, x.c, ...x.does].some(t => t.trim());
   const any = s => ['name', 'role', 'birth', 'phone', 'mail', 'addr', 'lead', 'pic', 'skill', 'pr'].some(k => s[k].trim()) || PARTS.some(p => p.kind !== 'text' && s[p.id].some(full));
 
-  const api = { date, phone, months, long, total, blank, read, full, any, PARTS, TONES, FITS };
+  const api = { date, phone, months, long, total, blank, read, full, any, PARTS, TONES, FITS, HEAD, FORM, ROW };
   if (typeof module !== 'undefined') { module.exports = api; return; }
 
-  // ---- 종이 그리기. mode: edit 쓰는 화면, out 저장할 것(빈칸은 뺀다), demo 아무것도 안 썼을 때의 예시 양식 ----
+  // ---- 종이 그리기. mode: edit 쓰는 화면, out 저장할 것(빈칸은 뺀다), demo 아무것도 안 썼을 때의 빈 양식 ----
   const { el } = T;
   function sheet(s, mode, act = {}) {
-    const edit = mode === 'edit', demo = mode === 'demo';
-    const f = T.field(mode);
-    const root = el('div', 'cv-sheet is-resume'); root.style.setProperty('--tone', TONES[s.tone][1]); root.style.setProperty('--air', FITS[s.fit][0]); root.style.setProperty('--fit', FITS[s.fit][1]);
+    const edit = mode === 'edit', f = T.field(mode), root = el('div', 'cv-sheet is-resume'); root.style.setProperty('--tone', TONES[s.tone][1]); root.style.setProperty('--air', FITS[s.fit][0]); root.style.setProperty('--fit', FITS[s.fit][1]);
+    if (mode === 'demo') return form(root, s);
     // 맨 위
     const id = el('div', 'cv-id', wrap('p', 'cv-name', f(s, 'name', '김하늘', '이름')), wrap('p', 'cv-role', f(s, 'role', '콘텐츠 마케터', '지원하는 일')));
     const tel = [['birth', '생년월일', '1998.03.04', { fix: date, mode: 'decimal' }], ['phone', '연락처', '010-1234-5678', { fix: phone, mode: 'tel' }], ['mail', '이메일', 'haneul@email.com', { mode: 'email' }], ['addr', '주소', '서울시 마포구']].map(([k, name, ph, more]) => { const v = f(s, k, ph, name, more); return v && el('div', '', el('span', 'cv-k', name), v); }).filter(Boolean);
-    const top = el('div', 'cv-top', el('div', 'cv-who', id, tel.length ? el('div', 'cv-tel', ...tel) : null)); if (edit || s.pic || demo) top.append(pic()); root.append(top);
+    const top = el('div', 'cv-top', el('div', 'cv-who', id, tel.length ? el('div', 'cv-tel', ...tel) : null)); if (edit || s.pic) top.append(pic()); root.append(top);
     const lead = wrap('p', 'cv-lead', f(s, 'lead', '작은 브랜드의 이야기를 글로 전해 온 4년 차 마케터입니다. 독자가 끝까지 읽는 글을 쓰고, 숫자로 확인하며 고칩니다.', '한 줄 소개', { kind: 'text' })); if (lead) { lead.dataset.b = ''; root.append(lead); }
     function pic() {
-      const b = el('div', 'cv-pic' + (s.pic ? ' has-pic' : '')); if (s.pic) { const i = el('img'); i.className = 'cv-img'; i.src = s.pic; i.alt = '사진'; b.append(i); } if (!edit) { if (!s.pic) b.append(el('span', 'cv-pic-ph is-ph', '사진')); return b; }
+      const b = el('div', 'cv-pic' + (s.pic ? ' has-pic' : '')); if (s.pic) { const i = el('img'); i.className = 'cv-img'; i.src = s.pic; i.alt = '사진'; b.append(i); } if (!edit) return b;
       const i = el('input'); i.type = 'file'; i.accept = 'image/*,.heic'; i.addEventListener('change', () => i.files[0] && act.pic(i.files[0])); b.append(el('label', '', i, s.pic ? null : T.icon('photo'), el('span', '', s.pic ? '바꾸기' : '사진 넣기')));
       if (s.pic) { const x = el('button', 'cv-pic-x', T.icon('trash')); x.type = 'button'; x.title = '사진 빼기'; x.setAttribute('aria-label', '사진 빼기'); x.addEventListener('click', () => act.pic(null)); b.append(x); } return b;
     }
@@ -61,18 +67,28 @@
     for (const p of PARTS) {
       if (!s.on.includes(p.id)) continue; const part = el('section', `cv-part is-${p.kind}`, el('i', 'cv-rule')), head = el('div', 'cv-part-head', el('h2', '', p.name)); part.dataset.id = p.id;
       if (p.kind === 'text') { const t = wrap('p', 'cv-text', f(s, p.id, p.ph, p.name, { kind: 'text' })); if (!t) continue; part.append(head, t); root.append(part); continue; }
-      const list = edit ? s[p.id] : demo ? s[p.id] : s[p.id].filter(full); if (!list.length) continue;
+      const list = edit ? s[p.id] : s[p.id].filter(full); if (!list.length) continue;
       if (p.id === 'career') { const sum = el('span', 'cv-sum'); sum.dataset.sum = ''; head.append(sum); } if (edit) head.append(button('cv-add', [T.icon('plus'), '더하기'], () => act.add(p), p.name + ' 더하기')); part.append(head);
       list.forEach((x, i) => {
         const ph = p.ph[Math.min(i, p.ph.length - 1)], row = el('div', 'cv-item'), when = el('div', 'cv-when'), from = f(x, 'from', ph[0], `${p.name} ${i + 1} ${p.kind === 'short' ? '날짜' : '시작'}`, { fix: date, mode: 'decimal' }), to = p.kind === 'short' ? null : f(x, 'to', ph[1], `${p.name} ${i + 1} 끝`, { fix: date, tips: p.to });
         when.append(...[from, from && to ? el('span', 'cv-dash', '–') : null, to].filter(Boolean)); if (p.id === 'career') { const l = el('span', 'cv-long'); l._x = x; when.append(l); }
         const what = el('div', 'cv-what'), one = [f(x, 'a', ph[2], `${p.name} ${i + 1} ${{ career: '회사', edu: '학교', activity: '이름' }[p.id] || '이름'}`, { cls: 'cv-a' }), f(x, 'b', ph[3], `${p.name} ${i + 1} ${{ career: '부서와 직책', edu: '전공' }[p.id] || '내용'}`, { cls: 'cv-b', tips: p.b }), p.c ? f(x, 'c', ph[5], `${p.name} ${i + 1} 졸업 여부`, { cls: 'cv-c', tips: p.c }) : null].filter(Boolean); if (one.length) what.append(el('div', 'cv-line1', ...one));
-        if (p.kind === 'long') { const does = el('ul', 'cv-does'), many = demo && !x.does.some(t => t.trim()) ? ph[4].map(t => ({ o: { 0: '' }, n: 0, ph: t })) : x.does.map((_, n) => ({ o: x.does, n, ph: ph[4][n] || '맡은 일이나 결과를 적어 보세요' })); if (edit && x.does.length === 1 && !x.does[0] && ph[4].length > 1 && i === 0) { x.does.push(''); many.push({ o: x.does, n: 1, ph: ph[4][1] }); }
+        if (p.kind === 'long') { const does = el('ul', 'cv-does'), many = x.does.map((_, n) => ({ o: x.does, n, ph: ph[4][n] || '맡은 일이나 결과를 적어 보세요' })); if (edit && x.does.length === 1 && !x.does[0] && ph[4].length > 1 && i === 0) { x.does.push(''); many.push({ o: x.does, n: 1, ph: ph[4][1] }); }
           for (const d of many) { const v = f(d.o, d.n, d.ph, `${p.name} ${i + 1} 한 일`, { kind: 'line', x, n: d.n }); if (v) does.append(el('li', '', el('i', 'cv-dot'), v)); } if (does.children.length) what.append(does); }
         row.append(when, what); if (edit) row.append(T.acts(`${p.name} ${i + 1}`, i && (() => act.move(p, i, -1)), s[p.id][i + 1] && (() => act.move(p, i, 1)), () => act.drop(p, i))); part.append(row);
       }); root.append(part);
     }
     sums(root, s); return root;
+  }
+  // 빈 양식. 고른 항목마다 칸 이름과 빈 줄만 있다
+  function form(root, s) {
+    const rule = c => el('i', 'cv-rule ' + c); root.classList.add('is-form');
+    root.append(el('div', 'cv-top', el('div', 'cv-who', el('p', 'cv-name', '이력서'), el('div', 'cv-tel', ...HEAD.map(k => el('div', '', el('span', 'cv-k', k))))), el('div', 'cv-pic', ...['t', 'b', 'l', 'r'].map(rule), el('span', 'cv-pic-ph', '사진'))));
+    for (const p of PARTS) {
+      if (!s.on.includes(p.id)) continue; const [cols, n] = FORM[p.id], part = el('section', 'cv-part', rule(''), el('div', 'cv-part-head', el('h2', '', p.name)));
+      if (cols.length) { const names = el('div', 'cv-cols', ...cols.map(([k]) => el('span', 'cv-k', k))); names.style.gridTemplateColumns = cols.map(c => c[1] + 'fr').join(' '); part.append(names); }
+      for (let i = 0; i < n; i++) { const row = el('div', 'cv-row', cols.length ? rule('t') : null); row.style.height = `calc(var(--u)*${ROW})`; part.append(row); } root.append(part);
+    } return root;
   }
   // 근무 기간과 모두 더한 경력
   function sums(e, s) { e.querySelectorAll('.cv-long').forEach(l => { l.textContent = long(months(l._x.from, l._x.to)); }); const t = e.querySelector('[data-sum]'); if (t) { const n = s.career.filter(x => months(x.from, x.to)).length; t.textContent = n > 1 ? '총 ' + long(total(s.career)) : ''; } }
@@ -80,7 +96,7 @@
   // 쪽 끝에 걸리면 함께 내릴 덩이들: [내릴 것, 그 덩이의 끝]
   function blocks(e) {
     const out = [[e.querySelector('.cv-top')]], lead = e.querySelector('.cv-lead'); if (lead) out.push([lead]);
-    e.querySelectorAll('.cv-part').forEach(p => { if (p.querySelector('.cv-text')) return out.push([p]); p.querySelectorAll('.cv-item').forEach((x, i) => { const li = [...x.querySelectorAll('li')]; out.push([i ? x : p, li[0] || x], ...li.slice(1).map(l => [l])); }); }); return out;
+    e.querySelectorAll('.cv-part').forEach(p => { if (p.querySelector('.cv-text,.cv-row')) return out.push([p]); p.querySelectorAll('.cv-item').forEach((x, i) => { const li = [...x.querySelectorAll('li')]; out.push([i ? x : p, li[0] || x], ...li.slice(1).map(l => [l])); }); }); return out;
   }
   api.sheet = sheet; api.blocks = blocks; api.sums = sums; root.Resume = api;
 })(globalThis);

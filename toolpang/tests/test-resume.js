@@ -11,4 +11,8 @@ const b = R.blank(); assert.equal(R.any(b), false); assert.deepEqual(R.read(null
 const s = R.read({ v: 1, name: '가', career: [{ from: '2020.01', to: '현재', a: '나', b: '', c: '', does: ['다'] }] }); assert.equal(R.any(s), true); assert.deepEqual(R.read(JSON.parse(JSON.stringify(s))), s);
 // 긴 글과 많은 줄도 새로 고친 뒤에 그대로 남는다. 2,000자에서 잘려 사라지던 고장(2026-12-29)
 const long = { ...b, pr: '가'.repeat(12000), skill: '나'.repeat(5000), lead: '다'.repeat(3000), career: Array.from({ length: 60 }, () => ({ from: '2020.01', to: '현재', a: '라'.repeat(300), b: '', c: '', does: Array(60).fill('마'.repeat(900)) })) }; assert.deepEqual(R.read(JSON.parse(JSON.stringify(long))), long);
+// 아무것도 안 쓰고 저장한 양식에는 예시 인물이 없다. 모르고 그대로 낼 수 있던 고장(2026-12-29)
+const D = require('../site/sheet-docx.js'), hwp = require('../site/resume-hwp.js'), text = f => Buffer.from(f.find(x => x.name === 'word/document.xml').bytes).toString(), every = { ...R.blank(), on: R.PARTS.map(p => p.id) }, form = text(hwp({ title: '이력서 양식' }, every, true, D));
+for (const w of ['김하늘', '콘텐츠 마케터', '1998.03.04', '010-1234-5678', 'haneul@email.com', '마포구', ...R.PARTS.flatMap(p => p.kind === 'text' ? [p.ph] : p.ph.flat(2).filter(x => x && !['졸업'].includes(x)))]) assert.ok(!form.includes(w), '빈 양식에 예시가 남음: ' + w);
+for (const p of R.PARTS) { const [cols, n] = R.FORM[p.id]; assert.ok(n > 0 && form.includes('>' + p.name + '<'), p.name); if (cols.length) assert.equal(cols.reduce((t, c) => t + c[1], 0), 170, p.name); for (const [k] of cols) assert.ok(form.includes('>' + k + '<'), k); } for (const k of R.HEAD) assert.ok(form.includes('>' + k + '<'), k);
 console.log('이력서 검사 통과');
