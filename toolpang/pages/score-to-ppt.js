@@ -2,8 +2,9 @@
 // 시험용 악보: 저작권이 끝난 예시 곡을 검정으로 그려 그림 파일로 만든다
 const SHEET = `const K=ScoreKit,S=K.Music.sounding(JSON.parse(JSON.stringify(K.EXAMPLE))),h=document.createElement('div');h.style.cssText='position:absolute;left:-9999px;top:0;width:1100px';document.body.append(h);const c=document.createElement('canvas');c.width=2000;c.height=1400;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,2000,1400);for(let i=0;i<S.sys.length;i++){const o=K.Music.line(S,S.sys[i].m.map((m,mi)=>({m,si:i,mi})),{shift:{s:0,d:0,f:0,k:1},chords:true,verses:[0],meter:i===0});ABCJS.renderAbc(h,o.abc,{staffwidth:900});const v=h.querySelector('svg'),b=v.getBBox(),p=new Image();v.setAttribute('xmlns','http://www.w3.org/2000/svg');v.setAttribute('viewBox',[b.x,b.y,b.width,b.height].join(' '));v.setAttribute('width',b.width);v.setAttribute('height',b.height);p.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(v));await p.decode();x.drawImage(p,60,60+i*320,b.width*2,b.height*2)}h.remove();`;
 module.exports = {
-  tool: ['/score-to-ppt', '악보 PPT 변환기', '악보 사진을 키까지 바꿔 PPT 화면으로', '파일 변환', 'score', '악보 ppt 만들기 악보 ppt 변환 찬양 악보 ppt 찬송가 악보 예배 ppt 악보 키 변환 사이트 악보 조옮김 전조 프로그램 키 바꾸기 코드 변환 이조 악보 변환기 악보 인식 악보 사진 pdf 배경 템플릿 교회 성가대 찬양팀 콘티 무료'],
-  art: 'score', changed: '2027-01-02', order: 5, app: true, near: ['/photo-merge', '/pdf-to-jpg', '/metronome', '/remove-background', '/image-converter'],
+  SHEET,
+  tool: ['/score-to-ppt', '악보 PPT 변환기', '악보 사진을 키까지 바꿔 PPT 화면으로', '파일 변환', 'score', '악보 ppt 만들기 악보 ppt 변환 찬양 악보 ppt 찬송가 악보 예배 ppt 악보 변환기 악보 인식 악보 사진 pdf 배경 템플릿 교회 성가대 찬양팀 콘티 무료'],
+  art: 'score', changed: '2027-01-02', order: 5, app: true, near: ['/score-key', '/photo-merge', '/pdf-to-jpg', '/metronome', '/remove-background', '/image-converter'],
   check: [
     ['예시', "T.click('demo');await T.until(()=>ScoreUI.slides.length===2&&T.see('piano'),20000);document.querySelector('[data-pc=\"9\"]').click();if(!/G에서 A로 반음 2개 올림/.test(document.getElementById('keyline').textContent))throw Error(document.getElementById('keyline').textContent)"],
     ['음표 고치기', "document.querySelector('#stage [data-at=\"0,1,0\"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));await T.until(()=>T.see('ed'))"],
@@ -36,7 +37,7 @@ ${opts('줄 수·크기·글자색', `${select('per', '한 화면에', '<option 
 <div class="mus-save"><button type="button" class="ds-button ds-button--large ds-button--primary" id="ppt">${icon('save')}PPT로 저장</button><button type="button" class="ds-button ds-button--large ds-button--secondary" id="png">그림으로 저장 (PNG)</button><button type="button" class="ds-button ds-button--large ds-button--ghost" id="keep" hidden>이 곡 보관하기</button><p id="status" role="status"></p></div></section></form><div class="mus-lab" id="lab" aria-hidden="true"></div>
 <div class="prose">${fold(`<h2>어떤 악보를 넣으면 잘 읽나요?</h2><p>멜로디 한 줄에 코드와 가사가 적힌 인쇄 악보를 가장 잘 읽어요. 반듯하게 찍은 사진, 화면 캡처, PDF가 좋아요. 손으로 쓴 악보, 피아노처럼 두 단으로 된 악보, 네 성부 합창 악보는 제대로 읽지 못해요. 그럴 때는 ‘원본 그림’을 골라 악보 모양 그대로 PPT에 넣으세요.</p>
 <h2>틀리게 읽은 음표는 어떻게 고치나요?</h2><p>미리보기에서 음표를 누르면 높이, 길이, 가사, 코드를 고칠 수 있어요. 박자가 맞지 않는 마디는 따로 알려 드리고, 누르면 그 자리로 가요. 저장하기 전에 아래의 원본 악보와 꼭 비교해 보세요.</p>
-<h2>키를 바꾸면 코드도 바뀌나요?</h2><p>네. 건반에서 바꿀 키를 누르면 음표, 조표, 코드가 함께 바뀌어요. 예를 들어 G키 악보를 A로 바꾸면 G 코드는 A로, Em은 F♯m로 적혀요. 가장 높은 음과 낮은 음도 보여 드리니 부르기 편한 키를 고를 때 보세요.</p>
+<h2>키를 바꾸면 코드도 바뀌나요?</h2><p>네. 건반에서 바꿀 키를 누르면 음표, 조표, 코드가 함께 바뀌어요. 예를 들어 G키 악보를 A로 바꾸면 G 코드는 A로, Em은 F♯m로 적혀요. 가장 높은 음과 낮은 음도 보여 드리니 부르기 편한 키를 고를 때 보세요. 종이에 뽑을 악보가 필요하면 <a href="/score-key">악보 키 변환기</a>에서 PDF로 저장하세요.</p>
 <h2>배경을 바꿀 수 있나요?</h2><p>하늘, 노을, 밤하늘, 숲, 안개 산, 종이 중에서 고르거나, 원하는 색을 넣거나, 내 사진을 쓸 수 있어요. 밝은 배경에서는 악보와 글자가 저절로 검정이 돼요. 단색 배경은 PPT에서도 색으로 들어가서 파워포인트의 ‘배경 서식’에서 바꿀 수 있어요.</p>
 <h2>PPT에서 악보를 고칠 수 있나요?</h2><p>제목과 작은 글씨는 PPT에서 고칠 수 있어요. 악보는 어느 컴퓨터에서나 똑같이 보이도록 그림으로 들어가서, 음표와 가사는 저장하기 전에 여기서 고쳐야 해요.</p>
 <h2>악보가 서버에 올라가나요?</h2><p>아니요. 음표와 가사를 읽는 일까지 지금 쓰는 기기 안에서 해요. 처음 악보를 넣을 때 글자 읽는 프로그램을 3MB쯤 받아요. ‘이 곡 보관하기’를 누른 곡은 이 브라우저에만 남아요.</p>

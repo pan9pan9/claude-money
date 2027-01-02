@@ -149,6 +149,8 @@ const Music = (() => {
 
   const step = p => { const m = /^([A-G])(-?\d)$/.exec(p || ''); return m ? L.indexOf(m[1]) + 7 * +m[2] : 30; }, unstep = n => L[mod(n, 7)] + Math.floor(n / 7);
   const nat = n => SEMI[mod(n, 7)] + 12 * Math.floor(n / 7);
+  // 음 v를 q 자리에 적는다. 임시표가 max개를 넘게 필요하면 이웃 음 이름으로 바꾼다(겹내림표보다 더 내리는 기호는 없다)
+  const spell = (q, v, max) => { while (v - nat(q) < -max) q--; while (v - nat(q) > max) q++; return [q, v - nat(q)]; };
   const accTxt = a => a === 1 ? '^' : a === 2 ? '^^' : a === -1 ? '_' : a === -2 ? '__' : '=';
   const abcPitch = n => { const o = Math.floor(n / 7), c = L[mod(n, 7)]; return o >= 5 ? c.toLowerCase() + "'".repeat(o - 5) : c + ','.repeat(4 - o); };
 
@@ -176,7 +178,7 @@ const Music = (() => {
         if (n.x === 3) { if (tri % 3 === 0) s += '(3'; tri++; } else tri = 0;
         if (o.chords && n.c) s += `"${pretty(chord(n.c, sh)).replace(/["\\]/g, '').replace(/ /g, '\u00a0')}"`;
         if (n.s) s += '('; let u = Math.max(1, Math.round(n.d * 4)), head, first = true;
-        if (n.r) head = 'z'; else { const q = step(n.p) + sh.d, al = nat(step(n.p)) + n._al + sh.s - nat(q); const now = st[q] ?? sigAlter(k, mod(q, 7)); head = (al !== now && !n._tied ? accTxt(al) : '') + abcPitch(q); if (!n._tied) st[q] = al; }
+        if (n.r) head = 'z'; else { const [q, al] = spell(step(n.p) + sh.d, nat(step(n.p)) + n._al + sh.s, 2); const now = st[q] ?? sigAlter(k, mod(q, 7)); head = (al !== now && !n._tied ? accTxt(al) : '') + abcPitch(q); if (!n._tied) st[q] = al; }
         while (u > 0) { const p = PARTS.find(v => v <= u); u -= p; s += (first ? head : head.replace(/^[\^_=]+/, '')) + (p === 1 ? '' : p) + (!n.r && (u > 0 || n.t) ? '-' : ''); ev.push({ si, mi, ni, first }); if (!n.r) ly.push(first ? n : null); first = false; }
         if (n.z) s += ')'; pos += real(n);
       });
@@ -189,7 +191,7 @@ const Music = (() => {
   const lyric = (n, v) => Array.isArray(n.l) ? n.l[v] || '' : v === 0 ? n.l || '' : '';
   const verses = song => { let c = 1; for (const S of song.sys) for (const m of S.m) for (const n of m.n) if (Array.isArray(n.l)) c = Math.max(c, n.l.length); return c; };
 
-  function range(song, sh) { let hi = -99, lo = 999, H, W; for (const S of song.sys) for (const m of S.m) for (const n of m.n) if (!n.r) { const v = nat(step(n.p)) + n._al + sh.s, q = step(n.p) + sh.d, a = v - nat(q), t = L[mod(q, 7)] + (a === 1 ? '♯' : a === -1 ? '♭' : '') + Math.floor(q / 7); if (v > hi) { hi = v; H = t; } if (v < lo) { lo = v; W = t; } } return hi < 0 ? null : { hi: H, lo: W }; }
+  function range(song, sh) { let hi = -99, lo = 999, H, W; for (const S of song.sys) for (const m of S.m) for (const n of m.n) if (!n.r) { const v = nat(step(n.p)) + n._al + sh.s, [q, a] = spell(step(n.p) + sh.d, v, 1), t = L[mod(q, 7)] + (a === 1 ? '♯' : a === -1 ? '♭' : '') + Math.floor(q / 7); if (v > hi) { hi = v; H = t; } if (v < lo) { lo = v; W = t; } } return hi < 0 ? null : { hi: H, lo: W }; }
 
   return { L, MAJ, MIN, mod, pcOf, keyName, pretty, fifthsFor, fifthsOf, shift, step, unstep, chord, real, beats, total, sounding, line, lyric, verses, range };
 })();

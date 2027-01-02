@@ -1,4 +1,4 @@
-/* 악보 PPT 변환기: 왼쪽에 큰 화면, 오른쪽에 키와 배경. 좁으면 화면이 위에 붙어 있고 나머지만 밀린다 */
+/* 악보 PPT 변환기와 악보 키 변환기: 왼쪽에 큰 화면, 오른쪽에 키와 배경. 좁으면 화면이 위에 붙어 있고 나머지만 밀린다 */
 @font-face{font-family:PaperLight;src:url(/score/PaperLight.woff2)}
 @font-face{font-family:PaperMid;src:url(/score/PaperMid.woff2)}
 @font-face{font-family:PaperAcc;src:url(/score/PaperAcc.woff2);unicode-range:U+266D-266F}
@@ -24,6 +24,26 @@
 .mus-nav{display:flex;align-items:center;gap:var(--ds-space-8)}
 #count{min-width:56px;text-align:center;font-weight:var(--ds-weight-name);font-variant-numeric:tabular-nums}
 .mus-nav .hint{margin:0 0 0 auto;text-align:right}
+/* 키 변환기: 화면 대신 A4 종이. 종이가 길어서 음표 고치는 줄은 화면 아래에 붙는다 */
+.is-paper .mus-stage,.is-paper .mus-thumb{aspect-ratio:210/297;background:var(--ds-surface)}
+.is-paper .mus-stage{border-radius:var(--ds-radius-tag);box-shadow:var(--ds-shadow-paper)}
+.is-paper .mus-thumb{width:72px;box-shadow:var(--ds-shadow-pill)}
+.is-paper .mus-thumb[aria-current=true]{box-shadow:0 0 0 2px var(--ds-surface),0 0 0 4px var(--ds-picked)}
+.is-paper .mus-sheet{width:1240px;height:1754px}
+.is-paper .mus-title{top:90px;left:90px;right:90px}
+.is-paper .mus-credit{right:90px;top:164px;bottom:auto;opacity:1}
+.mus-folio{position:absolute;left:0;right:0;bottom:50px;text-align:center}
+.is-paper .mus-nav{order:-1}
+.is-paper .mus-nav .hint{margin:0}
+.is-paper{--mus-pick:var(--ds-palette-accent-500);--mus-hover:var(--ds-palette-accent-700)}
+.is-paper .mus-ed{position:sticky;bottom:var(--ds-space-8);z-index:var(--ds-z-sticky);padding:var(--ds-space-16);border-radius:var(--ds-radius-surface);background:var(--ds-surface);box-shadow:var(--ds-shadow-float)}
+/* 넓은 화면에서는 키와 저장이 한 장으로 이어져 보이고, 좁은 화면에서는 그 사이에 악보가 들어간다 */
+.mus-col{overflow:clip;border-radius:var(--ds-radius-surface);background:var(--ds-surface-sub)}
+.mus-col>.result{border-radius:0}
+.mus-col>.mus-key{padding-bottom:var(--ds-space-8)}
+.mus:not(.is-on) .mus-col,.mus-key:has(>#read[hidden]):has(>#key-box[hidden]){display:none}
+#horns .ds-button[aria-pressed=true]{background:var(--ds-on);color:var(--ds-on-text)}
+.mus-horns{margin-top:var(--ds-space-24)}
 /* 고른 음표를 고치는 줄 */
 .mus-ed{display:grid;gap:var(--ds-space-8)}
 .mus-ed[hidden]{display:none}
@@ -90,7 +110,14 @@
 @media (max-width:1023px){
   .mus.is-on{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16)}
   .mus.is-on .mus-main{display:contents}
-  .mus.is-on:not(:has(#cutter:not([hidden]))) .mus-view{position:sticky;top:0;z-index:var(--ds-z-sticky);padding-bottom:var(--ds-space-8)}
+  .mus.is-on:not(.is-paper,:has(#cutter:not([hidden]))) .mus-view{position:sticky;top:0;z-index:var(--ds-z-sticky);padding-bottom:var(--ds-space-8)}
+  /* 키 변환기는 건반을 먼저, 바로 아래에 악보를 둔다 */
+  .mus.is-on .mus-col{display:contents;overflow:visible}
+  .mus-col>.result{border-radius:var(--ds-radius-surface)}
+  .mus-col>.mus-key{padding-bottom:var(--ds-space-16)}
+  .is-paper.is-on .mus-key{order:1}
+  .is-paper.is-on :is(.mus-view,.mus-ed,.mus-strip,#cutter,#orig-box,#songs-box){order:2}
+  .is-paper.is-on .mus-key+.mus-side{order:3}
 }
 @media (max-width:767px){
   .mus-side.result{padding:var(--ds-space-16)}
