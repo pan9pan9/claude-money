@@ -167,7 +167,7 @@
 - `/timer`: 셈은 `timer.js`, 화면은 `timer-ui.js`, 소리는 `timer-sound.js`. 남은 시간은 끝나는 시각에서 빼서 셈하고, 알림은 오디오 시계에 미리 예약한다. 수능 시간표는 해마다 평가원 공고로 고친다. 2028학년도는 아직 안(案)이다. 저장: localStorage `timer`, `timer-pomo`.
 - `/metronome`: 셈은 `metronome.js`, 소리와 화면은 `metronome-ui.js`. 박자는 오디오 시계에 미리 예약하고, 깨우는 일은 Worker가 해서 가려진 탭에서도 이어진다. `ui-check`는 스크립트로 눌러 소리가 켜지지 않으니 "소리를 켜지 못했어요"가 보이는 것이 정상이다.
 - `/random-number`: 숫자만 뽑는다. 이름은 돌림판·사다리·핀볼이 한다. 결과를 먼저 뽑고 공은 보여 주기만 한다. 난수와 복사·저장은 `draw.js`. 저장: localStorage `random-number`. 범위나 중복 설정을 바꾸면 나온 번호를 비운다.
-- 그림 `metronome.svg`, `signature.svg`, `number_balls.svg`는 직접 그렸다. 나머지는 Fluent(MIT)다.
+- 그림 `metronome.svg`, `signature.svg`, `number_balls.svg`, `score.svg`는 직접 그렸다. 나머지는 Fluent(MIT)다.
 
 ## 사진과 동영상 (2026-12-28)
 - 배경 지우기: `matte.js`(순수 계산), `cutout-worker.js`(모델 받기와 실행), `cutout.js`(화면). 모델은 `onnx-community/ormbg-ONNX`(Apache-2.0)를 커밋 번호로 못 박아 Hugging Face에서 받고 브라우저의 `toolpang-cutout-1`에 둔다. 컴퓨터의 WebGPU면 88MB로 한 장 0.1초쯤, 아니면 44MB로 6.5초쯤(맥에서 잰 값). 사물과 얼굴이 뚫려서 modnet은 뺐다.
@@ -441,6 +441,7 @@
 - 동영상 자르기: 편집 화면은 `site/clip.js`, 모양은 `tools/clip.css`, GIF는 `site/gif.js`, 셈 검사는 `tests/test-clip.js`. 시작이 키프레임에 있을 때만 다시 압축하지 않고 자른다.
 - MP3 자르기·합치기: 셈과 화면은 `site/cut-sound.js`, 쪽은 `pages/mp3-cutter.js`, 모양은 `tools/cut-sound.css`(손잡이와 시간 칸은 `clip.css`를 함께 씀), 셈 검사는 `tests/test-cut-sound.js`. 듣기와 저장이 같은 `mix`를 써서 들은 그대로 저장된다. 한 곡에서 한 곳만 남기고 형식과 소리를 안 바꾸면 `media.js`의 `carry`가 소리 묶음을 그대로 옮긴다. 부품(mediabunny)의 자르기는 시작이 묶음 중간이면 말없이 다시 압축해서 쓰지 않는다.
 - 그림판(`/paint`): 셈은 `paint.js`, 화면은 `paint-ui.js`. 그림은 투명 바탕이고 흰 종이는 밑에 깔린 것이라 저장할 때 합친다. 되돌리기는 256px 조각 가운데 바뀐 것만 남기고, 컴퓨터 420MB, 휴대폰 160MB를 넘으면 오래된 것부터 버린다. 브라우저에 그림을 남기지 않는다.
+- 악보 PPT 변환기(`/score-to-ppt`): 악보 읽기와 키 바꾸기는 `score.js`, 배경은 `score-back.js`, 화면은 `score-ui.js`, 받아 쓰는 프로그램·글꼴·하늘 사진은 `site/score/`(라이선스는 그 안의 `LICENSE.txt`). 악보를 처음 넣을 때만 글자 읽는 프로그램을 3MB쯤 받고, 그림은 기기 밖으로 나가지 않는다. 오선·음표는 모양만 보고 읽고 가사는 Tesseract로 읽는다. 배경이 밝으면 악보가 저절로 검정이 된다. 단색 배경은 PPT에 색으로, 나머지는 마스터에 그림 한 장으로 들어간다. 보관한 곡은 `localStorage`의 `score-songs`, 고른 배경은 `score-set`. 모양 이름은 `mus-`다(`sc-`는 특수문자가 쓴다).
 - 사진 편집(`/photo-edit`): 셈은 `photo-edit.js`, 화면은 `photo-edit-ui.js`. 원본은 두고 편집 상태만 기억했다가 저장할 때 원본에서 색 보정, 가리기, 돌리기·자르기·크기, 글자·그림 순서로 다시 만든다. cm로 자르면 픽셀은 두고 DPI만 JPG·PNG에 적는다. 모자이크는 칸 평균에 난수를 섞는다.
 - 색상코드(`/color-code`): 셈은 `color-code.js`, 이름은 `color-names.js`. 표준색은 기술표준원 2005년 자료의 먼셀 값을 화면 색으로 바꾼 것이고 `node scripts/color-names.js real.dat all.dat`로 다시 만든다. 모은 색은 주소에만 남는다.
 - 세계 시간(`/world-clock`): 셈과 말 알아듣기는 `world.js`(도시 `C`, 줄임말 `A`). 시각은 브라우저의 시간대 자료로 셈하고, 늦은 기기를 위해 2026년에 바뀐 곳(밴쿠버, 캘거리, 위니펙, 모로코, 쿠바)은 `FIX`가 덮어쓴다. 그 나라가 규칙을 또 바꾸면 `FIX`부터 고친다. `tests/world-tz.json`은 IANA 2026f에서 뽑은 정답이다.

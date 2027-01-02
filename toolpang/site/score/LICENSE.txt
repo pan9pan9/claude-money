@@ -1,0 +1,9 @@
+악보 PPT 변환기가 쓰는 부품
+- abcjs.js: abcjs 6.4.4, MIT, Paul Rosen and Gregory Dyke, https://abcjs.net
+- pptxgen.js: PptxGenJS 4.0.1, MIT, Brent Ely, https://github.com/gitbrent/PptxGenJS
+- jszip.js: JSZip 3.10, MIT 또는 GPLv3, Stuart Knightley, https://stuk.github.io/jszip/
+- cfb.js: SheetJS CFB, Apache-2.0, https://github.com/SheetJS/js-cfb
+- tess.js, tess-worker.js, tess-core.js: Tesseract.js, Apache-2.0, https://github.com/naptha/tesseract.js
+- kor.traineddata.gz: Tesseract 한국어 자료, Apache-2.0, https://github.com/tesseract-ocr/tessdata_fast
+- PaperLight.woff2, PaperMid.woff2: 페이퍼로지(Paperlogy), SIL OFL 1.1
+- PaperAcc.woff2: DejaVu Sans에서 ♭ ♮ ♯ 세 글자만, Bitstream Vera/DejaVu 라이선스

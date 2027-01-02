@@ -1,0 +1,99 @@
+/* 악보 PPT 변환기: 왼쪽에 큰 화면, 오른쪽에 키와 배경. 좁으면 화면이 위에 붙어 있고 나머지만 밀린다 */
+@font-face{font-family:PaperLight;src:url(/score/PaperLight.woff2)}
+@font-face{font-family:PaperMid;src:url(/score/PaperMid.woff2)}
+@font-face{font-family:PaperAcc;src:url(/score/PaperAcc.woff2);unicode-range:U+266D-266F}
+.mus.is-on{grid-template-columns:minmax(0,1fr) 344px;gap:var(--ds-space-32)}
+.mus .mus-main{gap:var(--ds-space-16)}
+.mus:not(.is-on) :is(.mus-view,.mus-strip,#checks,#orig-box),.mus.is-on .mus-demo{display:none}
+.mus-demo{justify-self:center}
+.mus #songs-box{margin-top:var(--ds-space-32)}
+.mus-say{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-space-8) var(--ds-space-16)}
+.mus-say p{flex:1 1 240px}
+.mus-say .is-bad{color:var(--ds-palette-red-600)}
+.mus-say .media-bar{order:1;flex:1 0 100%;margin:0}
+.mus-view{display:grid;gap:var(--ds-space-12);background:var(--ds-surface)}
+.mus-stage,.mus-thumb{position:relative;overflow:hidden;aspect-ratio:16/9;background:var(--mus-back,none) center/cover var(--ds-fill)}
+.mus-stage{border-radius:var(--ds-radius-control)}
+.mus-sheet{position:absolute;inset:0 auto auto 0;width:1920px;height:1080px;transform-origin:0 0;font-family:PaperLight,PaperAcc,sans-serif;line-height:1.3}
+.mus-title{position:absolute;top:84px;left:120px;right:120px;text-align:center;white-space:nowrap}
+.mus-credit{position:absolute;right:48px;bottom:34px;opacity:.85}
+.mus-sheet>:is(svg,canvas){position:absolute;overflow:visible;filter:var(--mus-shade,none)}
+.mus-stage :is(.abcjs-note,.abcjs-rest){cursor:pointer}
+.mus-stage :is(.abcjs-note,.abcjs-rest):hover{fill:var(--mus-hover)}
+.mus-stage .is-pick,.mus-stage .is-pick *{fill:var(--mus-pick)}
+.mus-nav{display:flex;align-items:center;gap:var(--ds-space-8)}
+#count{min-width:56px;text-align:center;font-weight:var(--ds-weight-name);font-variant-numeric:tabular-nums}
+.mus-nav .hint{margin:0 0 0 auto;text-align:right}
+/* 고른 음표를 고치는 줄 */
+.mus-ed{display:grid;gap:var(--ds-space-8)}
+.mus-ed[hidden]{display:none}
+.mus-keys{display:flex;flex-wrap:wrap;gap:var(--ds-space-4)}
+.mus-keys button{display:grid;place-items:center;min-width:var(--ds-control-medium);height:var(--ds-control-medium);padding:0 var(--ds-space-12);border:0;border-radius:var(--ds-radius-control);background:var(--ds-fill);color:var(--ds-text);font:inherit;font-family:inherit,PaperAcc;font-weight:var(--ds-weight-name);line-height:var(--ds-line-ui);white-space:nowrap;cursor:pointer}
+.mus-keys button:hover{background:var(--ds-fill-hover)}
+.mus-keys button[aria-pressed=true]{background:var(--ds-on);color:var(--ds-on-text);font-weight:var(--ds-weight-strong)}
+.mus-keys button:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+.mus-ed .two{margin-top:var(--ds-space-8)}
+.mus-strip{display:flex;gap:var(--ds-space-8);padding:var(--ds-space-4);overflow-x:auto}
+.mus-strip[hidden]{display:none}
+.mus-thumb{flex:none;width:136px;padding:0;border:0;border-radius:var(--ds-radius-tag);opacity:.7;cursor:pointer}
+.mus-thumb[aria-current=true]{opacity:1;box-shadow:0 0 0 2px var(--ds-surface),0 0 0 4px var(--ds-picked)}
+.mus-thumb:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+#checks:empty{display:none}
+#checks{display:grid;gap:var(--ds-space-16)}
+.mus-spots,.mus-acts{display:flex;flex-wrap:wrap;gap:var(--ds-space-8);margin-top:var(--ds-space-8)}
+.mus-side .mus-acts .ds-button{flex:1}
+#orig canvas{display:block;width:100%;margin-top:var(--ds-space-8)}
+/* 줄 나누기: 악보 위의 파란 줄을 끈다 */
+.mus-cutter{display:grid;gap:var(--ds-space-8)}
+.mus-cutter[hidden]{display:none}
+#cut-body{display:grid;gap:var(--ds-space-16);margin-top:var(--ds-space-8)}
+.mus-cut{position:relative;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.mus-cut canvas{display:block;width:100%}
+.mus-band{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--ds-palette-file-hwp) 12%,transparent)}
+.mus-band.is-off{background:var(--ds-dim)}
+.mus-band i{position:absolute;left:0;right:0;height:24px;cursor:ns-resize;touch-action:none}
+.mus-band .is-top{top:-12px}
+.mus-band .is-bot{bottom:-12px}
+.mus-band i::after{content:"";position:absolute;left:0;right:0;top:11px;height:3px;background:var(--ds-palette-file-hwp)}
+.mus-band .ds-button{position:absolute;right:var(--ds-space-8);top:50%;transform:translateY(-50%)}
+/* 보관한 곡 */
+.mus-songs{padding:0;list-style:none}
+.mus-songs li{display:flex;align-items:center;gap:var(--ds-space-8);border-bottom:var(--ds-hair) solid var(--ds-line)}
+.mus-song{display:flex;flex:1;flex-wrap:wrap;align-items:baseline;gap:0 var(--ds-space-12);min-width:0;min-height:var(--ds-control-large);align-content:center;padding:0;border:0;background:none;color:var(--ds-text);font:inherit;text-align:left;cursor:pointer}
+.mus-song small{font-size:var(--ds-type-small);color:var(--ds-text-mute)}
+.mus-song:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+/* 건반. 고른 키는 주황이라 검은 건반과 헷갈리지 않는다 */
+.mus-side.result{gap:var(--ds-space-32);padding:var(--ds-space-24)}
+.mus-side .ds-field-label{margin-bottom:var(--ds-space-8)}
+.mus-piano{position:relative;display:flex;gap:var(--ds-space-2);height:168px;user-select:none;-webkit-user-select:none}
+.mus-piano button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border:0;font:inherit;font-family:inherit,PaperAcc;font-weight:var(--ds-weight-strong);line-height:1.2;cursor:pointer}
+.mus-wk{flex:1;min-width:0;padding:0 0 var(--ds-space-12);border-radius:var(--ds-radius-inner);background:var(--ds-surface);box-shadow:var(--ds-shadow-pill);color:var(--ds-text)}
+.mus-bk{position:absolute;top:0;width:11%;height:100px;padding:0 0 var(--ds-space-8);transform:translateX(-50%);border-radius:0 0 var(--ds-radius-inner) var(--ds-radius-inner);background:var(--ds-text);color:var(--ds-surface);font-size:var(--ds-type-small)}
+.mus-piano em{font-size:var(--ds-type-tiny);font-style:normal;font-weight:var(--ds-weight-name);white-space:nowrap}
+.mus-wk:hover{background:var(--ds-fill-hover)}
+.mus-bk:hover{background:var(--ds-palette-gray-600)}
+.mus-piano button[aria-pressed=true]{background:var(--ds-palette-accent-400);color:var(--ds-text)}
+.mus-piano button:focus-visible{outline:none;z-index:1;box-shadow:var(--ds-focus)}
+#keyline{min-height:44px}
+/* 배경 고르기 */
+.mus-backs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ds-space-12) var(--ds-space-8)}
+.mus-back{display:grid;gap:var(--ds-space-4);padding:0;border:0;background:none;color:var(--ds-text-sub);font:inherit;font-size:var(--ds-type-small);line-height:var(--ds-line-ui);white-space:nowrap;cursor:pointer}
+.mus-back i{display:block;aspect-ratio:4/3;border-radius:var(--ds-radius-inner);background:var(--ds-fill-press);overflow:hidden}
+.mus-back canvas{display:block;width:100%;height:100%;object-fit:cover}
+.mus-back[aria-pressed=true]{color:var(--ds-text);font-weight:var(--ds-weight-strong)}
+.mus-back[aria-pressed=true] i{box-shadow:0 0 0 2px var(--ds-surface),0 0 0 4px var(--ds-picked)}
+.mus-back:focus-visible{outline:none}
+.mus-back:focus-visible i{box-shadow:var(--ds-focus)}
+.mus-more{margin-top:var(--ds-space-16)}
+.mus-save{display:grid;gap:var(--ds-space-8)}
+.mus-lab{position:absolute;left:-9999px;top:0;width:3000px}
+@media (max-width:1023px){
+  .mus.is-on{grid-template-columns:minmax(0,1fr);gap:var(--ds-space-16)}
+  .mus.is-on .mus-main{display:contents}
+  .mus.is-on:not(:has(#cutter:not([hidden]))) .mus-view{position:sticky;top:0;z-index:var(--ds-z-sticky);padding-bottom:var(--ds-space-8)}
+}
+@media (max-width:767px){
+  .mus-side.result{padding:var(--ds-space-16)}
+  .mus-nav .hint{flex:1;min-width:0}
+  .mus-keys button{flex:1 1 auto;padding-inline:var(--ds-space-8)}
+}
